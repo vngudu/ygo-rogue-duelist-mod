@@ -1,0 +1,596 @@
+/* Locals Gauntlet screens (gauntlet-ui.js). Uses the game's tokens: --gold, --panel, --border. */
+.gauntlet-page header h2{margin:0;color:var(--gold);letter-spacing:.04em}
+.gauntlet-page header .tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.gauntlet-page .primary{width:auto;position:static;margin-top:0;min-height:0}
+.g-scroll{display:flex;flex-direction:column;gap:12px}
+.g-lead{max-width:760px;line-height:1.45;margin:0}
+.g-sub{margin:6px 0 4px;color:var(--gold);font-size:15px}
+.g-sub small{color:#9fb7bd;font-weight:normal;font-size:12px;margin-left:6px}
+.g-problem{color:#ff9d8a}
+.g-ok{color:#9be28f}
+.muted{color:#9fb7bd}
+
+/* Hub */
+.g-hub{display:flex;flex-direction:column;gap:14px;max-width:820px;margin:0 auto;width:100%}
+.g-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.g-stats>div{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:4px}
+.g-stats small{color:#9fb7bd;text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+.g-stats strong{font-size:18px;color:var(--gold)}
+.g-actions{display:flex;gap:10px;flex-wrap:wrap}
+.g-actions button{font-size:16px;padding:12px 22px}
+.g-ended h3{margin:0 0 6px;color:var(--gold)}
+.g-ended p{margin:4px 0}
+
+/* Cards */
+.g-card{position:relative;padding:0;border:2px solid transparent;background:none;border-radius:6px;overflow:visible;line-height:0}
+.g-card img{width:100%;aspect-ratio:288/420;object-fit:cover;border-radius:4px;display:block}
+.g-card:disabled{opacity:.35}
+.g-card.selected{border-color:var(--gold);box-shadow:0 0 0 2px #f2cf8366,0 0 14px #f2cf8399}
+.g-count,.g-owned,.g-new,.g-indeck{position:absolute;line-height:1;font-size:11px;padding:2px 5px;border-radius:9px;background:#061018e6;border:1px solid var(--border)}
+.g-count{right:-4px;bottom:-4px;color:#fff}
+.g-owned{left:2px;top:24px;color:#cfe3e6}
+.g-new{left:2px;top:24px;color:#111;background:var(--gold);border-color:#fff4d7}
+.g-indeck{left:2px;bottom:2px;color:#111;background:#9be28f;border-color:#dfffd8}
+.g-limit{position:absolute;right:2px;top:2px;width:18px;height:18px;line-height:18px;text-align:center;border-radius:50%;font-style:normal;font-weight:bold;font-size:12px;color:#fff;background:#b8860b;border:1px solid #fff4d7}
+.g-lim0 .g-limit{background:#b3261e}
+.g-lim0 img{filter:grayscale(.8)}
+.g-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.g-mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:5px}
+.g-mini .g-count{font-size:10px;padding:1px 4px}
+
+/* Starter choice */
+.g-starters{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.g-starter{display:flex;flex-direction:column;gap:8px}
+.g-starter h3{margin:0;color:var(--gold);letter-spacing:.05em}
+.g-starter p{margin:0}
+.g-starter .primary{align-self:stretch;margin-top:auto}
+
+/* Map */
+.g-map-page .g-scroll{padding:10px}
+.g-progress{color:var(--gold);font-weight:bold;margin-right:4px}
+.g-map-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,360px);gap:12px;align-items:start}
+.g-map{display:flex;flex-direction:column;gap:6px}
+.g-level{display:flex;gap:8px;align-items:stretch}
+.g-level-no{flex:0 0 30px;display:flex;align-items:center;justify-content:center;font-weight:bold;color:var(--gold);background:#061018aa;border:1px solid var(--border);border-radius:6px}
+.g-level-tables{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.g-table{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:74px;padding:6px 8px;text-align:left;background:#0f2a36;border-color:#3d6470}
+.g-table small{color:#9fb7bd;font-size:10px}
+.g-table span{font-weight:bold;font-size:12px;line-height:1.2;max-width:150px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.g-table.open{background:#21485a;border-color:#8fc3d0}
+.g-table.open.coreBooster,.g-table.open.elite{border-color:var(--gold)}
+.g-table.elite{background:#3a2a14}
+.g-table.elite.open{background:#5a3f19}
+.g-table.cleared{opacity:.55;background:#16302b;border-color:#4f8f6a}
+.g-table.cleared::after{content:'✓';position:absolute;right:5px;top:3px;color:#9be28f;font-weight:bold}
+.g-table.locked{opacity:.4}
+.g-table.active{outline:2px solid var(--gold);outline-offset:1px;opacity:1}
+.g-table.retry{box-shadow:0 0 0 2px #ff9d8a88}
+.g-loss{position:absolute;right:5px;bottom:2px;font-style:normal;color:#ff9d8a;font-size:9px;letter-spacing:1px}
+.g-detail{position:sticky;top:0;display:flex;flex-direction:column;gap:8px}
+.g-detail h3{margin:0;color:var(--gold)}
+.g-detail p{margin:0;line-height:1.4}
+.g-meta{color:#9fb7bd;font-size:12px}
+.g-opponent{display:flex;gap:10px;align-items:center;background:#061018aa;border:1px solid var(--border);border-radius:8px;padding:8px}
+.g-opponent img{width:64px;height:64px;border-radius:6px;object-fit:cover}
+.g-opponent div{display:flex;flex-direction:column;gap:3px}
+.g-opponent small{color:#9fb7bd}
+.g-done{color:#9be28f;font-weight:bold}
+.g-locked{color:#9fb7bd}
+.g-duel{font-size:16px;padding:12px}
+.g-deck-line{color:#9fb7bd;font-size:12px}
+
+/* Deck editor */
+.g-deck-head{margin:0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* The card count stays in view while the deck and the pool scroll (user, 2026-12-08: "during deck building you have to scroll
+   a lot ... add a fixed card count"). Sticky at the top of the page's scroll area, in every mode's deck screen. */
+.g-scroll>.g-deck-sticky{position:sticky;top:0;z-index:8;padding:7px 10px;border-radius:0 0 8px 8px;background:#0c1a22;border:1px solid #ffffff1f;border-top:0;box-shadow:0 6px 14px #0008}
+/* Covers the scroll area's top padding above it, so no scrolled card shows between the header and the count. */
+.g-deck-head .g-nw{white-space:nowrap}
+.g-scroll>.g-deck-sticky::before{content:"";position:absolute;left:-1px;right:-1px;bottom:100%;height:24px;background:#0c1a22}
+.g-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.g-tabs button.active{background:#946539;border-color:#f2cf83}
+
+/* Rewards */
+.g-fee{background:#061018aa;border:1px solid var(--border);border-radius:8px;padding:8px 10px}
+.g-fee p{margin:0 0 6px}
+.g-fee .g-mini{max-width:200px}
+.g-focus{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.g-focus-option{padding:22px 14px;font-size:16px;background:#21485a;border-color:var(--gold)}
+.g-focus-option:hover{background:#2d5d73}
+
+/* Pre-duel intro (in the game's dialog) */
+.g-intro{display:flex;gap:14px;align-items:flex-start}
+.g-intro img{width:110px;height:110px;border-radius:8px;object-fit:cover;flex:0 0 auto}
+.g-intro h3{margin:0 0 6px;color:var(--gold)}
+.g-intro p{margin:0 0 6px;font-style:italic;line-height:1.45}
+.g-intro small{color:#9fb7bd}
+.g-intro-actions{display:flex;justify-content:flex-end;margin-top:12px}
+.g-intro-actions button{font-size:16px;padding:10px 26px}
+
+@media (max-width:760px){
+ .g-map-layout{grid-template-columns:1fr}
+ .g-detail{position:static;order:-1}
+ .g-grid{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+ .g-table{min-width:62px}
+}
+
+/* Opponent draw: the boss reel (mobile.css .boss-reel) with square Master Duel portraits */
+.g-undrawn{opacity:.9}
+.g-opponent .g-pool-faces{display:flex;flex-direction:row;flex:0 0 auto}
+.g-pool-faces img{width:40px;height:40px;border-radius:6px;object-fit:cover;filter:brightness(.35) blur(1px);border:1px solid var(--border)}
+.g-pool-faces img+img{margin-left:-14px}
+.g-reel .cinematic-window{width:min(260px,60vw);height:min(320px,48vh)}
+.g-reel .cinematic-window img{height:auto;width:78%;aspect-ratio:1;object-fit:cover;margin-top:8%;border-radius:10px}
+.g-reel-deck{position:absolute;bottom:-2px;left:0;right:0;font-size:12px;color:#cfa889;padding:0 8px}
+.g-reel .cinematic-window strong{bottom:12%}
+/* Pendulum Zones (Locals Gauntlet levels 51+, 2026-11-29) take the corner cells beside the duelists' portraits: the field
+   is narrower there, so the portraits (ours opens the emotes) stay beside it instead of covering a zone. */
+.pendulum-field .mat{width:72%}
+/* Pendulum era (2026-12-07): the right Pendulum Zone shares column 9 with the banished pile, and the chain button (46px
+   and up) made that column wider than the others, so the right Scale looked bigger than the left one and the button sat
+   on it. Here every column is equally wide and the chain button moves to the free cell above the middle row on the
+   right (the opponent's side has nothing there), pushed toward the middle line and the outer edge so it covers no pile. */
+.duel .pendulum-field .mat{grid-template-columns:repeat(9,minmax(0,1fr))}
+/* Master Rule 3 (2026-12-07): the chain button takes the free cell left of the Field Spell Zone (row 4, column 1); in row 2 it sat under the prompts' View field button and dodged below every prompt. */
+.duel .pendulum-field #chain-toggle{align-self:center;justify-self:center}
+/* Link duels (Locals Gauntlet levels 63+): the Extra Monster Zones get row 3, the phase bar row 4 (mobile.js duelRow). */
+.duel .emz-field .mat{grid-template-rows:repeat(2,minmax(0,1fr)) minmax(0,.9fr) 22px repeat(2,minmax(0,1fr))}
+.duel .emz-field .phases{grid-row:4}
+/* Table One (table-one-ui.js, 2026-11-29): reuses the Gauntlet's pieces; these are its roster, seat and records. */
+.t1-formats button{min-width:86px;font-weight:bold}
+.t1-current{display:flex;gap:12px;align-items:center}
+.t1-current>img{width:84px;height:84px;border-radius:8px;object-fit:cover;flex:0 0 auto}
+.t1-current>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.t1-current h3{margin:0;color:var(--gold)}
+.t1-current p{margin:0}
+.t1-current small{color:#9fb7bd}
+.t1-seat>img{width:110px;height:110px}
+.t1-streak{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 14px;border-left:1px solid var(--border)}
+.t1-streak strong{font-size:40px;line-height:1;color:var(--gold)}
+.t1-streak small{color:#9fb7bd;text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+.t1-next{display:flex;flex-direction:column;gap:10px}
+.t1-next .g-duel{align-self:flex-start;min-width:200px}
+.t1-roster-wrap{display:flex;flex-direction:column;gap:10px;min-width:0}
+.t1-roster-wrap .t1-search{flex:0 0 auto}
+.t1-special{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.t1-mode{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;padding:10px 12px;background:#21485a;border-color:#8fc3d0}
+.t1-mode small{color:#cfe3e6}
+.t1-mode.active,.t1-char.active{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+.t1-search{background:#061018;border:1px solid var(--border);border-radius:6px;color:inherit;padding:8px 10px;min-width:0;flex:1 1 200px}
+.t1-roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.t1-char{display:flex;flex-direction:column;gap:3px;padding:4px;background:#0f2a36;border-color:#3d6470;min-width:0}
+.t1-char img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px}
+.t1-char span{font-size:11px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t1-detail .g-mini{max-height:38vh;overflow-y:auto;overflow-x:hidden;padding:0 5px 5px 0}
+.t1-copy{max-width:220px;background:#183f50;color:inherit;border:1px solid #537e8b;border-radius:5px;padding:8px}
+.g-deck-page .g-tabs{align-items:center}
+.t1-deck-view{min-width:min(70vw,560px)}
+.t1-records{width:100%;border-collapse:collapse}
+.t1-records th,.t1-records td{padding:6px 8px;border-bottom:1px solid #3d6470;text-align:right}
+.t1-records thead th{color:#9fb7bd;font-size:12px;font-weight:normal}
+.t1-records th[scope=row],.t1-records thead th:first-child{text-align:left}
+.t1-records th[scope=row]{display:flex;gap:8px;align-items:center;font-weight:normal}
+.t1-records th[scope=row] img{width:40px;height:40px;border-radius:6px;object-fit:cover}
+.t1-records th[scope=row] span{display:flex;flex-direction:column}
+.t1-records small{color:#9fb7bd}
+.t1-records td:nth-child(2){color:var(--gold);font-weight:bold}
+@media (max-width:760px){
+ .t1-special{grid-template-columns:1fr}
+ .t1-roster{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}
+ .t1-seat>img{width:72px;height:72px}
+ .t1-streak strong{font-size:30px}
+}
+/* Build your own / Instant draft have no duelist: King's Knight's card, cropped to its art. */
+.t1-current>img[src*="/cards/"]{object-position:50% 30%}
+/* Draft Night (draft-night-ui.js, 2026-11-29): the offer, the cube's duelists and the intro's signature cards. */
+.dn-offer{display:grid;grid-template-columns:repeat(5,minmax(0,170px));gap:14px;justify-content:center;padding:6px 0 10px}
+.dn-offer .g-card.selected{transform:translateY(-6px)}
+.dn-faces{display:flex;flex-wrap:wrap;gap:4px}
+.dn-faces img{width:44px;height:44px;border-radius:6px;object-fit:cover;border:1px solid var(--border)}
+.dn-beaten img{width:52px;height:52px;border-color:#4f8f6a}
+.dn-signature{margin:6px 0;max-width:240px}
+@media (max-width:760px){.dn-offer{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}
+/* Randomizer wheel (gauntlet-ui.js playWheel, 2026-11-29): starter offers and reward packs. The wheel turns; each card sits
+   on its rim, pointing outwards; the pointer at 12 o'clock marks the result. */
+.g-wheel-overlay{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;background:radial-gradient(ellipse,#1d4552ee,#020b12f5);cursor:pointer}
+.g-wheel-overlay h1{margin:0;color:var(--gold);letter-spacing:.12em;font-size:clamp(18px,3.4vw,30px);text-align:center;text-shadow:0 0 18px #f2cf8366}
+.g-wheel-row{display:flex;gap:clamp(8px,2vw,24px);justify-content:center;align-items:flex-start;flex-wrap:nowrap;max-width:100%}
+.g-wheel-unit{display:flex;flex-direction:column;align-items:center;--size:min(calc((92vw - 24px * (var(--wheels) - 1)) / var(--wheels)),62vh,440px)}
+.g-wheel-box{position:relative;width:var(--size);aspect-ratio:1}
+.g-wheel{position:absolute;inset:0;border-radius:50%;border:6px solid #b8964f;box-shadow:0 0 0 3px #3b2a12,0 0 40px #f2cf8355,inset 0 0 30px #000a;
+ background:repeating-conic-gradient(from calc(-180deg / var(--n)),#183f50 0 calc(360deg / var(--n)),#21566a calc(360deg / var(--n)) calc(720deg / var(--n)))}
+.g-wheel::after{content:'';position:absolute;left:50%;top:50%;width:16%;height:16%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#f2cf83,#8a6527);border:3px solid #3b2a12}
+.g-wheel-slot{position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate(var(--a))}
+.g-wheel-slot img{position:absolute;left:0;top:0;max-width:none;width:calc(var(--size) * .17);aspect-ratio:288/420;transform:translate(-50%,-50%) translateY(calc(var(--size) * -.33));border-radius:4px;box-shadow:0 2px 8px #000c;transition:filter .3s,outline-color .3s;outline:3px solid transparent}
+.g-wheel-slot.landed img{outline-color:var(--gold);filter:drop-shadow(0 0 12px #f2cf83)}
+.g-wheel-pointer{position:absolute;left:50%;top:-14px;z-index:2;width:0;height:0;transform:translateX(-50%);border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid var(--gold);filter:drop-shadow(0 2px 4px #000)}
+.g-wheel-caption{min-height:2.8em;max-width:var(--size);margin:6px 0 0;font-size:clamp(12px,2vw,18px);font-weight:bold;color:#fff4d7;text-align:center}
+.g-wheel-hint{color:#9fb7bd}
+/* Start screen (2026-11-29): portrait, relic slot, run options; portrait and relic pickers. */
+.g-setup-who{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.g-portrait-pick{position:relative;padding:0;width:104px;height:104px;border-radius:10px;overflow:hidden;border:2px solid var(--gold);background:#061018}
+.g-portrait-pick img{width:100%;height:100%;object-fit:cover;max-width:none}
+.g-portrait-pick small{position:absolute;left:0;right:0;bottom:0;background:#061018cc;font-size:11px;padding:2px;color:#fff4d7}
+.g-portrait-empty,.g-relic-empty{display:grid;place-items:center;width:100%;height:100%;font-size:34px;color:var(--gold)}
+.g-setup-name{flex:1;min-width:140px}
+.g-setup-name h3{margin:2px 0;color:var(--gold)}
+.g-relic-slot,.g-relic{display:flex;gap:10px;align-items:center;text-align:left;padding:8px 10px;background:#0f2a36;border-color:#3d6470;min-width:0}
+.g-relic-slot{flex:1 1 260px;max-width:420px;border-style:dashed}
+.g-relic-slot.filled{border-style:solid;border-color:var(--gold)}
+.g-relic-slot img,.g-relic img{width:48px;height:48px;object-fit:contain;flex:0 0 auto}
+.g-relic-slot .g-relic-empty,.g-relic .g-relic-empty{width:48px;height:48px;flex:0 0 auto;border:1px dashed var(--border);border-radius:8px;font-size:24px}
+.g-relic-slot span,.g-relic span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.g-relic-slot small,.g-relic small{color:#9fb7bd;font-size:11px;line-height:1.3}
+.g-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.g-option{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:#0f2a36;cursor:pointer}
+.g-option.on{border-color:var(--gold);background:#2a3a2a}
+.g-option.disabled{opacity:.5;cursor:default}
+.g-option input{margin-top:3px;accent-color:#efca79;width:18px;height:18px;flex:0 0 auto}
+.g-option span{display:flex;flex-direction:column;gap:3px}
+.g-option small{color:#9fb7bd;line-height:1.35}
+.g-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+.g-icon{position:relative;padding:3px;display:flex;flex-direction:column;gap:2px;background:#0f2a36;border-color:#3d6470;min-width:0}
+.g-icon>img:first-child{width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;max-width:none}
+.g-icon.active{outline:2px solid var(--gold);outline-offset:1px}
+.g-icon-relic{position:absolute;right:2px;top:2px;width:24px;height:24px;object-fit:contain;filter:drop-shadow(0 1px 2px #000)}
+.g-icon span{font-size:10px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g-relic-head{display:flex;gap:12px;align-items:center}
+.g-relic-head img{width:56px;height:56px;border-radius:8px;object-fit:cover}
+.g-relics{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
+.g-relic.active{border-color:var(--gold);background:#2a3a2a}
+.g-chips{display:flex;flex-wrap:wrap;gap:5px;margin:0}
+.g-chips span{font-size:11px;padding:3px 8px;border-radius:10px;border:1px solid var(--gold);color:#fff4d7;background:#3a2a14}
+/* 2026-11-29: name input, product banner, deck analytics, deck scores. */
+.g-name-input{display:block;width:100%;max-width:260px;margin:4px 0;padding:8px 10px;font-size:17px;font-weight:bold;color:var(--gold);background:#061018;border:1px solid var(--border);border-radius:6px}
+.g-setup-name{display:flex;flex-direction:column;gap:2px}
+.g-banner{width:100%;aspect-ratio:1056/400;object-fit:cover;border-radius:6px;border:1px solid var(--border)}
+.g-score-line{color:#cfe3e6!important}
+.g-score-line b{color:var(--gold)}
+.g-analytics{display:flex;flex-wrap:wrap;gap:6px}
+.g-analytics>span{display:flex;flex-direction:column;gap:2px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:#061018aa;min-width:74px}
+.g-analytics small{color:#9fb7bd;font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+.g-analytics b{color:var(--gold);font-size:17px}
+.g-analytics-relic{flex:1 1 220px}
+.g-analytics-relic b{font-size:13px}
+/* Card score (2026-11-29): upper left corner of every card in the Gauntlet, Table One and Draft Night screens. */
+.g-score{position:absolute;left:2px;top:2px;min-width:20px;height:18px;padding:0 4px;line-height:18px;text-align:center;border-radius:9px;font-style:normal;font-weight:bold;font-size:11px;color:#fff;background:#3d4b55;border:1px solid #9fb7bd;box-shadow:0 1px 3px #000a}
+.g-score[data-tier="1"]{background:#2d5d73;border-color:#8fc3d0}
+.g-score[data-tier="2"]{background:#7a5a1e;border-color:#efca79}
+.g-score[data-tier="3"]{background:#8a2f22;border-color:#ffb199}
+.g-mini .g-score{min-width:16px;height:15px;line-height:15px;font-size:9px;padding:0 3px}
+/* Ending screen (2026-11-29). */
+.g-end-hero{display:flex;gap:14px;align-items:center}
+.g-end-hero>img{width:110px;height:110px;border-radius:10px;object-fit:cover;border:2px solid var(--gold)}
+.g-end-hero h3{margin:2px 0;font-size:26px;color:var(--gold)}
+.g-end-hero p{margin:2px 0}
+.g-end-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:560px){.g-end-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.g-end-beaten{gap:8px}
+.g-end-beaten figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;width:60px}
+.g-end-beaten figcaption{font-size:10px;line-height:1.2;text-align:center;color:#cfe3e6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60px}
+.g-end-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.g-end-cards{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+.g-end-tag{position:absolute;right:-4px;bottom:-4px;line-height:1;font-size:11px;padding:2px 5px;border-radius:9px;background:#061018e6;border:1px solid var(--gold);color:#fff4d7}
+.g-end-bar{display:grid;grid-template-columns:110px 1fr 34px;gap:8px;align-items:center;margin:3px 0;font-size:12px}
+.g-end-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#cfe3e6}
+.g-end-bar i{height:10px;border-radius:5px;background:linear-gradient(90deg,#8a6527,#efca79);min-width:3px}
+.g-end-bar b{text-align:right;color:var(--gold)}
+/* Deck builder filters (2026-11-29). */
+.g-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.g-filters input,.g-filters select{background:#061018;color:inherit;border:1px solid var(--border);border-radius:6px;padding:7px 8px;min-width:0}
+.g-filters input{flex:1 1 200px}
+.g-filters select{flex:0 1 auto;max-width:170px}
+/* Speed duel option and deck scores in Table One and Draft Night (2026-11-29). */
+.dn-speed{max-width:760px}
+.t1-roster-tools{display:flex;gap:8px;flex-wrap:wrap}
+.t1-roster-tools select{background:#061018;color:inherit;border:1px solid var(--border);border-radius:6px;padding:8px}
+.t1-char{position:relative}
+.t1-deck-score{left:6px;top:6px}
+.t1-score-text{color:var(--gold)}
+/* A mode background from the planner (2026-11-29). */
+.gauntlet-page.g-has-bg{background:linear-gradient(#06121a80,#06121ab8),var(--g-bg) center/cover no-repeat}
+/* Relics in all three modes (2026-11-29). */
+.g-relic-line{display:flex;align-items:center;gap:6px;margin-top:3px;color:var(--gold)}
+.g-relic-line img{width:22px;height:22px;object-fit:cover;border-radius:4px}
+.g-assigned{font-style:normal;font-size:11px;color:#111;background:var(--gold);border-radius:8px;padding:1px 6px;margin-left:4px}
+.t1-detail .g-relic-slot{margin:8px 0;width:100%}
+
+/* Duel speed picker (2026-11-30) */
+.g-speed-pick{display:flex;align-items:center;gap:12px}.g-speed-pick>span{flex:1}.g-speed-pick select{min-width:110px;padding:6px 8px}
+/* The shareable run summary image above the details (run-card.js mountModeCard, 2026-12-01). */
+.g-end-share{max-width:520px;margin:4px auto 18px}.g-end-share .run-card{margin:0 auto}
+/* Collection (2026-12-01): the hub's "Cards owned" / "Duelists found" open the collected and missing lists. */
+.g-stats>.g-stat-link{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.g-stats>.g-stat-link:hover,.g-stats>.g-stat-link:focus-visible{border-color:var(--gold)}
+.g-stats>.g-stat-link strong::after{content:' \203A';color:#9fb7bd}
+.g-collection-page .g-scroll{display:flex;flex-direction:column;gap:10px}
+.g-col-show{display:flex;gap:6px;flex-wrap:wrap}
+.g-col-show button.active{background:#2f5d66;border-color:#8fd3dc}
+.g-col-count{margin:0;color:#9fb7bd;font-size:13px}
+.g-card.g-missing img,.g-col-duelist.g-missing img{filter:grayscale(1) brightness(.45)}
+.g-card.g-missing{opacity:.8}
+.g-col-more{align-self:center;margin:6px 0 12px}
+.g-col-duelists{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.g-col-duelist{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;background:var(--panel);border:1px solid var(--border);border-radius:8px;font:inherit;color:inherit;cursor:pointer}
+.g-col-duelist img{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#0006}
+.g-col-duelist span{font-size:13px;font-weight:600;text-align:center;line-height:1.2}
+.g-col-duelist small{font-size:11px;color:#9fb7bd}
+.g-col-duelist.g-missing span{color:#9fb7bd}
+.g-col-detail{display:flex;flex-direction:column;gap:10px;min-width:min(520px,82vw)}
+.g-col-head{display:flex;gap:14px;align-items:flex-start}
+.g-col-head p{margin:0 0 6px}
+.g-col-art{padding:0;border:0;background:none;cursor:zoom-in;line-height:0}
+.g-col-art img{width:110px;border-radius:5px}
+.g-col-portrait{width:96px;height:96px;border-radius:50%;object-fit:cover}
+.g-col-state{font-weight:700;color:#e08a7a}
+.g-col-state.on{color:#8fdc9a}
+.g-col-detail h4{margin:4px 0 0}
+.g-col-detail h4 small{color:#9fb7bd;font-weight:400}
+.g-col-sources{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}
+.g-col-sources li,.g-col-entry{background:#0003;border:1px solid var(--border);border-radius:6px;padding:7px 9px}
+.g-col-sources li small{display:block;color:#f2cf83;margin-top:2px}
+.g-col-sources span,.g-col-table span{color:#cfe0e3}
+.g-col-sources em,.g-col-table em{color:#9fb7bd;font-size:12px}
+.g-col-table,.g-col-concept{margin:0 0 4px}
+.g-col-concept{color:#9fb7bd;font-size:13px}
+.g-col-deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px}
+.g-col-deck button{padding:0;border:0;background:none;line-height:0;cursor:zoom-in}
+.g-col-deck img{width:100%;aspect-ratio:288/420;object-fit:cover;border-radius:3px}
+.g-col-duelist em{font-size:11px;font-style:normal;color:#f2cf83;text-align:center;line-height:1.2}
+.g-col-looks{display:flex;gap:6px;flex-wrap:wrap}
+.g-col-look{display:flex;flex-direction:column;align-items:center;gap:2px;width:66px;padding:4px 2px;background:#0003;border:1px solid var(--border);border-radius:6px;font:inherit;color:inherit;cursor:pointer}
+.g-col-look.active{border-color:var(--gold)}
+.g-col-look img{width:48px;height:48px;border-radius:50%;object-fit:cover}
+.g-col-look.g-missing img{filter:grayscale(1) brightness(.45)}
+.g-col-look small{font-size:10px;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.g-col-figure{height:min(300px,38vh);width:auto;max-width:42%;object-fit:contain;object-position:bottom;flex:none;filter:drop-shadow(0 4px 10px #0009)}
+/* Free run: the opponent picker in the table panel (2026-12-02). */
+.g-free-head{margin:6px 0 4px}
+.g-free-opps{display:flex;flex-direction:column;gap:5px;max-height:min(40vh,320px);overflow:auto}
+.g-free-opp{display:flex;align-items:center;gap:8px;padding:5px 7px;text-align:left;background:#0003;border:1px solid var(--border);border-radius:7px;font:inherit;color:inherit;cursor:pointer}
+.g-free-opp.active{border-color:var(--gold);background:#946539aa}
+.g-free-opp img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none}
+.g-free-opp span{display:flex;flex-direction:column;min-width:0}
+.g-free-opp small{color:#9fb7bd;font-size:11px}
+/* Opponent deck editor from the Collection (2026-12-02). */
+.g-col-edit{margin-top:6px}
+.g-deck-edit-page .g-deck-head{margin:2px 0}
+/* Table One saved decks (2026-12-02). */
+.t1-saved-decks{display:flex;flex-direction:column;gap:10px;min-width:min(440px,82vw)}
+.t1-save-as{display:flex;gap:8px;flex-wrap:wrap}
+.t1-save-as input{flex:1;min-width:160px}
+.t1-saved-decks ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto}
+.t1-saved{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--border);border-radius:7px}
+.t1-saved span{flex:1;display:flex;flex-direction:column;min-width:0}
+.t1-saved small{opacity:.75;font-size:12px}
+/* Deck scores and the Normal / Speed switch (2026-12-02). */
+.g-deck-mode{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}
+.g-deck-mode button.active{background:var(--ui-active,#946539);border-color:var(--ui-accent)}
+.g-col-scores{margin:0 0 4px;font-size:13px;color:#cfe0e3}
+.g-col-scores b,.g-deck-score b{color:var(--ui-accent)}
+.g-deck-note{margin:0}
+/* Draft Night: the cube's duelists open their deck (2026-12-03). */
+.dn-faces .dn-face{padding:0;border:0;background:none;cursor:pointer;line-height:0;border-radius:6px}
+.dn-faces .dn-face:hover img,.dn-faces .dn-face:focus-visible img{outline:2px solid var(--ui-accent);outline-offset:1px}
+/* Narrow screens (2026-12-04): compact header buttons (icons, short labels), and the table details pinned on top of
+   the map, compact, so the Draw / Duel button stays in view while the map scrolls under it. */
+@media (max-width:760px){
+ .gauntlet-page>header{gap:6px}
+ .gauntlet-page>header h2{flex:1 1 auto;font-size:16px}
+ .gauntlet-page>header .tools{gap:4px;flex-wrap:nowrap}
+ .gauntlet-page>header .tools>button{padding:0 8px;min-width:40px;font-size:13px}
+ .gauntlet-page>header .g-progress{font-size:12px;white-space:nowrap}
+ .g-lbl{display:none}
+ .g-map-page .g-detail{position:sticky;top:0;z-index:6;order:-1;max-height:46vh;overflow:auto;padding:8px 10px;gap:5px;box-shadow:0 8px 16px #000a}
+ .g-map-page .g-detail :is(.g-meta,.g-history,.g-deck-line){display:none}
+ /* The banner art stays as a backdrop behind the panel's top, fading out, so it takes no height (user, 2026-12-04). */
+ .g-map-page .g-detail>*{position:relative;z-index:1}
+ .g-map-page .g-detail>.g-banner{position:absolute;z-index:0;inset:0 0 auto 0;width:100%;height:150px;aspect-ratio:auto;border:0;border-radius:0;object-fit:cover;object-position:center 30%;opacity:.7;pointer-events:none;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
+ .g-map-page .g-detail h3{text-shadow:0 1px 3px #000,0 0 8px #000}
+ .g-map-page .g-detail h3{font-size:15px}
+ .g-map-page .g-detail .g-duel{min-height:40px;padding:6px 10px}
+ .g-map-page .g-opponent img{width:44px;height:44px}
+ .g-map-page .g-free-opps{flex-direction:row;overflow-x:auto;max-height:none;padding-bottom:2px}
+ .g-map-page .g-free-opp{flex:0 0 auto;flex-direction:column;align-items:center;width:76px;padding:4px;text-align:center}
+ .g-map-page .g-free-opp span strong{font-size:11px;line-height:1.15}
+ .g-map-page .g-free-opp small{display:none}
+ .g-map-page .g-table{scroll-margin-top:48vh}
+}
+/* Header buttons (user 2026-12-04: top bars had too wide buttons). Back is the 44px X icon and Deck an icon with its
+   card count as a badge (gauntlet-ui.js compactTools); text actions are compact, and on narrow screens a header with
+   text actions puts them on their own row under the title instead of squeezing the title to "Locals Ga…". */
+.gauntlet-page>header .tools>button{position:relative}
+.gauntlet-page>header .g-deck-count{position:absolute;right:1px;bottom:1px;min-width:17px;height:17px;padding:0 3px;border-radius:9px;background:var(--gold,#e2b04a);color:#111;font:700 10px/17px Arial,sans-serif;text-align:center}
+.gauntlet-page>header .tools>button:not(.navigation-icon-button){height:38px;min-height:38px;min-width:0;padding:0 10px;font-size:13px;white-space:nowrap}
+@media (max-width:760px){
+ .page.gauntlet-page.g-text-tools>header{flex-wrap:wrap;row-gap:4px;padding-bottom:6px}
+ .gauntlet-page.g-text-tools>header h2{flex:1 0 auto;max-width:100%}
+ .gauntlet-page.g-text-tools>header .tools{flex:0 1 auto;max-width:100%;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+ .gauntlet-page>header .tools>button:not(.navigation-icon-button){height:36px;min-height:36px;padding:0 9px}
+ .gauntlet-page>header .tools>button.g-fav,.gauntlet-page>header .tools>button[data-g="abandon"]{width:44px;height:44px;min-height:44px;padding:0}
+}
+@media (max-width:420px){
+ .gauntlet-page>header .tools{gap:3px}
+ .gauntlet-page>header .tools>button.navigation-icon-button,.gauntlet-page>header .tools>button.g-fav,.gauntlet-page>header .tools>button[data-g="abandon"]{width:40px;min-width:40px;height:40px;min-height:40px}
+}
+/* Card rarities (phase 1, user 2026-12-06): a badge in the upper right corner (below the limit mark), a frame glow that
+   grows with the rarity, and the pack opening reveals the cards one by one. */
+.g-rarity{position:absolute;right:2px;top:2px;z-index:2;min-width:18px;height:16px;padding:0 4px;line-height:16px;text-align:center;border-radius:8px;font-style:normal;font-weight:bold;font-size:10px;letter-spacing:.02em;color:#fff;background:#3b4a57;border:1px solid #9fb3c2;box-shadow:0 1px 3px #0009}
+.g-lim0 .g-rarity,.g-lim1 .g-rarity,.g-lim2 .g-rarity{top:22px}
+.g-rarity[data-r="shortPrint"],.g-rarity[data-r="superShortPrint"]{background:#4b5563;border-color:#cbd5e1}
+.g-rarity[data-r="rare"]{background:#5b6b78;border-color:#e5edf3;color:#fff}
+.g-rarity[data-r="super"]{background:linear-gradient(135deg,#1d6fa3,#58b7e8);border-color:#cdeeff}
+.g-rarity[data-r="ultra"]{background:linear-gradient(135deg,#a8770e,#f1c84b);border-color:#fff1bf;color:#211600}
+.g-rarity[data-r="secret"]{background:linear-gradient(135deg,#d24fa0,#7a5cf0,#3fc6e6);border-color:#fff;color:#fff}
+.g-card.g-r-super{box-shadow:0 0 0 1px #58b7e8,0 0 8px #58b7e899}
+.g-card.g-r-ultra{box-shadow:0 0 0 1px #f1c84b,0 0 12px #f1c84baa}
+.g-card.g-r-secret{box-shadow:0 0 0 1px #c9a7ff,0 0 14px #b07cffcc;animation:g-secret-glow 2.4s ease-in-out infinite}
+.g-card.g-r-super.selected,.g-card.g-r-ultra.selected,.g-card.g-r-secret.selected{outline:3px solid var(--gold);outline-offset:1px}
+@keyframes g-secret-glow{0%,100%{box-shadow:0 0 0 1px #c9a7ff,0 0 10px #d24fa0aa}50%{box-shadow:0 0 0 1px #9ee8ff,0 0 18px #3fc6e6cc}}
+.g-reveal>.g-card{opacity:0;animation:g-reveal .38s ease-out forwards;animation-delay:calc(var(--i,0) * 70ms)}
+.g-reveal>.g-card.g-r-super,.g-reveal>.g-card.g-r-ultra{animation:g-reveal .38s ease-out forwards,g-flash .9s ease-out;animation-delay:calc(var(--i,0) * 70ms),calc(var(--i,0) * 70ms + .3s)}
+.g-reveal>.g-card.g-r-secret{animation:g-reveal .38s ease-out forwards,g-flash .9s ease-out,g-secret-glow 2.4s ease-in-out infinite;animation-delay:calc(var(--i,0) * 70ms),calc(var(--i,0) * 70ms + .3s),calc(var(--i,0) * 70ms + 1.2s)}
+@keyframes g-reveal{from{opacity:0;transform:rotateY(90deg) scale(.9)}to{opacity:1;transform:none}}
+@keyframes g-flash{0%{filter:brightness(1.9)}100%{filter:none}}
+.g-rarity-sum{display:flex;flex-wrap:wrap;align-items:center;gap:4px;color:#cfe3e6}
+.g-rarity-sum .g-rarity{position:static;display:inline-block}
+.g-col-rarity{align-items:center}
+.g-col-rarity small{color:var(--muted,#9ab);margin-right:4px}
+@media (prefers-reduced-motion:reduce){.g-reveal>.g-card{opacity:1;animation:none!important}.g-card.g-r-secret{animation:none}}
+/* Foil cards (card rarities phase 2, user 2026-12-06): a shine drawn over the card picture, the same shape as the
+   picture (contained like the image). Super: a white sweep; Ultra: a golden sweep and a warm sheen; Secret: a rainbow
+   sweep with sparkles. The moving layer only animates transform, so phones composite it cheaply. Settings > Foil
+   Cards (html.no-foils) hides them; reduced motion keeps the sheen but stops the sweep. */
+.foil{position:absolute;inset:0;margin:auto;display:block;aspect-ratio:.686;max-width:100%;max-height:100%;overflow:hidden;border-radius:4%;pointer-events:none;z-index:1}
+.foil::before{content:'';position:absolute;top:-20%;bottom:-20%;left:-160%;width:140%;transform:translateX(0) skewX(-18deg);animation:foil-sweep 3.8s ease-in-out infinite;mix-blend-mode:screen}
+.foil[data-foil="super"]::before{background:linear-gradient(90deg,transparent 0,#ffffff00 30%,#ffffff8c 50%,#ffffff00 70%,transparent 100%)}
+.foil[data-foil="ultra"]{background:linear-gradient(160deg,#ffe28a26,transparent 40%,#ffcf4a1f 75%,transparent);mix-blend-mode:screen}
+.foil[data-foil="ultra"]::before{background:linear-gradient(90deg,transparent 0,#ffd76a00 28%,#ffe7a0b3 50%,#ffd76a00 72%,transparent 100%);animation-duration:3.2s}
+.foil[data-foil="secret"]{background:radial-gradient(circle at 20% 30%,#ffffffcc 0 1px,transparent 2px),radial-gradient(circle at 70% 18%,#ffffffb3 0 1px,transparent 2px),radial-gradient(circle at 45% 62%,#ffffffb3 0 1px,transparent 2px),radial-gradient(circle at 82% 74%,#ffffffcc 0 1px,transparent 2px),radial-gradient(circle at 28% 86%,#ffffff99 0 1px,transparent 2px),linear-gradient(135deg,#ff6ad51f,#7a8cff1f,#5fffe01f,#fff36a1f);mix-blend-mode:screen;animation:foil-twinkle 2.6s ease-in-out infinite}
+.foil[data-foil="secret"]::before{width:180%;left:-200%;background:linear-gradient(90deg,transparent 0,#ff5fd200 18%,#ff5fd280 30%,#ffe45c80 42%,#5cffb080 54%,#5cc8ff80 66%,#b07cff80 78%,#b07cff00 90%,transparent 100%);animation-duration:4.4s}
+@keyframes foil-sweep{0%,18%{transform:translateX(0) skewX(-18deg)}70%,100%{transform:translateX(250%) skewX(-18deg)}}
+@keyframes foil-twinkle{0%,100%{opacity:.75}50%{opacity:1}}
+.zone.defense .foil{transform:rotate(90deg) scale(.85)}
+.no-foils .foil{display:none}
+.g-rarity-text[data-r="super"]{color:#8fd3ff}.g-rarity-text[data-r="ultra"]{color:#f1c84b}.g-rarity-text[data-r="secret"]{color:#e0a8ff}
+@media (prefers-reduced-motion:reduce){.foil::before,.foil{animation:none!important}}
+/* Product catalogue (gauntlet-catalog.js, user 2026-12-06): the list of every table's product, a product's page with
+   its release, contents and pull chances, and its editor. */
+.g-cat-list{display:flex;flex-direction:column;gap:6px}
+.g-cat-row{display:flex;align-items:center;gap:10px;min-height:58px;padding:5px 8px 5px 5px;text-align:left;border:1px solid var(--border);border-radius:8px;background:#061018b3}
+.g-cat-row.g-cat-best{border-color:var(--gold);box-shadow:0 0 0 1px #f2cf8366,0 0 12px #f2cf8355}
+.g-cat-thumb{flex:none;width:96px;height:48px;object-fit:cover;border-radius:5px;background:#0d2230}
+.g-cat-noart{display:block}
+.g-cat-text{display:flex;flex-direction:column;min-width:0;gap:1px;line-height:1.2}
+.g-cat-text small{color:#9fb8bf;font-size:11px}
+.g-cat-text strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g-cat-text em{font-style:normal;font-size:11px;color:#cfe3e6}
+.g-prod-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.g-prod-banner{flex:1 1 auto;min-width:0;width:100%;max-height:150px;object-fit:cover;border-radius:8px}
+.g-prod-art{flex:0 0 auto;width:min(34%,170px);max-height:220px;object-fit:contain;border-radius:6px;box-shadow:0 3px 10px #000a}
+.g-prod-info{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0 0 6px}
+.g-prod-info dt{color:#9fb8bf}
+.g-prod-info dd{margin:0}
+.g-prod-history{color:#cfe3e6;font-style:italic}
+.g-prod-edited{color:var(--gold)}
+.g-rarity-chips,.g-slot-res{display:flex;flex-wrap:wrap;gap:4px}
+.g-rarity-chip{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:9px;font-size:11px;font-weight:bold;color:#fff;background:#3b4a57;border:1px solid #9fb3c2;white-space:nowrap}
+.g-rarity-chip b{font-weight:normal}
+.g-rarity-chip[data-r="shortPrint"],.g-rarity-chip[data-r="superShortPrint"]{background:#4b5563;border-color:#cbd5e1}
+.g-rarity-chip[data-r="rare"]{background:#5b6b78;border-color:#e5edf3}
+.g-rarity-chip[data-r="super"]{background:linear-gradient(135deg,#1d6fa3,#58b7e8);border-color:#cdeeff}
+.g-rarity-chip[data-r="ultra"]{background:linear-gradient(135deg,#a8770e,#f1c84b);border-color:#fff1bf;color:#211600}
+.g-rarity-chip[data-r="secret"]{background:linear-gradient(135deg,#d24fa0,#7a5cf0,#3fc6e6);border-color:#fff}
+.g-slot-table{width:100%;border-collapse:collapse;font-size:13px}
+.g-slot-table td{padding:5px 4px;border-top:1px solid #ffffff1a;vertical-align:top}
+.g-slot-table td:first-child{width:22px;color:var(--gold);font-weight:bold}
+.g-product-edit .g-slot-table select{max-width:100%;margin-bottom:4px}
+.g-slot-odds{display:flex;flex-wrap:wrap;gap:4px 8px;margin:4px 0}
+.g-slot-odds label{display:flex;align-items:center;gap:3px}
+.g-slot-odds input{width:58px}
+.g-prod-nums{display:flex;flex-wrap:wrap;gap:8px 14px;margin:4px 0 8px}
+.g-prod-num{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#9fb8bf}
+.g-prod-num input{width:90px}
+.g-prod-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.g-focus-list{display:flex;flex-wrap:wrap;gap:6px}
+.g-focus-list>button.active{border-color:var(--gold);color:var(--gold)}
+.g-focus-edit{display:flex;align-items:center;gap:6px;width:100%}
+.g-focus-edit input{flex:1;min-width:0}
+.g-focus-edit small{color:#9fb8bf;white-space:nowrap}
+.g-cat-hits{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px}
+.g-cat-hits button{font-size:12px;padding:4px 8px}
+.g-notpack{background:#5b2330!important;color:#ffd9de!important;border-color:#ff9aa8!important;font-size:9px!important}
+.g-cat-card{display:flex;flex-direction:column;gap:10px}
+.g-cat-card label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.g-cat-card fieldset{border:1px solid var(--border);border-radius:6px;display:flex;flex-direction:column;gap:6px}
+.g-check input{width:18px;height:18px}
+.g-cat-card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.g-product-edit .g-slot-table,.g-product-edit .g-slot-table tbody{display:block}
+.g-product-edit .g-slot-table tr{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr);gap:0 6px;padding:6px 0;border-top:1px solid #ffffff1a}
+.g-product-edit .g-slot-table td{border:0;padding:0;min-width:0}
+.g-product-edit .g-slot-table td:last-child{grid-column:2/-1;margin-top:4px}
+.g-product-edit .g-slot-table select{width:100%}
+/* Run settings and presets (2026-12-07) */
+.g-presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.g-preset{display:flex;flex-direction:column;gap:4px;text-align:left;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:#0f2a36;color:inherit;cursor:pointer}
+.g-preset small{opacity:.8;font-size:.8em;line-height:1.3}
+.g-preset.on{border-color:var(--gold);background:#2a3a2a}
+.g-preset:disabled{cursor:default}
+.g-preset:disabled:not(.on){opacity:.45}
+.g-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px}
+.g-setting{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:#0f2a36}
+.g-setting small{display:block;opacity:.8;font-size:.8em;line-height:1.3;margin-top:2px}
+.g-setting select{width:100%;padding:8px;border-radius:6px;background:#08202a;color:inherit;border:1px solid var(--border);font:inherit}
+.g-seg{display:flex;flex-wrap:wrap;gap:4px}
+.g-seg button{flex:1 1 auto;padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:#08202a;color:inherit;cursor:pointer;min-height:36px}
+.g-seg button.on{border-color:var(--gold);background:#3a3a1e;color:var(--gold);font-weight:600}
+.g-start-note{grid-column:1/-1;margin:0}
+.g-start-focus .g-focus-option img{width:72px;border-radius:4px;display:block;margin:0 auto 6px}
+/* Duel Points shop (2026-12-08): the hosts (Tour Guide From the Underworld, Card Trader), tally, tabs, prices, shields. */
+.g-guide{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px}
+.g-guide-art{flex:0 0 auto;width:84px;height:84px;border-radius:50%;overflow:hidden;border:2px solid var(--border);background:#0b1620;box-shadow:0 2px 10px #0008}
+.g-guide-art img{display:block;width:100%;height:100%;object-fit:cover}
+.g-guide-art.fallback{background-image:var(--art);background-size:133.33% 195.3%;background-position:50% 37.9%}
+.g-guide-say{flex:1;min-width:0;background:#061018d9;border:1px solid var(--border);border-radius:12px;padding:8px 12px;position:relative}
+.g-guide-say>b{display:block;font-size:12px;opacity:.75;margin-bottom:2px}
+.g-guide-say p{margin:4px 0}
+.g-tally{list-style:none;margin:6px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:2px 16px;font-size:13px}
+.g-tally li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted #ffffff22}
+.g-tally b{color:#ffd76a}
+.g-points{color:#ffd76a}
+.g-shop-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 8px}
+.g-shop-tabs button.on{background:var(--accent,#3a6ea5);color:#fff}
+.g-price{position:absolute;right:2px;bottom:2px;z-index:2;font-weight:bold;line-height:1;font-size:11px;padding:2px 5px;border-radius:9px;background:#ffd76a;color:#111;border:1px solid #fff3c4}
+.g-price.short{background:#6b5a2a;color:#ddd}
+.g-shield{position:absolute;right:2px;bottom:2px;z-index:2;line-height:1;font-size:13px;filter:drop-shadow(0 0 2px #000)}
+.g-shop-page .g-card[disabled]{opacity:.55}
+.g-tally-box summary{cursor:pointer;font-size:13px;opacity:.85}
+.g-shield-deck{right:auto;left:2px;bottom:2px}
+.g-shield-deck small{font-size:10px;font-weight:bold;color:#fff;margin-left:1px}
+.g-shield{display:flex;align-items:center;gap:1px;filter:drop-shadow(0 0 2px #000c)}
+.g-shield svg{width:16px;height:18px;display:block}
+.g-mini .g-shield svg{width:12px;height:14px}
+/* Duel Points shop: once a card is chosen, its Buy / Protect button stays at the bottom of the screen (user, 2026-12-09:
+   "I have to scroll all the way Up to get to the buy button") */
+.g-shop-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;padding:18px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000d 45%);pointer-events:none}
+.g-shop-bar button{pointer-events:auto;max-width:min(92vw,460px);font-size:16px;padding:12px 20px;box-shadow:0 4px 18px #000b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-grid.has-bar{padding-bottom:96px}
+.g-mini.has-bar{padding-bottom:96px}
+/* Copies of a card in a duelist's deck view (2026-12-09) */
+.g-col-deck button{position:relative}
+.g-col-n{position:absolute;right:2px;bottom:2px;min-width:18px;padding:1px 4px;border-radius:8px;background:#000c;border:1px solid #f2cf83;color:#f2cf83;font-size:11px;line-height:14px;font-weight:800;text-align:center}
+
+/* Draft Night settings, folds and the floating start button (2026-12-09) */
+.dn-fold{margin:8px 0;border:1px solid var(--border);border-radius:10px;padding:6px 10px;background:#0002}
+.dn-fold>summary{cursor:pointer;font-weight:700;list-style-position:inside;padding:4px 0}
+.dn-fold>summary small{font-weight:400;opacity:.75;margin-left:6px}
+.dn-fold[open]>summary{margin-bottom:6px}
+.dn-seg{display:flex;gap:6px;margin:6px 0;max-width:760px}
+.dn-seg button{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:8px 12px;text-align:left}
+.dn-seg button small{opacity:.75;font-size:12px}
+.dn-seg button.active{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px var(--ui-accent)}
+.dn-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0;max-width:760px}
+.dn-num{display:flex;flex-direction:column;gap:3px;font-size:13px;position:relative}
+.dn-num input{width:100%;font-size:16px;padding:6px 8px}
+.dn-num i{position:absolute;right:10px;bottom:8px;font-style:normal;opacity:.7}
+.g-actions.dn-float{position:sticky;bottom:12px;z-index:20;justify-content:flex-end;pointer-events:none;margin-top:10px}
+.g-actions.dn-float button{pointer-events:auto;box-shadow:0 6px 20px #000a;border-radius:999px}
+/* Main buttons sit at the bottom of the screen on every mode page, also when the page is short (user, 2026-12-09:
+   "easy to reach main buttons"). The page fills the scroll area and the floating bar takes the space left above it. */
+.g-scroll>.g-hub:has(>.dn-float){flex:1 0 auto}
+.g-hub>.dn-float{margin-top:auto}
+/* The run page's next-duel panel floats at the bottom like the other main buttons. */
+.g-scroll>.g-hub:has(>.g-float-panel){flex:1 0 auto}
+.g-hub>.g-float-panel{position:sticky;bottom:10px;z-index:20;margin-top:auto;box-shadow:0 6px 20px #000a;background:#161a1fee;backdrop-filter:blur(6px)}
+/* The floating main button of the pages mobile.js draws (Duel Puzzles, Card Quiz), like the mode pages' .dn-float. */
+.mode-float{position:sticky;bottom:12px;z-index:20;display:flex;justify-content:flex-end;pointer-events:none;margin-top:auto;padding-top:10px}
+.mode-float button{pointer-events:auto;box-shadow:0 6px 20px #000a;border-radius:999px;font-size:16px;padding:12px 22px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scroll.puzzles{display:flex;flex-direction:column}
+.scroll.puzzles>*{flex-shrink:0}
+.qz-actions.mode-float{background:none;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+/* A floating bar straight in a page's scroll area (draft, reward, retire, shop pages) also sits at the bottom of a short page. */
+.g-scroll>.dn-float{margin-top:auto}
+/* 2026-12-09: the shop's Continue shares the bottom bar with Spin/Buy/Protect instead of floating under it */
+.g-shop-bar{gap:8px}
+.g-shop-bar button:not(.primary){flex:0 0 auto}
+.g-shop-bar button.primary{min-width:0;flex:0 1 auto}

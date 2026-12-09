@@ -1,0 +1,145 @@
+{
+ "_note": "Mod changes to the Gauntlet starters (user, 2026-12-04: \"add one more gauntlet starter pool: Exodia with all 5 exodia pieces. and add 1 distinct and fitting LOB staple card to each starter pool\"). gauntlet.data() applies them.",
+ "add": {
+  "dragon-assault": [
+   12580477
+  ],
+  "fusion-workshop": [
+   83764718
+  ],
+  "fortress-control": [
+   72302403
+  ],
+  "sogen-vanguard": [
+   91152256
+  ],
+  "midnight-apprentice": [
+   15025844
+  ],
+  "tidal-frontier": [
+   7089711
+  ],
+  "wildwood-seeds": [
+   54652250
+  ],
+  "buried-legion": [
+   53129443
+  ],
+  "stone-and-scale": [
+   13039848
+  ]
+ },
+ "starters": [
+  {
+   "id": "exodia-call",
+   "label": "EXODIA'S CALL",
+   "text": "All five Forbidden One pieces and Pot of Greed, with walls and traps to survive while you draw them.",
+   "main": [
+    33396948,
+    70903634,
+    7902349,
+    8124921,
+    44519536,
+    55144522,
+    85639257,
+    85639257,
+    80770678,
+    80770678,
+    22910685,
+    22910685,
+    32452818,
+    32452818,
+    37313348,
+    37313348,
+    72842870,
+    72842870,
+    2863439,
+    2863439,
+    17535588,
+    17535588,
+    56283725,
+    56283725,
+    36304921,
+    36304921,
+    20060230,
+    20060230,
+    53153481,
+    53153481,
+    45042329,
+    4206964,
+    66788016,
+    63102017,
+    38199696,
+    38199696,
+    51482758,
+    51482758,
+    50045299,
+    50045299
+   ],
+   "extra": [],
+   "reserve": 30,
+   "slots": [
+    {
+     "count": 15,
+     "rarities": [
+      "common"
+     ]
+    },
+    {
+     "count": 7,
+     "rarities": [
+      "shortPrint",
+      "superShortPrint"
+     ]
+    },
+    {
+     "count": 8,
+     "rarities": [
+      "rare"
+     ]
+    }
+   ],
+   "exclude": [
+    1641882,
+    4031928,
+    6368038,
+    9293977,
+    12580477,
+    17881964,
+    24094653,
+    37421579,
+    39111158,
+    45231177,
+    46986414,
+    53129443,
+    54541900,
+    54652250,
+    58528964,
+    66889139,
+    70681994,
+    72302403,
+    74677422,
+    83764718,
+    89631139,
+    95952802
+   ],
+   "prefer": [
+    13039848,
+    85639257,
+    80770678,
+    20060230,
+    37313348,
+    17535588,
+    33064647,
+    39004808,
+    51482758,
+    38199696,
+    11868825,
+    50045299,
+    82542267,
+    83887306,
+    7089711
+   ]
+  }
+ ]
+}
