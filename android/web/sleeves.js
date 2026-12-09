@@ -11,17 +11,21 @@ export const SLEEVE_UNLOCK_LEVEL=6;
 // Same rule as the duelist generator.
 const slug=name=>String(name||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const isCardSleeve=key=>typeof key==='string'&&/^[a-z0-9-]{1,64}$/.test(key);
-const cardSleeve=(content,key)=>isCardSleeve(key)?content?.cardSleeves?.find(s=>s.id===key)||null:null;
+// Personal imports (2026-11-30): Master Duel sleeves, 'md-<id>', listed in assets/personal/sleeves/index.json
+// (content.personalSleeves). Only a local --sync-only build has them; they are always unlocked.
+const isPersonal=key=>typeof key==='string'&&key.startsWith('md-');
+const personalSleeve=(content,key)=>{const s=content?.personalSleeves?.find(x=>x.id===key);return s?{id:s.id,art:s.name,text:'Personal import (Master Duel).',tier:''}:null};
+const cardSleeve=(content,key)=>!isCardSleeve(key)?null:isPersonal(key)?personalSleeve(content,key):content?.cardSleeves?.find(s=>s.id===key)||null;
 // A saved value: a character index (number or digits) or a card sleeve id; anything else is the normal back.
 function sleeveKey(value){if(value==null||value===''||value===-1||value==='-1')return null;if(typeof value==='number'||/^\d+$/.test(String(value)))return Number(value)>=0?Number(value):null;return isCardSleeve(value)?value:null}
 // The 'sleevesforall' testing code (profile.sleeves_all) lets every sleeve be chosen without completing its achievement.
-export function sleeveUnlocked(profile,key){key=sleeveKey(key);if(key==null)return false;if(profile?.sleeves_all)return true;if(typeof key==='string')return (profile?.sleeves_earned||[]).includes(key);return Number(profile?.character_levels?.[key]??-1)>=SLEEVE_UNLOCK_LEVEL}
-export function sleeveImage(content,key){key=sleeveKey(key);if(typeof key==='string')return cardSleeve(content,key)?`assets/sleeves/cards/${key}.jpg`:CARD_BACK;const c=content?.characters?.[key];return c&&content.playable?.includes(key)?`assets/sleeves/${slug(c.name)}.jpg`:CARD_BACK}
+export function sleeveUnlocked(profile,key){key=sleeveKey(key);if(key==null)return false;if(profile?.sleeves_all)return true;if(isPersonal(key))return !globalThis.tcgLocks?.locked('sleeve',key);if(typeof key==='string')return (profile?.sleeves_earned||[]).includes(key);return Number(profile?.character_levels?.[key]??-1)>=SLEEVE_UNLOCK_LEVEL}
+export function sleeveImage(content,key){key=sleeveKey(key);if(typeof key==='string')return !cardSleeve(content,key)?CARD_BACK:isPersonal(key)?`assets/personal/sleeves/md/${key}.jpg`:`assets/sleeves/cards/${key}.jpg`;const c=content?.characters?.[key];return c&&content.playable?.includes(key)?`assets/sleeves/${slug(c.name)}.jpg`:CARD_BACK}
 export function sleeveName(content,key){key=sleeveKey(key);return typeof key==='string'?cardSleeve(content,key)?.art||'':content?.characters?.[key]?.name||''}
 // How to unlock it, as shown when a locked sleeve is pressed.
-export function sleeveCondition(content,key){key=sleeveKey(key);return typeof key==='string'?cardSleeve(content,key)?.text||'':`Win a run on Challenge Level 6 with ${sleeveName(content,key)} to unlock this sleeve.`}
+export function sleeveCondition(content,key){key=sleeveKey(key);if(isPersonal(key))return globalThis.tcgLocks?.condition('sleeve',key)||'';return typeof key==='string'?cardSleeve(content,key)?.text||'':`Win a run on Challenge Level 6 with ${sleeveName(content,key)} to unlock this sleeve.`}
 // Every sleeve in picker order: duelists, then the card sleeves in their file order.
-export function allSleeves(content){return [...(content?.playable||[]),...(content?.cardSleeves||[]).map(s=>s.id)]}
+export function allSleeves(content){return [...(content?.playable||[]),...(content?.cardSleeves||[]).map(s=>s.id),...(content?.personalSleeves||[]).map(s=>s.id)]}
 export function sleeveTier(content,key){return cardSleeve(content,sleeveKey(key))?.tier||''}
 // The chosen sleeve if it exists and is (still) unlocked on this profile, else null: the normal card back.
 export function chosenSleeve(settings,profile,content=null){const key=sleeveKey(settings?.sleeve);if(key==null||!sleeveUnlocked(profile,key))return null;if(typeof key==='string'&&content&&!cardSleeve(content,key))return null;return key}
