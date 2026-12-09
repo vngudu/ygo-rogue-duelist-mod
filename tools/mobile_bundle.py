@@ -2,6 +2,11 @@
 from pathlib import Path
 import subprocess,shutil,json
 
+# Files served by the dev server only and never shipped in the Android or web builds (user, 2026-12-09: "I dont want
+# to ship the PC Editor in the builds"): the stand-alone Labyrinth Run editor for PC.
+DEV_ONLY = {'labyrinth-editor.html', 'labyrinth-editor.js', 'labyrinth-editor.css'}
+
+
 def web_files(root):
  # One CPU implementation for solo/tag; fail releases if a separate tag policy appears.
  source=Path(root).resolve().parent.parent
@@ -20,5 +25,6 @@ def web_files(root):
    if len(relative.parts)!=3 or p.suffix.lower()!='.m4a' or p.stem not in selected_music:continue
   if any(part.casefold()=='potential sound effects' for part in relative.parts):continue
   if p.name=='package.json' or p.name.startswith(('test-','tmp-')):continue
+  if relative.as_posix() in DEV_ONLY:continue
   if any(part.startswith('ai-backup-') or part=='__pycache__' for part in relative.parts):continue
   yield p,relative

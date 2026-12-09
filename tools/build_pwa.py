@@ -84,8 +84,11 @@ def build(root,out,templates,bundle_artwork=False):
   boot=out/'bundle-boot.js';boot.write_text(boot.read_text(encoding='utf8').replace('__BUNDLE_VERSION__',version),encoding='utf8')
  sw=worker.read_text(encoding='utf8').replace('__VERSION__',json.dumps(version)).replace('__FILES__',json.dumps(files)).replace('__HASHES__',json.dumps(hashes,separators=(',',':'))).replace('__ARTWORK__',json.dumps(entries,separators=(',',':'))).replace('__PACKS__',json.dumps(packs))
  (out/'sw.js').write_text(sw,encoding='utf8')
- assert len(files)<(998 if bundle_artwork else 20000)
- assert all(p.stat().st_size<=25*1024*1024 for p in out.rglob('*') if p.is_file())
+ # The web host's limits (files per site, size per file). --local (tools/build_friends.py, a copy served on one PC,
+ # 2026-12-03) has no host, so the personal files may take it past them.
+ if '--local' not in sys.argv:
+  assert len(files)<(998 if bundle_artwork else 20000)
+  assert all(p.stat().st_size<=25*1024*1024 for p in out.rglob('*') if p.is_file())
  report=dict(version=version,artworkImages=len(entries),artworkBundles=len(packs),files=len(files),bytes=sum(p.stat().st_size for p in out.rglob('*') if p.is_file()),scriptChunks=len(chunks),scriptCount=len(scripts))
  (out.parent/(out.name+'-build.json')).write_text(json.dumps(report,indent=2))
  with zipfile.ZipFile(out.parent/(out.name+'.zip'),'w',zipfile.ZIP_DEFLATED,compresslevel=6) as archive:
@@ -94,4 +97,4 @@ def build(root,out,templates,bundle_artwork=False):
  print(json.dumps(report,indent=2),flush=True)
 
 if __name__=='__main__':
- parser=argparse.ArgumentParser();parser.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1]);parser.add_argument('--output',type=Path,required=True);parser.add_argument('--templates',type=Path,default=Path(__file__).parent/'pwa');parser.add_argument('--bundle-artwork',action='store_true',help='Lossless artwork bundles for itch.io (under 1000 files)');args=parser.parse_args();build(args.root,args.output,args.templates,args.bundle_artwork)
+ parser=argparse.ArgumentParser();parser.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1]);parser.add_argument('--output',type=Path,required=True);parser.add_argument('--local',action='store_true');parser.add_argument('--templates',type=Path,default=Path(__file__).parent/'pwa');parser.add_argument('--bundle-artwork',action='store_true',help='Lossless artwork bundles for itch.io (under 1000 files)');args=parser.parse_args();build(args.root,args.output,args.templates,args.bundle_artwork)

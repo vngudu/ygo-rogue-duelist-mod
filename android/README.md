@@ -12,6 +12,8 @@ The Python campaign modules are copied into the APK and run offline with Pyodide
 
 Run `../Build Android and Web.cmd` to build the supported Android and web outputs. Reinstall the APK over the existing app to preserve saves. Keep `signing/private-experiment.jks`: replacing the signing key prevents in-place updates. This is a local test signing key, not a public-release credential.
 
+`../tools/build_android.py --personal` builds `../releases/YGO-Rogue-Android-personal.apk` for your own phone only: it keeps `assets/personal` (Master Duel fields, EDOPro skins, coins, sleeves, portraits) and signs with its own `signing/personal.jks`, so it never replaces a release. Never share or publish it.
+
 `../tools/build_android.py --sync-only` refreshes the mobile assets without packaging. Build tools and the JDK live under `../dependencies/android` on D:. `web/build.json` records the shared-campaign checksum.
 
 Saves are app-private and use Android AtomicFile. Duel responses are journaled and replayed on Continue. Android and browser progress are separate; there is no automatic cloud synchronization. Uninstalling the Android app deletes its private save.
