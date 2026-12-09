@@ -172,6 +172,19 @@ export function deckPolicy(x){
  function fusionPlan(f,includeGrave=false,borrowed=[]){
   const line=(e.cards.get(f.code)?.desc||'').split('\n')[0],materials=[];
   for(const m of line.matchAll(/(?:(\d+)\s+)?"([^"]+)"/g))for(let i=0;i<Number(m[1]||1);i++)materials.push(m[2]);
+  // Modern Fusions (simulate_modern_play.mjs, 2026-12-07): "1 "HERO" monster + 1 WATER monster" or "2 HERO monsters"
+  // name no single card, so no plan was ever found and Polymerization stayed in hand (568 offers, 7 used). The core only
+  // offers the Fusion Spell when a legal Fusion exists, so the plan counts the materials and uses our cheapest monsters:
+  // the hand first, then the weakest on the field. Fusions that name their materials keep the exact check below.
+  const cardNames=e.__cardNames||(e.__cardNames=new Set([...e.cards.values()].map(x=>x.name)));
+  if(monster(f)&&(data(f).type&0x40)&&(!materials.length||materials.some(n=>!cardNames.has(n))||/\bmonsters?\b/i.test(line.replace(/"[^"]+"/g,'')))){
+   const count=line.split('+').reduce((s,part)=>s+Number(part.trim().match(/^(\d+)\s/)?.[1]||1),0);
+   if(count<2)return null;
+   const pool=[...hand,...own,...borrowed].filter(c=>monster(c)&&!exodiaPieces.has(c.code)&&!same(c,f)).sort((a,b)=>(a.location===L.MZONE)-(b.location===L.MZONE)||Math.max(0,atk(a))-Math.max(0,atk(b)));
+   if(pool.length<count)return null;
+   const used=pool.slice(0,count);if(own.length>=5&&!used.some(c=>c.location===L.MZONE))return null;
+   return {used,score:atk(f)-used.filter(c=>c.location===L.MZONE).reduce((s,c)=>s+Math.max(0,atk(c)),0),generic:true};
+  }
   if(materials.length<2)return null;
   const available=[...hand,...own,...borrowed,...(includeGrave?grave:[])].filter(c=>monster(c)&&!exodiaPieces.has(c.code));const used=[];let substitute=false;
   for(const n of materials){let i=available.findIndex(c=>name(c)===n);if(i<0&&!substitute){i=available.findIndex(c=>substitutes.has(name(c)));if(i>=0)substitute=true;}if(i<0)return null;used.push(available.splice(i,1)[0]);}
