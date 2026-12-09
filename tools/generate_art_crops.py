@@ -8,7 +8,7 @@ def save_if_changed(image,dest,**options):
     # Unchanged crops keep their timestamp, so build_android does not re-copy them every sync.
     data=io.BytesIO();image.save(data,'JPEG',**options);data=data.getvalue()
     if not dest.exists() or dest.read_bytes()!=data:dest.write_bytes(data)
-MENU=[3549275,17375316,28566710,81332143,30834988,71625222,75500286,23171610,32012841,91595718,67048711,38033121,12183332,83241722]  # 12183332 Card Shuffle: Free Duels (user, 2026-11-25; not Unity, the Online card has it)
+MENU=[6368038,3549275,17375316,28566710,81332143,30834988,71625222,75500286,23171610,32012841,91595718,67048711,38033121,12183332,83241722,64788463,42664989,40640057,67284908]  # 67284908 Labyrinth Wall: Labyrinth Run (renamed from the Dark Magician card, user 2026-12-09) (2026-12-08); 12183332 Card Shuffle: Free Duels (user, 2026-11-25; not Unity, the Online card has it); 64788463 King's Knight: Table One, 42664989 Card of Sanctity: Draft Night (2026-11-29)
 # 83241722 Dice Re-Roll: the Shadow Betting minigame's menu card (user, 2026-11-25).
 def generate():
     custom=json.loads((ROOT/'data/relic-custom-art.json').read_text())
@@ -16,7 +16,10 @@ def generate():
         if v['art'] not in campaign.BY_NAME:
             assert key in custom and (ROOT/'assets/relics'/custom[key]).is_file(), f'Missing custom artwork: {key}'
     relics={campaign.BY_NAME[v['art']]['id'] for v in content.ART_INFO.values() if v['art'] in campaign.BY_NAME}
-    for folder,ids in [('relics',relics),('menu',MENU)]:
+    # Menu cards the planner chose for the extra modes (data/mode-overrides.json "menu", 2026-11-29).
+    over=json.loads((ROOT/'data/mode-overrides.json').read_text(encoding='utf8')).get('menu',{}) if (ROOT/'data/mode-overrides.json').exists() else {}
+    menu=list(dict.fromkeys(MENU+[int(v) for v in over.values() if str(v).isdigit()]))
+    for folder,ids in [('relics',relics),('menu',menu)]:
         output=ROOT/'assets'/folder;output.mkdir(exist_ok=True)
         for cid in ids:
             src=ROOT/'assets/cards'/f'{cid}.jpg';dest=output/f'{cid}.jpg'

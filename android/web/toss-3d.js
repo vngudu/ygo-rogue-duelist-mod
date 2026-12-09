@@ -1,4 +1,9 @@
 // Presentation only: results always come from the duel/room, never from this module.
+// The chosen coin's pictures (duel-coins.js, Cosmetics > Coin): {heads, tails} image URLs, or null for the drawn coin.
+let coinFaces=null;
+export function setCoinFaces(faces){coinFaces=faces&&faces.heads&&faces.tails?{heads:faces.heads,tails:faces.tails}:null}
+const attr=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+const coinFace=(side,svg)=>coinFaces?`<span class="toss3d-face toss3d-pic${side==='tails'?' back':''}"><img src="${attr(coinFaces[side])}" alt="" draggable="false"></span>`:`<span class="toss3d-face${side==='tails'?' back':''}">${svg}</span>`;
 const pips=[[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
 const faceAngles=['rotateY(0deg)','rotateY(90deg)','rotateX(90deg)','rotateX(-90deg)','rotateY(-90deg)','rotateY(180deg)'];
 const resultAngles=['rotateY(0deg)','rotateY(-90deg)','rotateX(-90deg)','rotateX(90deg)','rotateY(90deg)','rotateY(180deg)'];
@@ -14,6 +19,8 @@ function ensureStyles(){
 .toss3d-pip{border:1.5px solid #bceef3;border-radius:50%;background:#71d4df20}
 .toss3d-coin .toss3d-face{border-radius:50%;border:1.5px solid #e8cc89;background:#30291ae8;box-shadow:inset 0 0 12px #e8cc8922;display:grid;place-items:center;transform:translateZ(5px)}
 .toss3d-coin .toss3d-face.back{transform:rotateY(180deg) translateZ(5px)}
+.toss3d-coin .toss3d-pic{border:0;background:none;box-shadow:none;overflow:hidden}
+.toss3d-coin .toss3d-pic img{width:100%;height:100%;display:block;object-fit:contain;border-radius:50%;pointer-events:none}
 .toss3d-coin svg{width:100%;height:100%;display:block;fill:none;stroke:#eddaa7;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 .toss3d-rim{position:absolute;inset:0;border-radius:50%;border:1.5px solid #a58b58;background:transparent;transform:translateZ(var(--depth))}
 .toss3d-label{font-size:15px;color:#fff0c2;font-weight:bold;line-height:1.2}
@@ -32,7 +39,7 @@ export function toss3DMarkup(kind,results,{rolling=false}={}){
  return `<div class="toss3d-row ${rolling?'rolling':''}" role="status" aria-label="${rolling?(kind==='coin'?'Flipping coins':'Rolling dice'):'Results'}">${results.map(raw=>{
  const value=kind==='coin'?(raw?1:0):Math.max(1,Math.min(6,Number(raw)||1));
  const label=kind==='coin'?(value?'HEADS':'TAILS'):String(value);
- const faces=kind==='coin'?`${[-4,-3,-2,-1,0,1,2,3,4].map(z=>`<span class="toss3d-rim" style="--depth:${z}px"></span>`).join('')}<span class="toss3d-face"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="33"/><path d="M25 59H54L47 52V46L52 43V38L57 36L52 29C53 16 32 13 27 26C22 34 28 43 32 47V52Z"/></svg></span><span class="toss3d-face back"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="33"/><path d="M40 18L46 33L63 34L50 45L54 62L40 53L26 62L30 45L17 34L34 33Z"/></svg></span>`:pips.map((dots,i)=>`<span class="toss3d-face" style="--face:${faceAngles[i]}">${dots.map(n=>`<i class="toss3d-pip" style="grid-area:${Math.ceil(n/3)}/${(n-1)%3+1}"></i>`).join('')}</span>`).join('');
+ const faces=kind==='coin'?`${[-4,-3,-2,-1,0,1,2,3,4].map(z=>`<span class="toss3d-rim" style="--depth:${z}px"></span>`).join('')}${coinFace('heads','<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="33"/><path d="M25 59H54L47 52V46L52 43V38L57 36L52 29C53 16 32 13 27 26C22 34 28 43 32 47V52Z"/></svg>')}${coinFace('tails','<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="33"/><path d="M40 18L46 33L63 34L50 45L54 62L40 53L26 62L30 45L17 34L34 33Z"/></svg>')}`:pips.map((dots,i)=>`<span class="toss3d-face" style="--face:${faceAngles[i]}">${dots.map(n=>`<i class="toss3d-pip" style="grid-area:${Math.ceil(n/3)}/${(n-1)%3+1}"></i>`).join('')}</span>`).join('');
  return `<span class="toss3d-item"><span class="toss3d-stage" aria-hidden="true"><span class="toss3d-object toss3d-${kind==='coin'?'coin':'die'}" style="--result:${kind==='coin'?`rotateY(${value?0:180}deg)`:resultAngles[value-1]}">${faces}</span></span><b class="toss3d-label">${rolling?'':label}</b></span>`;
  }).join('')}</div>`;
 }

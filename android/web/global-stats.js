@@ -1,3 +1,4 @@
+import {OFFLINE} from './mod-edition.js';
 // Local lifetime counters are never uploaded. Network statistics contain increments only.
 // The address comes from multiplayer-config.json, through the generated official-build.js (SELF-HOSTING.md).
 import {servers} from './servers.js';
@@ -14,7 +15,8 @@ saved={counts:saved.counts,seen:saved.seen,playUntil:saved.playUntil||0};
 const refreshPersonal=()=>{const latest=read(key);if(latest?.counts&&Array.isArray(latest.seen))saved={counts:latest.counts,seen:latest.seen,playUntil:latest.playUntil||0};};
 let queue=read(queueKey)||{pending:empty(),batch:null},queueTail=Promise.resolve();
 function withQueue(task){const run=()=>{queue=read(queueKey)||{pending:empty(),batch:null};return task();};const work=queueTail.then(()=>globalThis.navigator?.locks?navigator.locks.request('ygo-stats-batches-v2',run):run());queueTail=work.catch(()=>{});return work;}
-const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+// Offline (this mod, data/mod-edition.json): like a local build, nothing is uploaded.
+const local=OFFLINE||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 // Request savings (user, 2026-11-14): a batch goes out at most every 30 minutes (was 10), and one holding only play time
 // waits until it is an hour old unless a duel or run result joins it. Nothing is dropped: counts wait in localStorage.
 const syncInterval=1800000,secondsOnlyWait=3600000,batchLifetime=7*86400000;

@@ -10,6 +10,9 @@ export function trackEffectTargets(e,m,M){
  }
  if([M.CHAIN_SOLVED,M.CHAIN_NEGATED,M.CHAIN_DISABLED].includes(m.type))e.effectTargets=e.effectTargets.filter(t=>t.link!==m.chain_size);
  if([M.CHAIN_END,M.NEW_TURN,M.NEW_PHASE].includes(m.type))e.effectTargets=[];
+ // Cards picked outside a chain (link 0: the Pendulum Scales of a Pendulum Summon, 2026-11-29) have no CHAIN_END to
+ // clear them: they lose the frame once the turn player is back at a command prompt.
+ if([M.SELECT_IDLECMD,M.SELECT_BATTLECMD].includes(m.type))e.effectTargets=e.effectTargets.filter(t=>t.link!==0);
  if(m.type===M.MOVE)e.effectTargets=e.effectTargets.filter(t=>!same(t,m.from)&&!same(t,m.to));
  if(m.type===M.SWAP||m.type===M.SHUFFLE_SET_CARD)e.effectTargets=[];
  if(m.type===M.SHUFFLE_HAND)e.effectTargets=e.effectTargets.filter(t=>t.location!==2||t.controller!==m.player);
@@ -37,8 +40,9 @@ function feedbackAnimation(el,frames,options){
  feedbackAnimations.get(el)?.cancel();const a=el.animate(frames,options);feedbackAnimations.set(el,a);
  a.finished.catch(()=>{}).finally(()=>{if(feedbackAnimations.get(el)===a)feedbackAnimations.delete(el)});return a;
 }
-export function pulseRelic(root,id){
- for(const el of root.querySelectorAll('[data-relic]'))if(el.dataset.relic===id)feedbackAnimation(el,compatibility()?[{scale:'1'},{scale:'1.12',offset:.35},{scale:'1'}]:[{filter:'brightness(1)',scale:'1'},{filter:'brightness(1.8) drop-shadow(0 0 8px #ffd86b)',scale:'1.12',offset:.35},{filter:'brightness(1)',scale:'1'}],{duration:500});
+// enemy: the opponent's copy acted (flag Dec 7): its icon in the opponent's strip flashes, never the player's own.
+export function pulseRelic(root,id,enemy=false){
+ for(const el of root.querySelectorAll(enemy?'[data-enemy-relic]':'[data-relic]'))if((enemy?el.dataset.enemyRelic:el.dataset.relic)===id)feedbackAnimation(el,compatibility()?[{scale:'1'},{scale:'1.12',offset:.35},{scale:'1'}]:[{filter:'brightness(1)',scale:'1'},{filter:'brightness(1.8) drop-shadow(0 0 8px #ffd86b)',scale:'1.12',offset:.35},{filter:'brightness(1)',scale:'1'}],{duration:500});
 }
 // A relic that needs an answer shows its art over the board first, so the prompt has a visible cause.
 export async function relicAskArt(field,{src,name,reduced=false}){

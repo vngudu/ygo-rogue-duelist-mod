@@ -84,7 +84,10 @@ export function chainWindowAllowed(m,mode,activeChain=[],context={}){
   // gives Set Spells Quick-Play timing: Harpie's Feather Duster or Heavy Storm then ask like Mystical Space Typhoon.
   const setSpell=!!(type&2)&&choice.location===0x08&&!(Number(choice.position)&5);
   const removal=(type&4||type&2&&type&0x10000||setSpell)&&/(destroy|banish|return)/i.test(text)&&/(spell|trap|cards? on the field)/i.test(text);
-  return continuousTrap||removal;
+  // flag Dec 7 (167750dc18, Tag): Jar of Greed ("Draw 1 card.") was never offered on the opponent's turn, so it could only
+  // be used on your own. A Set card that just draws (Jar of Greed, Reckless Greed, Legacy of Yata-Garasu) asks in their End Phase.
+  const draw=(type&4||type&2&&type&0x10000||setSpell)&&/(?:^|●\s*)draw \d+ cards?\b/i.test(text);
+  return continuousTrap||removal||draw;
  }))return true;
  return !!(timing&(Timing.SUMMON|Timing.SPSUMMON|Timing.FLIPSUMMON|Timing.ATTACK))||activeChain.length>0;
 }
@@ -134,9 +137,10 @@ export function automaticChainResponse(m,skipOptional,M,R){
 export function liveCardFacts(base,live,cards){
  const attributes={1:'EARTH',2:'WATER',4:'FIRE',8:'WIND',16:'LIGHT',32:'DARK',64:'DIVINE'};
  const attribute=typeof live.attribute==='number'?Object.entries(attributes).filter(([bit])=>live.attribute&Number(bit)).map(([,name])=>name).join(' / ')||base.attribute:live.attribute||base.attribute;
+ // Xyz Monsters have a Rank, not a Level: the engine reports Level 0 for them, so their own Rank is kept.
  // Only monsters have a live Type. Spells and Traps keep their own subtype (race 0 would match the first such card).
  const race=base.data?.type&1?cards.find(c=>c.data?.type&1&&c.race&&String(c.data?.race)===String(live.race))?.race||base.race:base.race;
- return {...base,attribute,race,atk:live.attack??base.atk,defense:live.defense??base.defense,level:live.level??base.level,data:{...base.data,race:live.race??base.data.race,attribute:live.attribute??base.data.attribute}};
+ return {...base,attribute,race,atk:live.attack??base.atk,defense:live.defense??base.defense,level:base.data?.type&(0x800000|0x4000000)?base.level:live.level??base.level,data:{...base.data,race:live.race??base.data.race,attribute:live.attribute??base.data.attribute}};
 }
 
 // The engine already rolled; this only controls presentation, never the result. kind 'wheel' is Time Wizard's coin.

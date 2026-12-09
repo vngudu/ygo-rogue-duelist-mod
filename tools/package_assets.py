@@ -154,8 +154,15 @@ def packaged_files(web, files):
     web = Path(web)
     drop = unused_textures(web)
     files = [(source, relative) for source, relative in files if relative.as_posix() not in drop]
+    # The planner's visual overhaul (planner/visual/, tools/campaign_planner/visual_layer.py): replaced images,
+    # spot images and visual-theme.css. Does nothing until something is made in the planner's Visual view.
+    import sys
+    sys.path.insert(0, str(ROOT / 'tools/campaign_planner'))
+    import visual_layer
+    visual = {}
+    files = visual_layer.apply_to_package(files, visual)
     images = shrink_images(files)
     scripts, engine_data, _ = pruned_engine_files(web)
     replaced = {'scripts.json': json.dumps(scripts, ensure_ascii=False).encode('utf8'),
-                'engine-data.json': json.dumps(engine_data, ensure_ascii=False).encode('utf8'), **images}
+                'engine-data.json': json.dumps(engine_data, ensure_ascii=False).encode('utf8'), **images, **visual}
     return [(relative, replaced.get(relative.as_posix(), source)) for source, relative in files]

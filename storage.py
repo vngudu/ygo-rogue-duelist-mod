@@ -37,6 +37,9 @@ def profile():
  for k,v in {'unlocked':[0,1],'wins':0,'runs':0,'victories':0,'won_as':[],'max_gold':0,'max_bought':0,'max_artifacts':0,'decks_bought':0}.items():p.setdefault(k,v)
  import challenge_levels
  challenge_levels.sync_engine_unlock(p)
+ # Characters a mod adds unlocked from the start (mod_hooks.py), like the Dueling Engine above.
+ import mod_hooks
+ mod_hooks.profile_loaded(p)
  if 'achievement_notices' in p:p['achievement_notices']=[n for n in p['achievement_notices'] if not str(n.get('id','')).startswith(('card:','pack:'))]
  return p
 def record_run_start(run):
@@ -50,6 +53,91 @@ def record_run_start(run):
 
 # Character settings (itch.io request, user 2026-11-18): per character, saved card marks ({card id: 1 or -1}) that every
 # new run of that character starts with, and whether marks set during a run are saved back here (keepRunMarks).
+def _song(v):
+ return v if isinstance(v,str) and 0<len(v)<=40 and all(c.isalnum() or c=='-' for c in v) else ''
+
+def tcg_music(raw):
+ """Cosmetics › Duel Music (user, 2026-12-06), the TCG duels' song: mode default (each duelist's song), song (one
+ song), playlist (in order or random; next is the position of the next song in order) or shuffle (any unlocked song)."""
+ raw=raw if isinstance(raw,dict) else {}
+ mode=raw.get('mode') if raw.get('mode') in ('default','song','playlist','shuffle') else 'default'
+ playlist=[]
+ for t in raw.get('playlist') if isinstance(raw.get('playlist'),list) else []:
+  t=_song(t)
+  if t and t not in playlist and len(playlist)<400:playlist.append(t)
+ try:nxt=max(0,min(10**6,int(raw.get('next',0))))
+ except (TypeError,ValueError):nxt=0
+ return dict(mode=mode,song=_song(raw.get('song')),playlist=playlist,order='random' if raw.get('order')=='random' else 'order',next=nxt)
+
+def quiz_progress(raw):
+ """Card Quiz (android/web/quiz-ui.js): the chosen era and question types, the best score per era, right/asked per era
+ and question type, and the number of runs."""
+ import re
+ raw=raw if isinstance(raw,dict) else {}
+ eras=('DM','GX',"5D's",'ZEXAL','ARC-V','VRAINS','all')
+ key=lambda k:isinstance(k,str) and re.fullmatch(r'[a-z]{2,12}',k)
+ num=lambda v,hi=10**7:int(v) if isinstance(v,(int,float)) and not isinstance(v,bool) and 0<=v<=hi else 0
+ types=raw.get('types')
+ out=dict(era=raw.get('era') if raw.get('era') in eras else 'all',best={e:num(v,100000) for e,v in (raw.get('best') or {}).items() if e in eras and num(v,100000)} if isinstance(raw.get('best'),dict) else {},
+          stats={},runs=num(raw.get('runs')))
+ if isinstance(types,list):out['types']=list(dict.fromkeys(k for k in types if key(k)))[:32]
+ for e,cells in (raw.get('stats') or {}).items() if isinstance(raw.get('stats'),dict) else []:
+  if e not in eras or not isinstance(cells,dict):continue
+  row={}
+  for k,v in list(cells.items())[:32]:
+   if key(k) and isinstance(v,list) and len(v)==2:
+    r,n=num(v[0]),num(v[1])
+    if n:row[k]=[min(r,n),n]
+  if row:out['stats'][e]=row
+ return out
+
+
+def climb_progress(raw):
+ """Labyrinth Run (android/web/climb-ui.js): the climb in progress as a JSON string (the UI checks it when it
+ loads it), and runs, clears and the best floor reached."""
+ raw=raw if isinstance(raw,dict) else {}
+ num=lambda v,hi=10**6:int(v) if isinstance(v,(int,float)) and not isinstance(v,bool) and 0<=v<=hi else 0
+ save=raw.get('save') if isinstance(raw.get('save'),str) and len(raw.get('save'))<=400000 else ''
+ # meta: hero points, Ascension levels and the climb history as a JSON string (climb-ui.js checks it when it reads it).
+ meta=raw.get('meta') if isinstance(raw.get('meta'),str) and len(raw.get('meta'))<=100000 else ''
+ return dict(save=save,runs=num(raw.get('runs')),clears=num(raw.get('clears')),bestFloor=num(raw.get('bestFloor'),100),meta=meta)
+
+
+def puzzle_progress(raw):
+ """Duel Puzzles (android/web/puzzles-ui.js): the ids of the solved puzzles."""
+ import re
+ solved=raw.get('solved') if isinstance(raw,dict) else None
+ out=[]
+ for pid in solved if isinstance(solved,list) else []:
+  if isinstance(pid,str) and re.fullmatch(r'[a-z0-9-]{1,48}',pid) and pid not in out:out.append(pid)
+ return dict(solved=out[:500])
+
+
+def duelist_music(raw):
+ """A TCG duelist's own song, chosen in their deck editor: {"gauntlet:<deck>" | "table-one:<format>:<char>" |
+ "draft-night:<cube>:<duelist>": song}."""
+ if not isinstance(raw,dict):return {}
+ return {str(k)[:120]:_song(t) for k,t in list(raw.items())[:4000] if _song(t)}
+
+CLASSIC_MAT = 'pskin:md-classic-playmat'
+
+
+def cosmetic_favorites(raw, seed_classic=False):
+ """Starred cosmetics per picker (android/web/cosmetic-favorites.js, 2026-12-01): the option values, as strings.
+  seed_classic: the Classic Playmat (free from the start) is starred once for every player (user, 2026-12-08);
+  settings.classicMatFav remembers it, so un-starring it later sticks."""
+ raw = raw if isinstance(raw, dict) else {}
+ out = {}
+ for kind in ('duel-theme', 'card-sleeve', 'duel-mat', 'duel-coin'):
+  keys = raw.get(kind) if isinstance(raw.get(kind), list) else []
+  keys = list(dict.fromkeys(str(k) for k in keys if isinstance(k, (str, int)) and len(str(k)) <= 80))[:300]
+  if keys:
+   out[kind] = keys
+ if seed_classic and CLASSIC_MAT not in out.get('duel-mat', []):
+  out['duel-mat'] = [CLASSIC_MAT] + out.get('duel-mat', [])
+ return out
+
+
 def character_settings(raw):
  out={}
  if not isinstance(raw,dict):return out
@@ -87,8 +175,13 @@ def saved_marks(character):
 # Split Deck Editor is on until the player turns it off (user, 2026-11-25): it only splits an editor showing 10 or
 # more cards per row (card-search.js DECK_SPLIT_MIN), so small screens are unchanged. Same rule as Auto-Placement:
 # only deckSplitSet (written by the toggle) makes a saved deckSplit=False count.
+# Duel mats (android/web/duel-mats.js, 2026-11-30): the built-in ids and 'custom' (the player's own picture).
+DUEL_MATS=('midnight-grid','ember-field','arcane-rings','jade-stone','desert-dusk','custom')
+
+
 # notchSpace (Discord 2026-11-29, Hambone): on keeps the screen's safe-area insets (phone notches) free; off uses the whole screen.
 def settings():
+ import re
  p=read(ROOT/'settings.json',{})
  if not isinstance(p,dict):p={}
  def volume(key,default):
@@ -100,7 +193,7 @@ def settings():
  resolution=p.get('resolution','1280x880')
  if resolution not in ['1024x768','1280x720','1280x880','1600x900','1920x1080']:resolution='1280x880'
  compatibility=p.get('compatibilityMode')
- return dict(pauseWhenHidden=bool(p.get('pauseWhenHidden',True)),performanceMode=bool(p.get('performanceMode',False)),fasterAnimations=bool(p.get('fasterAnimations',False)),skipPackAnimations=bool(p.get('skipPackAnimations',False)),autoPickSingle=bool(p.get('autoPickSingle',True)),spinEffects=bool(p.get('spinEffects',True)),orientation=p.get('orientation') if p.get('orientation') in ('portrait','landscape') else 'auto',autoPlacement=bool(p.get('autoPlacement',False)) if p.get('autoPlacementSet') else True,autoPlacementSet=bool(p.get('autoPlacementSet',False)),explainActions=bool(p.get('explainActions',True)),deckStacks=p.get('deckStacks') if isinstance(p.get('deckStacks'),bool) else None,reduceMotion=bool(p.get('reduceMotion',False)),japaneseNames=bool(p.get('japaneseNames',False)),duelMusic=(lambda v:v if isinstance(v,str) and 0<len(v)<=40 and all(c.isalnum() or c=='-' for c in v) else '')(p.get('duelMusic')),characterMusic=(lambda v:{str(k):t for k,t in list(v.items())[:200] if str(k).isdigit() and isinstance(t,str) and 0<len(t)<=40 and all(c.isalnum() or c=='-' for c in t)} if isinstance(v,dict) else {})(p.get('characterMusic')),opponentMusic=(lambda v:{str(k)[:60]:t for k,t in list(v.items())[:300] if isinstance(t,str) and 0<len(t)<=40 and all(c.isalnum() or c=='-' for c in t)} if isinstance(v,dict) else {})(p.get('opponentMusic')),deckTraitCounts=bool(p.get('deckTraitCounts',False)),deckSplit=bool(p.get('deckSplit',False)) if p.get('deckSplitSet') else True,deckSplitSet=bool(p.get('deckSplitSet',False)),deckColumns=bounded('deckColumns',0,0,20),duelTheme=p.get('duelTheme') if p.get('duelTheme') in ('duel-disk','shadow-realm','clean-tournament','millennium-stone','kaiba-hologram','pixel-art') else '',textSize=bounded('textSize',100,50,150),uiScale=(lambda v:v if v>=50 else 0)(bounded('uiScale',0,0,200)),fpsCap=bounded('fpsCap',120,30,120),simpleBackgrounds=bool(p.get('simpleBackgrounds',False)),notchSpace=bool(p.get('notchSpace',True)),compatibilityMode=None if compatibility is None else bool(compatibility),resolution=resolution,fullscreen=bool(p.get('fullscreen',False)),master=volume('master',100),unmuteMaster=volume('unmuteMaster',100),music=volume('music',40),sound=volume('sound',30),voice=volume('voice',volume('sound',30)),menu=volume('menu',volume('sound',30)),effectsOff=[k for k in (p.get('effectsOff') if isinstance(p.get('effectsOff'),list) else []) if isinstance(k,str)][:32],favoritePacks=list(dict.fromkeys(k for k in (p.get('favoritePacks') if isinstance(p.get('favoritePacks'),list) else []) if isinstance(k,str) and len(k)<=64))[:300],manualResponseWindow=bounded('manualResponseWindow',200,0,2000),cpuDelay=bounded('cpuDelay',0,0,1000),sleeve=sleeve_setting(p.get('sleeve')),sleeveUnlockedFirst=bool(p.get('sleeveUnlockedFirst',False)),characterSettings=character_settings(p.get('characterSettings')),hotkeys=hotkeys_setting(p.get('hotkeys')))
+ return dict(pauseWhenHidden=bool(p.get('pauseWhenHidden',True)),performanceMode=bool(p.get('performanceMode',False)),fasterAnimations=bool(p.get('fasterAnimations',False)),skipPackAnimations=bool(p.get('skipPackAnimations',False)),foilCards=bool(p.get('foilCards',True)),autoPickSingle=bool(p.get('autoPickSingle',True)),spinEffects=bool(p.get('spinEffects',True)),orientation=p.get('orientation') if p.get('orientation') in ('portrait','landscape') else 'auto',autoPlacement=bool(p.get('autoPlacement',False)) if p.get('autoPlacementSet') else True,autoPlacementSet=bool(p.get('autoPlacementSet',False)),explainActions=bool(p.get('explainActions',True)),deckStacks=p.get('deckStacks') if isinstance(p.get('deckStacks'),bool) else None,reduceMotion=bool(p.get('reduceMotion',False)),japaneseNames=bool(p.get('japaneseNames',False)),duelMusic=(lambda v:v if isinstance(v,str) and 0<len(v)<=40 and all(c.isalnum() or c=='-' for c in v) else '')(p.get('duelMusic')),characterMusic=(lambda v:{str(k):t for k,t in list(v.items())[:200] if str(k).isdigit() and isinstance(t,str) and 0<len(t)<=40 and all(c.isalnum() or c=='-' for c in t)} if isinstance(v,dict) else {})(p.get('characterMusic')),opponentMusic=(lambda v:{str(k)[:60]:t for k,t in list(v.items())[:300] if isinstance(t,str) and 0<len(t)<=40 and all(c.isalnum() or c=='-' for c in t)} if isinstance(v,dict) else {})(p.get('opponentMusic')),deckTraitCounts=bool(p.get('deckTraitCounts',False)),deckSplit=bool(p.get('deckSplit',False)) if p.get('deckSplitSet') else True,deckSplitSet=bool(p.get('deckSplitSet',False)),deckColumns=bounded('deckColumns',0,0,20),duelTheme=p.get('duelTheme') if p.get('duelTheme') in ('duel-disk','shadow-realm','clean-tournament','millennium-stone','kaiba-hologram','pixel-art') else '',textSize=bounded('textSize',100,50,150),uiScale=(lambda v:v if v>=50 else 0)(bounded('uiScale',0,0,200)),fpsCap=bounded('fpsCap',120,30,120),simpleBackgrounds=bool(p.get('simpleBackgrounds',False)),notchSpace=bool(p.get('notchSpace',True)),compatibilityMode=None if compatibility is None else bool(compatibility),resolution=resolution,fullscreen=bool(p.get('fullscreen',False)),master=volume('master',100),unmuteMaster=volume('unmuteMaster',100),music=volume('music',40),sound=volume('sound',30),voice=volume('voice',volume('sound',30)),menu=volume('menu',volume('sound',30)),effectsOff=[k for k in (p.get('effectsOff') if isinstance(p.get('effectsOff'),list) else []) if isinstance(k,str)][:32],favoritePacks=list(dict.fromkeys(k for k in (p.get('favoritePacks') if isinstance(p.get('favoritePacks'),list) else []) if isinstance(k,str) and len(k)<=64))[:300],manualResponseWindow=bounded('manualResponseWindow',200,0,2000),cpuDelay=bounded('cpuDelay',0,0,1000),sleeve=sleeve_setting(p.get('sleeve')),sleeveUnlockedFirst=bool(p.get('sleeveUnlockedFirst',False)),modeDuelSpeed=p.get('modeDuelSpeed') if p.get('modeDuelSpeed') in (1,1.5,2,3) else 1,mat=p.get('mat') if p.get('mat') in DUEL_MATS or (isinstance(p.get('mat'),str) and re.fullmatch(r'p?skin:[a-z0-9-]{1,64}',p.get('mat'))) else '',coin=p.get('coin') if p.get('coin') in ('','custom') or (isinstance(p.get('coin'),str) and re.fullmatch(r'pcoin:[a-z0-9-]{1,64}',p.get('coin'))) else '',favorites=cosmetic_favorites(p.get('favorites'),seed_classic=not p.get('classicMatFav')),classicMatFav=True,tcgMusic=tcg_music(p.get('tcgMusic')),puzzles=puzzle_progress(p.get('puzzles')),quiz=quiz_progress(p.get('quiz')),climb=climb_progress(p.get('climb')),duelistMusic=duelist_music(p.get('duelistMusic')),characterSettings=character_settings(p.get('characterSettings')),hotkeys=hotkeys_setting(p.get('hotkeys')))
 
 
 def sleeve_setting(value):

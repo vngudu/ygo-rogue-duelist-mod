@@ -52,6 +52,46 @@ def dispatch(raw):
  if action in ('sandbox-setup','sandbox-relics'):
   import sandbox
   return partial(sandbox.duel_setup(value) if action=='sandbox-setup' else sandbox.relics())
+ # Labyrinth Run custom content (climb-editor.js): the player's own cards, heroes, enemies, relics, powers, encounters
+ # and events, uploaded art included (data URLs), in saves/climb-content.json. The client checks it against the engine.
+ if action=='climb-content':
+  c=storage.read(storage.ROOT/'climb-content.json',{})
+  return partial(dict(content=c if isinstance(c,dict) else {}))
+ if action=='climb-content-save':
+  if not isinstance(value,dict) or len(json.dumps(value,ensure_ascii=False))>1_500_000:return partial(dict(ok=False,error='The content pack is too large (1.5 MB at most; uploaded pictures take the most).'))
+  storage.write(storage.ROOT/'climb-content.json',value)
+  return partial(dict(ok=True),persist=True)
+ # Locals Gauntlet (gauntlet.py): its own save, nothing of the campaign run or profile is read or written.
+ if action.startswith('gauntlet-'):
+  import gauntlet
+  r=gauntlet.dispatch(action[9:],value)
+  return partial(dict(gauntlet=r.get('gauntlet'),result=r.get('result')),persist=action not in ('gauntlet-state','gauntlet-static'))
+ # Table One (table_one.py, King of the Hill in the Master Duel mod): its own save as well.
+ if action.startswith('tableone-'):
+  import table_one
+  r=table_one.dispatch(action[9:],value)
+  return partial(dict(tableone=r.get('tableone'),result=r.get('result')),persist=action not in ('tableone-state','tableone-static'))
+ # Draft Night (draft_night.py, Quick Draft in the Master Duel mod): its own save as well.
+ if action.startswith('draftnight-'):
+  import draft_night
+  r=draft_night.dispatch(action[11:],value)
+  return partial(dict(draftnight=r.get('draftnight'),result=r.get('result')),persist=action not in ('draftnight-state','draftnight-static'))
+ # TCG achievements (tcg_achievements.py, 2026-12-03): read-only, progress comes from the modes' saves.
+ if action.startswith('tcg-'):
+  import tcg_achievements
+  return partial(tcg_achievements.dispatch(action[4:],value),persist=False)
+ # Learning logs (learning_log.py, 2026-12-02): human decisions and duels, export and the deduplicating importer.
+ if action.startswith('learning-'):
+  import learning_log
+  return partial(learning_log.dispatch(action[9:],value),persist=action not in ('learning-export','learning-summary','learning-priors','learning-learned','learning-routes'))
+ # The CPU's own experience (cpu_learning.py, 2026-12-06): its duel decisions and their rewards.
+ if action.startswith('cpulearn-'):
+  import cpu_learning
+  return partial(cpu_learning.dispatch(action[9:],value),persist=action not in ('cpulearn-table','cpulearn-summary','cpulearn-learned'))
+ # Card play data of the extra modes' duels (card_play.py): feeds card power and the deck score.
+ if action.startswith('cardplay-'):
+  import card_play
+  return partial(card_play.dispatch(action[9:],value),persist=action!='cardplay-powers')
  if action=='choose-monster-type':
   from feedback_update import choose_type
   choose_type(run,value);g.save(run);return json.dumps(state(),ensure_ascii=False)
@@ -247,6 +287,9 @@ def dispatch(raw):
   for cid,player,location in re.findall(r'Debug.AddCard\((\d+),(\d),\d,(LOCATION_\w+),',lua):groups.setdefault((int(player),location),[]).append(int(cid))
   info=re.findall(r'Debug.SetPlayerInfo\((\d),(\d+),(\d+),1\)',lua)
   run['mobile_duel']=dict(deck=groups.get((0,'LOCATION_DECK'),[]),enemy=groups.get((1,'LOCATION_DECK'),[]),extra=groups.get((0,'LOCATION_EXTRA'),[]),enemyExtra=groups.get((1,'LOCATION_EXTRA'),[]),lp=int(info[0][1]),enemyLP=int(info[1][1]),draw=int(info[0][2]),enemyDraw=int(info[1][2]),seed=random.randrange(1,2**31),responses=[],passives=passives.script(run))
+  # A mod's duel rules may pick Master Rule 2 (mod_hooks.master_rule); the client passes it to the engine.
+  import mod_hooks
+  if mod_hooks.master_rule(run):run['mobile_duel']['rules']=mod_hooks.master_rule(run)
  elif action=='response':
   wrapped=isinstance(value,dict) and 'response' in value
   response=value['response'] if wrapped else value
@@ -343,6 +386,11 @@ def dispatch(raw):
   elif value=='sleevesforall':
    # Testing: every card sleeve can be chosen; sleeves_earned and the achievements stay as they are (sleeves.js).
    p=storage.profile();p['sleeves_all']=True;storage.write(storage.ROOT/'profile.json',p)
+  elif value=='allmodes':
+   # Every hidden main-menu mode (user 2026-12-06: "unlock all other modes, so I can see what we may hide in our mod"):
+   # Watch CPU duel, Shadow Betting, Free Duels, Gallery, second variants, the Relicless level, and Online even in this
+   # offline mod (show_hidden_modes; its duels still need the network the offline build blocks).
+   p=storage.profile();p.update(gallery_unlocked=True,cpu_viewer_unlocked=True,shadow_betting_unlocked=True,variants_unlocked=True,relicless_unlocked=True,unlock_all=True,show_hidden_modes=True);storage.write(storage.ROOT/'profile.json',p)
   elif value=='touchgrass':
    p=storage.profile();p.update(unlock_all=True,unlocked=content.PLAYABLE_IDS,relicless_unlocked=True,testing_all_clears=True,character_levels={str(i):6 for i in content.PLAYABLE_IDS});storage.write(storage.ROOT/'profile.json',p)
   elif str(value).strip().lower().startswith('relic:'):

@@ -9,6 +9,8 @@ import {planBattle} from './battle-planner.js';
 import {FieldKnowledge} from './field-knowledge.js';
 import {smartContext,exodiaPieces,egyptianGods,preferredSelectionCount,swapParity,diceJarOdds} from './smart_policy.js';
 import {DuelEngine,M,R,I,B,L,P} from './engine.js';
+import {humanPosition} from './human-priors.js';
+import {cpuPosition,learnedRoute} from './cpu-learning.js';
 import {observeSleeveMessage,sleeveMetricsEvent} from './sleeve-metrics.js';
 import {withGrowth,GROWTH_HINT} from './time-wizard-growth.js';
 import {statText} from './stat-cap.js';
@@ -67,10 +69,72 @@ export class MobileDuel extends DuelEngine {
   if(m.type===M.SHUFFLE_SET_CARD)for(const c of m.cards||[]){memory.delete(key(c.from));memory.delete(key(c.to));}
   }
  }
+ // Index into m.summons of a Level 1-4 monster whose Normal Summon lets the CPU Synchro or Xyz Summon from its Extra
+ // Deck, or -1 (Locals Gauntlet levels 27+, 2026-11-29). Only the plain procedures are planned: Synchros of "1 Tuner +
+ // 1 or more non-Tuner monsters" (Synchro.AddProcedure(c,nil,1,1,Synchro.NonTuner(nil),1,99)) and Xyz Monsters of "N
+ // Level X monsters" (Xyz.AddProcedure(c,nil,X,N)); others are still played when the engine offers them. The new
+ // monster must hit harder than any monster that could be Normal Summoned instead. Xyz Monsters on the field have a
+ // Rank, not a Level, so they are never counted as material.
+ // Whether a Special Summon is worth making: anything but a Link Summon is; a Link Monster must hit at least 300 harder
+ // than our strongest face-up monster, and 1500 at the least.
+ linkWorth(c,p){if(!c||c.location!==L.EXTRA||!(this.data?.[c.code]?.type&0x4000000))return true;
+  const mine=this.query(p,L.MZONE).filter(Boolean),best=Math.max(0,...mine.filter(x=>x.position&5).map(x=>x.attack??0)),atk=this.data[c.code].attack||0;
+  // A Link-1 is one card for one (simulate_modern_play.mjs, 2026-12-07: Sky Striker Ace - Raye into Kagari, Shizuku,
+  // Hayate or Kaina was never taken): worth it when it is no weaker than our weakest monster, its effect comes free.
+  // The rating is the number of Link Arrows (engine-data.json keeps them in defense).
+  let arrows=this.data[c.code].link_marker||this.data[c.code].defense||0,rating=0;for(;arrows;arrows&=arrows-1)rating++;
+  if(rating===1&&mine.length&&atk>0&&atk>=Math.min(...mine.map(x=>x.position&5?x.attack??0:(this.data[x.code]?.attack||0))))return true;
+  return atk>=1500&&atk>=best+300}
+ // A Pendulum Monster activated from the hand into a Pendulum Zone (system string 1160).
+ scaleActivation(c){return c?.location===L.HAND&&Number(c.description)===1160}
+ // The idle response for a Pendulum Summon or a useful Scale, or null (Locals Gauntlet levels 51+, 2026-11-29). A Scale is
+ // useful when, with the other Scale (on the field, or one still in the hand), it leaves a monster in the hand or a face-up
+ // Pendulum Monster in the Extra Deck whose Level is strictly between the two. The wider range is preferred.
+ pendulumPlan(m,p){
+  const summon=m.special_summons.findIndex(c=>this.isPendulumSummon(c));
+  const free=this.query(p,L.MZONE).slice(0,5).filter(c=>!c).length;
+  if(summon>=0&&free)return {type:R.SELECT_IDLECMD,action:I.SELECT_SPECIAL_SUMMON,index:summon};
+  const scale=code=>this.data?.[code]?.lscale??0,level=code=>(this.data?.[code]?.level||0)&255;
+  const hand=this.query(p,L.HAND).filter(Boolean),extra=this.query(p,L.EXTRA).filter(c=>c&&(c.position&5)&&(this.data?.[c.code]?.type&0x1000000));
+  const spells=this.query(p,L.SZONE),zones=this.pendulumSlots().map(i=>spells[i]),placed=zones.find(c=>c&&(c.position&5)&&(this.data?.[c.code]?.type&0x1000000));
+  if(zones.every(Boolean)||!free)return null;
+  const monsters=used=>[...hand.filter(c=>!used.includes(c)&&(this.data?.[c.code]?.type&1)&&!(this.data?.[c.code]?.type&0x4802040)),...extra];
+  const fits=(a,b,used)=>monsters(used).filter(c=>{const l=level(c.code);return l>Math.min(a,b)&&l<Math.max(a,b)}).length;
+  let best=null;
+  m.activates.forEach((c,index)=>{if(!this.scaleActivation(c))return;const own=hand.find(h=>h.code===c.code&&h.sequence===c.sequence)||c;
+   const pairs=placed?[[scale(placed.code),[own]]]:hand.filter(h=>h!==own&&(this.data?.[h.code]?.type&0x1000000)).map(h=>[scale(h.code),[own,h]]);
+   for(const [other,used] of pairs){const n=fits(scale(c.code),other,used);if(!n)continue;const score=n*100+Math.abs(scale(c.code)-other);if(!best||score>best.score)best={score,index}}});
+  return best?{type:R.SELECT_IDLECMD,action:I.SELECT_ACTIVATE,index:best.index}:null;
+ }
+ synchroSetup(m,p){
+  const script=code=>this.scripts?.[`c${code}.lua`]||'';
+  const extras=(this.query(p,0x40)||[]).filter(Boolean).map(c=>c.code);
+  const synchros=extras.filter(code=>(this.data?.[code]?.type&0x2000)&&/Synchro\.AddProcedure\(c,nil,1,1,Synchro\.NonTuner\(nil\),1,99\)/.test(script(code)));
+  const xyzs=extras.map(code=>{const x=(this.data?.[code]?.type&0x800000)&&script(code).match(/Xyz\.AddProcedure\(c,nil,(\d+),(\d+)\)/);return x?{code,level:+x[1],count:+x[2]}:null}).filter(Boolean);
+  if(!synchros.length&&!xyzs.length||!m.summons?.length)return -1;
+  const info=code=>{const d=this.data?.[code]||{};return {level:d.level&255,tuner:!!(d.type&0x1000),atk:d.attack||0,rank:!!(d.type&0x800000)}};
+  const field=(this.query(p,0x04)||[]).filter(c=>c&&(c.position&5)).map(c=>info(c.code)).filter(x=>!x.rank),free=(this.query(p,0x04)||[]).filter(c=>!c).length;
+  if(free<1)return -1;
+  const best=Math.max(0,...m.summons.map(c=>info(c.code)).filter(x=>x.level<=4).map(x=>x.atk));
+  // Can a Synchro of `level` be made from these monsters, with `must` among the materials?
+  const reachable=(level,mons,must)=>{const tuners=mons.filter(x=>x.tuner),others=mons.filter(x=>!x.tuner);
+   for(const t of tuners){const rest=others.filter(x=>x!==t);for(let mask=1;mask<1<<rest.length;mask++){const used=rest.filter((_,i)=>mask>>i&1);
+    if(used.reduce((n,x)=>n+x.level,t.level)===level&&(t===must||used.includes(must)))return true}}return false};
+  let pick=-1,top=Math.max(1500,best);
+  m.summons.forEach((c,i)=>{const x=info(c.code);if(x.level<1||x.level>4)return;
+   for(const code of synchros){const s=info(code);if(s.atk>top&&reachable(s.level,[...field,x],x)){pick=i;top=s.atk}}
+   for(const z of xyzs){const s=info(z.code);if(s.atk>top&&x.level===z.level&&field.filter(f=>f.level===z.level).length+1>=z.count){pick=i;top=s.atk}}});
+  return pick;
+ }
  start(...args){this.selfReturns=null;this.metalmorphShields=null;this.effectShieldUsed=new Map();this.solvingMoves=null;this.ritualScarSummons=0;this.finalCountdowns=[];this.normalSummonTurn=null;this.ordealKnown=[[],[]];this.handSeen=null;this.handNameGuesses=0;this.misprintedHandStats=[new Map(),new Map()];this.misprintedHands=[new Set(),new Set()];this.cancelledAttacks=new Map();this.tributeSets=new Set();this.releasedForSet=[0,0];this.piercingTurn={};this.piercingCards=new Map();this.feedbackStats=new Map();this.orDealGuesses=0;this.hiddenAttackGuesses=[0,0];this.reasoningSeed=Number(args[5])>>>0;this.questionGuesses=0;this.summoningPlayer=null;this.expertTarget=null;this.attackLocks=new Map();this.cardTargets=new Map();this.limiterDoom=new Set();this.cardTurnCounts=new Map();this.activationCounts=new Map();this.disabledField=0;this.trapMonsterZones=[new Map(),new Map()];this.declaredRaces=new Map();this.rebornMonsters=new Map();this.summonedMonsters=new Map();this.resolvingChain=0;this.fieldKnowledge=new FieldKnowledge();this.exodiaPlan=[false,false];this.fieldToGraveTurn=[0,0];this.aiModifiers=JSON.parse(String(args[8]||'').match(/^-- SHADOW_RUN_AI (.+)$/m)?.[1]||'{}');this.fusionSupport={};this.fusionMaterialCandidates=[];this.fusionMaterialCandidateKeys=new Set();this.pendingSummons=[];this.events=[];this.visuals=[];this.selectionHint=null;this.peak={peak_attack:0,peak_defense:0,peak_field:0,turns:0};this.sleeveMetrics=null;this.effect=null;this.materialSubject=null;this.attacker=null;this.chainDepth=0;this.battleOpen=false;this.chainedSinceAttack=false;this.activeChain=[];this.effectTargets=[];this.battleProtected=[false,false];this.attackCard=null;this.attackTarget=null;this.inDamageStep=false;this.lastSummoned=[];this.revealedHands=[{},{}];this.resolutionSource=0;
   // Secret (time-wizard-growth.js): only for human seats (humanSeats) holding a Time Wizard; recorded with the duel.
   if(this.humanSeats?.length)args[8]=withGrowth(args[8],args,this.humanSeats,this.data);
   return super.start(...args)}
+ // flag Dec 7 (40302b26c6): Pandemonium's waiver is not optional ("Neither player pays LP for the Standby Phase of "Archfiend"
+ // monsters."). EDOPro asks the paying player whether to use it instead of paying (EFFECT_LPCOST_REPLACE, system string 218);
+ // that prompt read "Card 0" and could only be confirmed by tapping the opponent's Field Spell. It is answered yes here for
+ // every seat, so the cost is always waived and the waiver event (Terrorking Magnus) still fires.
+ advance(){let result=super.advance();for(let i=0;i<20&&!this.finished&&this.pending?.type===M.SELECT_EFFECTYN&&Number(this.pending.description)===218&&Number(this.pending.code)===94585852;i++){this.core.duelSetResponse(this.h,{type:R.SELECT_EFFECTYN,yes:true});result=super.advance()}return result}
  // Ordeal of a Traveler shows its controller's random hand card to the attacker, and the hand is shuffled after.
  // ordealKnown[side] holds codes of distinct cards in that side's hand the other side has seen this way. Cards that
  // join the hand only add unknowns; a card leaving face-up drops its code; one leaving unseen (Set, to the deck,
@@ -185,7 +249,9 @@ export class MobileDuel extends DuelEngine {
   // A mandatory effect names its card before the choice it asks for; the Battle Phase lock is named on a tap (prompt-sources.js).
   if(m.type===M.HINT&&m.hint_type===2){const code=forcedSourceCode(m.hint);if(code)this.visuals.push({kind:'forced-source',code,player:m.player});const lock=m.player===0&&battleLockState(m.hint);if(lock)this.battleLock=lock.kind?lock:null;}
   this.trackReborn(m);
-  if(m.type===M.HINT&&m.hint_type===2){const id=Number(m.hint)-1800000000,relic=this.aiModifiers?.relicFeedback?.[id];if(relic)this.visuals.push({kind:'relic',relic});const asking=this.aiModifiers?.relicFeedback?.[Number(m.hint)-1850000000];if(asking)this.visuals.push({kind:'relic-ask',relic:asking});}
+  // flag Dec 7 (05f83c7b2d): the cue says whose relic acted. Relic Mirror gives the CPU copies of the player's relics and their
+  // hints go to player 1; the player's own Solemn relic used to flash (and count as spent) when the CPU's copy negated a card.
+  if(m.type===M.HINT&&m.hint_type===2){const id=Number(m.hint)-1800000000,relic=this.aiModifiers?.relicFeedback?.[id];if(relic)this.visuals.push({kind:'relic',relic,player:m.player});const asking=this.aiModifiers?.relicFeedback?.[Number(m.hint)-1850000000];if(asking)this.visuals.push({kind:'relic-ask',relic:asking,player:m.player});}
   this.trackPromptRelic(m);
   if([M.NEW_TURN,M.NEW_PHASE].includes(m.type))this.cancelledAttacks?.clear();
   if(m.type===M.NEW_TURN)this.releasedForSet=[0,0];
@@ -281,7 +347,7 @@ export class MobileDuel extends DuelEngine {
   if([M.NEW_TURN,M.NEW_PHASE,M.CHAIN_END].includes(m.type))this.lastSummoned=[];
   if([M.SUMMONING,M.SPSUMMONING,M.FLIPSUMMONING].includes(m.type))this.summoningPlayer=m.controller;
   if([M.SUMMONED,M.SPSUMMONED,M.FLIPSUMMONED,M.NEW_TURN,M.CHAIN_END].includes(m.type))this.summoningPlayer=null;
-  if([M.SUMMONING,M.SPSUMMONING,M.FLIPSUMMONING].includes(m.type))this.lastSummoned=[{controller:m.controller,location:m.location,sequence:m.sequence}];
+  if([M.SUMMONING,M.SPSUMMONING,M.FLIPSUMMONING].includes(m.type))this.lastSummoned=[{controller:m.controller,location:m.location,sequence:m.sequence,kind:m.type===M.SPSUMMONING?'special':m.type===M.FLIPSUMMONING?'flip':'normal'}];
   if(m.type===M.DAMAGE_STEP_START)this.inDamageStep=true;
   if([M.DAMAGE_STEP_END,M.NEW_TURN,M.NEW_PHASE,M.ATTACK_DISABLED].includes(m.type))this.inDamageStep=false;
 
@@ -453,12 +519,30 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
   this.decisionQueries?.set(key,rows);return rows;
  }
  // Deck size without building ~40 card records; a replaced query() or core (tests, tag facade) answers itself.
+ // flag Dec 7 (3ad8fd6c4f): the cards a face-up card targets (Call of the Haunted's revived monster), public on the field.
+ // One core query for one card, asked only for the few cards whose worth depends on it; null when the core can't tell.
+ queriedTargets(c){try{return this.core?.duelQuery?this.core.duelQuery(this.h,{controller:c.controller,location:c.location,sequence:c.sequence,flags:0x8000})?.targetCards||null:null}catch{return null}}
  deckCount(player){return this.query===MobileDuel.prototype.query&&this.core?.duelQueryCount?this.core.duelQueryCount(this.h,player,L.DECK):this.query(player,L.DECK).filter(Boolean).length}
 
  auto(m=this.pending){
   const previous=this.decisionQueries;this.decisionQueries=new Map();
   try{
+   // Pendulum (Locals Gauntlet levels 51+, 2026-11-29): Summon from the Scales whenever offered, and set a Scale only when
+   // it opens a Level range with a monster to Summon. Otherwise the Scales stay in the hand: the policy below would place
+   // any Pendulum Monster as a Spell, two Scale 3s included (no monster fits between them).
+   if(m?.type===M.SELECT_IDLECMD&&this.pendulumZones){
+    const plan=this.pendulumPlan(m,m.player);if(plan)return plan;
+    const keep=m.activates.filter(c=>!this.scaleActivation(c));
+    if(keep.length<m.activates.length){const next=this.chooseDecision({...m,activates:keep});return next?.action===I.SELECT_ACTIVATE?{...next,index:m.activates.indexOf(keep[next.index])}:next}
+   }
    let r=this.chooseDecision(m);
+   // Link Summons (Locals Gauntlet levels 63+, 2026-11-29) use up two or more monsters for one: a weaker Link Monster is
+   // not worth it (two 2000 ATK Gene-Warped Warwolf became a 1400 ATK Proxy Dragon). The policy chooses again without it.
+   if(m?.type===M.SELECT_IDLECMD&&r?.action===I.SELECT_SPECIAL_SUMMON&&!this.linkWorth(m.special_summons[r.index],m.player)){
+    const keep=m.special_summons.filter(c=>this.linkWorth(c,m.player));
+    const next=this.chooseDecision({...m,special_summons:keep});
+    r=next?.action===I.SELECT_SPECIAL_SUMMON?{...next,index:m.special_summons.indexOf(keep[next.index])}:next;
+   }
    // Nuvia the Wicked and Boar Soldier destroy themselves when Normal Summoned; they can still be Set (behaviour flag 2026-11-06).
    // Except Boar Soldier summoned on purpose to turn on Last Will (cpu-combos boarWillLine, 2026-11-28).
    if(m?.type===M.SELECT_IDLECMD&&r?.action===I.SELECT_SUMMON&&this.destroyedOnNormalSummon(m.summons[r.index])&&smartContext(this,m.player,L,m).comboChoice(()=>true)?.id!=='boar-will'){
@@ -550,7 +634,7 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
   const desc=c=>this.cards.get(c.code)?.desc?.toLowerCase()||'';
   const text=this.cards.get(this.effect?.code)?.desc?.toLowerCase()||'';
   const hostileEquip=['Snatch Steal','Mask of the Accursed'].includes(this.name(this.effect?.code));
-  const benefit=!hostileEquip&&/equip|gains? \d+ atk|increase.*atk|recover|increase.*def/.test(text)&&!/destroy.*equip/.test(text);
+  const benefit=!hostileEquip&&/equip|gains? \d+ atk|increase.*atk|recover|increase.*def/.test(text)&&!/destroy.*equip/.test(text)&&this.selectionHint!==502; // flag Dec 7 (b862820989): a "destroy" pick (hint 502) is never a boon: Harpies' Hunting Ground's "gain 200 ATK" text made it destroy our own Call of the Haunted
   // Patrician of Darkness: its controller chooses the target of every attack against them.
   const theyPickTargets=enemy.length>0&&smart.effectsEnabled(1-p)&&enemy.some(c=>visible(c)&&!c.is_disabled&&this.name(c.code)==='Patrician of Darkness');
   const rank=rankedDecision(this,m);
@@ -684,7 +768,9 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
    // With no defenders, a Normal Summon that makes the direct attacks lethal comes before
    // anything else (some spells forbid summoning afterwards). Flip monsters included: winning
    // beats keeping a Flip effect. Only cards that really stop the attack hold it back.
-   if(m.to_bp&&!enemy.length&&!this.battleProtected?.[1-p]&&m.summons.length){
+   // flag Dec 7 (c41eb42876): the duel's opening turn has no Battle Phase although the core still offers to enter it: a Spirit
+   // monster was Normal Summoned there as "lethal" and went back to the hand at the End Phase.
+   if(m.to_bp&&!smart.openingTurn&&!enemy.length&&!this.battleProtected?.[1-p]&&m.summons.length){
     const ready=own.filter(c=>(c.position&1)&&smart.attackAllowed(c,true)&&!smart.attackBlocked(c,p)).reduce((n,c)=>n+smart.battleDamage(atk(c)),0);
     const lethal=m.summons.map((c,i)=>{const level=this.cards.get(c.code)?.level||0,tributes=level>6?2:level>4?1:0;
      const damage=smart.attackAllowed(c,true)&&!smart.attackBlocked(c,p,true)?smart.battleDamage(smart.projectedAttack(c))*smart.swings(c):0;
@@ -693,7 +779,7 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
    }
    // Lethal through defenders (2026-10-28 replay review): Normal Summon, or switch to Attack, the monster
    // that makes the battle plan lethal, instead of setting it or leaving it in Defense.
-   if(m.to_bp&&!this.battleProtected?.[1-p]&&!theyPickTargets&&smart.planDamage()<this.lp[1-p]){
+   if(m.to_bp&&!smart.openingTurn&&!this.battleProtected?.[1-p]&&!theyPickTargets&&smart.planDamage()<this.lp[1-p]){
     const summon=m.summons.map((c,i)=>({i,level:this.cards.get(c.code)?.level||0,a:smart.projectedAttack(c)})).filter(x=>x.level<=4&&smart.attackAllowed(m.summons[x.i],!enemy.length)&&!smart.attackBlocked(m.summons[x.i],p,true)&&smart.planDamage(Array(smart.swings(m.summons[x.i])).fill(x.a))>=this.lp[1-p]).sort((a,b)=>b.a-a.a)[0];
     if(summon)return idle(I.SELECT_SUMMON,summon.i);
     const toAttack=m.pos_changes.map((c,i)=>({i,f:this.query(p,L.MZONE)[c.sequence]})).filter(x=>x.f&&!(x.f.position&1)&&!exodiaPieces.has(x.f.code)&&!(this.name(x.f.code)==='Mystical Beast of Serket'&&smart.flipUseful('Mystical Beast of Serket',x.f)===false)&&!(stat(x.f).type&0x200000&&!visible(x.f))&&atk(x.f)>0&&smart.attackAllowed(x.f,!enemy.length)&&!smart.attackBlocked(x.f,p)&&smart.planDamage([atk(x.f)])>=this.lp[1-p]).sort((a,b)=>atk(b.f)-atk(a.f))[0];
@@ -713,8 +799,24 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
    const planned=activate.map(x=>({...x,score:smart.activation(x.c,false)})).filter(x=>x.score!==null&&x.score>=80).sort(rank);
    // Draw first, and lay a Field Spell before the summons it boosts or triggers on.
    const fieldFirst=activate.find(x=>(stat(x.c).type&0x80000)&&x.c.location===L.HAND&&!this.query(p,L.SZONE)[5]&&(smart.activation(x.c,false)??-1)>=0);
+   // flag Dec 7 (0b621d0e68, 43178b01b3): a planned wipe or back-row sweep goes before a combo's revival or summon. The
+   // revive-and-Tribute line brought a monster back, then the planned Dark Hole destroyed it.
+   const sweepFirst=combo&&!combo.lethal&&planned.find(x=>['Dark Hole','Raigeki',"Harpie's Feather Duster",'Heavy Storm','Giant Trunade'].includes(x.name));
+   if(sweepFirst)return idle(I.SELECT_ACTIVATE,sweepFirst.index);
    if(combo&&fieldFirst&&!['Pot of Greed','Graceful Charity','Upstart Goblin'].includes(planned[0]?.name))return idle(I.SELECT_ACTIVATE,fieldFirst.index);
    if(combo&&!['Pot of Greed','Graceful Charity','Upstart Goblin'].includes(planned[0]?.name))return comboStep(combo.start);
+   // flag Dec 7 (ad7805e64f): Pot of Greed and two Toon Table of Contents resolved before Skilled Dark Magician was Normal
+   // Summoned, so it got no Spell Counters (3 would have brought Dark Magician out that turn). A monster that gains a Spell
+   // Counter for each Spell activated goes first when Spells from the hand are planned and it needs no Tribute.
+   if(planned.some(x=>x.c.location===L.HAND&&(stat(x.c).type&2))){
+    const counterFirst=m.summons.findIndex(c=>(this.cards.get(c.code)?.level||0)<=4&&/each time (?:a|you activate a|you or your opponent activates? a) Spell(?: Card)? (?:is activated|resolves)?[^.]*place 1 Spell Counter on this card/i.test(desc(c))&&smart.activation(c,false)!==-1);
+    if(counterFirst>=0)return idle(I.SELECT_SUMMON,counterFirst);
+   }
+   // A turn route human players made in duels they won (cpu-learning.js learnedRoute, 2026-12-06), after the authored combos.
+   if(!['Pot of Greed','Graceful Charity','Upstart Goblin'].includes(planned[0]?.name)){
+    const route=learnedRoute(this,m,p,(kind,c)=>kind==='a'?safeCost(c)&&(smart.activation(c,false)??0)>=0:kind==='p'?smart.specialOk(c)!==false&&!egyptianGods.has(this.name(c.code)):!egyptianGods.has(this.name(c.code)),I);
+    if(route)return idle(route.action,route.index);
+   }
    if(planned.length)return idle(I.SELECT_ACTIVATE,planned[0].index);
    const clear=activate.find(x=>smart.activation(x.c,false)!==-1&&['Raigeki','Harpie\'s Feather Duster','Dark Hole','Heavy Storm'].includes(x.name)&&(x.name.includes('Duster')?this.query(1-p,L.SZONE).some(Boolean):x.name==='Heavy Storm'?this.query(1-p,L.SZONE).filter(Boolean).length>this.query(p,L.SZONE).filter(Boolean).length:enemy.length&&(x.name!=='Dark Hole'||enemy.reduce((s,c)=>s+strength(c),0)>own.reduce((s,c)=>s+atk(c),0))));
    if(clear)return idle(I.SELECT_ACTIVATE,clear.index);
@@ -770,7 +872,7 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
    const flip=m.pos_changes.findIndex(c=>{if(exodiaPieces.has(c.code))return false;const field=this.query(p,L.MZONE)[c.sequence];const name=this.name(c.code);if(field&&visible(field)&&smart.attackBlocked(field,p))return false;
     // A face-up Flip monster switched to Attack triggers nothing: judge it as a plain attacker (flag, 2026-11-05).
     if(field&&visible(field)&&(stat(c).type&0x200000))return !!(!(field.position&1)&&m.to_bp&&!smart.attackBlocked(field,p)&&(atk(field)>threat||smart.clearedLane(field)||smart.attackOpportunity(field)));
-    const useful=name==='Magician of Faith'?this.query(p,L.GRAVE).some(c=>stat(c).type&2):name==='Mask of Darkness'?this.query(p,L.GRAVE).some(c=>stat(c).type&4):['Man-Eater Bug','Penguin Soldier'].includes(name)?enemy.length>0:name==='Morphing Jar'?(this.query(p,L.HAND).length<3&&this.query(p,L.DECK).length>5):false;const extra=smart.flipUseful(name,field);return field&&!(field.position&1)&&(extra===true||smart.saferPosition(field)!==false)&&extra!==false&&(useful||extra===true||m.to_bp&&!smart.attackBlocked(field,p)&&(atk(field)>threat||smart.clearedLane(field)||smart.attackOpportunity(field)))});if(flip>=0)return idle(I.SELECT_POS_CHANGE,flip);
+    const useful=name==='Magician of Faith'?this.query(p,L.GRAVE).some(c=>stat(c).type&2):name==='Mask of Darkness'?this.query(p,L.GRAVE).some(c=>stat(c).type&4):['Man-Eater Bug','Penguin Soldier'].includes(name)?enemy.length>0:name==='Morphing Jar'?(this.query(p,L.HAND).length<3&&this.query(p,L.DECK).length>5):false;const extra=smart.flipUseful(name,field);/* flag Dec 7 (8a54752b6a): a Set monster of ours is judged by the ATK it has face-up: a Slifer the Sky Dragon turned face-down by Book of Moon read 0 ATK and was never Flip Summoned with 4 cards in hand. */const upAtk=field&&!visible(field)?Math.max(atk(field),smart.projectedAttack({...field,location:L.GRAVE},{equips:false})):atk(field);return field&&!(field.position&1)&&(extra===true||smart.saferPosition(field)!==false)&&extra!==false&&(useful||extra===true||m.to_bp&&!smart.attackBlocked(field,p)&&(upAtk>threat||smart.clearedLane(field)||smart.attackOpportunity(field)))});if(flip>=0)return idle(I.SELECT_POS_CHANGE,flip);
    // A monster whose direct attack wins the Duel this turn (Jinzo #7 with the opponent at 400 LP) is Normal Summoned first
    // (云洛, Discord 2026-11-26: it was Set).
    {const win=(m.summons||[]).findIndex(c=>smart.directLethalSummon(c));if(win>=0)return idle(I.SELECT_SUMMON,win);}
@@ -785,8 +887,11 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
    // A summon chosen only because Attack Position loses less LP to piercing waits for a Set Flip removal that answers the
    // attacker: White Magical Hat (1000) went up against a piercing 1800 Tiger Axe beside a Man-Eater Bug (behaviour flag 2026-11-20).
    const flipAnswer=enemy.some(c=>visible(c))&&m.monster_sets.some(c=>!exodiaPieces.has(c.code)&&(stat(c).type&0x200000)&&['Man-Eater Bug','Hane-Hane','Penguin Soldier','Old Vindictive Magician',"Gravekeeper's Guard"].includes(this.name(c.code))&&smart.effectsEnabled(p)&&smart.incomingDamage(c,false)<this.lp[p]);
+   // Synchro planning (Locals Gauntlet levels 27+, 2026-11-29): Normal Summon the piece that makes a stronger Synchro
+   // reachable; the Special Summon step above takes the Synchro once the engine offers it.
+   const synchroPiece=this.synchroSetup(m,p);if(synchroPiece>=0)return idle(I.SELECT_SUMMON,synchroPiece);
    const summon=ranked(m.summons).filter(x=>(!(stat(x.c).type&0x200000)||smart.saferPosition(x.c)===true||!smart.preferSet(x.c))&&!smart.preferSet(x.c)&&smart.summonScore(x.c)>=0).sort((a,b)=>(smart.summonScore(b.c)-smart.summonScore(a.c))||(atk(b.c)-atk(a.c))).find(x=>(usefulAttacker(x.c)||smart.summonUtility(x.c)||smart.saferPosition(x.c)===true&&!flipAnswer)&&worthwhile(x.c));
-   const summonIsLethal=x=>!!x&&m.to_bp&&!enemy.length&&!this.battleProtected?.[1-p]&&!smart.attackBlocked(x.c,p,true)&&smart.attackAllowed(x.c,true)&&smart.battleDamage(smart.projectedAttack(x.c))>=this.lp[1-p];
+   const summonIsLethal=x=>!!x&&m.to_bp&&!smart.openingTurn&&!enemy.length&&!this.battleProtected?.[1-p]&&!smart.attackBlocked(x.c,p,true)&&smart.attackAllowed(x.c,true)&&smart.battleDamage(smart.projectedAttack(x.c))>=this.lp[1-p];
    if(summon&&(!firstMove||smart.projectedAttack(summon.c)>1500||smart.summonUtility(summon.c)||summonIsLethal(summon)))return idle(I.SELECT_SUMMON,summon.i);
 
    const holdHand=smart.holdHandForBattle();
@@ -835,6 +940,9 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
     if(!best||score>best.score||(score===best.score&&((_pw>=1400)?(_bw<1400||_pw<_bw):(_bw<1400&&_pw>_bw))))best={score,i,power:_pw};}}
    // Only trade after exhausting every existing winning/direct attack option.
    if(!best&&!theyPickTargets){for(let i=0;i<m.attacks.length;i++){const c=m.attacks[i];if((m.to_m2||m.to_ep)&&this.attackWasCancelled(p,c))continue;const a=own.find(x=>x.sequence===c.sequence)||c,power=atk(a);if(!smart.attackAllowed(a,false))continue;if(enemy.some(t=>tradeTarget(power,t,a))&&(!best||power>best.power))best={i,power};}}
+   // flag Dec 7 (02dc080dda, 13dbdf01f3): a probe into an unseen Set monster (smart.probeAttack decides from public facts
+   // only: our attacker's ATK and our LP, never a DEF figure for the hidden card), with the strongest such attacker.
+   if(!best&&!theyPickTargets){for(let i=0;i<m.attacks.length;i++){const c=m.attacks[i];if((m.to_m2||m.to_ep)&&this.attackWasCancelled(p,c))continue;const a=own.find(x=>x.sequence===c.sequence)||c,power=atk(a);if(enemy.some(t=>smart.probeAttack(a,t))&&(!best||power>best.power))best={i,power};}}
    if(!best&&!theyPickTargets&&!this.battleProtected?.[1-p]){for(let i=0;i<m.attacks.length;i++){const c=m.attacks[i];if((m.to_m2||m.to_ep)&&this.attackWasCancelled(p,c))continue;const a=own.find(x=>x.sequence===c.sequence)||c;if(!smart.attackAllowed(a,false))continue;const v=smart.suicideScore(a);if(v>0&&(!best||v>best.score))best={score:v,i,power:0};}}
    // The core may withhold both phase-advance actions when an effect mandates
    // an attack. Preserve that rule, but never force an attack when the player
@@ -897,18 +1005,21 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
      if(targetAttack&&field&&this.expertTarget?.turn===this.turn&&this.expertTarget.attacker===this.attacker?.sequence&&this.expertTarget.target===c.sequence){x.score=10000000;continue;}
      if(targetAttack&&field&&visible(field)&&this.battleProtected?.[1-p]){x.score=-Infinity;continue;}
      if(targetAttack&&field&&tradeTarget(this.attacker.attack,field,this.query(p,L.MZONE)[this.attacker.sequence]||this.attacker)){x.score=5000+Math.min(4000,this.attacker.attack);continue;}
+     if(targetAttack&&field&&smart.probeAttack(this.query(p,L.MZONE)[this.attacker.sequence]||this.attacker,field)){x.score=500;continue;} // flag Dec 7 (02dc080dda): probe attack
      if(targetAttack&&field){const attacker=this.query(p,L.MZONE)[this.attacker.sequence]||this.attacker,power=smart.combatPower(attacker,field),opposing=strength(field),damage=smart.battleDamage((field.position&1)?Math.max(0,power-opposing):smart.pierce(attacker)?Math.max(0,power-opposing):0);const adjustment=smart.attackScore(attacker,field,{dmg:damage});if(adjustment<=-99999||power<opposing&&smart.suicideScore(attacker,field)<=0){x.score=-Infinity;continue;}const fAtk=field.attack??this.data[field.code]?.attack??0,fDef=field.defense??this.data[field.code]?.defense??0,base=visible(field)&&!(field.position&1)&&fAtk>attacker.attack&&fDef<attacker.attack?20000+fAtk:opposing<attacker.attack?10000+opposing:-opposing;x.score=base+adjustment;continue;}
      if(fxN==='Dark Coffin'&&c.controller===p&&c.location===L.MZONE){x.score=-smart.coffinMonsterLoss(field||c);continue;}
      if(this.selectionHint===501&&this.phase===512&&!/discard/.test(text)&&m.selects.every(x=>x.controller===p&&x.location===L.HAND)){const value=smart.handLimitScore(c);if(value!==null){x.score=value;continue;}}
      if(m.selects.every(x=>x.controller===p&&x.location===L.HAND)&&(this.selectionHint===501||/discard/.test(text))){x.score=-smart.handLoss(c);continue;}
      const _over=targetAttack?null:smart.targetScore(fxN,c,_tinfo);if(_over!==null&&_over!==undefined){x.score=_over;continue;}
     if(m.type===M.SELECT_TRIBUTE)x.score=c.controller!==p?(unseenFoe(field)?1000:smart.expendable(field||c)):-smart.expendable(field||c)+(stat(c).type&0x4000?5000:0)+smart.tributeAdj(field||c);
-    else if(['Monster Reborn','Premature Burial','Call of the Haunted','Re-Fusion'].includes(this.name(this.effect?.code)))x.score=atk(c);
+    // flag Dec 7 (99a2ba0d81, 4a139cc3a1): an ATK aura (Command Knight) counts beside the ATK, and a monster that must attack
+    // into stronger monsters only (Berserk Gorilla) comes last.
+    else if(['Monster Reborn','Premature Burial','Call of the Haunted','Re-Fusion'].includes(this.name(this.effect?.code)))x.score=atk(c)+(smart.auraValue?.(c)||0)-(smart.forcedLoser?.(c)?5000:0)+(smart.fusionReviveMaterial?.(c)?10000:0);/* flag Dec 7 (b24f411497): the Fusion Material the revive-fusion line is for */
     else if(m.selects.every(x=>x.controller===p&&x.location===L.HAND)&&/discard/.test(text))x.score=-(smart.expendable(c)+(stat(c).type&6?1600:0)+(this.name(c.code)==='Raigeki'?5000:0)+(this.name(c.code).includes('Forbidden One')?100000:0));
     else if(targetAttack){const power=field?strength(field):900;const fAtk=field?(field.attack??this.data[field.code]?.attack??0):0,fDef=field?(field.defense??this.data[field.code]?.defense??0):0;if(field&&visible(field)&&this.battleProtected?.[1-p])x.score=-Infinity;else if(field&&visible(field)&&!(field.position&1)&&fAtk>this.attacker.attack&&fDef<this.attacker.attack)x.score=20000+fAtk;else x.score=power<this.attacker.attack?10000+power:-power}
     // hidden info Dec 1: a Set monster of theirs that the CPU has not seen counts as 1000, not its real ATK.
     else if(benefit)x.score=(c.controller===p?10000:-10000)+(unseenFoe(field)?1000:atk(field||c));
-    else if((hostileEquip||/destroy|banish|return.*hand|take control/.test(text))&&[L.MZONE,L.SZONE].includes(c.location))x.score=(c.controller!==p?10000:-10000)+(field&&visible(field)?atk(field):800);
+    else if((hostileEquip||/destroy|banish|return.*hand|take control/.test(text))&&[L.MZONE,L.SZONE].includes(c.location))x.score=(c.controller!==p?10000:-10000)+(field&&visible(field)?atk(field):800)+(c.controller!==p&&field&&visible(field)&&!hostileEquip&&!/take control/.test(text)?smart.targetValue(field)/1000-(smart.battleFodder(field)?2000:0):0); // flag Dec 7 (89f178004a, 30e268f94c): ties go to the bigger threat; battle fodder last
     else x.score=(unseenFoe(field)?1000:atk(c))+(c.controller===p?200:0);
    }
    candidates.sort(rank);if(targetAttack&&m.can_cancel&&this.attacker.canStop!==false&&candidates.every(x=>x.score===-Infinity))return {type:R.SELECT_CARD,indicies:null};
@@ -1022,7 +1133,7 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
   if(m.type===M.SELECT_YESNO&&this.phase===2&&m.description!==undefined&&smart.releaseUpkeep(Number(BigInt(m.description)>>20n)))return {type:R.SELECT_YESNO,yes:false};
   if(m.type===M.SELECT_EFFECTYN&&this.name(m.code)==='Second Coin Toss'){const yes=smart.coinRedo(this.lastCoin,this.coinCall?.player===p?this.coinCall:null);if(yes)this.coinRedoTurn={...this.coinRedoTurn,[p]:this.turn};return {type:R.SELECT_EFFECTYN,yes}}
   if(m.type===M.SELECT_EFFECTYN){if(this.effectYesRepeats(m))return {type:R.SELECT_EFFECTYN,yes:false};const value=smart.activation(m,true);return {type:R.SELECT_EFFECTYN,yes:value===null||value>=0}}
-  if(m.type===M.SELECT_POSITION){const _forecast={code:m.code,controller:p,location:L.HAND},_pos=smart.position(this.name(m.code),_forecast)??smart.betterPosition(_forecast)??(smart.attackNowSummon(_forecast)||null);const attack=_pos!==null?_pos:(this.cpuReviewRules?.positionForecast===false?(this.data[m.code]?.attack||0):smart.projectedAttack({code:m.code,controller:p,location:L.HAND}))>threat;const flip=_pos!==true&&!!(this.data[m.code]?.type&0x200000)&&(this.data[m.code]?.attack||0)<1000;const order=flip?[8,4,1,2]:attack?[1,4,8,2]:[4,8,1,2];return {type:R.SELECT_POSITION,position:order.find(x=>m.positions&x)}}
+  if(m.type===M.SELECT_POSITION){const _forecast={code:m.code,controller:p,location:L.HAND},_pos=smart.position(this.name(m.code),_forecast)??smart.betterPosition(_forecast)??(smart.attackNowSummon(_forecast)||null)??humanPosition(this,m.code,p)??cpuPosition(this,m.code,p);const attack=_pos!==null?_pos:(this.cpuReviewRules?.positionForecast===false?(this.data[m.code]?.attack||0):smart.projectedAttack({code:m.code,controller:p,location:L.HAND}))>threat;const flip=_pos!==true&&!!(this.data[m.code]?.type&0x200000)&&(this.data[m.code]?.attack||0)<1000;const order=flip?[8,4,1,2]:attack?[1,4,8,2]:[4,8,1,2];return {type:R.SELECT_POSITION,position:order.find(x=>m.positions&x)}}
   return super.auto(m);
  }
 }

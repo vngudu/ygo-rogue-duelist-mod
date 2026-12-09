@@ -1,9 +1,10 @@
+import {OFFLINE} from './mod-edition.js';
 import {replayRows,uploadReplays} from './replays.js';
 const KEY='replay-upload-reminder-at-v1';
 let checking=false,dialog=null,sessionAt=0;
 // Ask after a full batch of 100 new local journals; never upload without a click.
 export async function remindReplayUpload(isMenu){
- if(checking||dialog||!isMenu())return;checking=true;
+ if(OFFLINE||checking||dialog||!isMenu())return;checking=true;
  try{
   const rows=await replayRows();let at=sessionAt;try{at=Math.max(at,Number(localStorage.getItem(KEY))||0)}catch{}
   if(rows.filter(r=>!r.uploaded&&r.at>at).length<100||!isMenu()||document.querySelector('dialog[open]'))return;

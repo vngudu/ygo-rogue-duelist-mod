@@ -161,6 +161,13 @@ function portrait(ctx,d,t,x,y,w,h){
 }
 
 function victories(ctx,d,t,x,ty,w){
+ // A mode run: its own count (best streak, duelists beaten, tables cleared) and a bar towards the end when it has one.
+ if(d.mode){
+  text(ctx,t,d.winsLabel,x,ty,{size:19,spacing:2,color:t.soft});text(ctx,t,d.winsValue,x+w,ty+1,{size:28,align:'right'});
+  const [n,total]=d.progress||[];if(!(total>0))return;
+  const k=Math.min(1,n/total);ctx.save();path(ctx,c=>addRR(c,x,ty+22,w,14,7));ctx.fillStyle=t.row;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle=t.line;ctx.stroke();
+  if(k>0){path(ctx,c=>addRR(c,x,ty+22,Math.max(14,w*k),14,7));ctx.fillStyle=t.good;ctx.shadowColor=t.good;ctx.shadowBlur=d.won?10:0;ctx.fill()}ctx.restore();return
+ }
  text(ctx,t,'VICTORIES',x,ty,{size:19,spacing:2,color:t.soft});text(ctx,t,`${d.victories} / ${d.runLength}`,x+w,ty+1,{size:28,align:'right'});
  const step=w/d.runLength;
  for(let i=0;i<d.runLength;i++){
@@ -290,6 +297,44 @@ function drawRelics(ctx,d,t,slots){
  }
 }
 
+// ---- Mode runs (Table One, Draft Night, Locals Gauntlet; user, 2026-12-01: "for end of runs we not only need the
+// statistics, but in a format like the normal game ... an image as summary, so it can be directly copied and shared").
+// The same tablet: deck bottom left, the most activated cards and the run's settings bottom right, the duelists beaten
+// below (the last ones when there are more than fit, the duelist who ended the run last).
+function modePanel(ctx,d,t,x,y,w,h){
+ panel(ctx,t,x,y,w,h);heading(ctx,t,'MOST ACTIVATED',x+w/2,y+36);
+ const list=d.activated.slice(0,6),g=8,cw=(w-28-g*5)/6,ch=cw*1.46,cy=y+54;
+ if(!list.length)text(ctx,t,'No activations recorded',x+w/2,cy+ch/2+8,{size:19,align:'center',weight:'normal',color:t.soft});
+ list.forEach((a,i)=>{
+  const cx=x+14+i*(cw+g);
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=3;ctx.shadowOffsetY=1.5;ctx.fillStyle='#0b1820';ctx.fillRect(cx,cy,cw,ch);ctx.restore();
+  if(a.img)ctx.drawImage(a.img,cx,cy,cw,ch);
+  const bx=cx+cw-6,by=cy+ch-6;ctx.save();ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=4;path(ctx,c=>addCircle(c,bx,by,15));ctx.fillStyle=d.won?t.accent:'#e8f3f1';ctx.fill();ctx.restore();
+  ctx.save();ctx.font=`bold 14px ${UI}`;ctx.textAlign='center';ctx.fillStyle='#06121a';ctx.fillText('\u00d7'+a.count,bx,by+5);ctx.restore();
+ });
+ const sy=cy+ch+20;ctx.save();ctx.strokeStyle=t.line;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+18,sy);ctx.lineTo(x+w-18,sy);ctx.stroke();ctx.restore();
+ let tx=x+22;
+ if(d.relic?.img){const s=78,ry=sy+16;ctx.save();path(ctx,c=>addRR(c,tx,ry,s,s,6));ctx.clip();const img=d.relic.img,k=Math.max(s/img.width,s/img.height);ctx.drawImage(img,tx+(s-img.width*k)/2,ry+(s-img.height*k)/2,img.width*k,img.height*k);ctx.restore();
+  ctx.save();path(ctx,c=>addRR(c,tx,ry,s,s,6));ctx.lineWidth=2;ctx.strokeStyle=d.won?t.accent:'#628994';ctx.stroke();ctx.restore();tx+=s+16}
+ let ly=sy+36;for(const line of d.settings.slice(0,5)){text(ctx,t,line,tx,ly,{size:18,weight:'normal',color:t.soft,max:x+w-18-tx});ly+=25}
+}
+function modeRecord(ctx,d,t,x,y,w){
+ heading(ctx,t,d.recordTitle,x+w/2,y);
+ const gap=10,tw=(w-gap*2)/3,th=64,top=y+16;
+ for(let i=0;i<9;i++){
+  const duel=d.duels[i],tx=x+(i%3)*(tw+gap),ty=top+Math.floor(i/3)*(th+gap);
+  ctx.save();if(!duel)ctx.globalAlpha=.4;path(ctx,c=>addRR(c,tx,ty,tw,th,4));ctx.fillStyle=t.row;ctx.fill();
+  if(duel){ctx.fillStyle=duel.won?t.good:t.bad;ctx.fillRect(tx,ty,5,th)}ctx.restore();
+  if(!duel)continue;
+  const size=52,bx=tx+11,by=ty+6;
+  ctx.save();path(ctx,c=>addRR(c,bx,by,size,size,6));ctx.fillStyle=t.panel;ctx.fill();ctx.clip();
+  if(duel.img){const img=duel.img,k=Math.max(size/img.width,size/img.height);ctx.imageSmoothingQuality='high';ctx.drawImage(img,bx+(size-img.width*k)/2,by+(size-img.height*k)/2,img.width*k,img.height*k)}
+  ctx.restore();ctx.save();path(ctx,c=>addRR(c,bx,by,size,size,6));ctx.lineWidth=1;ctx.strokeStyle=t.line;ctx.stroke();ctx.restore();
+  text(ctx,t,duel.name,tx+72,ty+29,{size:21,max:tw-82,color:t.ink});
+  text(ctx,t,duel.won?'Win':'Loss \u00b7 run over',tx+72,ty+53,{size:18,weight:'normal',color:duel.won?t.soft:t.bad,max:tw-82})
+ }
+}
+
 // Same rows as the in-game run timeline: dark teal with a win or loss stripe.
 const BOSS_TINT='#ffd76e';
 function duelRecord(ctx,d,t,x,y,w){
@@ -328,9 +373,9 @@ export function drawRunCard(canvas,d){
  header(ctx,d,t);
  if(d.tag){duo(ctx,d,t,L,top+8,356,414);tagIdentity(ctx,d,t,L+380,top,R-L-380)}
  else{portrait(ctx,d,t,L,top+8,356,414);identity(ctx,d,t,L+380,top,R-L-380)}
- (d.won?finalDeck:defeat)(ctx,d,t,L,top+430,356,336);
- drawRelics(ctx,d,t,relicGrid(ctx,d,t,L+380,top+430,R-L-380,336));
- duelRecord(ctx,d,t,L,top+804,R-L);
+ (d.won||d.mode?finalDeck:defeat)(ctx,d,t,L,top+430,356,336);
+ if(d.mode)modePanel(ctx,d,t,L+380,top+430,R-L-380,336);else drawRelics(ctx,d,t,relicGrid(ctx,d,t,L+380,top+430,R-L-380,336));
+ (d.mode?modeRecord:duelRecord)(ctx,d,t,L,top+804,R-L);
  text(ctx,t,d.footerLeft,L,H-t.rim-34,{size:18,weight:'normal',color:t.soft});
  text(ctx,t,d.footerRight,R,H-t.rim-34,{size:17,spacing:1,align:'right',color:t.soft});
  ctx.restore();
@@ -425,6 +470,42 @@ export async function mountRunCard(canvas,run,deps){
  const [ready]=await Promise.all([withImages(data),displayFont()]);if(!canvas.isConnected)return;
  drawRunCard(canvas,ready);canvas.dataset.ready='1';
  // The finished card is shown as an <img>, so the browser's own "Copy image" works even where scripts may not copy (itch.io's embed).
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+ if(blob&&canvas.isConnected){const img=new Image();img.className='run-card-image';img.alt=data.label;img.src=URL.createObjectURL(blob);await img.decode().catch(()=>{});if(canvas.isConnected){canvas.style.display='none';canvas.after(img)}}
+ return ready
+}
+
+// A mode run's ending (run_stats.py ending(): Table One, Draft Night, Locals Gauntlet) as the card's data.
+// deps: card (id -> card or undefined), cardImage, relicImage, iconSrc (a portrait id -> image path), content, assetURL.
+const MODE_COUNT={'Table One':'BEST STREAK','Draft Night':'DUELISTS BEATEN','Locals Gauntlet':'TABLES CLEARED'};
+export function modeCardName(e){return `YGO Rogue Duelist - ${e.identity?.name||'Duelist'} - ${e.mode||'Run'} - ${e.result||''}`.replace(/[\\/:*?"<>|!]+/g,'').trim()}
+export function modeCardData(e,{card,cardImage,relicImage,iconSrc,content,assetURL=p=>p}){
+ const st=e.stats||{},won=!!e.won,beaten=e.beaten||[],lost=e.lost_to||null,room=lost?8:9,shown=beaten.slice(-room);
+ // Cards the game's card list lacks (Rush cards) keep their place after the sorted ones.
+ const order=ids=>[...deckOrder(ids.filter(id=>card(id)),card),...ids.filter(id=>!card(id))].map(cardImage);
+ const [n,total]=e.progress||[];
+ const info=e.relic&&content?.artifactInfo?.[e.relic];
+ const when=new Date((+e.ended_at||Date.now()/1000)*1000).toLocaleDateString(currentLocale()==='en-US'?'en-GB':currentLocale(),{day:'numeric',month:'short',year:'numeric'}),time=runTime({started_at:e.started_at,finished_at:e.ended_at});
+ const d={mode:e.mode||'Run',won,variant:null,seed:Math.floor(+e.started_at||1),challengeLevel:won?5:0,name:e.identity?.name||'Duelist',portrait:iconSrc(e.identity?.icon),
+  eyebrow:`${String(e.mode||'Run').toUpperCase()} \u00b7 ${won?'CLEARED':'RUN OVER'}`,title:String(e.result||'').toUpperCase(),  // in capitals like the main card, and keyed so in i18nsubtitle:e.sub||'',
+  winsLabel:MODE_COUNT[e.mode]||'WINS',winsValue:total>0?`${n} / ${total}`:String(n??st.wins??0),progress:e.progress,
+  stats:[['DUELS / LOSSES',`${count(st.duels)} / ${count(Math.max(0,(st.duels||0)-(st.wins||0)))}`],['DAMAGE TAKEN',st.damageTaken==null?'–':count(st.damageTaken)],['CARDS PICKED',count(e.picked?.count)],['BATTLE DAMAGE',count(st.battleDamage)],['EFFECT DAMAGE',count(st.effectDamage)],['ATTACKS',count(st.attacks)],['SUMMONS',count(st.summons)],['EXTRA SUMMONS',count(st.extraSummons)],['TURNS / DUEL',String(st.avgTurns||0)]],
+  deck:{main:order(e.deck?.main||[]),extra:order(e.deck?.extra||[])},
+  activated:(e.activated||[]).map(([id,c])=>({src:cardImage(id),count:c})),
+  relic:info?{src:relicImage(info.art),name:content.artifacts?.[e.relic]?.[0]||''}:null,
+  settings:(e.settings||[]).filter(Boolean),relics:[],curses:[],runLength:9,victories:st.wins||0,
+  duels:[...shown.map(b=>({name:b.name,sprite:iconSrc(b.icon),won:true})),...(lost?[{name:lost.name,sprite:iconSrc(lost.icon),won:false}]:[])],
+  recordTitle:beaten.length>room?`DUELISTS BEATEN \u00b7 LAST ${room} OF ${beaten.length}`:`DUELISTS BEATEN \u00b7 ${beaten.length}`,
+  footerLeft:time?`${when} \u00b7 Run time ${time}`:when,footerRight:`YGO ROGUE DUELIST \u00b7 v${replayVersion}`,
+  textures:{backdrop:assetURL('assets/character-select-background.png'),stone:assetURL('assets/ui/run-card-stone.jpg'),cracks:assetURL('assets/ui/run-card-cracks.jpg')}};
+ d.label=`${d.name} \u00b7 ${d.mode}: ${d.title}. ${d.subtitle}`.trim();
+ return d
+}
+export async function mountModeCard(canvas,ending,deps){
+ const data=modeCardData(ending,deps);canvas.setAttribute('aria-label',data.label);
+ const [ready,activated,relic]=await Promise.all([withImages(data),Promise.all(data.activated.map(async a=>({...a,img:await load(a.src)}))),data.relic?load(data.relic.src).then(img=>({...data.relic,img})):null,displayFont()]);
+ if(!canvas.isConnected)return;
+ drawRunCard(canvas,{...ready,activated,relic});canvas.dataset.ready='1';
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
  if(blob&&canvas.isConnected){const img=new Image();img.className='run-card-image';img.alt=data.label;img.src=URL.createObjectURL(blob);await img.decode().catch(()=>{});if(canvas.isConnected){canvas.style.display='none';canvas.after(img)}}
  return ready

@@ -12,4 +12,10 @@ def serve(handler,default):
   except OSError:continue
   print(f'Serving on http://127.0.0.1:{port}',flush=True);server.serve_forever();return
  raise SystemExit(f'No free port from {wanted or default}')
-serve(SimpleHTTPRequestHandler,4181)
+class Handler(SimpleHTTPRequestHandler):
+ """Every file is checked again on each load (Cache-Control: no-cache; an unchanged one answers 304), so the browser
+ never runs an old cached module next to newer ones (2026-11-30: a stale toss-3d.js stopped the game loading)."""
+ def end_headers(self):
+  self.send_header('Cache-Control','no-cache')
+  super().end_headers()
+serve(Handler,4181)
