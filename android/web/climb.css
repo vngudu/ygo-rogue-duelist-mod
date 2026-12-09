@@ -1,0 +1,520 @@
+/* Labyrinth Run (climb-ui.js; user, 2026-12-08) */
+.climb{position:relative;min-height:100dvh;display:flex;flex-direction:column;color:#eee;background:radial-gradient(ellipse at 50% 30%,#2a1846 0%,#120a22 55%,#07040e 100%);user-select:none;-webkit-user-select:none}
+.climb button{font:inherit;color:inherit}
+.climb .primary{background:linear-gradient(#7a4fd0,#4b2a91);border:1px solid #b9a0ff;color:#fff;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer}
+.climb button:not(.primary):not(.cl-card):not(.cl-mon):not(.cl-reward):not(.cl-st){background:#ffffff14;border:1px solid #ffffff33;border-radius:9px;padding:7px 12px;cursor:pointer}
+.climb button:disabled{opacity:.45;cursor:default}
+.cl-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:#0008;border-bottom:1px solid #ffffff1a}
+.cl-top h2{margin:0;font-size:17px;letter-spacing:.02em}
+.cl-tools{display:flex;gap:6px}
+
+/* Intro, route, rewards, end */
+.cl-intro,.cl-end{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;align-items:center;padding:24px 16px;max-width:900px;margin:0 auto}
+.cl-hero-card .cl-art{width:min(240px,60vw);border-radius:8px;box-shadow:0 0 40px #8a5cff88}
+.cl-hero-card.lost .cl-art{filter:grayscale(.7) brightness(.7);box-shadow:none}
+.cl-intro-text{max-width:440px}.cl-intro-text h3{margin:0 0 6px;font-size:24px}
+.cl-intro-text ul{padding-left:18px;line-height:1.5}.cl-note{opacity:.65;font-size:13px}
+.cl-end{flex-direction:column;text-align:center}.cl-end h3{margin:0;font-size:26px}.cl-end button{min-width:180px}
+.cl-route{display:flex;flex-direction:column;align-items:center;gap:16px;padding:20px 14px}
+.cl-hero-line{display:flex;gap:12px;align-items:center}.cl-hero-line div{display:flex;flex-direction:column}.cl-hero-line span{opacity:.8;font-size:14px}
+.cl-thumb{width:64px;border-radius:4px}
+.cl-steps{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;width:min(420px,100%)}
+.cl-steps li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:#ffffff0d;border:1px solid #ffffff1f;opacity:.6}
+.cl-steps li span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#ffffff1f;font-weight:700}
+.cl-steps li.done{opacity:.4;text-decoration:line-through}.cl-steps li.next{opacity:1;border-color:#b9a0ff;box-shadow:0 0 14px #8a5cff55}
+.cl-steps li.boss span{background:#a0283c}
+.cl-rewards{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 12px}
+.cl-reward-row{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.cl-reward{position:relative;width:min(190px,29vw);min-width:0;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;padding:10px;border-radius:12px;background:#ffffff0f;border:1px solid #ffffff2a;cursor:pointer}
+.cl-reward:hover{border-color:#b9a0ff;transform:translateY(-3px)}
+.cl-reward .cl-art{width:100%;border-radius:4px}.cl-reward small{font-size:11px;line-height:1.35;opacity:.9}
+.cl-reward em{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.6}.cl-reward.uncommon em{color:#7fc8ff;opacity:1}.cl-reward.rare em{color:#ffd35a;opacity:1}
+.cl-deck-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.cl-deck-grid button{background:none;border:0;padding:0;display:flex;flex-direction:column;gap:2px;align-items:center;cursor:pointer;color:inherit}
+.cl-deck-grid .cl-art{width:100%;border-radius:3px}.cl-deck-grid small{font-size:10px;line-height:1.2;text-align:center}
+
+/* Battle field */
+.cl-field{flex:1;display:flex;flex-direction:column;gap:6px;padding:6px 8px calc(8px + env(safe-area-inset-bottom));min-height:0}
+.cl-enemies{display:flex;justify-content:center;gap:min(18px,3vw);padding-top:4px}
+.cl-slot{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:min(130px,27vw)}
+.cl-slot.dead{opacity:.25;filter:grayscale(1)}
+.cl-mon{position:relative;background:none;border:0;padding:0;width:100%;cursor:pointer;border-radius:6px;transition:transform .2s}
+.cl-mon .cl-art{width:100%;display:block;border-radius:5px;box-shadow:0 4px 16px #000a}
+.cl-mon.targetable{animation:cl-pulse 1s infinite}
+.cl-mon.targetable .cl-art{outline:3px solid #ff6b6b;outline-offset:1px}
+@keyframes cl-pulse{50%{transform:scale(1.04)}}
+.cl-stats{position:absolute;left:0;right:0;bottom:0;background:#000c;font-size:11px;font-weight:700;padding:2px 0;border-radius:0 0 5px 5px;text-align:center}
+.cl-intent{min-height:26px;display:flex;align-items:center;gap:4px;font-weight:800;font-size:14px;padding:2px 8px;border-radius:999px;background:#000a;border:1px solid #ffffff33}
+.cl-intent.none{visibility:hidden}
+.cl-intent svg{width:16px;height:16px}
+.cl-intent.attack{color:#ff8b8b;border-color:#ff6b6b88}.cl-intent.defend{color:#8fd0ff;border-color:#6bb8ff88}.cl-intent.buff{color:#ffd35a}.cl-intent.debuff{color:#c69bff}.cl-intent.bound{color:#fff3a8;text-decoration:line-through}
+.cl-intent small{font-size:10px;font-weight:600;opacity:.85}
+.cl-bar{position:relative;width:100%;height:16px;border-radius:8px;background:#3a0d14;border:1px solid #000;overflow:visible}
+.cl-bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#e2434b,#99161f);border-radius:8px;transition:width .25s}
+.cl-bar span{position:relative;display:block;text-align:center;font-size:11px;font-weight:800;line-height:15px;text-shadow:0 1px 2px #000}
+.cl-block{position:absolute;left:-10px;top:50%;transform:translateY(-50%);min-width:24px;height:24px;padding:0 4px;border-radius:12px 12px 12px 12px;background:#2f6fd0;border:2px solid #bfe0ff;font-size:11px;display:grid;place-items:center}
+.cl-pows{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;min-height:16px}
+.cl-pow{font-size:10px;font-weight:700;padding:1px 5px;border-radius:6px;background:#3d7a3d}.cl-pow.bad{background:#7a3d6c}
+.cl-me{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px;margin-top:auto}
+.cl-traps{display:flex;gap:3px;justify-self:end;align-self:center;flex-wrap:wrap;max-width:200px;justify-content:flex-end}
+.cl-st{width:30px;aspect-ratio:59/86;border-radius:3px;border:1px dashed #ffffff26;display:block;background:none;padding:0}
+.cl-st.set{border:0;cursor:pointer}.cl-st img{width:100%;height:100%;border-radius:3px;transform:rotate(0)}
+.cl-slot.hero{width:min(130px,31vw)}
+.cl-side{display:flex;flex-direction:column;gap:5px;align-self:center;align-items:flex-start}
+.cl-energy{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#d9b8ff,#6a2fd6 60%,#2a0f63);border:2px solid #f0e2ff;box-shadow:0 0 16px #8a5cffaa;font-size:12px;font-weight:700}
+.cl-energy b{font-size:22px;line-height:1}
+.cl-pile{font-size:12px!important;padding:4px 8px!important}
+.cl-info{min-height:62px;padding:6px 10px;border-radius:10px;background:#0009;border:1px solid #ffffff1f;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.cl-info p{margin:0;flex:1 1 220px;font-size:13px;line-height:1.35}.cl-info em{opacity:.6;font-size:12px;text-transform:capitalize}
+.cl-info.idle p{opacity:.55}.cl-hint{color:#ff9b9b;font-weight:700;font-size:13px}
+.cl-hand{display:flex;justify-content:center;align-items:flex-end;height:min(150px,24vh);padding:0 6px}
+.cl-card{position:relative;flex:0 1 auto;width:min(96px,19vw);margin:0 calc(-1 * clamp(0px,(var(--n) - 5) * 3.2px,26px));background:none;border:0;padding:0;cursor:pointer;transition:transform .15s;z-index:var(--i)}
+.cl-card .cl-art{width:100%;display:block;border-radius:4px;box-shadow:0 3px 10px #000b}
+.cl-card:hover{transform:translateY(-8px)}
+.cl-card.sel{transform:translateY(-22px) scale(1.06);z-index:20}.cl-card.sel .cl-art{outline:3px solid #ffd35a}
+.cl-card.off .cl-art{filter:brightness(.5) grayscale(.4)}
+.cl-cost{position:absolute;top:-7px;left:-7px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#5a2bb8;border:2px solid #f0e2ff;font-weight:800;font-size:13px;color:#fff;z-index:2}
+.cl-end-row{display:flex;justify-content:flex-end}
+.cl-endturn{min-width:130px}
+.cl-float{position:absolute;left:50%;top:35%;transform:translateX(-50%);font-weight:900;font-size:22px;white-space:nowrap;pointer-events:none;text-shadow:0 2px 4px #000,0 0 2px #000;animation:cl-float 1.1s ease-out forwards;z-index:30}
+.cl-float.dmg{color:#ff5a5a}.cl-float.heal{color:#7dff8e}.cl-float.blk{color:#8fd0ff;font-size:16px}.cl-float.stat{color:#ffd35a;font-size:16px}.cl-float.pow{color:#d8b4ff;font-size:14px}
+@keyframes cl-float{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-46px)}}
+.cl-mon.lunge{animation:cl-lunge .35s}
+.enemy.cl-mon.lunge{animation:cl-lunge-down .35s}
+@keyframes cl-lunge-down{50%{transform:translateY(18px) scale(1.05)}}
+.cl-mon.shake{animation:cl-shake .3s}
+@keyframes cl-shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.cl-mon.gone{transition:opacity .4s,transform .4s;opacity:.2;transform:scale(.9)}
+@media (min-width:900px){.cl-slot{width:150px}.cl-slot.hero{width:140px}.cl-card{width:112px}.cl-hand{height:180px}.cl-field{max-width:1100px;margin:0 auto;width:100%}}
+
+/* Run bar: LP, coins, relics */
+.cl-stat{display:flex;align-items:center;gap:3px;font-size:13px;padding:3px 8px;border-radius:8px;background:#ffffff12}
+.cl-stat.lp b{color:#ff8b8b}.cl-stat.coins img{width:16px;height:16px}.cl-stat.coins b{color:#ffd35a}
+.cl-relics{display:flex;gap:4px;padding:4px 10px;overflow-x:auto;background:#0006;border-bottom:1px solid #ffffff12;min-height:38px}
+.cl-relics button{background:none!important;border:0!important;padding:0!important;border-radius:50%}
+.cl-relic-art{display:block;width:30px;height:30px;border-radius:50%;background-size:150%;background-position:50% 35%;border:2px solid #d6b45a;box-shadow:0 0 6px #000}
+.cl-relic-art.big{width:120px;height:120px;border-width:3px;box-shadow:0 0 30px #d6b45a88}
+.cl-relics .fired .cl-relic-art{animation:cl-relic 0.7s}
+@keyframes cl-relic{50%{transform:scale(1.35);box-shadow:0 0 16px #ffd35a}}
+.cl-float.relic{color:#ffd35a;font-size:13px;top:8%}
+.cl-cost.free{background:#2f9e5b}
+@media (max-width:520px){.cl-top h2{font-size:14px}.cl-tools{gap:4px}.cl-tools button{padding:5px 8px!important;font-size:12px}.cl-stat{font-size:12px;padding:2px 6px}}
+
+/* Map */
+.climb-map{height:100dvh}
+.cl-map-wrap{flex:1;overflow-y:auto;min-height:0}
+.cl-map{position:relative;max-width:560px;margin:0 auto}
+.cl-edge{position:absolute;height:0;border-top:3px dotted #ffffff40;transform-origin:0 50%;pointer-events:none}
+.cl-edge.walked{border-top:3px solid #c9a6ff}
+.cl-node{position:absolute;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%!important;display:grid;place-items:center;padding:0!important;background:#1d1430!important;border:2px solid #ffffff55!important;color:#cfc4e8;cursor:pointer;z-index:1}
+.cl-node svg{width:22px;height:22px}
+.cl-node.t-duel{color:#e8e0f7}.cl-node.t-elite{color:#ff7a7a;border-color:#ff7a7a99!important}.cl-node.t-rest{color:#ff9f43}.cl-node.t-shop{color:#ffd35a}.cl-node.t-treasure{color:#6fe0c0}.cl-node.t-event{color:#a6c8ff}
+.cl-node.visited{opacity:.45}
+.cl-node.here{opacity:1;box-shadow:0 0 0 4px #c9a6ff66}
+.cl-node.can{border-color:#fff!important;animation:cl-node 1.1s infinite;z-index:2}
+@keyframes cl-node{50%{transform:translate(-50%,-50%) scale(1.18);box-shadow:0 0 16px #c9a6ff}}
+.cl-node.t-boss{width:96px;height:auto;border-radius:8px;transform:translate(-50%,0);background:none!important;border:0!important}
+.cl-node.t-boss .cl-art{width:100%;border-radius:6px;box-shadow:0 0 24px #a0283c}
+.cl-node.t-boss.can{animation:none}.cl-node.t-boss.can .cl-art{outline:3px solid #fff;box-shadow:0 0 30px #ff4d6a}
+.cl-legend{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#0008;font-size:11px}
+.cl-legend span{display:flex;align-items:center;gap:3px}.cl-legend svg{width:14px;height:14px}
+.cl-legend .t-elite{color:#ff7a7a}.cl-legend .t-rest{color:#ff9f43}.cl-legend .t-shop{color:#ffd35a}.cl-legend .t-treasure{color:#6fe0c0}.cl-legend .t-event{color:#a6c8ff}
+
+/* Rest, treasure, events, shop, rewards */
+.cl-node-page{display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 14px;text-align:center;max-width:520px;margin:0 auto}
+.cl-node-art .cl-art{width:min(200px,50vw);border-radius:8px;box-shadow:0 0 30px #8a5cff55}
+.cl-choices{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.cl-choices button{display:flex;flex-direction:column;gap:3px;min-width:150px}.cl-choices small{font-weight:400;opacity:.85;font-size:12px}
+.cl-treasure{display:flex;flex-direction:column;align-items:center;gap:8px}.cl-treasure b{font-size:20px}.cl-treasure p{margin:0;max-width:320px}
+.cl-gains{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.cl-gains>span{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:9px;background:#ffffff12;font-weight:700}.cl-gains img{width:18px}.cl-gains .heal{color:#7dff8e}
+.cl-gain-relic,.cl-shop-relic{display:flex!important;align-items:center;gap:10px;text-align:left;max-width:420px}
+.cl-gain-relic span,.cl-shop-relic span{display:flex;flex-direction:column}.cl-gain-relic small,.cl-shop-relic small{opacity:.85;font-size:12px}
+.cl-shop h3{margin:6px 0 0}.cl-shop-relics{display:flex;flex-direction:column;gap:8px;width:min(460px,100%)}
+.cl-shop-relic .cl-relic-art{width:44px;height:44px;flex:none}
+.cl-price{display:flex!important;flex-direction:row!important;align-items:center;gap:3px;font-weight:800;color:#ffd35a;margin-left:auto}.cl-price img{width:16px}.cl-price.short{color:#ff7a7a}
+.cl-reward:disabled{opacity:.55}
+.cl-saved{display:flex;flex-direction:column;gap:3px;padding:10px 12px;margin:6px 0 10px;border-radius:10px;background:#ffffff10;border:1px solid #b9a0ff66}.cl-saved span{font-size:13px;opacity:.85}
+/* Upgraded cards (+) */
+.cl-up{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#2f9e5b;border:2px solid #d9ffe6;color:#fff;font-weight:900;font-size:15px;line-height:1;z-index:2}
+.cl-card.up .cl-art,.cl-reward.up .cl-art{box-shadow:0 0 10px #4dff9a99}
+.cl-deck-grid button{position:relative}.cl-deck-grid .up small{color:#7dff8e;font-weight:700}
+.cl-upgrade-list{display:flex;flex-direction:column;gap:8px;width:min(560px,100%)}
+.cl-upgrade{display:flex!important;gap:10px;align-items:center;text-align:left}
+.cl-upgrade .cl-art{width:64px;flex:none;border-radius:3px}.cl-upgrade span{display:flex;flex-direction:column;gap:2px}.cl-upgrade small{font-size:12px;opacity:.85}.cl-upgrade .to{color:#7dff8e;margin-top:4px}
+.cl-choices button:disabled small{opacity:.6}
+
+/* Art-only cards: the art square cut from the card image (same crop as the Card Quiz) inside this mode's own frame */
+.cl-art{display:block;width:100%;aspect-ratio:1/1;background-repeat:no-repeat;background-size:133.33% 195.3%;background-position:50% 37.9%;background-color:#111}
+.cl-hero-card .cl-art,.cl-node-art .cl-art{border:4px solid #c9a64b}
+.cl-hero-card.lost .cl-art{border-color:#777}
+/* Monsters: a brown frame with the name on top */
+.cl-mon{display:flex!important;flex-direction:column;background:linear-gradient(#5a3c1c,#2c1c0c)!important;border:2px solid #c98a3b!important;border-radius:7px;padding:3px!important;gap:2px}
+.cl-mon .cl-art{border-radius:3px;box-shadow:none}
+.cl-mname{font-size:11px;line-height:1.15;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffe9c2}
+.cl-stats{position:static!important;background:#0008!important;border-radius:3px!important}
+.cl-mon.targetable{border-color:#ff6b6b!important}
+/* Spells and traps: green and purple frames with the name under the art */
+.cl-card{display:flex!important;flex-direction:column;gap:2px;padding:3px!important;border-radius:7px;background:linear-gradient(#1f8f6a,#0d4a37)!important;border:2px solid #7fe3c0!important;box-shadow:0 3px 10px #000b}
+.cl-card.trap,.cl-reward.trap,.cl-deck-grid .trap{background:linear-gradient(#a3487a,#521f3c)!important;border-color:#f0a6cf!important}
+.cl-card.power,.cl-reward.power,.cl-deck-grid .power{background:linear-gradient(#2a7f99,#103c4a)!important;border-color:#9fe2f5!important}
+.cl-card .cl-art{border-radius:3px;box-shadow:none}
+.cl-cname{font-size:9.5px;line-height:1.15;min-height:2.3em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center;color:#fff;font-weight:700}
+.cl-card.sel{border-color:#ffd35a!important;box-shadow:0 0 14px #ffd35a99}
+.cl-card.off{filter:brightness(.55) grayscale(.35)}
+.cl-card.up{border-color:#7dff8e!important}
+.cl-reward{background:linear-gradient(#1f8f6a33,#0d4a3766)!important;border:2px solid #7fe3c0aa!important}
+.cl-reward .cl-art{border-radius:4px}
+.cl-reward.up{border-color:#7dff8e!important}
+.cl-deck-grid button{padding:3px!important;border-radius:6px;background:linear-gradient(#1f8f6a,#0d4a37)!important;border:1px solid #7fe3c0!important}
+.cl-deck-grid .cl-art{border-radius:3px}
+.cl-upgrade .cl-art{width:64px;flex:none;border-radius:4px}
+.cl-node.t-boss .cl-art{border:3px solid #a0283c}
+.cl-node-art{width:min(200px,50vw)}
+.cl-hero-card{width:min(240px,60vw)}
+/* ---- Effect language: uploaded art, choices, keywords (2026-12-08) ---- */
+.cl-art.own{background-size:cover!important;background-position:center!important}
+.cl-relic-art{background-size:cover}
+.cl-relics button{position:relative}.cl-relics button i{position:absolute;right:-3px;bottom:-3px;min-width:16px;height:16px;border-radius:8px;background:#ffd35a;color:#000;font:700 10px/16px sans-serif;font-style:normal;text-align:center}
+.cl-kw{font-size:11px;color:#ffd35a;font-weight:700}
+.cl-pow{border:0;font:inherit;cursor:pointer}
+.cl-intent svg+svg{margin-left:-4px}
+.cl-choice{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;background:#07040ee6;overflow:auto}
+.cl-choice>p{margin:0;font-weight:700;text-align:center}
+.cl-choice .cl-reward-row{flex-wrap:wrap;justify-content:center}
+.cl-reward.picked{outline:3px solid #ffd35a;background:#ffd35a22}
+.cl-heroes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:100%}
+.cl-heroes button{width:72px;padding:4px;border-radius:8px;background:#ffffff0f;border:1px solid #ffffff2a;display:flex;flex-direction:column;align-items:center;gap:3px}
+.cl-heroes button.on{border-color:#ffd35a;background:#ffd35a22}.cl-heroes .cl-art{width:100%;border-radius:4px}.cl-heroes small{font-size:10px;line-height:1.1}
+.cl-editor-btn{margin-top:10px;opacity:.85}
+.cl-inspect{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}.cl-inspect .cl-art{width:min(220px,60vw);border-radius:8px}
+/* ---- Editor ---- */
+.climb.ed{background:#120a22}
+.ed-tabs{display:flex;gap:4px;overflow-x:auto;padding:6px 8px;border-bottom:1px solid #ffffff1f;scrollbar-width:none}
+.ed-tabs button{flex:none;padding:6px 12px;border-radius:16px;font-size:13px}.ed-tabs button.on{background:#ffd35a;color:#000;border-color:#ffd35a}
+.ed-body{flex:1;overflow:auto;padding:8px 10px 40px}
+.ed-toolbar{display:flex;gap:8px;margin-bottom:8px}.ed-toolbar input{flex:1;min-width:0}
+.ed-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+.ed-list h3{grid-column:1/-1;margin:10px 0 0;font-size:13px;opacity:.7}
+.ed-item{display:flex;align-items:center;gap:8px;text-align:left;padding:6px;border-radius:8px;background:#ffffff0b;border:1px solid #ffffff1c;min-width:0}
+.ed-item .cl-art{width:44px;flex:none;border-radius:4px}.ed-item>span{flex:1;min-width:0;display:flex;flex-direction:column}
+.ed-item b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.ed-item small{font-size:11px;opacity:.65}
+.ed-item em,.ed-id em{font-size:10px;font-style:normal;padding:1px 6px;border-radius:8px;background:#ffffff1a}
+.st-custom{background:#1f8f6a!important}.st-edited{background:#a3487a!important}
+.ed-item.gone{opacity:.55}
+.ed-pow{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#2e6bd6}.ed-pow.bad{background:#a3487a}
+.ed-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:8px}.ed-id{font-size:12px;opacity:.85}.ed-acts{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}.ed-acts button,.ed-head>button{padding:4px 10px;font-size:12px}
+.ed-grid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:12px;align-items:start}
+@media (max-width:760px){.ed-grid{grid-template-columns:1fr}.ed-preview{order:-1;position:static!important}}
+.ed-preview{position:sticky;top:0;padding:8px;border-radius:10px;background:#0008;border:1px solid #ffffff1f}
+.ed-cards{display:flex;gap:8px;justify-content:center}.ed-cards .cl-reward{width:min(150px,44vw);cursor:default}
+.ed-relic{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.ed-relic .cl-art{width:110px;border-radius:6px}.ed-relic .cl-art.relic{border-radius:50%}.ed-relic p{margin:0;font-size:12px;line-height:1.35}
+.ed-enc{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px}.ed-enc span{width:72px;display:flex;flex-direction:column;align-items:center}.ed-enc .cl-art{width:100%;border-radius:4px}.ed-enc small{font-size:10px;text-align:center}
+.ed-form{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ed-row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-end}
+.ed-f{display:flex;flex-direction:column;gap:2px;font-size:12px;min-width:0}.ed-f>span{opacity:.75}
+.ed-f.wide{flex:1 1 220px}.ed-f.small input{width:84px}.ed-f input,.ed-f select,.ed-f textarea{font:inherit;font-size:13px;padding:5px 6px;border-radius:6px;border:1px solid #ffffff33;background:#0007;color:#eee;min-width:0;max-width:100%}
+.ed-f textarea{resize:vertical;width:100%;box-sizing:border-box}
+.ed-f.bool{flex-direction:row;align-items:center;gap:5px}.ed-f.bool>span{opacity:.9}
+.ed-f.small{position:relative}.ed-f i{position:absolute;right:6px;bottom:6px;font-style:normal;opacity:.6}
+.ed-val{display:flex;gap:4px}.ed-val select{max-width:150px}.ed-val input{width:76px}
+.ed-ops,.ed-trigs{display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:8px;border:1px dashed #ffffff2a}
+.ed-ops-l{font-size:12px;opacity:.8}
+.ed-op{border-radius:8px;background:#ffffff0a;border:1px solid #ffffff22;border-left:3px solid #8a5cff}
+.ed-op .ed-op{border-left-color:#4dd0a0}.ed-op .ed-op .ed-op{border-left-color:#ffd35a}
+.ed-op-h{display:flex;gap:4px;align-items:center;padding:4px}.ed-op-h select{flex:1;min-width:0;font-weight:700}.ed-op-h b{flex:1;font-size:13px}
+.ed-op-h button{padding:2px 8px;font-size:12px;flex:none}
+.ed-op-b{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-end;padding:2px 6px 6px}.ed-op-b>.ed-ops,.ed-op-b>.ed-cond,.ed-op-b>.ed-trigs{flex:1 1 100%}
+.ed-cond{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-end;padding:4px;border-radius:6px;background:#ffffff08}.ed-cond>small{flex:1 1 100%}
+.ed-add{align-self:flex-start;font-size:12px;padding:4px 10px;border-style:dashed!important}
+.ed-sec{border-radius:8px;background:#ffffff06;border:1px solid #ffffff1a;padding:4px 8px}.ed-sec>summary{cursor:pointer;font-weight:700;font-size:13px;padding:4px 0}.ed-sec[open]>summary{margin-bottom:6px}
+.ed-art{display:flex;gap:10px;align-items:center}.ed-art>button{padding:0;border:0;background:none;width:80px}.ed-art>button .cl-art{width:80px;border-radius:6px}.ed-art>span{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.ed-art small{font-size:11px;opacity:.65}
+.ed-keys{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.ed-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 8px;border-radius:12px;background:#ffffff14;font-size:12px}.ed-chip button{padding:0 6px;font-size:11px}.ed-chip input{width:64px;font-size:12px}
+.ed-adder{display:inline-flex;gap:4px}.ed-adder select{max-width:180px;font-size:12px}
+.ed-note{font-size:11px;opacity:.65;margin:0}
+.ed-artpick{display:flex;flex-direction:column;gap:8px}
+.ed-artgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;max-height:55vh;overflow:auto}
+.ed-artgrid button{padding:3px;display:flex;flex-direction:column;align-items:center;gap:2px}.ed-artgrid .cl-art{width:100%;border-radius:3px}.ed-artgrid small{font-size:9px;line-height:1.1;max-height:2.2em;overflow:hidden}
+.ed-upload{display:inline-block;padding:6px 12px;border-radius:8px;border:1px dashed #ffffff55;cursor:pointer;font-size:13px}.ed-upload input{display:none}
+.ed-json{width:100%;min-height:40vh;box-sizing:border-box;font:12px/1.4 monospace;background:#0009;color:#eee;border-radius:6px;padding:6px}
+
+/* Consumables: square slots at the right end of the relic row (user, 2026-12-08) */
+.cl-items{display:flex;gap:4px;margin-left:auto;padding-left:8px;border-left:1px solid #ffffff22;flex:none}
+.cl-items button{background:none!important;border:0!important;padding:0!important;position:relative}
+.cl-items .cl-relic-art{border-radius:7px;border-color:#7fd3ff}
+.cl-items button.sel .cl-relic-art{box-shadow:0 0 0 2px #fff,0 0 12px #7fd3ff}
+.cl-item-empty{display:block;width:30px;height:30px;border-radius:7px;border:2px dashed #ffffff30;box-sizing:border-box}
+.cl-item-info .cl-relic-art.big{border-radius:16px;border-color:#7fd3ff;box-shadow:0 0 30px #7fd3ff66;margin:0 auto 10px}
+.cl-gain-item .cl-relic-art{border-radius:7px;border-color:#7fd3ff}
+.cl-gain-item em{display:block;font-size:11px;color:#7fd3ff;font-style:normal}
+/* Progression (climb-ui.js): locked heroes, hero level, Ascension, history and the score after a climb. */
+.cl-heroes button{position:relative}
+.cl-heroes button.locked .cl-art{filter:grayscale(1) brightness(.45)}.cl-heroes button.locked small{opacity:.6}
+.cl-heroes button em{position:absolute;top:2px;right:2px;font-style:normal;font-size:9px;font-weight:800;background:#7a1fd0;color:#fff;border-radius:6px;padding:0 4px}
+.cl-xp{position:relative;height:16px;margin:6px 0;border-radius:8px;background:#1b2440;border:1px solid #000;overflow:hidden;max-width:420px}
+.cl-xp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#5aa8ff,#2453b8)}
+.cl-xp span{position:relative;display:block;text-align:center;font-size:11px;font-weight:800;line-height:15px;text-shadow:0 1px 2px #000}
+.cl-asc{display:flex;align-items:center;gap:10px;margin:8px 0}.cl-asc button{min-width:34px;padding:2px 0}.cl-asc b{color:#ff9a5a}
+.cl-asc-list{margin:0 0 6px;padding-left:20px;font-size:12px;opacity:.85;line-height:1.4}
+.cl-lock{color:#ffb35a;font-weight:700}
+.cl-link{background:none;border:0;padding:0 4px;color:#9ac7ff;text-decoration:underline;font-size:13px;min-width:0}
+.cl-history{list-style:none;margin:0;padding:0;max-height:60vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.cl-history li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:6px 8px;border-radius:6px;background:#ffffff0d;border-left:3px solid #a33}
+.cl-history li.won{border-left-color:#ffd35a}.cl-history span{grid-column:1/-1;font-size:12px;opacity:.8}.cl-history small{opacity:.6}
+.cl-score{width:min(420px,100%);text-align:left}.cl-score ul{list-style:none;margin:0 0 8px;padding:0}
+.cl-score li{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #ffffff14}.cl-score li.total{font-size:17px;border-bottom:0;color:#ffd35a}
+.cl-unlock{margin:4px 0;padding:6px 10px;border-radius:6px;background:#ffd35a1f;border:1px solid #ffd35a55;font-weight:700;font-size:13px}
+/* Hero select on phones (user, 2026-12-08): with 31 heroes the grid filled the whole screen and the page could not scroll,
+   so a tapped hero's details and the Start button stayed out of sight. The intro page scrolls, and on narrow screens the
+   heroes sit in one row you swipe sideways. */
+.climb.climb-intro{height:100%;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+@media (max-width:760px){
+ .cl-heroes{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;min-width:0;max-width:calc(100vw - 32px);overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;scroll-snap-type:x proximity}
+ .cl-heroes button{flex:0 0 72px;scroll-snap-align:center}
+ .cl-intro{padding-top:12px;gap:14px}
+}
+/* Duels on phones (user, 2026-12-08: "visible without scrolling and uses gestures"): the whole duel fits one screen.
+   Monsters scale with the screen height, the idle hint is dropped, End turn moves beside Deck/GY, and a hand card is
+   played by swiping it up. */
+.cl-endturn-side{display:none}
+@media (max-width:760px){
+ .climb.climb-battle{height:100%;min-height:0;overflow:hidden}
+ .climb-battle .cl-top{padding:4px 10px;padding-top:max(4px,env(safe-area-inset-top))}
+ .climb-battle .cl-relics{min-height:30px;padding:2px 10px}
+ .climb-battle .cl-field{gap:4px;padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+ .climb-battle .cl-enemies{padding-top:0}
+ .climb-battle .cl-slot{width:min(27vw,12dvh)}
+ .climb-battle .cl-slot.hero{width:min(31vw,13dvh)}
+ .climb-battle .cl-mon .cl-mname,.climb-battle .cl-mon .cl-stats{font-size:11px}
+ .climb-battle .cl-info{min-height:0;padding:4px 8px}.climb-battle .cl-info.idle{display:none}
+ .climb-battle .cl-info p{font-size:12px;line-height:1.3;flex-basis:100%}
+ .climb-battle .cl-info:has(.primary){position:relative;padding-right:86px}
+ .climb-battle .cl-info .primary{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:7px 12px}
+ .climb-battle .cl-hand{height:min(132px,18dvh);touch-action:none;flex:none}
+ .climb-battle .cl-field{overflow:hidden}
+ .climb-battle .cl-end-row{display:none}
+ .climb-battle .cl-endturn-side{display:block;padding:8px 10px!important;font-size:13px}
+ .climb-battle .cl-side{gap:4px}
+}
+/* Phone feedback round 2 (user, 2026-12-08): tappable intent bubbles, cost in the deck view and card info, hero theme
+   badges, and a hand card that follows the finger while it is swiped up. */
+button.cl-intent{font:inherit;font-weight:800;font-size:14px;cursor:pointer;color:inherit}
+.climb button.cl-intent{padding:2px 8px!important;border-radius:999px!important;background:#000a!important}
+.climb button.cl-intent.attack{color:#ff8b8b}.climb button.cl-intent.defend{color:#8fd0ff}.climb button.cl-intent.buff{color:#ffd35a}.climb button.cl-intent.debuff{color:#c69bff}.climb button.cl-intent.bound{color:#fff3a8}
+.cl-theme{position:absolute;top:-6px;right:-6px;min-width:22px;height:18px;padding:0 4px;border-radius:9px;display:grid;place-items:center;font:800 10px/1 sans-serif;letter-spacing:.02em;color:#fff;background:hsl(var(--h) 60% 38%);border:1.5px solid hsl(var(--h) 80% 80%);box-shadow:0 1px 4px #000a;z-index:3;pointer-events:none}
+.cl-meta .cl-theme,.cl-inspect .cl-theme{position:static;display:inline-grid;vertical-align:middle}
+.cl-deck-grid .cl-cost{top:-5px;left:-5px;width:20px;height:20px;font-size:11px}
+.cl-deck-grid .cl-theme{top:-5px;right:-5px}
+.cl-cost.inline{position:static;display:inline-grid;width:22px;height:22px;font-size:12px;vertical-align:middle}
+.cl-meta{margin:0;font-size:13px;opacity:.85;text-transform:capitalize}
+.cl-card.drag{transform:translate(var(--dx,0),var(--dy,0)) scale(1.08)!important;transition:none!important;z-index:30!important;box-shadow:0 10px 24px #000c!important}
+.cl-card.drag.drop{border-color:#ffd35a!important;box-shadow:0 0 18px #ffd35acc,0 10px 24px #000c!important}
+.cl-hand .cl-theme{top:4px;right:4px;min-width:20px;height:16px;font-size:9px}
+/* Phone feedback round 3 (user, 2026-12-08): pages besides the duel and the map scroll (the reward screen could not), power
+   chips keep their small size (the generic button style blew them up and pushed the hand off screen), and on phones the
+   chips float over the monster art instead of taking layout space. Three reward cards fit side by side. */
+.climb:not(.climb-battle):not(.climb-map){height:100%;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.climb .cl-pows .cl-pow{padding:1px 6px!important;font-size:10px!important;line-height:1.3;border-radius:6px!important;border:0!important;background:#3d7a3d!important;white-space:nowrap;color:#fff}
+.climb .cl-pows .cl-pow.bad{background:#7a3d6c!important}
+@media (max-width:760px){
+ .climb-battle .cl-slot .cl-pows{position:absolute;left:-6px;right:-6px;top:50px;z-index:4;min-height:0;pointer-events:none}
+ .climb-battle .cl-slot.hero .cl-pows{top:20px}
+ .climb-battle .cl-slot .cl-pows .cl-pow{pointer-events:auto;box-shadow:0 1px 4px #000c;font-size:9px!important}
+ .cl-rewards:not(.cl-shop) .cl-reward-row{flex-wrap:nowrap;gap:6px}
+ .cl-shop .cl-reward-row{gap:6px}
+ .cl-rewards .cl-reward{width:calc((100vw - 44px)/3);padding:6px 5px;gap:4px}
+ .cl-rewards .cl-reward b{font-size:13px;line-height:1.15}
+ .cl-rewards .cl-reward small{font-size:11px;line-height:1.25}
+ .cl-rewards .cl-reward em{font-size:10px}
+}
+/* Hero select fits one phone screen (user, 2026-12-08): small art beside the name and stats, the long explanation sits
+   behind the "?" button in the top bar. */
+.cl-statline{margin:0 0 6px;font-size:14px;line-height:1.4}.cl-herotext{margin:0 0 6px}
+.cl-help ul{padding-left:18px;line-height:1.45;margin:8px 0}.cl-help p{margin:0 0 6px}
+@media (max-width:760px){
+ .cl-intro{display:grid;grid-template-columns:clamp(84px,27vw,140px) minmax(0,1fr);grid-template-areas:"strip strip" "art head" "body body";gap:8px 12px;padding:8px 12px calc(10px + env(safe-area-inset-bottom));align-items:start;justify-content:stretch}
+ .cl-intro .cl-heroes{grid-area:strip;max-width:100%;min-width:0;padding-bottom:4px}
+ .cl-intro .cl-heroes button{flex:0 0 64px;padding:4px!important}
+ .cl-intro .cl-heroes small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:10px;line-height:1.15}
+ .cl-intro .cl-hero-card{grid-area:art;width:auto}
+ .cl-intro .cl-hero-card .cl-art{width:100%;border-width:3px;box-shadow:0 0 18px #8a5cff88}
+ .cl-intro .cl-intro-text{display:contents}
+ .cl-intro-head{grid-area:head;min-width:0}.cl-intro-head h3{font-size:20px;margin:0 0 4px;line-height:1.15}
+ .cl-intro .cl-statline{font-size:13px;margin:0 0 4px}.cl-intro .cl-herotext{font-size:13px;line-height:1.3;opacity:.85;margin:0}
+ .cl-intro-body{grid-area:body;display:flex;flex-direction:column;gap:6px;min-width:0}
+ .cl-intro-body p{margin:0;font-size:13px;line-height:1.3}
+ .cl-intro-body .primary{padding:10px!important;font-size:16px}
+ .cl-intro .cl-editor-btn{margin:0;align-self:center;padding:4px 14px!important;font-size:12px}
+ .cl-intro .cl-choices{margin:0;flex-wrap:nowrap;gap:6px}.cl-intro .cl-choices button{flex:1 1 0;min-width:0;padding:10px 6px!important;font-size:14px}
+}
+/* Editor on phones (user, 2026-12-08): one-row header, denser list, smaller detail toolbar and a preview that folds away. */
+.ed-preview>summary{display:none}
+@media (max-width:760px){
+ .climb.ed .cl-top{padding:6px 8px;padding-top:max(6px,env(safe-area-inset-top))}
+ .climb.ed .cl-top h2{display:none}
+ .climb.ed .cl-tools{width:100%;flex-wrap:nowrap;gap:4px}
+ .climb.ed .cl-tools button{padding:6px 8px!important;font-size:12px;white-space:nowrap}
+ .climb.ed .cl-tools button[data-ed="close"]{margin-left:auto}
+ .ed-tabs{padding:4px 6px}.ed-tabs button{padding:4px 10px!important;font-size:12px}
+ .ed-body{padding:6px 8px 24px}
+ .ed-toolbar input,.ed-toolbar button{padding:6px 8px!important}
+ .ed-list{gap:4px}.ed-item{padding:4px 6px!important;gap:6px}.ed-item .cl-art,.ed-item .ed-pow{width:34px;height:auto}.ed-item .ed-pow{height:34px}
+ .ed-head{gap:4px 6px;margin-bottom:6px}.ed-head button,.ed-acts button{padding:4px 8px!important;font-size:11px}.ed-id{font-size:11px}
+ .ed-preview>summary{display:block;cursor:pointer;font-weight:700;font-size:13px;padding:2px 4px}
+ .ed-preview:not([open]){padding:4px 8px}
+ .ed-cards .cl-reward{width:min(120px,40vw)}
+ .ed-relic .cl-art{width:80px}
+ .ed-art>button,.ed-art>button .cl-art{width:56px}
+}
+/* Info before choosing (user, 2026-12-08): reward/shop items open a detail dialog with Take/Buy, consumables are tagged,
+   and powers a text names (e.g. Revealing Light) are explained under it. */
+.cl-gloss{list-style:none;margin:6px 0 0;padding:8px 10px;border-radius:8px;background:#ffffff0d;border:1px solid #ffffff1f;text-align:left;font-size:13px;line-height:1.35}
+.cl-gloss li+li{margin-top:4px}.cl-gloss b.good{color:#8fd0ff}.cl-gloss b.bad{color:#c69bff}.cl-gloss small{opacity:.6;font-size:10px;text-transform:uppercase}
+.cl-tag{display:inline-block;padding:1px 7px;margin-right:4px;border-radius:9px;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-style:normal;color:#06202e;background:#7fd3ff;vertical-align:middle}
+.cl-meta .cl-tag+*{opacity:1}
+.cl-offer .cl-relic-art.big,.cl-inspect .cl-relic-art.big{display:block;margin:0 auto 8px}
+.cl-offer .cl-choices{margin-top:10px;flex-wrap:nowrap;gap:8px}.cl-offer .cl-choices button{flex:1 1 0}
+.cl-gain-item em{font-style:normal}
+[data-short]{opacity:.6}
+@media (max-width:760px){.cl-offer .cl-art.big,.cl-inspect .cl-art.big{max-width:min(46vw,26dvh)}}
+/* End screen on phones (user, 2026-12-08: "End Screen should be compact too"): small art beside the result, score below,
+   both buttons in one row, the whole page fits one screen. */
+@media (max-width:760px){
+ .cl-end{display:grid;grid-template-columns:clamp(84px,26vw,130px) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"art title title" "art sum sum" "score score score" "new new leave";gap:6px 12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));text-align:left;align-items:center}
+ .cl-end .cl-hero-card{grid-area:art;width:auto}.cl-end .cl-hero-card .cl-art{width:100%;border-width:3px;box-shadow:0 0 16px #8a5cff66}
+ .cl-end>h3{grid-area:title;font-size:22px;align-self:end}
+ .cl-end>p{grid-area:sum;margin:0;font-size:13px;line-height:1.3;align-self:start}
+ .cl-end .cl-score{grid-area:score;width:100%;font-size:13px}.cl-end .cl-score li{padding:2px 0}.cl-end .cl-score li.total{font-size:15px}
+ .cl-end .cl-score .cl-unlock{font-size:12px;padding:4px 8px}
+ .cl-end>button{min-width:0!important;padding:10px!important}
+ .cl-end>button.primary{grid-area:new}.cl-end>button[data-cl="exit"]{grid-area:leave}
+}
+/* Duel field like the real game (user, 2026-12-08): Deck, GY and Banished are card zones (the Deck shows the player's
+   sleeve, GY and Banished their top card), Set traps wear the sleeve, and the chosen duel mat lies under the field. */
+.cl-field.has-mat{background:linear-gradient(#0a0614a6,#0a0614c4),var(--cl-mat) center/cover no-repeat;border-radius:10px}
+.cl-zones{display:flex;gap:7px;padding-bottom:12px}
+.climb button.cl-zone{position:relative;width:46px;aspect-ratio:59/86;padding:0!important;border-radius:4px!important;border:1px solid #ffffff40!important;background:#00000059!important;overflow:visible;min-height:0;cursor:pointer}
+.climb button.cl-zone.empty{border-style:dashed!important;background:#0003!important}
+.cl-zone img,.cl-zone .cl-art{display:block;width:100%;height:100%;object-fit:cover;background-size:cover;background-position:center;border-radius:3px;aspect-ratio:auto}
+.climb button.cl-zone.stack{box-shadow:2px 2px 0 -1px #1b1030,2px 2px 0 0 #ffffff33,4px 4px 0 -1px #1b1030,4px 4px 0 0 #ffffff26!important}
+.cl-zone.ban .cl-art{filter:grayscale(.7) brightness(.7)}
+.cl-zone-n{position:absolute;right:-6px;bottom:6px;min-width:18px;height:18px;padding:0 3px;border-radius:9px;background:#000d;border:1px solid #ffffff73;font-size:11px;line-height:1;display:grid;place-items:center}
+.cl-zone small{position:absolute;top:calc(100% + 2px);left:-6px;right:-6px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.02em;opacity:.8;white-space:nowrap}
+.cl-st.set img{object-fit:cover}
+@media (max-width:760px){.climb button.cl-zone{width:min(44px,11vw)}.cl-zones{gap:6px}}
+.cl-intent-info .cl-tag.k-attack{background:#ff8b8b}.cl-intent-info .cl-tag.k-defend{background:#8fd0ff}.cl-intent-info .cl-tag.k-buff{background:#ffd35a}.cl-intent-info .cl-tag.k-debuff{background:#c69bff}
+.cl-move{margin:6px 0 0;padding:6px 10px;border-radius:8px;background:#0006;text-align:left}
+/* A hand card dragged over an enemy marks it; letting go there plays the card on it (user, 2026-12-08). */
+.cl-mon.enemy.drop-on{outline:3px solid #ffd35a;outline-offset:2px;box-shadow:0 0 22px #ffd35acc!important}
+.climb .cl-song{color:#e0b84f;font-size:16px}
+/* Hero page: starting deck and card pool (user, 2026-12-08); locked pool cards are greyed with their unlock level. */
+.cl-intro-links{display:flex;gap:6px}.cl-intro-links button{flex:1 1 0;padding:7px 8px!important;font-size:13px}
+.cl-pool-h{margin:12px 0 6px;font-size:14px}.cl-pool-h small{opacity:.6;font-weight:400}
+.cl-deck-grid button.locked .cl-art{filter:grayscale(1) brightness(.45)}.cl-deck-grid button.locked small{opacity:.5}
+.cl-lv{position:absolute;top:-5px;right:-5px;padding:1px 5px;border-radius:8px;font-size:10px;font-weight:800;background:#333;border:1px solid #ffd35a88;color:#ffd35a;z-index:3}
+.cl-inspect .cl-lock{margin:0 0 8px;padding:6px 10px;border-radius:8px;background:#ffd35a1f;border:1px solid #ffd35a55;color:#ffe08a;font-size:13px}
+/* The hero's card badge on its portrait and on the hero strip (user, 2026-12-09). */
+.cl-hero-card{position:relative}
+.cl-hero-card .cl-hero-tag{top:-7px;right:-7px;min-width:30px;height:22px;font-size:12px;border-radius:11px}
+.cl-heroes button{position:relative}.cl-heroes .cl-hero-tag{top:2px;left:2px;right:auto;min-width:20px;height:15px;font-size:9px}
+/* The hero's core mechanic on its page (user, 2026-12-09). */
+.climb button.cl-core{display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:2px 8px!important;font-size:12px;border-radius:12px!important;background:#ffffff12!important}
+.cl-core .cl-tag{background:#ffd35a}
+/* Labyrinth Run map (user, 2026-12-09): a stone maze. Tiled floor over the Labyrinth Wall art, walled corridors,
+   square chambers, torch-lit walked route, floor numbers and an Exit gate before the boss. */
+.cl-map-wrap{background:radial-gradient(ellipse at 50% 30%,#0000 30%,#000c 100%),repeating-linear-gradient(0deg,#ffffff07 0 1px,#0000 1px 36px),repeating-linear-gradient(90deg,#ffffff07 0 1px,#0000 1px 36px),linear-gradient(#120d08e0,#0b0805f0),url(assets/menu/67284908.jpg) center/cover;background-attachment:local,local,local,local,fixed}
+.cl-corridors{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.cl-corridors path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:miter;stroke-linecap:square}
+.cl-corridors .wall{stroke:#2a2116;stroke-width:17px;filter:drop-shadow(0 2px 3px #000)}
+.cl-corridors .floor{stroke:#5a4c36;stroke-width:11px}
+.cl-corridors .lit{stroke:#ffb34a;stroke-width:4px;filter:drop-shadow(0 0 4px #ff8a1c)}
+.cl-node{border-radius:6px!important;width:42px;height:42px;background:linear-gradient(#3a2f22,#231b12)!important;border:2px solid #8a7146!important;box-shadow:0 3px 0 #120d07,inset 0 1px 0 #ffffff22}
+.cl-node.here{box-shadow:0 0 0 4px #ffb34a66,0 0 18px #ff8a1c}
+.cl-node.can{border-color:#ffd58a!important}
+@keyframes cl-node{50%{transform:translate(-50%,-50%) scale(1.14);box-shadow:0 0 16px #ffb34a}}
+.cl-node.t-elite{border-color:#c0504d!important}
+.cl-node.t-boss{background:none!important;border:0!important;box-shadow:none}
+.cl-node.t-boss .cl-art{border:3px solid #8a7146;border-top-left-radius:48px;border-top-right-radius:48px;box-shadow:0 0 24px #a0283c,0 0 0 6px #2a2116}
+.cl-floor-mark{position:absolute;left:6px;transform:translateY(-50%);font:600 11px/1 serif;color:#c9b07a88;padding:2px 5px;border:1px solid #8a714655;border-radius:3px;background:#0008;pointer-events:none}
+.cl-floor-mark.on{color:#ffd58a;border-color:#ffb34a}
+.cl-floor-mark.exit{left:50%;transform:translateX(-50%);color:#ffd58a;letter-spacing:2px;text-transform:uppercase;border-color:#8a7146}
+.cl-legend{background:#0b0805e8;border-top:1px solid #8a714655}
+.cl-corridors .open{stroke:#ffe1a0;stroke-width:4px;stroke-dasharray:6 6;filter:drop-shadow(0 0 3px #ffb34a);animation:cl-open 1s linear infinite}
+@keyframes cl-open{to{stroke-dashoffset:-12}}
+@media (max-width:520px){.cl-floor-mark:not(.exit){display:none}}
+/* A card named in a text (user, 2026-12-09): tappable, opens over the dialog with Back. */
+.climb-modal-link,button.cl-link{all:unset;color:#ffd35a;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;font-weight:600}
+.cl-sub{position:absolute;inset:0;z-index:5;overflow-y:auto;background:#1b1712;border-radius:inherit;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.cl-sub-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:18px}
+/* Result and normal number in a duel (user, 2026-12-09). */
+.cl-num.up{color:#6fe08a}.cl-num.down{color:#ff7a7a}
+.cl-num-base{margin-left:4px;font-size:.8em;opacity:.6}
+.cl-intent .cl-num-base{font-size:.75em}
+.cl-intent .cl-num.up{color:#ff7a7a}.cl-intent .cl-num.down{color:#6fe08a} /* more incoming damage is bad for you */
+/* A hero's mechanics (user, 2026-12-09). */
+.cl-mechs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.climb button.cl-core{margin-top:0;background:#ffd35a22!important;border:1px solid #ffd35a66!important;color:#ffe9a8}
+.cl-mechs-info{text-align:left;align-items:stretch}
+.cl-mech{border-top:1px solid #ffffff1a;padding-top:8px}.cl-mech:first-child{border-top:0;padding-top:0}
+.cl-mech h4{margin:0 0 4px;color:#ffd35a}.cl-mech p{margin:0 0 4px}
+.cl-mech-cards{display:flex;flex-wrap:wrap;gap:4px 12px}
+/* Labyrinth Run import: tick every change (2026-12-09) */
+.ed-json-short{min-height:18vh}
+.ed-imp{display:flex;flex-direction:column;gap:8px;max-height:72vh;overflow:auto}
+.ed-imp-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:0;background:inherit;padding-bottom:4px;z-index:1}
+.ed-imp-bar span{font-size:12px;opacity:.75;margin-left:auto}
+.ed-imp section h4{margin:6px 0 4px;font-size:14px}.ed-imp section h4 small{opacity:.6;font-weight:normal}
+.ed-imp-row{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:8px;cursor:pointer}
+.ed-imp-row:hover{background:#ffffff12}.ed-imp-row input{flex:none;width:18px;height:18px}
+.ed-imp-row .ed-imp-art{flex:none;width:36px;height:36px;border-radius:6px}
+.ed-imp-row span{display:flex;flex-direction:column;min-width:0}.ed-imp-row strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed-imp-row small{font-size:11px;opacity:.75}.ed-imp-row.k-new b{color:#7fe08a}.ed-imp-row.k-delete b{color:#ff8a80}.ed-imp-row.k-replaces b,.ed-imp-row.k-changes b{color:#ffd27f}.ed-imp-row.k-restores b{color:#8ac7ff}
+.ed-imp .cl-choices{position:sticky;bottom:0;background:inherit;padding-top:4px}
+/* Wide screens and the PC editor (2026-12-09): list on the left, the entry beside it */
+.climb.ed.ed-wide{height:100dvh;min-height:0}
+.ed-split{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);padding:0;overflow:hidden;min-height:0}
+.ed-split>.ed-side{overflow:auto;padding:8px;border-right:1px solid #ffffff1f;min-height:0}
+.ed-split>.ed-main{overflow:auto;padding:10px 16px 60px;min-height:0}
+.ed-split .ed-list{grid-template-columns:1fr}
+.ed-split .ed-toolbar{position:sticky;top:-8px;z-index:2;background:#120a22;padding:8px 0;margin-top:-8px}
+.ed-split .ed-item.on{border-color:#ffd35a;background:#ffd35a22}
+.ed-split .ed-head [data-ed="back"]{display:none}
+.ed-split .ed-grid{grid-template-columns:minmax(0,1fr) 320px}
+.ed-split .ed-preview>summary{display:none}
+.ed-empty{opacity:.6;text-align:center;margin-top:20vh}
+/* Block badge beside the LP text, never over it (user, 2026-12-09: "The block number is blocking the HP numbers") */
+.cl-bar.has-block{display:flex;align-items:center}
+.cl-bar.has-block .cl-block{position:relative;left:auto;top:auto;transform:none;order:-1;flex:none;margin:0 2px 0 -10px;z-index:1}
+.cl-bar.has-block span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.cl-bar span{white-space:nowrap;overflow:hidden}.cl-bar span em{font-style:normal}.cl-bar span small{font-size:inherit}
+.cl-bar span.tight small{display:none}
+
+/* Start screen, compact (user, 2026-12-09: "the start screen looks cluttered"): the editor in the top bar, the start and
+   other buttons in a dock floating at the bottom, Ascension and acts as two small steppers on one row. */
+.cl-editor-top{padding:6px 10px!important;font-size:13px}
+.cl-editor-top.on{border-color:#c9a64b;color:#f2cf83}
+.cl-intro{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
+.cl-dock{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(900px,100%);z-index:30;display:flex;flex-direction:column;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#0b0820e6 22%,#0b0820);box-sizing:border-box}
+.cl-dock .cl-intro-links{display:flex;gap:6px}.cl-dock .cl-intro-links button{flex:1 1 0;padding:6px 6px!important;font-size:13px}
+.cl-dock>.primary,.cl-dock .cl-choices .primary{padding:12px!important;font-size:17px;box-shadow:0 6px 20px #000a}
+.cl-dock .cl-choices{display:flex;gap:6px;margin:0}.cl-dock .cl-choices button{flex:1 1 0;min-width:0;padding:10px 6px!important;font-size:14px}
+.cl-runset{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
+.cl-step{display:flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border:1px solid #ffffff22;border-radius:10px;background:#ffffff0a}
+.cl-step span{font-size:12px;opacity:.75;margin-right:2px}
+.cl-step b{min-width:22px;text-align:center;color:#ff9a5a;font-size:16px}
+.cl-step button{min-width:30px;padding:2px 0!important;font-size:16px;line-height:22px}
+.cl-asc-more{font-size:12px}.cl-asc-more summary{cursor:pointer;opacity:.8}
+.cl-asc-more .cl-asc-list{margin:4px 0 0}
+.cl-intro-body .cl-note{font-size:12px;margin:0}
+.cl-intro-body .cl-xp{margin:2px 0}
+@media (max-width:760px){
+ .cl-intro .cl-herotext{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+ .cl-intro .cl-mechs button{padding:3px 10px!important;font-size:12px}
+ .cl-intro-body{gap:4px}
+}
+
+/* 2026-12-09: the relic line is a sentence, not a card type, so no Title Case */
+.cl-meta.cl-meta-plain{text-transform:none}
+/* 2026-12-09: straight corridors from room to room; round ends so diagonal ramps meet cleanly at the rooms */
+.cl-corridors path{stroke-linejoin:round;stroke-linecap:round}

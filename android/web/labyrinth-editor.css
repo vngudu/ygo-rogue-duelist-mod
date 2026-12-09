@@ -1,0 +1,9 @@
+/* The stand-alone Labyrinth Run editor for PC (labyrinth-editor.html, 2026-12-09) */
+body.pc-editor{margin:0;background:#07040e;color:#eee;overflow:hidden}
+.pc-editor #app{height:100dvh}
+.pc-loading{display:grid;place-items:center;height:100dvh;margin:0;opacity:.7;font-size:18px}
+.pc-editor #modal{max-width:min(860px,92vw);max-height:88vh;background:#1a1030;color:#eee;border:1px solid #ffffff2a;border-radius:12px;padding:14px 18px}
+.pc-editor #modal::backdrop{background:#000a}
+.pc-editor .modal-head{background:#1a1030}
+.pc-editor .cl-top h2{font-size:18px}
+.pc-editor .pc-keys{font-size:11px;opacity:.55;margin-left:8px;font-weight:normal}
