@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaign Planner</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>Campaign Planner</h1>
+  <nav id="tabs">
+    <button data-view="overview">Overview</button>
+    <button data-view="characters">Characters</button>
+    <button data-view="library">Card Library</button>
+    <button data-view="eras">Eras &amp; Rules</button>
+    <button data-view="tiers">Tier Pools</button>
+    <button data-view="banlists">Banlists</button>
+    <button data-view="packs">Packs</button>
+    <button data-view="products">Products</button>
+    <button data-view="relics">Relics</button>
+    <button data-view="sleeves">Sleeves</button>
+    <button data-view="modes">Modes</button>
+    <button data-view="visual">Visual</button>
+    <button data-view="export">Export</button>
+  </nav>
+  <label class="muted" style="margin-left:auto;font-size:12px" title="Show Yu-Gi-Oh! Studio's card suggestions, duelist links and import">Studio suggestions <input type="checkbox" id="show-studio"></label>
+  <span id="save-status">Loading…</span>
+</header>
+<main id="view"><p class="muted">Loading game data…</p></main>
+<aside id="detail" hidden></aside>
+<div id="toast" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
