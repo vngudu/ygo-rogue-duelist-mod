@@ -16,7 +16,7 @@ from pathlib import Path
 
 import json, random, re, uuid
 
-import campaign as game, storage, content, passives, challenge_levels, shop_rewards, encounters, easy_mode
+import campaign as game, storage, content, passives, challenge_levels, shop_rewards, encounters, easy_mode, mod_modes
 
 import cursed_relics,approved_relics as ar
 
@@ -24,7 +24,7 @@ import cursed_relics,approved_relics as ar
 
 class TagCampaign:
 
- def __init__(self, characters, profiles, level=0, seed=None, lobby=False, variants=(0,0), easy=False):
+ def __init__(self, characters, profiles, level=0, seed=None, lobby=False, variants=(0,0), easy=False, mode=None):
 
   if len(characters)!=2 or len(profiles)!=2:raise ValueError('Two players are required.')
 
@@ -32,15 +32,19 @@ class TagCampaign:
 
   self.finale={'votes':[False,False],'status':'available','winner':None};self.loop_votes=[False,False];self.room_code=None;self.rng=random.Random(seed);self.profiles=deepcopy(profiles);self.players=[];self.revision=0;self.receipts={};self.ready=[False,False];self.phase='lobby' if lobby else 'draft';self.shop_seat=0;self.duel=None;self.paused=False
 
+  # A mod mode (modes.json, mod_modes.py) plays in Tag like in solo runs; "easy" is Easy. A mode's fixed level needs no unlock.
+  import mod_modes
+  modded_easy,mode=mod_modes.check_new(mode);easy=easy or modded_easy
+  if mode and mod_modes.fixed_level(mode,None) is not None:level=mod_modes.fixed_level(mode,None)
   # Easy (easy_mode.py) plays by Level 0 rules, so it needs no unlocked level.
   if easy:level=0
-  if not (level==-1 and profiles[0].get('relicless_unlocked') or 0<=level<=challenge_levels.unlocked(profiles[0],characters[0])):raise ValueError('The host has not unlocked this level.')
+  if not (mode and mod_modes.fixed_level(mode,None) is not None) and not (level==-1 and profiles[0].get('relicless_unlocked') or 0<=level<=challenge_levels.unlocked(profiles[0],characters[0])):raise ValueError('The host has not unlocked this level.')
 
   for seat,character in enumerate(characters):
 
    # Copycat's Randomizer is solo only: randomized cards are made on one device and not shared (random_cards.py).
    variant=0 if content.CHARACTERS[character].get('alternate',{}).get('randomized') else variants[seat]
-   with self.scope(seat):run=game.new_run(character,self.rng,level if seat==0 else 0,variant,easy=bool(easy))
+   with self.scope(seat):run=game.new_run(character,self.rng,level if seat==0 else 0,variant,easy=bool(easy),mode=mode)
 
    run['history_mode']='tag';run['history_partner']=characters[1-seat];run['tag_seat']=seat
 
@@ -58,7 +62,8 @@ class TagCampaign:
 
    self.players.append(run)
 
-  self.shared={'boss_rerolls':0,'shop_rerolls':0,'gold':40,'lp':max(r['lp'] for r in self.players),'artifacts':list(dict.fromkeys(a for r in self.players for a in r['artifacts'])),'shop':[],'round':0,'curses':[],'cursed_offer':None,'cursed_artifacts':[]}
+  # The team starts with the host's coins (40, or what a mod's run_start rules or mode give, like solo runs).
+  self.shared={'boss_rerolls':0,'shop_rerolls':0,'gold':self.players[0].get('gold',40),'lp':max(r['lp'] for r in self.players),'artifacts':list(dict.fromkeys(a for r in self.players for a in r['artifacts'])),'shop':[],'round':0,'curses':[],'cursed_offer':None,'cursed_artifacts':[]}
 
   # The same starting relic is only kept once (same character or loadout twice); the team gets 50 coins for each copy
 
@@ -132,7 +137,9 @@ class TagCampaign:
 
   run=self.players[seat]
 
-  return run.get('challenge_level')!=-1 and bool(pending(run) or ('dna_rewrite' in run.get('artifacts',[]) and not run.get('monster_type')))
+  import relics_dec9b
+
+  return run.get('challenge_level')!=-1 and bool(pending(run) or ('dna_rewrite' in run.get('artifacts',[]) and not run.get('monster_type')) or relics_dec9b.pending_choice(run))
 
  # A Dueling Engine's victory deck still to choose holds both players in the shop, like a golden card: leaving without it
  # left the choice pending, and the next duel then refused both players (IceRain on Discord, 2026-11-28).
@@ -313,7 +320,13 @@ class TagCampaign:
 
    run['routes']=[i for i in run['routes'] if i not in excluded]
 
-   choices=[i for i in content.eligible_opponents(run['round']) if i not in excluded and i not in run['routes']]
+   # Fill-ups follow the mods' duel rules too (run.json "duels", a mode's "duels"/"order": mod_hooks.route_override).
+   import mod_hooks
+   choices=[i for i in mod_hooks.route_override(run,content.eligible_opponents(run['round']),boss) if i in content.eligible_opponents(run['round']) and i not in excluded and i not in run['routes']]
+   need=max(0,count-len(run['routes']))
+   if len(choices)<need:
+    rest=[i for i in content.eligible_opponents(run['round']) if i not in excluded and i not in run['routes'] and i not in choices]
+    choices+=self.rng.sample(rest,min(need-len(choices),len(rest)))
 
    for opponent in self.rng.sample(choices,min(max(0,count-len(run['routes'])),len(choices))):
 
@@ -325,11 +338,13 @@ class TagCampaign:
 
     deck=game.opponent_deck(run['round'],random.Random(opponent+run['round']*101),opponent,variant)
 
-    if run.get('challenge_level')!=-1 and not easy_mode.active(run) and ((run['round']+1)%3==0 or run['round']==0 and run.get('challenge_level',0)>=6):
+    # Easy's and a mod mode's curse count (mod_modes.curse_count), as in solo runs.
+    curse_count=mod_modes.curse_count(run,1 if run.get('challenge_level',0)>=6 else min(3,(run['round']+1)//3))
+    if run.get('challenge_level')!=-1 and curse_count>0 and ((run['round']+1)%3==0 or run['round']==0 and run.get('challenge_level',0)>=6):
 
      from feedback_update import draw_curses, ritual_curse_block
 
-     run['route_curses'][str(opponent)]=draw_curses(self.rng,1 if run.get('challenge_level',0)>=6 else min(3,(run['round']+1)//3),excluded=ritual_curse_block(deck,run.get('challenge_level',0))|set(avoid_curses[seat]))
+     run['route_curses'][str(opponent)]=draw_curses(self.rng,curse_count,excluded=ritual_curse_block(deck,run.get('challenge_level',0))|set(avoid_curses[seat]))
 
    if len(run['routes'])!=count:raise ValueError('Not enough undefeated opponents remain.')
 
@@ -420,6 +435,9 @@ class TagCampaign:
  def view(self,seat):
 
   run=deepcopy(self.players[seat])
+
+  # Mods' deck rules (mod_deck_rules.py) for the Tag deck editor.
+  __import__('mod_deck_rules').attach(run)
 
   # The run strip's boss preview lists both seats' planned bosses (Teq, Discord 2026-11-29; run-progress.js nextBosses).
   partner_boss=self.players[1-seat].get('next_boss')
@@ -659,7 +677,7 @@ class TagCampaign:
 
   # Each player's own victory rewards and opponent reveals don't depend on the teammate's; both screens are open at once.
   # The shop and the boss screen are shared too: carts, shop locks, boss rerolls and relic sales check their own state.
-  independent=request.get('action') in ('mark','marks','deck-slots','relic-lock','relic-banish','deck','auto','choose','ready','unready','golden-card','choose-monster-type','finale-vote','finale-skip','loop-vote','finale-mode','trade-vote','trade-send','trade-request','trade-cancel','trade-ack','reward-reroll','reward-accept','reveal-opponent','peek-deck','shop-cart','shop-lock','boss-reroll','sell-relic')
+  independent=request.get('action') in ('mark','marks','deck-slots','relic-lock','relic-banish','deck','auto','choose','ready','unready','golden-card','relic-card','choose-monster-type','finale-vote','finale-skip','loop-vote','finale-mode','trade-vote','trade-send','trade-request','trade-cancel','trade-ack','reward-reroll','reward-accept','reveal-opponent','peek-deck','shop-cart','shop-lock','boss-reroll','sell-relic')
 
   if type(revision)!=int or revision>self.revision or (revision!=self.revision and not independent):raise ValueError('State changed. Refresh before trying again.')
 
@@ -776,6 +794,7 @@ class TagCampaign:
   if action=='loop-vote':
    # Only after the final 1v1 has been played (user, 2026-11-13): skipping it ends the run. Both players agree to loop.
    if self.phase!='complete' or self.finale['status']!='finished':raise ValueError('Play the final 1v1 to unlock the next loop.')
+   if not mod_modes.endless_allowed(self.players[0]):raise ValueError('This mode has no Endless Mode.')  # modes.json "endless": false
    self.loop_votes[seat]=bool(value) if value is not None else not self.loop_votes[seat]
    if all(self.loop_votes):self.next_loop()
    return
@@ -944,6 +963,15 @@ class TagCampaign:
    from golden_cards import choose
 
    choose(run,value);run.pop('golden_shop_waiting',None);self.try_leave()
+
+   return
+
+  # Lucky Loot's pick (relics_dec9b, 2026-12-09); Set It Up is never offered in Tag.
+  if action=='relic-card':
+
+   import relics_dec9b
+
+   relics_dec9b.choose(run,value);run.pop('golden_shop_waiting',None);self.try_leave()
 
    return
 

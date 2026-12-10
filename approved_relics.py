@@ -121,7 +121,8 @@ CURSED=[
 (51,'jesters_coin',"Jester's Coin",'At the start of your Standby Phase, toss a coin. Heads: monsters you control gain 300 ATK/DEF until your next Standby Phase. Tails: they lose 300 ATK/DEF until then.','Fairy Box'),
 (54,'blood_toll','Blood Toll','You pay with LP instead of coins: 10 LP for every coin a purchase or reroll costs, after discounts and refunds. You cannot pay if it would leave you below 1 LP.','Toll'),
 # Thronior's picks from the 2026-10-29 shadow relic ideas.
-(55,'berserkers_pact',"Berserker's Pact",'Monsters you control can make 1 more attack during each Battle Phase than they otherwise could. You cannot Set monsters or Special Summon them in Defense Position.','Berserk Gorilla'),
+# The must-attack and Battle Phase clauses are the user's (2026-12-08).
+(55,'berserkers_pact',"Berserker's Pact",'Monsters you control can make 1 more attack during each Battle Phase than they otherwise could. You cannot Set monsters or Special Summon them in Defense Position. Monsters you control must attack, if able. You must conduct your Battle Phase, if able.','Berserk Gorilla'),
 (56,'shield_bash','Shield Bash','Defense Position monsters you control can attack, using their DEF for damage calculation. Attack Position monsters you control cannot attack.','Total Defense Shogun'),
 (59,'reversed_remedy','Reversed Remedy','Each time either player would take effect damage or pay LP, they gain that much LP instead. Each time either player would gain LP during a Duel, they take that much damage instead.','Bad Reaction to Simochi'),
 (61,'conscription_drum','Conscription Drum','You can Normal Summon or Set 1 additional monster each turn. Monsters you control cannot attack the turn they are Normal Summoned.','Ultimate Offering'),
@@ -145,6 +146,9 @@ CURSED=[
 # 10K survey (row 209, "a relic that makes battle damage effect damage") as the user changed it (2026-11-25): a shadow
 # relic that halves the damage. Name and art are mine.
 (71,'scorching_strikes','Scorching Strikes','Battle damage your opponent would take is inflicted as effect damage instead. Halve that damage (rounded down). Effects that change damage into LP gain do not apply to that damage.','Tremendous Fire')]
+# The user's second batch of 2026-12-09 picks: Sands of Time, Barbarian's Rage, Heartstrings, Set It Up, Speed Duelist.
+from relics_dec9b import CURSED as _DEC9B_CURSED,CURSED_PARTS as _DEC9B_PARTS
+CURSED+=_DEC9B_CURSED
 CURSED_IDS=tuple('cursed_'+r[1] for r in CURSED)
 # How the shadow relic screen splits a relic into its upside and drawback, where the rules text alone does not
 # split cleanly. Other relics split at ", but" or after their first sentence (experience-ui.js cursedParts).
@@ -166,6 +170,7 @@ CURSED_PARTS={
  'cursed_graceful_skull_dice':("The first time you roll a die each turn: gain LP equal to the result x100.","Your face-up monsters lose ATK equal to the result x100 until the end of this turn."),
  'cursed_spell_sanctuary':("You can activate Spell Cards during your opponent's turn.","You cannot activate Spell Cards unless they are Set first. You cannot activate a Set Spell Card the turn it was Set."),
  # "One item per reroll" read as "only after you reroll" (crimsonvarkid on itch, 2026-12-07): the first stock counts too.
+ **_DEC9B_PARTS,
  'cursed_cursed_restock':('You get 2 free rerolls per shop.','You can only buy 1 item from each shop stock: the first stock, and each new stock after a reroll.'),
 }
 
@@ -183,8 +188,10 @@ def drop_removed(run):
  if run.get('mirror_copy') in REMOVED:run.pop('mirror_copy',None)
  if run.get('starting_relic') in REMOVED:run['starting_relic']='none'
 
+# Game relics whose effect a mod replaced (mod_hooks.REPLACED_RELICS): the game's own code no longer sees them.
+REPLACED=set()
 def has(run,key):
- if run.get('challenge_level')==-1:return False
+ if run.get('challenge_level')==-1 or key in REPLACED:return False
  if key in run.get('artifacts',[]) or run.get('mirror_copy')==key:return True
  from relic_fusions import includes
  return includes(run,key)
@@ -213,17 +220,22 @@ def self_lp_lost(run,events):
  if not copies(run,'ring_of_defense'):return 0
  return sum(max(0,int(e.get('amount',0) or 0)) for e in events if e.get('kind')=='self_lp_loss')
 
-def copies(run,key):return 0 if run.get('challenge_level')==-1 else run.get('artifacts',[]).count(key)+int(run.get('mirror_copy')==key)
+def copies(run,key):return 0 if run.get('challenge_level')==-1 or key in REPLACED else run.get('artifacts',[]).count(key)+int(run.get('mirror_copy')==key)
 
 def minimum(run):
  from content import BOSS_EVERY, fixed_deck
  if fixed_deck(run):return 20
  # Derive from completed rounds so existing saves and repeat loops agree.
  progress=run.get('secret_deck_minimum',40) if run.get('secret_challenge') else 40 if run.get('loop',0)>0 else min(40,20+10*(max(0,run.get('round',0))//BOSS_EVERY))
- if has(run,'cursed_singleton_pact'):return 20
+ # A mod's deck rules (mod_deck_rules.py, deck-rules.json) replace the 20/30/40 steps; the relics below still apply.
+ import mod_deck_rules
+ modded=None if run.get('secret_challenge') else mod_deck_rules.current(run).get('min')
+ floor=20 if modded is None else min(20,modded)
+ if modded is not None:progress=modded
+ if has(run,'cursed_singleton_pact'):return floor
  # A secret challenge keeps its own minimum, so Deck Thinning does not lower it.
  thinning=0 if run.get('secret_challenge') else copies(run,'deck_thinning')
- return max(20,progress+10*copies(run,'cursed_collectors_burden')-10*thinning)
+ return max(floor,progress+10*copies(run,'cursed_collectors_burden')-10*thinning)
 
 def trim_to_copy_limit(run):
  """Drop deck copies over copy_limit, keeping the first of each card (Discord 2026-11-24: copies already in the Deck stayed
@@ -231,12 +243,16 @@ def trim_to_copy_limit(run):
  import campaign
  from collections import Counter
  limit=copy_limit(run)
- if limit is None:return 0
+ import mod_deck_rules
+ listed=bool(mod_deck_rules.current(run).get('limits'))
+ if limit is None and not listed:return 0
  counts=Counter();kept=[]
  for i in sorted(set(run.get('selected',[]))):
   if i>=len(run.get('pool',[])):continue
   key=campaign.limit_identity(run['pool'][i])
-  if counts[key]<limit:kept.append(i);counts[key]+=1
+  # A mod's banlist lowers some cards' limits (card_limit); None is no limit.
+  most=card_limit(run,run['pool'][i]) if listed else limit
+  if most is None or counts[key]<most:kept.append(i);counts[key]+=1
  removed=len(run.get('selected',[]))-len(kept);run['selected']=kept
  # Below the minimum after that: top up with auto-fill's picks (one copy each), so the next duel can still start.
  if removed:run['selected']=sorted(run['selected']+campaign.fill_picks(run))
@@ -245,14 +261,24 @@ def trim_to_copy_limit(run):
 def copy_limit(run):
  """Copies of one card a deck may hold; None means no limit (Broken Limiter)."""
  if 'broken_limiter' in run.get('artifacts',[]):return None
- return 1 if has(run,'cursed_singleton_pact') else 3
+ if has(run,'cursed_singleton_pact'):return 1
+ # A mod's deck rules (mod_deck_rules.py) may set another number, or none (None).
+ import mod_deck_rules
+ rules=mod_deck_rules.current(run)
+ return rules['copies'] if 'copies' in rules else 3
+
+def card_limit(run,cid):
+ """Copies of this card a deck may hold: copy_limit, lowered by a mod's Forbidden/Limited/Semi-Limited list."""
+ import mod_deck_rules
+ return mod_deck_rules.card_limit(run,cid,copy_limit(run))
 
 # Relics that ask for a choice when acquired; Tag Duels and Magic Mirror never use them.
 CHOICE_RELICS=('relic_picker','card_picker','name_changer','weighted_coins','weighted_dice')
 CONSUMED_RELICS=('relic_picker','card_picker')
 
 # The opening hand can go down to 0 cards (user, 2026-11-11), like the hand size limit.
-def opening(run,normal):return max(0,normal-copies(run,'cursed_premature_triumph'))
+# Set It Up (2026-12-09): 3 cards smaller; its chosen card comes from the Deck at the start of the Duel (relics_dec9b).
+def opening(run,normal):return max(0,normal-copies(run,'cursed_premature_triumph')-3*copies(run,'cursed_set_it_up'))
 
 def first(run,random_first):
  reconcile_turn_order(run)
@@ -274,6 +300,10 @@ def price(run,kind,value):
 
 def eligible(run,key):
  if key in REMOVED or key in run.get('blocked_cursed',[]):return False
+ # Shadow relics a mod locks behind an achievement (mod_unlocks.py) and its "never_for" duelists (mod_shop.py).
+ import mod_unlocks,mod_shop
+ if mod_unlocks.LOCKS and not mod_unlocks.available('relic',key):return False
+ if not mod_shop.relic_for(run,key):return False
  from content import CHARACTERS, fixed_deck, copies_deck
  fixed=CHARACTERS[run.get('character',0)]
  if (copies_deck(run) or fixed.get('engine_deck')) and key in {'cursed_cursed_refund','cursed_black_market_seal'}:return False
@@ -300,6 +330,8 @@ def eligible(run,key):
  if key=='cursed_reversed_remedy' and has(run,'cursed_zombies_bargain'):return False
  if key=='cursed_zombies_bargain' and has(run,'cursed_reversed_remedy'):return False
  if key=='cursed_premature_triumph' and has(run,'cursed_blind_fortune'):return False
+ # Set It Up's card is chosen from one Deck; Tag players each have their own, and the relics are shared (2026-12-09).
+ if key=='cursed_set_it_up' and run.get('history_mode')=='tag':return False
  return True
 
 def rewards(run,events,boss):

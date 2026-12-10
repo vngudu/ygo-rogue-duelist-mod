@@ -24,24 +24,26 @@ import {officialBuild,rateLimited,UNOFFICIAL,TOO_MANY} from '../shared/official-
 import {overCap} from '../cloudflare/meter.mjs';
 export {RequestMeter} from '../cloudflare/meter.mjs';
 // The 10K player survey: its own Durable Object and routes (survey.mjs).
-import {adminAllowed} from './survey.mjs';
+import {adminAllowed,surveyFor} from './survey.mjs';
 import cpuSeed from './cpu-seed.mjs';
+import cpuForeign from './cpu-foreign.mjs';
 export {SurveyAnswers} from './survey.mjs';
 const RATE_LIMIT=60;
 export default {async fetch(request,env,ctx){
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
- const path=new URL(request.url).pathname,survey=path==='/v1/survey'||path==='/v1/survey.csv';
+ // Each survey (10K, 50K) keeps its answers in its own object of the SURVEY namespace (survey.mjs SURVEYS).
+ const path=new URL(request.url).pathname,survey=surveyFor(path);
  if(!survey&&!['/v1/stats','/v2/stats','/v2/cpu-stats'].includes(path))return reply({error:'Not found'},404);
  // The CSV export is for the maintainer's tool only (tools/export_survey.mjs), so it skips the build check.
- if(path==='/v1/survey.csv'){if(!adminAllowed(request,env))return reply({error:'Unauthorized'},401);return env.SURVEY.get(env.SURVEY.idFromName('survey-v1')).fetch(request)}
+ if(survey&&path.endsWith('.csv')){if(!adminAllowed(request,env))return reply({error:'Unauthorized'},401);return env.SURVEY.get(env.SURVEY.idFromName(survey.object)).fetch(request)}
  if(overCap(env,ctx))return reply({error:"The online servers have reached today's usage limit.",serverLimit:true},503);
  if(rateLimited(request,RATE_LIMIT))return reply(TOO_MANY.body,TOO_MANY.status);
  if(!await officialBuild(request,env))return reply(UNOFFICIAL.body,UNOFFICIAL.status);
- if(survey)return env.SURVEY.get(env.SURVEY.idFromName('survey-v1')).fetch(request);
+ if(survey)return env.SURVEY.get(env.SURVEY.idFromName(survey.object)).fetch(request);
  return env.STATS.get(env.STATS.idFromName('global-v1')).fetch(request);
 }};
 export class GlobalStats{
- constructor(ctx,env,seed=cpuSeed){this.ctx=ctx;this.tail=Promise.resolve();this.rates=new Map();this.pending=null;
+ constructor(ctx,env,seed=cpuSeed,foreign=cpuForeign){this.ctx=ctx;this.tail=Promise.resolve();this.rates=new Map();this.pending=null;
   this.ready=ctx.blockConcurrencyWhile(()=>ctx.storage.transaction(async storage=>{
    const rows={};
    if(!await storage.get('migration:aggregate-v2')){
@@ -59,6 +61,17 @@ export class GlobalStats{
      for(const [k,n] of Object.entries(counts)){if(!/^\d{1,3}:\d{1,3}:[wl]$/.test(k)||!Number.isSafeInteger(n)||n<1)continue;if(!(k in tally.counts)&&Object.keys(tally.counts).length>=MAX_CPU_KEYS)continue;tally.counts[k]=(tally.counts[k]||0)+n;added+=n}
      rows[cpuRow(tier)]=tally;}
     rows['migration:cpu-seed-v1']={addedAt:new Date().toISOString(),from:seed.from||null,to:seed.to||null,duels:added};
+   }
+   // Foreign CPU rows (user, 2026-12-08): duels a client with another roster sent before unsigned builds were refused
+   // (UNSIGNED_UNTIL), under opponent numbers this game never fielded in that tier. Subtracted exactly once, never below
+   // zero, with the marker in the same transaction. Only CPU rows change; totals and the aggregate baseline stay.
+   if(foreign?.cpu&&!await storage.get('migration:cpu-foreign-v1')){
+    let removed=0;
+    for(const tier of CPU_TIERS){const counts=foreign.cpu['t'+tier];if(!counts)continue;
+     const tally=rows[cpuRow(tier)]||await storage.get(cpuRow(tier));if(!tally?.counts)continue;
+     for(const [k,n] of Object.entries(counts)){const have=tally.counts[k];if(!Number.isSafeInteger(have)||!Number.isSafeInteger(n)||n<1)continue;const cut=Math.min(have,n);removed+=cut;if(have-cut>0)tally.counts[k]=have-cut;else delete tally.counts[k]}
+     rows[cpuRow(tier)]=tally;}
+    rows['migration:cpu-foreign-v1']={removedAt:new Date().toISOString(),duels:removed};
    }
    if(Object.keys(rows).length)await storage.put(rows);
   }));

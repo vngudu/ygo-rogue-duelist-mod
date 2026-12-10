@@ -56,6 +56,13 @@ def sync():
  (WEB/'system-strings.js').write_text('export const systemStrings='+json.dumps(system_strings,ensure_ascii=False)+';\n',encoding='utf8')
  shared=['debug_codes.py','feedback_update.py','campaign_catalog.py','character_variants.py','variant_relics.py','archetype_relics.py','pack_odds.py','fallen_collectors.py','collector.py','approved_relics.py','relic_fusions.py','approved_relic_effects.py','choice_relics.py','payment.py','cursed_relics.py','artifact_effects.py','artifact_text.py','artifact_expansion.py','tag_campaign.py','draft_relics.py','secret_challenge.py','deck_view.py','character_progression.py','challenge_levels.py','loss_reason.py','campaign.py','campaign_expansion.py','content.py','storage.py','shop_rewards.py','unlocks.py','passives.py','duel_rewards.py','achievement_model.py','encounters.py','endless.py','deck_files.py','gauntlet.py','table_one.py','draft_night.py','card_play.py','run_stats.py','mode_overrides.py','learning_log.py','cpu_learning.py','tcg_achievements.py','deck_edits.py']
  shared.extend(['randomizer.py','random_cards.py','reward_slots.py','boss_selection.py','boss_preview.py','progress_sync.py','golden_cards.py','relic_affinity.py','card_rarity.py','custom_cards.py','pack_merges.py','sleeve_progress.py','easy_mode.py','sandbox.py','deck_slots.py','mod_hooks.py','mod_relic_blocks.py','mod_weights.py'])
+ shared.append('mod_randomizer.py')   # randomizer.json mods (randomizer.py and random_cards.py import it), 2026-12-09
+ # Discord Dec 9 review: content.py imports relics_dec9 (bfbfadf9); without it the web build stops at "Could not start".
+ shared.append('relics_dec9.py')
+ shared.append('relics_dec9b.py')   # content.py imports it too: the second batch of the user's Dec 9 relic picks
+ shared.extend(['mod_events.py','mod_feats.py'])  # mod events, rewards, moments, options, boss curses and duel feats (2026-12-09)
+ shared.extend(['mod_deck_rules.py','mod_unlocks.py','mod_shop.py'])  # mod deck rules, unlocks tied to achievements, pack/relic shop fields (2026-12-09)
+ shared.extend(['mod_modes.py'])  # modes.json: Easy / Endless tuning and new modes (2026-12-09)
  files={name:(ROOT/name).read_text(encoding='utf8') for name in shared}
  files['mobile_backend.py']=(A/'mobile_backend.py').read_text(encoding='utf8')
  # data/cards.json is not read by the game: campaign_expansion loads the pool from data/era-cards.json.
@@ -96,8 +103,15 @@ def sync():
  meta['bossDeckNames']=json.loads((ROOT/'data/boss-deck-names.json').read_text(encoding='utf8'))['names']
  # Card-art sleeves (android/web/sleeves.js); the unlock rules stay in sleeve_progress.py.
  meta['cardSleeves']=[{k:s[k] for k in ('id','art','text','tier') if k in s} for s in json.loads((ROOT/'data/card-sleeves.json').read_text(encoding='utf8'))['sleeves']]
+ # Sleeve sorts (user, 2026-12-09, android/web/sleeve-sort.js): hue, card, design, unlock group and date per sleeve, worked
+ # out here so phones never analyse pictures; only new or changed sleeve pictures are measured (tools/sleeve_sort_table.py).
+ import sleeve_sort_table
+ meta['sleeveSort']=sleeve_sort_table.table(content.CHARACTERS,content.PLAYABLE_IDS)
  voices=ROOT/'assets/sfx/boss'
  meta['ultimateCollectors']=sorted(content.UC_OPPONENTS)
+ # CPU Stats tabs (user, 2026-12-08): who this game can meet in each tab's tier (campaign_expansion.py cpu_tier: 0 the
+ # opening duel, 1-3 the run tiers, 4 any loop), so rows sent under the same numbers by another roster stay hidden.
+ meta['cpuTiers']={'0':sorted(content.eligible_opponents(0)),**{str(t):sorted(content.eligible_opponents(t*3-2)) for t in (1,2,3)},'4':sorted(content.eligible_opponents(3,loop=1))}
  # boss-19.mp3 is not Duke Devlin (19): Duke joined after the names were recorded and that file says "Noah Kaiba"
  # (dev, Discord 2026-11-27), so Duke plays no name line and the Gallery leaves it out.
  UNMAPPED_VOICES={'boss-19.mp3'}

@@ -302,6 +302,28 @@ img.price-lp{width:1.15em;height:1.15em;object-fit:contain;vertical-align:middle
 .gallery-portrait-art img,.gallery-backdrop-art img{display:block;width:100%;height:100%;object-fit:contain}
 .gallery-backdrop-art img{object-fit:cover}
 .gallery-portrait figcaption,.gallery-backdrop figcaption{font-size:12px;color:#cfe0e6;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Gallery viewer (dev's idea, user 2026-12-09): the tiles are buttons that open the picture big; white / pastel blue only. */
+button.gallery-portrait,button.gallery-backdrop{width:100%;padding:0;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:center;align-items:stretch}
+.gallery-portrait-art,.gallery-backdrop-art{display:block;transition:border-color .12s}
+button.gallery-portrait:hover .gallery-portrait-art,button.gallery-backdrop:hover .gallery-backdrop-art,button.gallery-portrait:focus-visible .gallery-portrait-art,button.gallery-backdrop:focus-visible .gallery-backdrop-art{border-color:#bcdff6}
+button.gallery-portrait:focus-visible,button.gallery-backdrop:focus-visible{outline:2px solid #bcdff6;outline-offset:2px}
+.gallery-caption{display:block;font-size:12px;color:#cfe0e6;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modal:has(.gallery-viewer){width:min(1100px,calc(100vw - 24px));max-width:calc(100vw - 24px)}
+.gallery-viewer{display:flex;flex-direction:column;align-items:center;gap:14px}
+.gallery-viewer-art{display:flex;justify-content:center;max-width:100%}
+.gallery-viewer-portrait .gallery-viewer-art img{display:block;max-width:100%;max-height:68dvh;object-fit:contain}
+.gallery-viewer-backdrop .gallery-viewer-art{width:min(100%,calc(74dvh*16/9));aspect-ratio:16/9;overflow:hidden;border-radius:8px;border:1px solid #2b4b57;background:#04101a}
+.gallery-viewer-backdrop .gallery-viewer-art img,.gallery-viewer-video{display:block;width:100%;height:100%;object-fit:cover}
+.gallery-info{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:8px;border:1px solid #2b4b57;background:#0c222bdd;color:#e6f1f4;font-size:14px;line-height:1.45;text-align:left}
+.gallery-info-who{margin:0}
+.gallery-info h3{margin:12px 0 4px;color:#bcdff6;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.gallery-info ul{margin:0;padding-left:18px}.gallery-info li+li{margin-top:2px}
+.gallery-info-source{display:block;margin-top:12px;color:#9fb6bd;font-size:12px}.gallery-info-source a{color:#bcdff6}
+@media(orientation:landscape){.gallery-viewer-portrait.has-info{flex-direction:row;align-items:flex-start}.gallery-viewer-portrait.has-info .gallery-viewer-art{flex:0 1 44%}.gallery-viewer-portrait.has-info .gallery-viewer-art img{max-height:74dvh}.gallery-viewer-portrait.has-info .gallery-info{flex:1 1 56%;max-height:74dvh;overflow:auto}}
+/* Shop category card lists (dev's idea, user 2026-12-09): the SHOP BOOST row opens the category's cards. */
+.reward.shop-category[role="button"]{cursor:pointer}
+.reward.shop-category:focus-visible{outline:2px solid #bcdff6;outline-offset:2px}
+.reward-view-cards{display:block;margin-top:2px;font-size:10px;font-weight:400;color:#ffffff}
 @media(max-width:420px){.gallery-tabs{padding:10px 10px 0}.gallery-tabs button{flex:1;padding:0 12px}.gallery-voices{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery-voice{gap:8px;padding:6px 9px;font-size:13px}}
 
 .duel-reference-pair{display:flex;gap:3px;width:100%}.duel-reference-pair button{flex:1;min-width:0;padding:3px;font-size:10px}.duel-reference-pair .ui-icon{display:none}
@@ -411,22 +433,27 @@ img.price-lp{width:1.15em;height:1.15em;object-fit:contain;vertical-align:middle
    sparkle behind an open pack are not seen through the blurred backdrop and pause until it closes. */
 .pack-theatre.opening.game-vector-host{animation:none}
 :root:has(dialog.pack-theatre[open]) :is(.shop-product.shop-ultra,.shop-ultra .product-art){animation-play-state:paused}
-:root:has(dialog.pack-theatre[open]) .shop-ultra .product-art::after{animation-play-state:paused}
+:root:has(dialog.pack-theatre[open]) :is(.shop-ultra .product-art::after,.shop-product.shop-ultra::before){animation-play-state:paused}
 /* Full-screen pack celebration; overlays never intercept controls. */
 .pack-theatre{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;margin:0}
 .pack-money{position:fixed;inset:0;width:100vw;height:100dvh;object-fit:fill;opacity:.65;background-size:100% 100%;background-repeat:no-repeat;background-position:center top}
 /* flag/Discord Nov 30b (Voda): in portrait the 16:9 money rain keeps its shape and repeats down the screen instead of stretching. */
 @media(orientation:portrait){.pack-money{background-size:100% auto;background-repeat:repeat-y}}
-.pack-pull.turned.ultra{border:3px solid #a5f5ff;background:linear-gradient(135deg,#362462,#143747);box-shadow:0 0 18px #af65ff99,0 0 4px #8afaff;animation:pack-flip .35s ease-out,ultra-border 3s .35s steps(30) infinite}
+.pack-pull.turned.ultra{border:3px solid #a5f5ff;background:linear-gradient(135deg,#362462,#143747);box-shadow:0 0 18px #af65ff99,0 0 4px #8afaff;animation:pack-flip .35s ease-out}
+/* The ultra card's purple pulse (shop stutter on Android, 2026-12-09): the border colour and glow it fades to sit on ::before, whose
+   opacity is the only thing that moves. Animating border-color and box-shadow on the card re-ran style, layout and paint on
+   the main thread on every frame of the reveal screen: about 0.65 of each second at 6x CPU, 0.06 with this. Pseudo-elements
+   are not slowed by animation-speed.js, so 3.6s and .42s are the card's old 3s and .35s on screen (60 ms ticks). */
+.pack-pull.turned.ultra::before{content:'';position:absolute;inset:-3px;border:3px solid #c68cff;border-radius:inherit;box-shadow:0 0 24px #bd7bff66,0 0 8px #99faffaa;pointer-events:none;opacity:0;animation:ultra-border 3.6s .42s steps(30) infinite}
 .pack-pull.turned.ultra:after{animation:pack-foil-loop 3s steps(4) infinite}
 @keyframes pack-foil-loop{0%{background-position:150% 0}4%{background-position:149.231% 0}8%{background-position:146.87% 0}12%{background-position:142.845% 0}16%{background-position:137.096% 0}20%{background-position:129.585% 0}24%{background-position:120.304% 0}28%{background-position:109.286% 0}32%{background-position:96.62% 0}36%{background-position:82.459% 0}40%{background-position:67.029% 0}44%{background-position:50.627% 0}48%{background-position:33.612% 0}52%{background-position:16.388% 0}56%{background-position:-.627% 0}60%{background-position:-17.029% 0}64%{background-position:-32.459% 0}68%{background-position:-46.62% 0}72%{background-position:-59.286% 0}76%{background-position:-70.304% 0}80%{background-position:-79.585% 0}84%{background-position:-87.096% 0}88%{background-position:-92.845% 0}92%{background-position:-96.87% 0}96%{background-position:-99.231% 0}100%{background-position:-100% 0}}
 .pack-pull.ultra b{background:linear-gradient(110deg,#b8feff,#d7adff,#a5f5ff);color:#231139}
 .card-sparkles{position:absolute;inset:15% 10% 35%;pointer-events:none;color:#fff;filter:drop-shadow(0 0 4px #96f4ff);font-size:22px;text-align:left;animation:card-twinkle 2.3s steps(2) infinite}
 .card-sparkles em{position:absolute;right:4%;top:38%;font-size:17px}.card-sparkles strong{position:absolute;left:32%;bottom:0;font-size:12px}
-@keyframes ultra-border{0%,100%{border-color:#a5f5ff}50%{border-color:#c68cff;box-shadow:0 0 24px #bd7bff99,0 0 8px #99faff}}
+@keyframes ultra-border{0%,100%{opacity:0}50%{opacity:1}}
 @keyframes card-twinkle{0%{opacity:.25;transform:scale(.9)}4.3478%{opacity:.307;transform:scale(.91)}8.6957%{opacity:.427;transform:scale(.931)}13.0435%{opacity:.574;transform:scale(.956)}17.3913%{opacity:.701;transform:scale(.978)}21.7391%{opacity:.797;transform:scale(.995)}26.087%{opacity:.867;transform:scale(1.007)}30.4348%{opacity:.918;transform:scale(1.016)}34.7826%{opacity:.954;transform:scale(1.022)}39.1304%{opacity:.978;transform:scale(1.026)}43.4783%{opacity:.993;transform:scale(1.029)}47.8261%{opacity:.999;transform:scale(1.03)}52.1739%{opacity:.98;transform:scale(1.026)}56.5217%{opacity:.89;transform:scale(1.011)}60.8696%{opacity:.749;transform:scale(.986)}65.2174%{opacity:.609;transform:scale(.962)}69.5652%{opacity:.498;transform:scale(.943)}73.913%{opacity:.415;transform:scale(.929)}78.2609%{opacity:.355;transform:scale(.918)}82.6087%{opacity:.312;transform:scale(.911)}86.9565%{opacity:.283;transform:scale(.906)}91.3043%{opacity:.264;transform:scale(.902)}95.6522%{opacity:.253;transform:scale(.901)}100%{opacity:.25;transform:scale(.9)}}
 .shop-balance{background:#10232c88;border-radius:12px;gap:2px}.shop-balance>img{width:30px;height:30px}.shop-buy,.shop-buy:disabled{background:#183f507d;border-radius:14px}
-@media(prefers-reduced-motion:reduce){.card-sparkles{display:none}.pack-pull.turned.ultra{animation:none}}
+@media(prefers-reduced-motion:reduce){.card-sparkles{display:none}.pack-pull.turned.ultra,.pack-pull.turned.ultra::before{animation:none}}
 
 /* Primary deck access beside Buy and Next Duel, above the relic shelf. */
 .shop-edit-deck{position:absolute;z-index:3;bottom:12px;left:50%;transform:translateX(-50%);width:clamp(90px,11vw,150px);min-height:42px;padding:8px 5px;background:var(--ui-accent);color:#142735;border:2px solid transparent;border-radius:10px;font-size:clamp(13px,1.5vw,18px);font-weight:800;box-shadow:0 3px 10px #0008}.shop-edit-deck:hover,.shop-edit-deck:focus-visible{background:var(--ui-accent);outline:2px solid var(--ui-accent);outline-offset:2px}
@@ -831,11 +858,11 @@ dialog:has(.inspect) .inspect{min-height:0;overflow:auto;flex:1}
    The glow steps every 50 ms (200 ms segments, steps(4)), 60 ms on screen after the game's 1.2x slowdown; the sparkle
    is a pseudo-element, which the slowdown leaves at full speed, so it steps every 60 ms itself (120 ms segments,
    steps(2), 2.52 s for 2.5 s). android/test_idle_animations.mjs keeps them on it. */
-.shop-product.shop-ultra{border-color:#fff0a5;box-shadow:0 0 9px #ffd55dbb,inset 0 0 10px #c9903455;animation:ultra-glow 2.8s steps(4) infinite}
+.shop-product.shop-ultra{border-color:#fff0a5;box-shadow:0 0 9px #ffd55dbb,inset 0 0 10px #c9903455;isolation:isolate;overflow:clip;overflow-clip-margin:16px}.shop-product.shop-ultra::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;box-shadow:0 0 15px #ffe998ee,inset 0 0 12px #ffd76366;opacity:0;animation:ultra-glow 3.36s steps(4) infinite}
 .shop-ultra .product-art::after{content:"\2726\2002\00b7\2002\2727";position:absolute;inset:8% 3%;color:#fff5bf;text-shadow:0 0 8px gold;font-size:20px;pointer-events:none;animation:ultra-sparkle 2.52s steps(2) infinite;z-index:2}
-@keyframes ultra-glow{0%{box-shadow:0 0 9px #ffd55dbb,inset 0 0 10px #c9903455}7.1429%{box-shadow:0 0 9.25px rgba(255,214,96,0.742),inset 0 0 10.08px rgba(204,147,54,0.336)}14.2857%{box-shadow:0 0 10.02px rgba(255,217,105,0.767),inset 0 0 10.34px rgba(212,158,61,0.345)}21.4286%{box-shadow:0 0 11.27px rgba(255,222,119,0.809),inset 0 0 10.76px rgba(224,174,72,0.359)}28.5714%{box-shadow:0 0 12.73px rgba(255,227,133,0.858),inset 0 0 11.24px rgba(237,191,83,0.375)}35.7143%{box-shadow:0 0 13.98px rgba(255,230,144,0.899),inset 0 0 11.66px rgba(247,205,92,0.389)}42.8571%{box-shadow:0 0 14.75px rgba(255,232,150,0.925),inset 0 0 11.92px rgba(253,213,97,0.397)}50%{box-shadow:0 0 15px #ffe998ee,inset 0 0 12px #ffd76366}57.1429%{box-shadow:0 0 14.75px rgba(255,232,150,0.925),inset 0 0 11.92px rgba(253,213,97,0.397)}64.2857%{box-shadow:0 0 13.98px rgba(255,230,144,0.899),inset 0 0 11.66px rgba(247,205,92,0.389)}71.4286%{box-shadow:0 0 12.73px rgba(255,227,133,0.858),inset 0 0 11.24px rgba(237,191,83,0.375)}78.5714%{box-shadow:0 0 11.27px rgba(255,222,119,0.809),inset 0 0 10.76px rgba(224,174,72,0.359)}85.7143%{box-shadow:0 0 10.02px rgba(255,217,105,0.767),inset 0 0 10.34px rgba(212,158,61,0.345)}92.8571%{box-shadow:0 0 9.25px rgba(255,214,96,0.742),inset 0 0 10.08px rgba(204,147,54,0.336)}100%{box-shadow:0 0 9px #ffd55dbb,inset 0 0 10px #c9903455}}
+@keyframes ultra-glow{0%{opacity:0.0}7.1429%{opacity:0.034}14.2857%{opacity:0.136}21.4286%{opacity:0.302}28.5714%{opacity:0.498}35.7143%{opacity:0.664}42.8571%{opacity:0.766}50%{opacity:0.8}57.1429%{opacity:0.766}64.2857%{opacity:0.664}71.4286%{opacity:0.498}78.5714%{opacity:0.302}85.7143%{opacity:0.136}92.8571%{opacity:0.034}100%{opacity:0.0}}
 @keyframes ultra-sparkle{0%{opacity:.2;transform:translateY(5px)}4.7619%{opacity:.213;transform:translateY(4.821px)}9.5238%{opacity:.255;transform:translateY(4.261px)}14.2857%{opacity:.327;transform:translateY(3.303px)}19.0476%{opacity:.426;transform:translateY(1.981px)}23.8095%{opacity:.544;transform:translateY(.41px)}28.5714%{opacity:.666;transform:translateY(-1.216px)}33.3333%{opacity:.776;transform:translateY(-2.682px)}38.0952%{opacity:.862;transform:translateY(-3.831px)}42.8571%{opacity:.919;transform:translateY(-4.591px)}47.619%{opacity:.947;transform:translateY(-4.956px)}52.381%{opacity:.947;transform:translateY(-4.956px)}57.1429%{opacity:.919;transform:translateY(-4.591px)}61.9048%{opacity:.862;transform:translateY(-3.831px)}66.6667%{opacity:.776;transform:translateY(-2.682px)}71.4286%{opacity:.666;transform:translateY(-1.216px)}76.1905%{opacity:.544;transform:translateY(.41px)}80.9524%{opacity:.426;transform:translateY(1.981px)}85.7143%{opacity:.327;transform:translateY(3.303px)}90.4762%{opacity:.255;transform:translateY(4.261px)}95.2381%{opacity:.213;transform:translateY(4.821px)}100%{opacity:.2;transform:translateY(5px)}}
-@media(prefers-reduced-motion:reduce){.shop-product.shop-ultra,.shop-ultra .product-art::after{animation:none}}
+@media(prefers-reduced-motion:reduce){.shop-product.shop-ultra,.shop-product.shop-ultra::before,.shop-ultra .product-art::after{animation:none}}
 
 .global-stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}.global-stats-grid h2{color:var(--ui-accent)}
 /* Character Stats: one row per character; the names stay in view while the levels scroll sideways on phones. */
@@ -1253,6 +1280,10 @@ body:has(.tag-room-code){--screen-top:max(18px,calc(var(--safe-top) + 18px))}
 .challenge-level-copy{min-width:0;line-height:1.2}.challenge-level-copy>b{font-size:12px}.level-list .challenge-level-copy small{font-size:10px;margin-top:3px}
 :is(.collector-deck-editor,.collector-prizes) .collector-limit-icon{position:absolute;top:7px;left:7px;z-index:1;display:grid;place-items:center;width:25px;height:25px;border:2px solid #fff;border-radius:50%;background:#b81822;color:#fff;font-size:17px;font-weight:900;font-style:normal;line-height:1;box-shadow:0 1px 5px #000;pointer-events:none}
 :is(.collector-deck-editor,.collector-prizes) .collector-limit-icon.limit-2{background:#c08016}
+/* Mods' Forbidden/Limited/Semi-Limited cards in the run and Tag deck editors (deck-rules.json, deck-minimum.js banMark). */
+.cardbtn .deck-rules-mark{position:absolute;top:7px;left:7px;z-index:1;display:grid;place-items:center;width:25px;height:25px;border:2px solid #fff;border-radius:50%;background:#b81822;color:#fff;font-size:17px;font-weight:900;font-style:normal;line-height:1;box-shadow:0 1px 5px #000;pointer-events:none}
+.cardbtn .deck-rules-mark.limit-0{background:#3b0a10}.cardbtn .deck-rules-mark.limit-2{background:#c08016}
+.cardbtn .deck-rules-mark~.card-mark{top:36px}
 
 .golden-sleeve-stage{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#06121abd}.golden-sleeve-stage img{width:180px;height:220px;object-fit:contain;filter:drop-shadow(0 0 24px #ffd766);animation:goldenCenter 1.4s ease both}@keyframes goldenCenter{0%{opacity:0;transform:scale(.2)}35%,75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1)}}
 
@@ -1264,7 +1295,7 @@ body:has(.tag-room-code){--screen-top:max(18px,calc(var(--safe-top) + 18px))}
 .ios-web .zone img,.ios-web .field-character{filter:none}
 .ios-web .title .smooth-menu .menu-card{animation:none!important;will-change:auto}
 .ios-web .particle,.ios-web .pack-reveal-dust,.ios-web .pack-sparks{display:none}
-.ios-web .shop-product.shop-ultra,.ios-web .pack-pull.turned.ultra{animation:none}
+.ios-web .shop-product.shop-ultra,.ios-web .shop-product.shop-ultra::before,.ios-web .pack-pull.turned.ultra,.ios-web .pack-pull.turned.ultra::before{animation:none}
 .ios-web .pack-theatre.opening{animation:none}
 .ios-web .duel-particles,.ios-web .card-sparkles{display:none}
 .ios-web .shop-ultra .product-art::after,.ios-web .pack-pull.turned.ultra::after,.ios-web .tag-choose-opponent>span::before,.ios-web .pack-open img,.ios-web .victory-rays,.ios-web .level-unlock .unlock-lights,.ios-web .level-unlock .unlock-motes i,.ios-web .collector-result-aura{animation:none!important;will-change:auto}
@@ -2161,6 +2192,9 @@ button.navigation-icon-button>.navigation-icon{display:block;width:25px;height:2
 .curse-icon.curse-monster_jammer img{filter:hue-rotate(40deg) saturate(1.25)}
 .curse-icon.curse-hand_limiter img{filter:hue-rotate(200deg) saturate(1.25)}
 .curse-icon.curse-effect_reverser img{filter:invert(1) hue-rotate(270deg) saturate(1.25)}
+.curse-icon.curse-time_limit img{filter:hue-rotate(185deg) saturate(1.3)}
+.curse-icon.curse-junk img{filter:hue-rotate(95deg) saturate(1.25)}
+.curse-icon.curse-tribute_payment img{filter:hue-rotate(275deg) saturate(1.25)}
 
 .active-modifier-list{display:grid;gap:10px;max-height:min(70vh,680px);overflow:auto;padding:2px}
 .active-modifier-row{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:12px}
@@ -2193,7 +2227,9 @@ button.navigation-icon-button>.navigation-icon{display:block;width:25px;height:2
 :root[data-duel-theme="pixel-art"] .title-completion-bar{border-radius:0;height:12px;background:#00000080;box-shadow:0 0 0 1px #ffffff55}
 :root[data-duel-theme="pixel-art"] .title-completion-bar i{background:repeating-linear-gradient(90deg,#ff4f8b 0 4px,#ffe45c 4px 8px)}
 /* Portrait: the version and completion sit centred at the bottom, with room between them and the footer line. */
-@media(orientation:portrait){#app>.title{padding-bottom:40px}.title-meta{left:50%;transform:translateX(-50%);bottom:max(12px,var(--safe-bottom))}}
+/* The body already pads the safe area (root owns insets), so the row sits 12px up; max(12px,safe-bottom) counted the
+   iPhone home bar twice and lifted it 34px onto the web build's "Download the app" button (Discord Dec 9, Chris). */
+@media(orientation:portrait){#app>.title{padding-bottom:40px}.title-meta{left:50%;transform:translateX(-50%);bottom:12px;white-space:nowrap}}
 
 .title .smooth-menu .menu-card[data-menu-duplicate]{visibility:visible!important}
 .title .smooth-menu .menu-card[data-distance="2"]{visibility:visible!important}
@@ -2646,6 +2682,10 @@ body{-webkit-user-select:none;user-select:none}input,textarea,[contenteditable]{
 /* Portrait next-opponent rows: the rewards set each row's height, so a View deck button takes room from the portrait instead of the row. */
 @media(orientation:portrait) and (max-width:639px){
  .page:not(.boss) .routes:not(.tag-routes){flex:1;grid-auto-rows:minmax(min-content,1fr);align-content:stretch;gap:6px;padding:6px}
+ /* Discord 2026-12-08 (Chinopa): the portrait rule's five minmax(0,1fr) rows squeezed taller rows (Challenge LVL curses,
+    larger text), so each row spilled over its neighbours and the next row's pack art hid 3-4 curse icons. The rows now
+    grow to their content (still filling the screen when they fit) and the list scrolls when they don't. */
+ .page:not(.boss) .routes:not(.tag-routes){grid-template-rows:none;overflow-y:auto;overscroll-behavior:contain}
  .page:not(.boss) .routes:not(.tag-routes) .opponent{--hero:92px;--pad:6px;--deck:22px;position:relative;grid-template-columns:var(--hero) minmax(0,1fr) 60px;grid-template-rows:auto minmax(0,1fr);gap:0 8px;padding:var(--pad);height:auto;min-height:124px;align-self:center;align-items:center}
  .page:not(.boss) .routes:not(.tag-routes) .opponent .encounter-hero{position:absolute;top:var(--pad);left:var(--pad);overflow:hidden;width:var(--hero)!important;height:calc(100% - var(--pad)*2)!important;min-height:0!important;max-height:none!important}
  .page:not(.boss) .routes:not(.tag-routes) .opponent.can-peek .encounter-hero{height:calc(100% - var(--pad)*2 - var(--deck) - 3px)!important}
@@ -2954,6 +2994,11 @@ body:has(#modal.reward-text-stage) .floating-chain-control{display:none!importan
 .set-row.set-sleeves{flex-direction:column;align-items:stretch;cursor:default}
 .set-sleeves .sleeve-count{color:#ffffff;font-weight:700}
 .set-sleeves .sleeve-sort{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;color:#cfe0e6;cursor:pointer}.set-sleeves .sleeve-sort input{width:16px;height:16px;margin:0}
+/* Sort list (2026-12-09, sleeve-sort.js), styled like the Achievements sort; white/pastel blue, no gold. */
+.set-sleeves .sleeve-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:6px}.set-sleeves .sleeve-tools .sleeve-sort{margin-top:0}
+.set-sleeves .sleeve-sort-by{display:inline-flex;align-items:center;gap:6px;width:auto;min-height:0;margin:0;padding:0;background:none;font-size:13px;color:#cfe0e6}
+.set-sleeves .sleeve-sort-by select{min-height:36px;max-width:60vw;padding:0 8px;background:var(--ui-bar);color:#e8f3f1;border:1px solid #537e8b;border-radius:5px;font-size:14px;color-scheme:dark;cursor:pointer}
+.set-sleeves .sleeve-sort-by select:focus-visible{outline:2px solid #bcdff6;outline-offset:2px}
 .set-sleeves .sleeve-credit{margin:2px 0 8px;font-size:12px;line-height:1.3;color:#cfe0e6;font-style:italic}
 .sleeve-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px;max-height:min(52vh,420px);overflow-y:auto;padding:2px}
 .sleeve-option{position:relative;display:block;min-width:0;margin:0;padding:0;border:2px solid #53798466;border-radius:7px;overflow:hidden;background:#0c222d;cursor:pointer}
@@ -3915,8 +3960,11 @@ dialog:has(.lesson-done){overflow:hidden}
 .title .close-game-button{position:absolute;top:max(12px,var(--safe-top));right:max(12px,var(--safe-right));z-index:25;width:38px;height:38px;min-height:0;display:grid;place-items:center;padding:0;font:400 28px/1 Arial,sans-serif;color:#e8f3f1;background:#111b2ecc;border:1px solid #53798488;border-radius:10px}
 .title .close-game-button:hover,.title .patch-notes-button:hover{background:#1d3b47}
 .title .language-button{right:calc(max(12px,var(--safe-right)) + 46px)}
-/* Patch notes window: the sheets keep their 1400 px layout and are zoomed to fit (patch-notes.js). */
-dialog.patch-notes-modal{width:min(1100px,96vw);max-width:96vw}
+/* Patch notes window: the sheets keep their 1400 px layout and are zoomed to fit (patch-notes.js). The scrollbar keeps
+   its room (community PR, 2026-12-04): the zoom follows the window's inner width, so a scrollbar that came and went
+   changed the zoom, the zoom changed the height, and the height toggled the scrollbar again; on Windows the window
+   shook at some sizes (the launcher's default 1366x820 among them). */
+dialog.patch-notes-modal{width:min(1100px,96vw);max-width:96vw;scrollbar-gutter:stable}
 .patch-notes{display:grid;gap:18px}
 .patch-notes-sheet{width:1400px;border-radius:12px;overflow:hidden}
 /* A locked duelist's unlock condition sits on the Start button (user, 2026-11-16), in plain readable text. */
@@ -3959,14 +4007,18 @@ button.start-run.start-run-unlock:disabled{opacity:1!important;filter:none!impor
 #modal.char-marks-modal .char-marks-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px}
 #modal.char-marks-modal .char-marks-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
 .char-marks-tools select[data-char-marks-source]{flex:1 1 200px;min-width:0;max-width:340px}
-/* Final Countdown turns left under the turn number (mobile.js finalCountdownChips). */
-.lpbar .turn .final-countdown{display:flex;align-items:center;justify-content:center;gap:2px;margin-top:2px;padding:1px 5px;border-radius:9px;font:800 11px/1.2 Arial,sans-serif;letter-spacing:0;color:#ffffff;background:#3a2a07e6;border:1px solid transparent}
-.lpbar .turn .final-countdown.enemy{color:#ffc0c0;background:#3a0b0be6;border-color:#d0675e}
-.lpbar .turn .final-countdown i{font-style:normal;font-size:10px}
-.lpbar .turn .final-countdown.urgent{animation:final-countdown-pulse .6s ease-in-out 4 alternate}
+/* Final Countdown turns left just under the turn pill (mobile.js finalCountdownChips). Discord Dec 9 (Nori): inside the
+   pill it was cut off by the pill's height (overflow hidden, and the Duel Disk look clips the pill), so the row hangs
+   below the header bar instead, out of the grid, white on dark with the pastel-blue UI edge. */
+.lpbar .final-countdowns{position:absolute;left:50%;top:100%;translate:-50% 0;margin-top:3px;display:flex;gap:4px;z-index:4;pointer-events:none}
+.lpbar .final-countdown{display:flex;align-items:center;justify-content:center;gap:3px;padding:2px 7px;border-radius:10px;font:800 13px/1.15 Arial,sans-serif;letter-spacing:0;white-space:nowrap;color:#ffffff;background:#0b1a2bf0;border:1.5px solid #bcdff6;box-shadow:0 1px 5px #000c}
+.lpbar .final-countdown.enemy{background:#3a0b0bf0}
+.lpbar .final-countdown i{font-style:normal;font-size:11px}
+.lpbar .final-countdown.urgent{animation:final-countdown-pulse .6s ease-in-out 4 alternate}
 @keyframes final-countdown-pulse{from{transform:scale(1)}to{transform:scale(1.12);box-shadow:0 0 10px #ff6b6b}}
-@media (prefers-reduced-motion:reduce){.lpbar .turn .final-countdown.urgent{animation:none}}
-.reduce-motion .lpbar .turn .final-countdown.urgent{animation:none}
+@media (prefers-reduced-motion:reduce){.lpbar .final-countdown.urgent{animation:none}}
+.reduce-motion .lpbar .final-countdown.urgent{animation:none}
+@media(max-height:550px){.lpbar .final-countdown{font-size:12px;padding:1px 6px}}
 /* Final Countdown finale, "Orbit of flames" (exodia-finale.js playCountdown). The stage is contained so its layers never
    repaint the page; flames use the duel's flame images (assets/effects), the burn the blue 5000+ ATK ones. */
 .final-countdown-finale{background:radial-gradient(ellipse at 50% 45%,#16263a,#03060c 72%);contain:strict}
@@ -4469,7 +4521,10 @@ dialog.survey-modal{width:min(820px,96vw)}
 /* Difficulty before the save slot (user 2026-11-24): Normal is the main choice; Easy is small and quiet, on the left. */
 /* New-run dialog (user, 2026-12-07): small Easy mode button with its warning underneath, an "or" divider, then the
    challenge level beside a big "Start a normal run". */
-.difficulty-choice{display:grid;gap:14px;width:min(520px,86vw)}
+/* Discord 2026-12-08 (Thronior): on a phone the dialog's padding left less room than 86vw, so "Start a normal run"
+   ran past the dialog's right edge. The choice now stays inside the dialog, and on narrow screens the button wraps. */
+.difficulty-choice{display:grid;gap:14px;width:min(520px,86vw);max-width:100%;min-width:0}
+@media(max-width:520px){.difficulty-normal-row{gap:8px}.difficulty-choice .difficulty-level{padding:10px 8px}.difficulty-choice .difficulty-normal{min-width:0;min-height:96px;padding:10px 8px;font-size:1.05em;overflow-wrap:break-word}}
 .difficulty-easy-row{display:grid;justify-items:center;gap:5px}
 .difficulty-easy{padding:5px 16px;background:#3f6d93;color:#fff;border:0;box-shadow:none;font-weight:700;font-size:.85em}
 .difficulty-easy:hover,.difficulty-easy:focus-visible{background:#4c7ca4}
@@ -4487,12 +4542,33 @@ dialog.survey-modal{width:min(820px,96vw)}
 .active-relic-strip button.used>.relic-artwork{filter:grayscale(1) brightness(.55)}
 .active-relic-strip button.used{opacity:.75}
 html.compatibility-mode .active-relic-strip button.used>.relic-artwork{filter:none;opacity:.45}
+/* A relic the player can activate right now (user 2026-12-08; relic-usable.js): a static pastel-blue ring inside the
+   icon (the strip clips anything outside it) and a small "play" badge, so colour is not the only sign. One short pulse
+   when it turns on; none with Performance Mode, Compatibility Mode or Reduce Motion. No yellow. */
+.active-relic-strip button.usable::after{content:'';position:absolute;inset:0;z-index:2;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--ui-accent),inset 0 0 6px 2px rgba(var(--ui-accent-rgb),.55);pointer-events:none;animation:relic-usable-on .7s ease-out 1}
+@keyframes relic-usable-on{0%{opacity:0}35%{opacity:1;box-shadow:inset 0 0 0 2px var(--ui-accent),inset 0 0 12px 6px rgba(var(--ui-accent-rgb),.95)}}
+.active-relic-strip button>.relic-usable-badge{position:absolute;left:0;bottom:0;z-index:3;width:11px;height:11px;border-radius:0 5px 0 0;background:var(--ui-accent);pointer-events:none}
+.active-relic-strip button>.relic-usable-badge::after{content:'';position:absolute;left:4px;top:2.5px;border-style:solid;border-width:3px 0 3px 5px;border-color:transparent transparent transparent #0c1824}
+html.performance-mode .active-relic-strip button.usable::after,html.compatibility-mode .active-relic-strip button.usable::after{animation:none}
+html.compatibility-mode .active-relic-strip button.usable::after{box-shadow:inset 0 0 0 2px var(--ui-accent)}
+@media(prefers-reduced-motion:reduce){.active-relic-strip button.usable::after{animation:none}}
 /* CPU Stats (2026-11-24): opponents by tier, then one CPU's record against each duelist. */
 .cpu-stats-table th[scope=row] img{width:32px;height:32px;object-fit:cover;object-position:top;border-radius:6px}
 .cpu-stats-name{display:flex;align-items:center;gap:8px;padding:2px 4px;font-weight:700}
 .cpu-stats-head{display:flex;align-items:center;gap:12px;margin:4px 0 6px}.cpu-stats-head img{width:56px;height:56px;object-fit:cover;object-position:top;border-radius:8px}.cpu-stats-head h2{margin:0}
 .cpu-tier-tabs{margin:10px 0 2px}
 /* Sandbox duels (sandbox-setup.js): the relic row in each seat's panel and the relic picker. Static styles only. */
+/* Free Duels' Tag Duel switch and Random button beside Exit / Deck editor (user, 2026-12-09), and the four seat tabs of a
+   Tag Duel in two rows. White and the theme's pastel blue only; one short transform on the knob, nothing animates idle. */
+.cpu-setup>header .sandbox-tag-toggle,.cpu-setup>header .sandbox-random{display:inline-flex;align-items:center;gap:7px}
+.sandbox-switch{position:relative;flex:none;width:30px;height:16px;border-radius:8px;background:#1b2b33;border:1px solid #7f98a3}
+.sandbox-switch::after{content:'';position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#dfe9ee;transition:transform .15s}
+.sandbox-tag-toggle[aria-checked="true"]{border-color:var(--ui-accent,#bcdff6);color:#fff}
+.sandbox-tag-toggle[aria-checked="true"] .sandbox-switch{background:var(--ui-accent,#bcdff6);border-color:var(--ui-accent,#bcdff6)}
+.sandbox-tag-toggle[aria-checked="true"] .sandbox-switch::after{transform:translateX(14px);background:#0b1820}
+.sandbox-random svg{width:16px;height:16px;flex:none}
+@media(prefers-reduced-motion:reduce){.sandbox-switch::after{transition:none}}
+.cpu-side-tabs.cpu-side-tabs-four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .sandbox-relics{flex-shrink:0;text-align:center;padding-top:4px}
 .sandbox-relics h3{font-size:11px;text-transform:uppercase;color:var(--ui-accent);margin:2px}
 .sandbox-relic-button{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;padding:4px 6px}
@@ -4702,7 +4778,7 @@ button.draft-slot{font:inherit;color:inherit;cursor:grab;touch-action:none;user-
 .spectate-score b{color:#fff}
 .spectate-notice,.spectate-note{color:var(--ui-accent);font-size:13px}
 .spectate-note{opacity:.8}
-#spectate-badge{position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;padding:3px 4px 3px 10px;border-radius:14px;background:#0c1c2ad9;color:#fff;font-size:12px;font-weight:700}
+#spectate-badge{position:fixed;top:calc(var(--safe-top) + 4px);left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;padding:3px 4px 3px 10px;border-radius:14px;background:#0c1c2ad9;color:#fff;font-size:12px;font-weight:700}
 #spectate-badge span{color:var(--ui-accent);text-transform:uppercase;letter-spacing:.05em}
 #spectate-badge button{border:0;border-radius:10px;padding:3px 10px;background:var(--ui-accent);color:#10202c;font-weight:700;font-size:12px}
 .hand .hand-hidden{pointer-events:none}
@@ -4885,6 +4961,16 @@ button.fusion-hint:hover b,button.fusion-hint:focus-visible b{text-decoration:un
 .online-chat-people[hidden]{display:none}
 .online-chat-mute{min-height:30px;padding:3px 9px;font-size:12px;border-radius:14px}
 .online-chat-mute[aria-pressed="true"]{opacity:.75;text-decoration:line-through}
+/* Team chat in 2v2 Draft rooms and spectator chat (user, 2026-12-08): a Team/All switch before the text box (pastel
+   blue while Team is on), a bracketed [Team] / [Spectator] tag before the name, a blue edge on team lines. */
+.online-chat-form .online-chat-channel{min-width:58px;padding:0 10px}
+.online-chat-form .online-chat-channel[hidden]{display:none}
+.online-chat-form .online-chat-channel[aria-pressed="true"]{background:#bcdff6;color:#10283a;border-color:#bcdff6}
+.online-chat-tag{color:#bcdff6;font-weight:700}
+.online-chat-tag::before{content:'['}
+.online-chat-tag::after{content:']'}
+.online-chat-messages li.team{box-shadow:inset 3px 0 0 #bcdff6}
+.online-chat-messages li.spectator{background:#26313b}
 .online-chat-messages li.pending{opacity:.6}
 .online-chat-text{white-space:pre-wrap}
 .online-chat-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -4968,7 +5054,7 @@ button.fusion-hint:hover b,button.fusion-hint:focus-visible b{text-decoration:un
 /* UI decisions 2026-12-01 (developer). A mandatory effect's card choice: its card pops up for 2 seconds, never in the way
    (selection-feedback.js forcedSourceArt). The locked Battle Phase button passes taps to its row, which says why in the
    top-right toast (mobile.js battlePhaseNotice). */
-.phases button[data-phase="8"]:disabled{pointer-events:none}
+.phases button[data-phase="8"]:disabled,.phases button[data-phase="256"]:disabled,.phases button[data-phase="512"]:disabled{pointer-events:none}
 
 /* This mod (data/mod-edition.json, 2026-12-02): the edition after the version number; offline hides the Discord link. */
 .title-version .title-edition{opacity:.85}
@@ -5109,6 +5195,7 @@ label.cpu-rule span{flex:1;text-align:left}
 .mod-row{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:10px;border-radius:8px;background:#0c1824cc;border:1px solid #53798466}.mod-row.off{opacity:.62}
 .mod-row p{margin:4px 0}.mod-main{min-width:0}.mod-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:46%}.mod-actions button{min-height:0;padding:5px 9px;font-size:13px}
 .mod-actions .hidden{visibility:hidden}.mod-manager .danger{color:#ffb4b4}
+.mod-options{display:grid;gap:10px;margin:6px 0}.mod-option{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}.mod-option small{grid-column:1/-1}.mod-option select,.mod-option input[type=number]{min-width:110px}
 .mod-row{display:flex;gap:10px;align-items:flex-start}.mod-icon{flex:none;width:48px;height:48px;border-radius:8px;object-fit:cover;background:#0b1820;border:1px solid #bcdff633}
 .mod-icon.none{display:grid;place-items:center;color:#bcdff6aa}.mod-icon.none svg{width:26px;height:26px}.mod-row .mod-main{flex:1;min-width:0}
 .mod-head{display:flex;gap:10px;align-items:center;margin:0}
@@ -5275,3 +5362,6 @@ label.cpu-rule span{flex:1;text-align:left}
 
 .ask-dialog{width:min(460px,90vw)}.ask-dialog p{margin:0 0 16px;line-height:1.4}.ask-dialog .actions{justify-content:flex-end}
 .pad-select{width:min(420px,90vw);padding:14px}.pad-select h3{margin:0 0 10px;font-size:15px}.pad-select-list{display:flex;flex-direction:column;gap:4px;max-height:65dvh;overflow-y:auto}.pad-select-list button{text-align:left;justify-content:flex-start}.pad-select-list button.selected{outline:2px solid #e8c25a}
+/* Device stats → Online (Discord Dec 9): one tile per online mode, no portrait. */
+.online-record-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.online-record small{font-size:12px;opacity:.8}
+.mod-boss-intro{position:absolute;z-index:4;left:50%;bottom:6%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;max-width:min(620px,90vw);text-align:center;pointer-events:none;animation:mod-boss-intro .45s ease-out both}.mod-boss-intro img{max-height:28vh;max-width:100%;object-fit:contain;filter:drop-shadow(0 0 18px #bcdff677)}.mod-boss-intro p{margin:0;font:italic clamp(15px,2.4vw,22px) Georgia;color:#fff;text-shadow:0 2px 8px #000}@keyframes mod-boss-intro{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}@media(prefers-reduced-motion:reduce){.mod-boss-intro{animation:none}}

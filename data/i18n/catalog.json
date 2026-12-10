@@ -31792,5 +31792,1871 @@
   "en": "The match is decided. The players are choosing whether to go on.",
   "kind": "exact",
   "ctx": "spectate-ui.js Draft/Collector status after a decided match (2026-12-07)"
+ },
+ {
+  "group": "ui",
+  "en": "Rogue Duelist Logo",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Rogue Duelist Logo (Pikeru)",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Anime Back",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Obelisk Card Back",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Slifer Card Back",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Ra Card Back",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "DARK Attribute",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "LIGHT Attribute",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "EARTH Attribute",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "WATER Attribute",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "FIRE Attribute",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "WIND Attribute",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Book of Eclipse",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Book of Lunar Eclipse",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Doitsu",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Soitsu",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Treaty on Uniform Nomenclature",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Triggered Summon",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Cosmos Channeling",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Law of the Cosmos",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Eye of Illusion",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Witness of the Dragon Destroyer",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Sentence of Doom",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Penguin Soljersey",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Cannon Soljersey",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Bean Soljersey",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Heart of Gaia",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Comrade Swordsman of Landstar",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Gadget Trio",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Reshef the Dark Being",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Unlocked from the start.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Rogue Duelist (Purple)",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Rogue Duelist (Red)",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Rogue Duelist (Checkered)",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Manga Back (Blue)",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Manga Back (Magenta)",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Manga Back (Yellow)",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Manga Back (Grey)",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Manga Back (Brown)",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Lose 1 run before beating the first boss.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Lose 2 runs before beating the first boss.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Lose 3 runs before beating the first boss.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Lose 5 runs before beating the first boss.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Lose 7 runs before beating the first boss.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Lose 10 runs before beating the first boss.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Beat the first boss once.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Beat the first boss 3 times.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Beat the first boss 5 times.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Beat the first boss 7 times.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Beat the first boss 10 times.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Beat the first boss 13 times.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Beat the first boss 16 times.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Beat the first boss 20 times.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Beat the first boss 25 times.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Beat the first boss 30 times.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Beat the first boss 40 times.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Beat the first boss 50 times.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Beat the second boss once.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Beat the second boss twice.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Beat the second boss 5 times.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Beat the final boss once.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Beat the final boss twice.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Beat the final boss 5 times.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 3 duels against Alister.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 5 duels against Alister.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 1 duel against Animal March.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Lose 1 duel against Animal March.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 2 duels against Animal March.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 3 duels against Animal March.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 3 duels against Arkana.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 5 duels against Arkana.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 3 duels against Bandit Keith.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Lose 1 duel against Bonz.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 2 duels against Bonz.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 1 duel against Crump.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 3 duels against Crump.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 1 duel against Dark Magician.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 3 duels against Darkbishop Archfiend.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 5 duels against Darkbishop Archfiend.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 10 duels against Darkbishop Archfiend.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Lose 1 duel against Espa Roba.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 5 duels against Espa Roba.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 10 duels against Espa Roba.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 2 duels against Gozaburo Kaiba.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 1 duel against Guardian Angel Joan.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 1 duel against Harpie Lady Sisters.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Lose 1 duel against Ishizu Ishtar.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Lose 1 duel against Joey Wheeler.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 2 duels against Joey Wheeler.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 3 duels against Joey Wheeler.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 5 duels against Joey Wheeler.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 10 duels against Joey Wheeler.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 2 duels against Johnny Steps.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 5 duels against Johnson.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 1 duel against Kemo.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 2 duels against Kemo.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 1 duel against Kisara.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 2 duels against Kisara.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 3 duels against Lumis and Umbra.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 5 duels against Lumis and Umbra.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 2 duels against Mahad.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Lose 1 duel against Mai Valentine.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 5 duels against Mai Valentine.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 10 duels against Mai Valentine.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Lose 1 duel against Mako Tsunami.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 3 duels against Mako Tsunami.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 10 duels against Mako Tsunami.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Lose 1 duel against Maximillion Pegasus.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 3 duels against Maximillion Pegasus.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 5 duels against Maximillion Pegasus.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 5 duels against Mokuba Kaiba.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 1 duel against Mushroom Man.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 2 duels against Mushroom Man.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 1 duel against Nezbitt.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 3 duels against Noah Kaiba.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 2 duels against Ojama King.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 1 duel against PaniK.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Lose 1 duel against PaniK.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 2 duels against PaniK.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 1 duel against Paul McGregor.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Lose 1 duel against Rex Raptor.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 5 duels against Rex Raptor.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 10 duels against Rex Raptor.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 5 duels against Seeker.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 10 duels against Seeker.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 2 duels against Seto Kaiba.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 5 duels against Seto Kaiba.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 5 duels against Shimon Muran / Simon.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 10 duels against Shimon Muran / Simon.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 3 duels against Siegfried von Schroeder.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 2 duels against Strings.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Lose 1 duel against Tea Gardner.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 2 duels against Tea Gardner.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 3 duels against Tea Gardner.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 5 duels against Tea Gardner.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 10 duels against Tea Gardner.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 2 duels against The Vagabond.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 1 duel against Thestalos.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Lose 1 duel against Tristan Taylor.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 1 duel against Tristan Taylor.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 3 duels against Valon.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 5 duels against Weevil Underwood.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 10 duels against Weevil Underwood.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 5 duels against Yami Bakura.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 10 duels against Yami Bakura.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 5 duels against Yami Marik.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 3 duels against Yami Yugi.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 5 duels against Yami Yugi.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 10 duels against Yami Yugi.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Lose 1 duel against Yugi Muto.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 2 duels against Yugi Muto.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 3 duels against Yugi Muto.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 5 duels against Yugi Muto.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 10 duels against Yugi Muto.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "Win 3 duels against Zorc Necrophades.",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-12-07"
+ },
+ {
+  "group": "ui",
+  "en": "LV Monsters",
+  "kind": "exact",
+  "ctx": "pack-summary.js archetype name for the LV monsters (pack summary, \"Showing only\" chip) (2026-12-08)"
+ },
+ {
+  "group": "ui",
+  "en": "Saving your progress to the cloud…",
+  "kind": "exact",
+  "ctx": "mobile.js closeGame toast while the cloud save uploads before closing (2026-12-08)"
+ },
+ {
+  "group": "ui",
+  "en": "Your progress is saved on this device, but cloud save could not upload it yet. Stay online and press ✕ again before you close this tab.",
+  "kind": "exact",
+  "ctx": "mobile.js closeGame toast when the cloud upload failed (2026-12-08)"
+ },
+ {
+  "group": "relic",
+  "en": "Stampede",
+  "kind": "exact",
+  "ctx": "relic name (stampede)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per turn, if a Dinosaur monster you control destroys an opponent's monster by battle: It can make a second attack in a row.",
+  "kind": "exact",
+  "ctx": "relic effect (stampede)"
+ },
+ {
+  "group": "relic",
+  "en": "Mimicry",
+  "kind": "exact",
+  "ctx": "relic name (mimicry)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per turn: You can target 1 Reptile monster you control and 1 monster in either GY; until the end of this turn, that Reptile monster's name and original ATK/DEF become the same as that monster's.",
+  "kind": "exact",
+  "ctx": "relic effect (mimicry)"
+ },
+ {
+  "group": "relic",
+  "en": "Cold Blood",
+  "kind": "exact",
+  "ctx": "relic name (cold_blood)"
+ },
+ {
+  "group": "relic",
+  "en": "While a Field Spell is face-up on the field, Reptile monsters you control are also treated as each Type that Field Spell gives ATK/DEF to, and gain 300 ATK/DEF.",
+  "kind": "exact",
+  "ctx": "relic effect (cold_blood)"
+ },
+ {
+  "group": "relic",
+  "en": "Pack of Tyrants",
+  "kind": "exact",
+  "ctx": "relic name (pack_of_tyrants)"
+ },
+ {
+  "group": "relic",
+  "en": "Dinosaur monsters you control gain 600 ATK. If a Dinosaur monster you control destroys an opponent's monster by battle: You can Special Summon 1 Level 4 or lower Dinosaur monster from your hand. Once per turn, if a Dinosaur monster you control destroys an opponent's monster by battle: It can make a second attack in a row.",
+  "kind": "exact",
+  "ctx": "relic effect (pack_of_tyrants)"
+ },
+ {
+  "group": "relic",
+  "en": "Perfect Adaptation",
+  "kind": "exact",
+  "ctx": "relic name (perfect_adaptation)"
+ },
+ {
+  "group": "relic",
+  "en": "Reptile monsters you control gain 600 ATK, and are also treated as every Type and Attribute. Once per turn: You can target 1 monster in either GY; the names, Levels, and original ATK/DEF of all Reptile monsters you control become the same as that monster's.",
+  "kind": "exact",
+  "ctx": "relic effect (perfect_adaptation)"
+ },
+ {
+  "group": "character",
+  "en": "Cold-Blooded Survivors",
+  "kind": "exact",
+  "ctx": "variant title of Rex Raptor"
+ },
+ {
+  "group": "ui",
+  "en": "Spectators see the field and the players' hands.",
+  "kind": "exact",
+  "ctx": "spectate-ui.js note on the Tag spectator screen (2026-12-08)"
+ },
+ {
+  "group": "ui",
+  "en": "Team",
+  "kind": "exact",
+  "ctx": "online-chat.js: the Team/All switch label in 2v2 Draft chat, and the [Team] tag on a team-only line (2026-12-08)"
+ },
+ {
+  "group": "ui",
+  "en": "Spectator",
+  "kind": "exact",
+  "ctx": "online-chat.js: the [Spectator] tag before a spectator's number on a chat line and on its Mute button (2026-12-08)"
+ },
+ {
+  "group": "ui",
+  "en": "Message your team",
+  "kind": "exact",
+  "ctx": "online-chat.js: chat text box placeholder while the Team switch is on (2v2 Draft) (2026-12-08)"
+ },
+ {
+  "group": "ui",
+  "en": "Who sees your message: everyone (All) or only your partner (Team)",
+  "kind": "exact",
+  "ctx": "online-chat.js: tooltip of the Team/All switch; the words in brackets match the switch labels (2026-12-08)"
+ },
+ {
+  "group": "ui",
+  "en": "Can be activated now",
+  "kind": "exact",
+  "ctx": "mobile.js duel relic bar: tooltip and label of a relic the player can activate now (2026-12-08)"
+ },
+ {
+  "group": "curse",
+  "en": "Time Limit",
+  "kind": "exact",
+  "ctx": "boss curse text added 2026-12-08"
+ },
+ {
+  "group": "curse",
+  "en": "Junk",
+  "kind": "exact",
+  "ctx": "boss curse text added 2026-12-08"
+ },
+ {
+  "group": "curse",
+  "en": "Tribute Payment",
+  "kind": "exact",
+  "ctx": "boss curse text added 2026-12-08"
+ },
+ {
+  "group": "curse",
+  "en": "You must Tribute 1 additional monster to Tribute Summon or Tribute Set a monster.",
+  "kind": "exact",
+  "ctx": "boss curse text added 2026-12-08"
+ },
+ {
+  "group": "curse",
+  "en": "At the start of your opponent's first turn, they apply the effect of \"Final Countdown\" without paying its cost: after 20 turns have passed (counting that turn as the 1st turn), they win the Duel.",
+  "kind": "exact",
+  "ctx": "boss curse text added 2026-12-08"
+ },
+ {
+  "group": "curse",
+  "en": "At the start of your opponent's first turn, they apply the effect of \"Final Countdown\" without paying its cost: after 20 turns have passed (counting that turn as the 6th turn), they win the Duel.",
+  "kind": "exact",
+  "ctx": "boss curse text added 2026-12-08"
+ },
+ {
+  "group": "curse",
+  "en": "At the start of the Duel, shuffle 5 random cards from the Stinkers pack into your Deck. They are only in your Deck for this Duel.",
+  "kind": "exact",
+  "ctx": "boss curse text added 2026-12-08"
+ },
+ {
+  "group": "curse",
+  "en": "At the start of the Duel, shuffle 10 random cards from the Stinkers pack into your Deck. They are only in your Deck for this Duel.",
+  "kind": "exact",
+  "ctx": "boss curse text added 2026-12-08"
+ },
+ {
+  "group": "ui",
+  "en": "A Plant deck whose Dandylion and Scapegoat Tokens feed Horn of Heaven, Share the Pain and Creature Swap, while The World Tree grows.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-08 (new opponents)"
+ },
+ {
+  "group": "ui",
+  "en": "Rescue Cat and Last Will fetch Hand of Nephthys to call Sacred Phoenix of Nephthys, while The Seal of Orichalcos clears the field around it.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-08 (new opponents)"
+ },
+ {
+  "group": "ui",
+  "en": "A banishing deck: D.D. Warrior Lady, Bottomless Trap Hole and Nobleman of Crossout remove monsters, Soul Absorption gains LP from it, and Dimension Fusion brings the banished back.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-08 (new opponents)"
+ },
+ {
+  "group": "ui",
+  "en": "The Creator and The Creator Incarnate bring fallen monsters back, while Metamorphosis turns Fusilier Dragon into Twin-Headed Thunder Dragon.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-08 (new opponents)"
+ },
+ {
+  "group": "ui",
+  "en": "Cats Chasing a Bird",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-08 (new opponents)"
+ },
+ {
+  "group": "relic",
+  "en": "Monsters you control can make 1 more attack during each Battle Phase than they otherwise could. You cannot Set monsters or Special Summon them in Defense Position. Monsters you control must attack, if able. You must conduct your Battle Phase, if able.",
+  "kind": "exact",
+  "ctx": "relic text (approved_relics.py berserkers_pact), 2026-12-08"
+ },
+ {
+  "group": "relic",
+  "en": "You cannot Set monsters or Special Summon them in Defense Position. Monsters you control must attack, if able. You must conduct your Battle Phase, if able.",
+  "kind": "exact",
+  "ctx": "relic effect part (cursed_berserkers_pact), 2026-12-08"
+ },
+ {
+  "group": "relic",
+  "en": "Monsters you control must attack, if able. You must conduct your Battle Phase, if able.",
+  "kind": "exact",
+  "ctx": "relic effect part (cursed_berserkers_pact), 2026-12-08"
+ },
+ {
+  "group": "ui",
+  "en": "You must enter the Battle Phase this turn.",
+  "kind": "exact",
+  "ctx": "duel phase bar notice (mobile.js forcedBattleNotice), 2026-12-08"
+ },
+ {
+  "group": "ui",
+  "en": "A monster you control must attack, if able.",
+  "kind": "exact",
+  "ctx": "duel phase bar notice (mobile.js forcedBattleNotice), 2026-12-08"
+ },
+ {
+  "group": "relic",
+  "en": "Infernal Tithe",
+  "kind": "exact",
+  "ctx": "relic name (infernal_tithe)"
+ },
+ {
+  "group": "relic",
+  "en": "Each time you pay LP or take effect damage, Fiend monsters you control gain 400 ATK until the end of this turn.",
+  "kind": "exact",
+  "ctx": "relic effect (infernal_tithe)"
+ },
+ {
+  "group": "relic",
+  "en": "Infernal Recruiter",
+  "kind": "exact",
+  "ctx": "relic name (infernal_recruiter)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, if a Fiend monster you control is destroyed and sent to your GY: You can add 1 Fiend monster with 1500 or less ATK from your Deck to your hand.",
+  "kind": "exact",
+  "ctx": "relic effect (infernal_recruiter)"
+ },
+ {
+  "group": "relic",
+  "en": "Vanguard Call",
+  "kind": "exact",
+  "ctx": "relic name (vanguard_call)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per turn, when you Normal Summon a Warrior monster: You can Special Summon 1 Level 4 or lower Warrior monster from your hand in Defense Position.",
+  "kind": "exact",
+  "ctx": "relic effect (vanguard_call)"
+ },
+ {
+  "group": "relic",
+  "en": "Inherited Blade",
+  "kind": "exact",
+  "ctx": "relic name (inherited_blade)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per turn, if a monster you control that is equipped with an Equip Spell is destroyed: You can equip that Equip Spell from your GY to another face-up monster you control.",
+  "kind": "exact",
+  "ctx": "relic effect (inherited_blade)"
+ },
+ {
+  "group": "relic",
+  "en": "Funeral Pyre",
+  "kind": "exact",
+  "ctx": "relic name (funeral_pyre)"
+ },
+ {
+  "group": "relic",
+  "en": "Each time a FIRE monster you control is destroyed and sent to your GY: Inflict 600 damage to your opponent.",
+  "kind": "exact",
+  "ctx": "relic effect (funeral_pyre)"
+ },
+ {
+  "group": "relic",
+  "en": "Riptide",
+  "kind": "exact",
+  "ctx": "relic name (riptide)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, if a WATER monster you control is destroyed by battle: Return the monster that destroyed it to the hand.",
+  "kind": "exact",
+  "ctx": "relic effect (riptide)"
+ },
+ {
+  "group": "relic",
+  "en": "Tailwind",
+  "kind": "exact",
+  "ctx": "relic name (tailwind)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per turn, when you Normal or Flip Summon a WIND monster: You can target 1 Spell/Trap your opponent controls; return it to the hand.",
+  "kind": "exact",
+  "ctx": "relic effect (tailwind)"
+ },
+ {
+  "group": "relic",
+  "en": "Bedrock",
+  "kind": "exact",
+  "ctx": "relic name (bedrock)"
+ },
+ {
+  "group": "relic",
+  "en": "Any battle damage your opponent takes from battles involving a Defense Position EARTH monster you control is doubled.",
+  "kind": "exact",
+  "ctx": "relic effect (bedrock)"
+ },
+ {
+  "group": "relic",
+  "en": "Dark Ruler's Court",
+  "kind": "exact",
+  "ctx": "relic name (dark_rulers_court)"
+ },
+ {
+  "group": "relic",
+  "en": "Fiend monsters you control gain 600 ATK. Each time you pay LP or take effect damage, Fiend monsters you control gain 300 ATK. Once per turn, if a Fiend monster is sent to your GY: You can Special Summon 1 Fiend monster with 1500 or less ATK from your Deck.",
+  "kind": "exact",
+  "ctx": "relic effect (dark_rulers_court)"
+ },
+ {
+  "group": "relic",
+  "en": "Banner of the Vanguard",
+  "kind": "exact",
+  "ctx": "relic name (banner_of_the_vanguard)"
+ },
+ {
+  "group": "relic",
+  "en": "Warrior and Beast-Warrior monsters you control gain 500 ATK. Once per turn, when you Normal Summon a Warrior monster: You can Special Summon 1 Warrior monster from your hand.",
+  "kind": "exact",
+  "ctx": "relic effect (banner_of_the_vanguard)"
+ },
+ {
+  "group": "relic",
+  "en": "Legacy of the Sword",
+  "kind": "exact",
+  "ctx": "relic name (legacy_of_the_sword)"
+ },
+ {
+  "group": "relic",
+  "en": "At the start of each Duel, add 1 random Equip Spell from your Deck to your hand. Each time a monster you control that is equipped with 1 or more Equip Spells leaves the field: You can equip those Equip Spells from your GY to other face-up monsters you control. Monsters you control that are equipped with 2 or more Equip Spells can make a second attack during each Battle Phase, and cannot be destroyed by card effects.",
+  "kind": "exact",
+  "ctx": "relic effect (legacy_of_the_sword)"
+ },
+ {
+  "group": "relic",
+  "en": "Heavenly Court",
+  "kind": "exact",
+  "ctx": "relic name (heavenly_court)"
+ },
+ {
+  "group": "relic",
+  "en": "At the start of each Duel, place 1 \"The Sanctuary in the Sky\" from your Deck face-up in your Field Zone. Each time you gain LP: Inflict damage to your opponent equal to the LP you gained, and Fairy monsters you control gain ATK equal to the LP you gained until the end of this turn. Once per turn, while \"The Sanctuary in the Sky\" is face-up on the field: You can Tribute 1 Fairy monster; Special Summon 1 Level 7 or higher Fairy monster from your hand or Deck, ignoring its Summoning conditions.",
+  "kind": "exact",
+  "ctx": "relic effect (heavenly_court)"
+ },
+ {
+  "group": "relic",
+  "en": "Dimensional Sovereign",
+  "kind": "exact",
+  "ctx": "relic name (dimensional_sovereign)"
+ },
+ {
+  "group": "relic",
+  "en": "Monsters you control gain 100 ATK for each banished card. Once per turn, during your Standby Phase: You can banish 1 card from your Deck. Each time a monster you control inflicts battle damage to your opponent: You can target 1 card in either GY; banish it. Once per turn, during your End Phase: You can target 1 of your banished monsters; Special Summon it.",
+  "kind": "exact",
+  "ctx": "relic effect (dimensional_sovereign)"
+ },
+ {
+  "group": "relic",
+  "en": "Inferno Crown",
+  "kind": "exact",
+  "ctx": "relic name (inferno_crown)"
+ },
+ {
+  "group": "relic",
+  "en": "FIRE monsters you control gain 400 ATK/DEF. Each time a FIRE monster you control is destroyed and sent to your GY: Inflict 1000 damage to your opponent. Once per turn, if a FIRE monster you control destroys an opponent's monster by battle: Inflict damage to your opponent equal to half that monster's original ATK.",
+  "kind": "exact",
+  "ctx": "relic effect (inferno_crown)"
+ },
+ {
+  "group": "relic",
+  "en": "Maelstrom",
+  "kind": "exact",
+  "ctx": "relic name (maelstrom)"
+ },
+ {
+  "group": "relic",
+  "en": "WATER monsters you control gain 400 ATK/DEF. Each time a WATER monster you control is destroyed by battle, return the monster that destroyed it to the hand. Once per turn, during your Main Phase, if you control 3 or more face-up WATER monsters: You can target 1 card your opponent controls; return it to the hand.",
+  "kind": "exact",
+  "ctx": "relic effect (maelstrom)"
+ },
+ {
+  "group": "relic",
+  "en": "Cyclone Crown",
+  "kind": "exact",
+  "ctx": "relic name (cyclone_crown)"
+ },
+ {
+  "group": "relic",
+  "en": "WIND monsters you control gain 400 ATK. Each time you Normal or Flip Summon a WIND monster: You can target 1 card your opponent controls; return it to the hand. When an opponent's monster declares an attack on a WIND monster you control, while it is the only monster you control: You can make that attack a direct attack.",
+  "kind": "exact",
+  "ctx": "relic effect (cyclone_crown)"
+ },
+ {
+  "group": "relic",
+  "en": "Gaia's Bulwark",
+  "kind": "exact",
+  "ctx": "relic name (gaias_bulwark)"
+ },
+ {
+  "group": "relic",
+  "en": "EARTH monsters you control gain 400 ATK/DEF. Any battle damage your opponent takes from battles involving a Defense Position EARTH monster you control is doubled. Your opponent must conduct their Battle Phase, if able, and monsters they control must attack, if able. At the start of your opponent's Battle Phase, change all monsters they control to face-up Attack Position.",
+  "kind": "exact",
+  "ctx": "relic effect (gaias_bulwark)"
+ },
+ {
+  "group": "relic",
+  "en": "Wildfire",
+  "kind": "exact",
+  "ctx": "relic name (wildfire)"
+ },
+ {
+  "group": "relic",
+  "en": "Pyro monsters you control gain 600 ATK. FIRE monsters you control gain 200 ATK/DEF. Each time a Pyro monster you control destroys an opponent's monster by battle: Inflict 1000 damage to your opponent.",
+  "kind": "exact",
+  "ctx": "relic effect (wildfire)"
+ },
+ {
+  "group": "curse",
+  "en": "At the start of your opponent's first turn, they apply the effect of \"Final Countdown\" without paying its cost: after 15 turns have passed (counting that turn as the 1st turn), they win the Duel.",
+  "kind": "exact",
+  "ctx": "Dec 9 review: amplified Time Limit text and Junk duel-start hint"
+ },
+ {
+  "group": "relic",
+  "en": "Spellcaster and \"Dark Magician\" monsters you control gain 300 ATK. \"Dark Magician\" monsters you control gain 300 more ATK.",
+  "kind": "exact",
+  "ctx": "Magician Staff relic text (artifact_text.py), Discord Dec 9"
+ },
+ {
+  "group": "relic",
+  "en": "Spellcaster and \"Dark Magician\" monsters you control gain 600 ATK. When you Normal Summon a Spellcaster monster: You can Special Summon 1 \"Dark Magician\" monster from your Deck, and add 1 card that mentions \"Dark Magician\" from your Deck to your hand. When a \"Dark Magician\" monster you control is destroyed and sent to the GY: Special Summon 1 monster that mentions \"Dark Magician\" from your Deck or Extra Deck, ignoring its Summoning conditions.",
+  "kind": "exact",
+  "ctx": "Immortal Dark Magic fused relic text (relic_fusions.py), Discord Dec 9"
+ },
+ {
+  "group": "relic",
+  "en": "When acquired, add 1 \"Final Countdown\" to your card pool. At the start of each Duel, add 1 \"Final Countdown\" from your Deck to your hand.",
+  "kind": "exact",
+  "ctx": "Final Hour relic text (artifact_expansion.py), itch Dec 9"
+ },
+ {
+  "group": "ui",
+  "en": "Monsters in Defense Position can’t attack.",
+  "kind": "exact",
+  "ctx": "greyed Attack reason (activation-reasons.js), flag Dec 9"
+ },
+ {
+  "group": "ui",
+  "en": "{0}: monsters you control can’t attack directly, and your opponent controls no monsters.",
+  "kind": "pattern",
+  "ctx": "greyed Attack reason (activation-reasons.js), flag Dec 9; {0} is a relic"
+ },
+ {
+  "group": "ui",
+  "en": "This monster can’t attack right now. It may have attacked already this turn, or a card, relic or curse stops it.",
+  "kind": "exact",
+  "ctx": "greyed Attack reason (activation-reasons.js), flag Dec 9"
+ },
+ {
+  "group": "ui",
+  "en": "Online duels",
+  "kind": "exact",
+  "ctx": "online-record.js Device stats Online tab (Discord Dec 9, 2026-12-09)"
+ },
+ {
+  "group": "ui",
+  "en": "Wins and losses in online duels on this device. Every finished duel counts once; watching a room never counts.",
+  "kind": "exact",
+  "ctx": "online-record.js Device stats Online tab (Discord Dec 9, 2026-12-09)"
+ },
+ {
+  "group": "ui",
+  "en": "No online duels yet.",
+  "kind": "exact",
+  "ctx": "online-record.js Device stats Online tab (Discord Dec 9, 2026-12-09)"
+ },
+ {
+  "group": "ui",
+  "en": "Tag Duels: final duel",
+  "kind": "exact",
+  "ctx": "online-record.js Device stats Online tab (Discord Dec 9, 2026-12-09)"
+ },
+ {
+  "group": "ui",
+  "en": "Draft Duels (1v1)",
+  "kind": "exact",
+  "ctx": "online-record.js Device stats Online tab (Discord Dec 9, 2026-12-09)"
+ },
+ {
+  "group": "ui",
+  "en": "Draft Duels (2v2)",
+  "kind": "exact",
+  "ctx": "online-record.js Device stats Online tab (Discord Dec 9, 2026-12-09)"
+ },
+ {
+  "group": "ui",
+  "en": "Waiting for your opponent’s game to catch up. Try again in a moment.",
+  "kind": "exact",
+  "ctx": "Draft/Collector duel answer held for the hub (collector-ui.js HUB_HANDOVER_WAIT), Discord Dec 9"
+ },
+ {
+  "group": "curse",
+  "en": "Ashen Droll",
+  "kind": "exact",
+  "ctx": "boss curse text added 2026-12-09"
+ },
+ {
+  "group": "curse",
+  "en": "Ojamagic",
+  "kind": "exact",
+  "ctx": "boss curse text added 2026-12-09"
+ },
+ {
+  "group": "curse",
+  "en": "You cannot add cards from your Deck to your hand, except by drawing them.",
+  "kind": "exact",
+  "ctx": "boss curse text added 2026-12-09"
+ },
+ {
+  "group": "curse",
+  "en": "You cannot add cards to your hand, except by drawing them, and you cannot draw cards, except for your normal draw (1 card) in your Draw Phase.",
+  "kind": "exact",
+  "ctx": "boss curse text added 2026-12-09"
+ },
+ {
+  "group": "curse",
+  "en": "During each of your Standby Phases: Special Summon 1 \"Ojama Token\" (Beast/LIGHT/Level 2/ATK 0/DEF 1000) to your field in Defense Position. It cannot be Tributed for a Tribute Summon. Each time one of these Tokens leaves the field, its controller takes 500 damage.",
+  "kind": "exact",
+  "ctx": "boss curse text added 2026-12-09"
+ },
+ {
+  "group": "curse",
+  "en": "During each of your Standby Phases: Special Summon 3 \"Ojama Tokens\" (Beast/LIGHT/Level 2/ATK 0/DEF 1000) to your field in Defense Position. They cannot be Tributed for a Tribute Summon. Each time one of these Tokens leaves the field, its controller takes 1000 damage.",
+  "kind": "exact",
+  "ctx": "boss curse text added 2026-12-09"
+ },
+ {
+  "group": "ui",
+  "en": "Design",
+  "kind": "exact",
+  "ctx": "Cosmetics > Card Sleeve > Sort list: a sort name (sleeve-sort.js), 2026-12-09"
+ },
+ {
+  "group": "ui",
+  "en": "How to unlock",
+  "kind": "exact",
+  "ctx": "Cosmetics > Card Sleeve > Sort list: a sort name (sleeve-sort.js), 2026-12-09"
+ },
+ {
+  "group": "ui",
+  "en": "First appearance",
+  "kind": "exact",
+  "ctx": "Dec 9: Gallery viewer and shop category card lists (mobile.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Notable duels",
+  "kind": "exact",
+  "ctx": "Dec 9: Gallery viewer and shop category card lists (mobile.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Source",
+  "kind": "exact",
+  "ctx": "Dec 9: Gallery viewer and shop category card lists (mobile.js)"
+ },
+ {
+  "group": "ui",
+  "en": "View cards",
+  "kind": "exact",
+  "ctx": "Dec 9: Gallery viewer and shop category card lists (mobile.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Every card this shop boost can feature in the shop.",
+  "kind": "exact",
+  "ctx": "Dec 9: Gallery viewer and shop category card lists (mobile.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Loading cards…",
+  "kind": "exact",
+  "ctx": "Dec 9: Gallery viewer and shop category card lists (mobile.js)"
+ },
+ {
+  "group": "ui",
+  "en": "No cards.",
+  "kind": "exact",
+  "ctx": "Dec 9: Gallery viewer and shop category card lists (mobile.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Tag Duel",
+  "kind": "exact",
+  "ctx": "Dec 9: Free Duels Tag Duel and Random (sandbox-setup.js, mobile.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Random opponents",
+  "kind": "exact",
+  "ctx": "Dec 9: Free Duels Tag Duel and Random (sandbox-setup.js, mobile.js)"
+ },
+ {
+  "group": "ui",
+  "en": "You and a CPU partner against two CPU opponents. Nothing here changes your progress.",
+  "kind": "exact",
+  "ctx": "Dec 9: Free Duels Tag Duel and Random (sandbox-setup.js, mobile.js)"
+ },
+ {
+  "group": "ui",
+  "en": "8,000 LP per team · Nothing is saved",
+  "kind": "exact",
+  "ctx": "Dec 9: Free Duels Tag Duel and Random (sandbox-setup.js, mobile.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Team relics",
+  "kind": "exact",
+  "ctx": "Dec 9: Free Duels Tag Duel and Random (sandbox-setup.js, mobile.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Every deck needs at least one Main Deck card.",
+  "kind": "exact",
+  "ctx": "Dec 9: Free Duels Tag Duel and Random (sandbox-setup.js, mobile.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Partner paused:",
+  "kind": "exact",
+  "ctx": "Dec 9: Free Duels Tag Duel and Random (sandbox-setup.js, mobile.js)"
+ },
+ {
+  "group": "relic",
+  "en": "Substitution Jutsu",
+  "kind": "exact",
+  "ctx": "relic name (substitution_jutsu)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per turn, when a card or effect your opponent activates targets a \"Ninja\" monster you control: You can return that monster to the hand, then Special Summon 1 \"Ninja\" monster with a different name from your hand or Deck in face-down Defense Position.",
+  "kind": "exact",
+  "ctx": "relic effect (substitution_jutsu)"
+ },
+ {
+  "group": "relic",
+  "en": "Feral Instinct",
+  "kind": "exact",
+  "ctx": "relic name (feral_instinct)"
+ },
+ {
+  "group": "relic",
+  "en": "If a Beast, Beast-Warrior or Winged Beast monster you control attacks a Defense Position monster, inflict piercing battle damage to your opponent. Those monsters gain 300 ATK during your Battle Phase only.",
+  "kind": "exact",
+  "ctx": "relic effect (feral_instinct)"
+ },
+ {
+  "group": "relic",
+  "en": "Territory",
+  "kind": "exact",
+  "ctx": "relic name (territory)"
+ },
+ {
+  "group": "relic",
+  "en": "While you control 2 or more face-up Beast monsters, each monster your opponent Normal or Special Summons loses 500 ATK/DEF.",
+  "kind": "exact",
+  "ctx": "relic effect (territory)"
+ },
+ {
+  "group": "relic",
+  "en": "Court Audience",
+  "kind": "exact",
+  "ctx": "relic name (court_audience)"
+ },
+ {
+  "group": "relic",
+  "en": "During your Main Phase, you can Normal Summon 1 \"Queen's Knight\", \"King's Knight\" or \"Jack's Knight\" in addition to your Normal Summon or Set. (You can only gain this effect once per turn.) \"Jack's Knight\" can be Normal Summoned this way without Tributing.",
+  "kind": "exact",
+  "ctx": "relic effect (court_audience)"
+ },
+ {
+  "group": "relic",
+  "en": "Crump Card",
+  "kind": "exact",
+  "ctx": "relic name (crump_card)"
+ },
+ {
+  "group": "relic",
+  "en": "Each time a monster on the field is returned to its owner's hand, monsters you control gain 500 ATK/DEF.",
+  "kind": "exact",
+  "ctx": "relic effect (crump_card)"
+ },
+ {
+  "group": "relic",
+  "en": "Tainted Goddess Blessing",
+  "kind": "exact",
+  "ctx": "relic name (tainted_goddess_blessing)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per turn, during your Main Phase: You can reveal 1 Fusion Monster in your Extra Deck, then target 2 monsters you control; until the end of this turn, they are treated as the Fusion Materials listed on the revealed monster.",
+  "kind": "exact",
+  "ctx": "relic effect (tainted_goddess_blessing)"
+ },
+ {
+  "group": "relic",
+  "en": "Resupply",
+  "kind": "exact",
+  "ctx": "relic name (resupply)"
+ },
+ {
+  "group": "relic",
+  "en": "Your shop's boosted single-card category stays when you reroll the shop, instead of becoming general stock.",
+  "kind": "exact",
+  "ctx": "relic effect (resupply)"
+ },
+ {
+  "group": "relic",
+  "en": "Structured Approach",
+  "kind": "exact",
+  "ctx": "relic name (structured_approach)"
+ },
+ {
+  "group": "relic",
+  "en": "Each shop has at least a 20% chance to offer a Starter or Structure Deck.",
+  "kind": "exact",
+  "ctx": "relic effect (structured_approach)"
+ },
+ {
+  "group": "relic",
+  "en": "Silent Rite",
+  "kind": "exact",
+  "ctx": "relic name (silent_rite)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per turn, you can Ritual Summon 1 Ritual Monster from your hand without a Ritual Spell Card, by Tributing monsters from your hand or field whose total Levels equal or exceed its Level.",
+  "kind": "exact",
+  "ctx": "relic effect (silent_rite)"
+ },
+ {
+  "group": "relic",
+  "en": "Ritual Archive",
+  "kind": "exact",
+  "ctx": "relic name (ritual_archive)"
+ },
+ {
+  "group": "relic",
+  "en": "Ritual Spell Cards you activate can Ritual Summon their Ritual Monster from your Deck, as well as from your hand.",
+  "kind": "exact",
+  "ctx": "relic effect (ritual_archive)"
+ },
+ {
+  "group": "relic",
+  "en": "The Divine Knowledge from Agents",
+  "kind": "exact",
+  "ctx": "relic name (divine_knowledge)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per turn, when you Normal or Special Summon an \"Agent\" monster: You can add 1 \"The Sanctuary in the Sky\", or 1 \"Agent\" monster with a different name, from your Deck to your hand.",
+  "kind": "exact",
+  "ctx": "relic effect (divine_knowledge)"
+ },
+ {
+  "group": "relic",
+  "en": "Blessing of Mars",
+  "kind": "exact",
+  "ctx": "relic name (blessing_of_mars)"
+ },
+ {
+  "group": "relic",
+  "en": "While \"The Sanctuary in the Sky\" is face-up on the field, \"Agent\" monsters you control are unaffected by Spell and Trap Cards other than \"The Sanctuary in the Sky\".",
+  "kind": "exact",
+  "ctx": "relic effect (blessing_of_mars)"
+ },
+ {
+  "group": "relic",
+  "en": "Sands of Time",
+  "kind": "exact",
+  "ctx": "relic name (cursed_sands_of_time)"
+ },
+ {
+  "group": "relic",
+  "en": "At the start of your opponent's End Phase, they send the top 2 cards of their Deck to the GY. At the start of your End Phase, send the top 2 cards of your Deck to the GY.",
+  "kind": "exact",
+  "ctx": "relic effect (cursed_sands_of_time)"
+ },
+ {
+  "group": "relic",
+  "en": "Barbarian's Rage",
+  "kind": "exact",
+  "ctx": "relic name (cursed_barbarians_rage)"
+ },
+ {
+  "group": "relic",
+  "en": "Attack Position monsters your opponent controls must attack, if able. Attack Position monsters you control must also attack, if able.",
+  "kind": "exact",
+  "ctx": "relic effect (cursed_barbarians_rage)"
+ },
+ {
+  "group": "relic",
+  "en": "Heartstrings",
+  "kind": "exact",
+  "ctx": "relic name (cursed_heartstrings)"
+ },
+ {
+  "group": "relic",
+  "en": "Each time you gain LP, monsters you control gain ATK/DEF equal to half the LP you gained. Each time you lose LP, monsters you control lose ATK/DEF equal to half the LP you lost. At the start of your End Phase, take 500 damage.",
+  "kind": "exact",
+  "ctx": "relic effect (cursed_heartstrings)"
+ },
+ {
+  "group": "relic",
+  "en": "Set It Up",
+  "kind": "exact",
+  "ctx": "relic name (cursed_set_it_up)"
+ },
+ {
+  "group": "relic",
+  "en": "When you gain this relic, choose 1 card in your Deck. At the start of each Duel, add that card from your Deck to your hand (if it is not in your Deck, nothing happens). Your starting hand is 3 cards smaller.",
+  "kind": "exact",
+  "ctx": "relic effect (cursed_set_it_up)"
+ },
+ {
+  "group": "relic",
+  "en": "Speed Duelist",
+  "kind": "exact",
+  "ctx": "relic name (cursed_speed_duelist)"
+ },
+ {
+  "group": "relic",
+  "en": "If you win a Duel by turn 8, double that Duel's victory coins. If you win a Duel after turn 12, halve that Duel's victory coins.",
+  "kind": "exact",
+  "ctx": "relic effect (cursed_speed_duelist)"
+ },
+ {
+  "group": "relic",
+  "en": "Apex Predator",
+  "kind": "exact",
+  "ctx": "relic name (apex_predator)"
+ },
+ {
+  "group": "relic",
+  "en": "Beast and Beast-Warrior monsters you control gain 500 ATK. While you control a face-up Beast monster, each monster your opponent Normal or Special Summons loses 800 ATK/DEF. Once per turn, if a Beast monster you control destroys one of those monsters by battle: Gain LP equal to its original ATK.",
+  "kind": "exact",
+  "ctx": "relic effect (apex_predator)"
+ },
+ {
+  "group": "relic",
+  "en": "Oblivion Fusion Destruction",
+  "kind": "exact",
+  "ctx": "relic name (oblivion_fusion_destruction)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, you can Fusion Summon 1 Fusion Monster from your Extra Deck by banishing its Fusion Materials from your Deck. Once per Duel, you can Fusion Summon 1 Fusion Monster from your Extra Deck by banishing its Fusion Materials from your GY. Each time a Fusion Monster you control leaves the field: Special Summon the Fusion Materials used for its Fusion Summon from your GY or banishment, if possible. Every shop and reroll offers one additional random card from this pool: Fusion support cards, and Fusion Monsters you own at least one Fusion Material for.",
+  "kind": "exact",
+  "ctx": "relic effect (oblivion_fusion_destruction)"
+ },
+ {
+  "group": "relic",
+  "en": "Unbound Rite",
+  "kind": "exact",
+  "ctx": "relic name (unbound_rite)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per turn, in place of your Normal Summon or Set, you can Special Summon 1 Ritual Monster from your hand by Tributing the monsters a Normal Summon of its Level would need. Ritual Spell Cards you activate can Ritual Summon any Ritual Monster from your hand or Deck.",
+  "kind": "exact",
+  "ctx": "relic effect (unbound_rite)"
+ },
+ {
+  "group": "relic",
+  "en": "Overwhelming Power",
+  "kind": "exact",
+  "ctx": "relic name (overwhelming_power)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during your first Standby Phase: Special Summon 1 Level 7 or higher monster from your Deck. Once per turn, when your opponent activates a card or effect that targets 1 or more Level 7 or higher monsters you control: Negate that effect, and if you do, destroy that card, then the targeted monster(s) gain 500 ATK. Each time a Level 7 or higher monster you control destroys an opponent's monster by battle: Inflict damage to your opponent equal to the destroyed monster's original ATK, then Level 7 or higher monsters you control gain 500 ATK.",
+  "kind": "exact",
+  "ctx": "relic effect (overwhelming_power)"
+ },
+ {
+  "group": "relic",
+  "en": "Lucky Loot",
+  "kind": "exact",
+  "ctx": "relic name (lucky_loot)"
+ },
+ {
+  "group": "relic",
+  "en": "After each victory, choose 1 card from your opponent's Deck; add 3 copies of it to your card pool. Does not apply to Copycat or Dueling Engine.",
+  "kind": "exact",
+  "ctx": "relic effect (lucky_loot)"
+ },
+ {
+  "group": "relic",
+  "en": "Agents of Heaven",
+  "kind": "exact",
+  "ctx": "relic name (agents_of_heaven)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per turn, when you activate a Field Spell Card: You can Special Summon up to 3 \"Agent\" monsters from your Deck. Each time you Normal Summon an \"Agent\" monster: Add 1 \"The Sanctuary in the Sky\" from your Deck to your hand. While \"The Sanctuary in the Sky\" is face-up on the field, \"Agent\" monsters you control are unaffected by your opponent's Spell and Trap effects.",
+  "kind": "exact",
+  "ctx": "relic effect (agents_of_heaven)"
  }
 ]

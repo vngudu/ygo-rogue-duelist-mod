@@ -8,6 +8,13 @@ def event(code,operation,condition='true',phase=False):
 def phase(which,op,condition='true'):
  return event('EVENT_PHASE_START|PHASE_'+which,op,'Duel.GetTurnPlayer()==0 and ('+condition+')',True)
 
+# "Once per Duel, (at the start of) your first Standby Phase" relics in a Tag Duel (user, 2026-12-08: once per team, not
+# once per member). The team shares its relics, members alternate the team's turns and each has their own hand, Deck and
+# Extra Deck, so the first GetPlayersCount(0) team Standby Phases (`seen`) are each member's first one. The relic resolves
+# in the first of them whose duelist can use it (`done`); a member with nothing for it passes it on. Outside Tag
+# GetPlayersCount is 1: only the first Standby Phase counts, as before. Twin Eyes, Dark Lotus and Mulligan's Offer.
+TEAM_ONCE='local seen,done=0,false'
+
 def each_card(var,group):
  """The opening and closing Lua around a per-card loop that registers effects on the player's cards. In a Tag Duel the core
  keeps the partner's Deck, hand and Extra Deck aside until their turn, so a loop run once when the script loads never reaches
@@ -28,6 +35,9 @@ ATTACK_ONLY_SUMMONS='do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIEL
 # Mataza the Zapper. The relic's value is 1 more than the card's best other extra-attack effect. Relic copies carry a label
 # and skip each other, so two copies (Relic Mirror) never evaluate one another.
 BERSERK_LABEL=0x42455253
+# Its must-attack clause (user, 2026-12-08). The core then offers no Main Phase 2 or End Phase while a monster that must
+# attack can still declare one, the relic's second attack included, and none from Main Phase 1 while one could attack.
+BERSERK_MUST_ATTACK='do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_MUST_ATTACK) e:SetTargetRange(LOCATION_MZONE,0) Duel.RegisterEffect(e,0) end'
 BERSERK_ATTACK=f'''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_EXTRA_ATTACK) e:SetLabel({BERSERK_LABEL}) e:SetTargetRange(LOCATION_MZONE,0) e:SetTarget(function(e,c) return c:IsFaceup() end) e:SetValue(function(e,c) local n=0 for _,x in ipairs({{c:GetCardEffect(EFFECT_EXTRA_ATTACK)}}) do if x~=e and x:GetLabel()~={BERSERK_LABEL} then local v=x:GetValue() if type(v)=='function' then v=v(x,c) end if type(v)=='number' and v>n then n=v end end end return n+1 end) Duel.RegisterEffect(e,0) end'''
 
 # Infinite Cards (Discord, 2026-11-25): "There is no limit to the hand size of each player." Every relic, shadow relic and
@@ -166,7 +176,7 @@ Duel.RegisterEffect(e,0) end''')
   # --[[relic-hint]] marks where passives.py shows the relic, since the toss's result is assigned.
   # Almighty (RogueAlmighty) keeps tails from lowering your monsters.
   out.append('do local call=0 local function value() local v=300*call if RogueAlmighty and v<0 then return 0 end return v end '+phase('STANDBY','--[[relic-hint]] call=Duel.TossCoin(0,1)==COIN_HEADS and 1 or -1')+' '+stat('EFFECT_UPDATE_ATTACK','value')+' '+stat('EFFECT_UPDATE_DEFENSE','value')+' end')
- elif key=='berserkers_pact':out.extend([BERSERK_ATTACK,player_rule('EFFECT_CANNOT_MSET','1'),ATTACK_ONLY_SUMMONS,player_rule('EFFECT_CANNOT_ACTIVATE',f'function(e,re,tp) return re:GetHandler():IsCode({DEFENSE_ONLY_SUMMONS}) end')])
+ elif key=='berserkers_pact':out.extend([BERSERK_ATTACK,BERSERK_MUST_ATTACK,player_rule('EFFECT_CANNOT_EP','1'),player_rule('EFFECT_CANNOT_MSET','1'),ATTACK_ONLY_SUMMONS,player_rule('EFFECT_CANNOT_ACTIVATE',f'function(e,re,tp) return re:GetHandler():IsCode({DEFENSE_ONLY_SUMMONS}) end')])
  elif key=='shield_bash':
   # Total Defense Shogun's rule: a face-up Defense Position monster attacks and uses its DEF.
   out.extend([stat('EFFECT_DEFENSE_ATTACK',1,'c:IsDefensePos()'),stat('EFFECT_CANNOT_ATTACK',1,'c:IsAttackPos()')])
@@ -332,12 +342,14 @@ Duel.RegisterEffect(e,0) local special=e:Clone() special:SetCode(EVENT_SPSUMMON_
  elif key=='jin_trio':out.append(jin_trio())
  elif key=='dark_lotus':
   # A reset effect can no longer summon, so the first Standby Phase is marked with a flag instead.
-  out.append('''do local done=false local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_STANDBY)
-e:SetCondition(function() return not done and Duel.GetTurnPlayer()==0 end)
-e:SetOperation(function(e,tp) done=true
+  # Tag (user, 2026-12-08): once per team, like Twin Eyes (TEAM_ONCE): it goes to the first team member's first Standby
+  # Phase with a monster it can summon, and that member's yes or no spends it. Outside Tag nothing changes.
+  out.append('''do '''+TEAM_ONCE+''' local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_STANDBY)
+e:SetCondition(function() return not done and seen<Duel.GetPlayersCount(0) and Duel.GetTurnPlayer()==0 end)
+e:SetOperation(function(e,tp) seen=seen+1
  local g=Duel.GetMatchingGroup(function(c) return c:IsMonster() and c:IsCanBeSpecialSummoned(e,0,tp,true,true)
   and (c:IsLocation(LOCATION_EXTRA) and Duel.GetLocationCountFromEx(tp,tp,nil,c)>0 or c:IsLocation(LOCATION_DECK) and Duel.GetLocationCount(0,LOCATION_MZONE)>0) end,0,LOCATION_DECK|LOCATION_EXTRA,0,nil)
- if #g==0 then return end
+ if #g==0 then return end done=true
  --[[relic-ask]] if not Duel.SelectYesNo(0,5592689<<4) then return end
  Duel.Hint(HINT_SELECTMSG,0,HINTMSG_SPSUMMON) local tc=g:Select(0,1,1,nil):GetFirst()
  --[[relic-hint]] Duel.SpecialSummon(tc,0,tp,tp,true,true,POS_FACEUP) if tc:IsLocation(LOCATION_DECK) then Duel.ShuffleDeck(0) end end)
@@ -412,11 +424,17 @@ Duel.RegisterEffect(e,0) end''')
   # Name Changer's "Blue-Eyes" (0xdd added to every monster) counts too; real cards stay the EYES list (2026-11-20).
   # So does its "Red-Eyes" (0x3b), offered since 2026-12-07 (Voidmaster94 on itch).
   # Hand or Deck (user, 2026-11-16: an opening hand Red-Eyes left it with nothing to summon). Dark Lotus's first-Standby flag. No "you can": the summon happens whenever a monster can be summoned.
-  out.append(f'''do local done=false local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_STANDBY)
-e:SetCondition(function() return not done and Duel.GetTurnPlayer()==0 end)
-e:SetOperation(function(e,tp) done=true if Duel.GetLocationCount(0,LOCATION_MZONE)<1 then return end
- local g=Duel.GetMatchingGroup(function(c) return c:IsMonster() and (c:IsCode({codes(EYES)}) or c:IsSetCard(0xdd) and not c:IsOriginalSetCard(0xdd) or c:IsSetCard(0x3b) and not c:IsOriginalSetCard(0x3b)) and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK) end,0,LOCATION_HAND|LOCATION_DECK,0,nil)
- if #g==0 then return end
+  # Randomized cards named after a "Blue-Eyes" or "Red-Eyes" card carry its code (randomizer.name_setcodes) and count too
+  # (Discord 2026-12-08, RegalSeraph: a randomized "Red-Eyes Wyvern" was not offered). RANDOM_EYES is that check.
+  # flag Dec 8 (e7efea75, Tag): a Tag team shares its relics but each duelist has their own hand and Deck; the team's first
+  # Standby Phase went to the partner without a Blue-Eyes/Red-Eyes and the duelist with Red-Eyes Black Dragon got nothing.
+  # It then fired for each member; now once per team (user, 2026-12-08; TEAM_ONCE): it resolves in the first Standby Phase of a team member whose hand or Deck
+  # has a "Blue-Eyes" or "Red-Eyes" monster, never once for each member. 1 duelist outside Tag: as before.
+  out.append(f'''do {TEAM_ONCE} local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_STANDBY)
+e:SetCondition(function() return not done and seen<Duel.GetPlayersCount(0) and Duel.GetTurnPlayer()==0 end)
+e:SetOperation(function(e,tp) seen=seen+1 if Duel.GetLocationCount(0,LOCATION_MZONE)<1 then return end
+ local g=Duel.GetMatchingGroup(function(c) return c:IsMonster() and (c:IsCode({codes(EYES)}) or c:IsSetCard(0xdd) and not c:IsOriginalSetCard(0xdd) or c:IsSetCard(0x3b) and not c:IsOriginalSetCard(0x3b) or {RANDOM_EYES.format(c='c')}) and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK) end,0,LOCATION_HAND|LOCATION_DECK,0,nil)
+ if #g==0 then return end done=true
  --[[relic-ask]] Duel.Hint(HINT_SELECTMSG,0,HINTMSG_SPSUMMON) local tc=g:Select(0,1,1,nil):GetFirst()
  Duel.SpecialSummon(tc,0,tp,tp,false,false,POS_FACEUP_ATTACK) end)
 Duel.RegisterEffect(e,0) end''')
@@ -426,7 +444,7 @@ Duel.RegisterEffect(e,0) end''')
   # Not a Fusion Summon (SUMMON_TYPE_SPECIAL): a Fusion Monster cannot be Special Summoned from the Extra Deck any other
   # way, so this procedure is the summon. "Lists as Fusion Material" is the script's material list (Card.ListsCodeAsMaterial).
   out.append(summon_proc(None,'LOCATION_EXTRA',1107,'used==Duel.GetTurnCount()',
-   f'''local function eyes(m,c,tp) return m:IsFaceup() and (m:IsCode({codes(EYES)}) or m:IsSetCard(0xdd) and not m:IsOriginalSetCard(0xdd) or m:IsSetCard(0x3b) and not m:IsOriginalSetCard(0x3b)) and m:IsAbleToRemoveAsCost() and (c:ListsCodeAsMaterial(m:GetCode()) or c:ListsCodeAsMaterial(m:GetOriginalCode())) and D.GetLocationCountFromEx(tp,tp,m,c)>0 end''',
+   f'''local function eyes(m,c,tp) return m:IsFaceup() and (m:IsCode({codes(EYES)}) or m:IsSetCard(0xdd) and not m:IsOriginalSetCard(0xdd) or m:IsSetCard(0x3b) and not m:IsOriginalSetCard(0x3b) or {RANDOM_EYES.format(c='m')}) and m:IsAbleToRemoveAsCost() and (c:ListsCodeAsMaterial(m:GetCode()) or c:ListsCodeAsMaterial(m:GetOriginalCode())) and D.GetLocationCountFromEx(tp,tp,m,c)>0 end''',
    'return D.IsExistingMatchingCard(eyes,tp,LOCATION_MZONE,0,1,nil,c,tp)',
    'D.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE) local sg=D.GetMatchingGroup(eyes,tp,LOCATION_MZONE,0,nil,c,tp):Select(tp,1,1,true,nil) if not sg or #sg==0 then return false end',
    # Official rule (user, 2026-11-30: "Always keep the official rules"; a Chinese player's report): a monster Special
@@ -448,7 +466,9 @@ Duel.RegisterEffect(e,0) end''')
  elif key=='mulligans_offer':
   # Once per Duel, your first Standby Phase (user's Discord approval, 2026-11-17). Choosing no cards keeps the hand.
   # The drawback is Mistake's rule on your own Deck: nothing goes from it to your hand except by drawing.
-  out.append('do local used=false '+phase('STANDBY','used=true local n=Duel.GetFieldGroupCount(0,LOCATION_HAND,0) if n==0 then return end --[[relic-hint]] Duel.Hint(HINT_SELECTMSG,0,HINTMSG_TODECK) local g=Duel.SelectMatchingCard(0,aux.TRUE,0,LOCATION_HAND,0,0,n,nil) if not g or #g==0 then return end local k=Duel.SendtoDeck(g,nil,SEQ_DECKSHUFFLE,REASON_EFFECT) Duel.ShuffleDeck(0) if k>0 then Duel.Draw(0,k,REASON_EFFECT) end','not used')+' end')
+  # Tag (user, 2026-12-08; TEAM_ONCE): once per team, in the first team member's first Standby Phase with a card in hand;
+  # that member's choice (none included) spends it. Outside Tag nothing changes.
+  out.append('do '+TEAM_ONCE+' '+phase('STANDBY','seen=seen+1 local n=Duel.GetFieldGroupCount(0,LOCATION_HAND,0) if n==0 then return end done=true --[[relic-hint]] Duel.Hint(HINT_SELECTMSG,0,HINTMSG_TODECK) local g=Duel.SelectMatchingCard(0,aux.TRUE,0,LOCATION_HAND,0,0,n,nil) if not g or #g==0 then return end local k=Duel.SendtoDeck(g,nil,SEQ_DECKSHUFFLE,REASON_EFFECT) Duel.ShuffleDeck(0) if k>0 then Duel.Draw(0,k,REASON_EFFECT) end','not done and seen<Duel.GetPlayersCount(0)')+' end')
   out.append('do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_CANNOT_TO_HAND) e:SetTargetRange(LOCATION_DECK,0) Duel.RegisterEffect(e,0) end')
  elif key=='graceful_skull_dice':
   # The first die you roll each turn (the low byte of ev counts the roller's dice): gain result x100 LP, and your
@@ -550,6 +570,9 @@ DARK_MAGICIANS=(46986414,38033121,50725996,40737112,73752131,90960358,21296502) 
 DARK_MAGICIAN_SET='0x10a2'
 DARK_MAGICIAN_MENTIONS=(13722870,2314238,99789342,38033121,98502113,92377303,69542930,87210505,67227834,68334074,13604200,73752131,63391643,90960358)
 EYES=(53347303,53183600,23995346,89631139,74677422,64335804,96561011,67300516)  # 67300516 Red-Eyes Wyvern (survey card, 2026-11-25)
+# Randomized cards (randomizer.FIRST_ID and up) are "Blue-Eyes" / "Red-Eyes" by the archetype code their name brings
+# (Discord 2026-12-08, RegalSeraph); real cards stay the EYES list.
+RANDOM_EYES='{c}:GetOriginalCode()>=191000000 and ({c}:IsSetCard(0xdd) or {c}:IsSetCard(0x3b))'
 
 def immortal_dark_magic():
  """Immortal Dark Magic (relic_fusions.py, user's text 2026-11-19): the four Dark Magician relics fused.
@@ -557,7 +580,8 @@ def immortal_dark_magic():
  again, and each Deck/Extra Deck summon needs a new "Dark Magician" monster destroyed. "Dark Magician" monsters and cards that
  mention it are Magician's Bond's and Master and Apprentice's (DARK_MAGICIANS or the archetype, DARK_MAGICIAN_MENTIONS)."""
  dm,mentions=codes(DARK_MAGICIANS),codes(DARK_MAGICIAN_MENTIONS)
- return stat('EFFECT_UPDATE_ATTACK',600,'c:IsRace(RACE_SPELLCASTER)')+f'''
+ # Discord Dec 9 (TimeLord): "Dark Magician" monsters of every Type gain the 600 ATK too.
+ return stat('EFFECT_UPDATE_ATTACK',600,f'(c:IsRace(RACE_SPELLCASTER) or c:IsCode({dm}) or c:IsSetCard({DARK_MAGICIAN_SET}))')+f'''
 do local function magician(c,e,tp) return c:IsMonster() and (c:IsCode({dm}) or c:IsSetCard({DARK_MAGICIAN_SET})) and c:IsCanBeSpecialSummoned(e,0,tp,false,false) end
 local function search(c) return c:IsCode({mentions}) and c:IsAbleToHand() end
 local function caster(c) return c:IsControler(0) and c:IsFaceup() and c:IsRace(RACE_SPELLCASTER) end
@@ -627,8 +651,10 @@ d:SetOperation(function(e,tp) local g=Duel.GetMatchingGroup(dragon,0,LOCATION_HA
 Duel.RegisterEffect(d,0) end'''
 
 def spirit_tribute(once):
+ # Its value carries TRIBUTE_PROC_MARK (0x800000, hidden from every summon type a card reads): it Tributes no monsters, so
+ # Tribute Payment's base curse leaves it usable (the amplified curse still stops it, as a Tribute Summon).
  script='''do local used=false local function gy(c) return c:IsMonster() and c:IsAbleToRemoveAsCost() end
-local e=Effect.GlobalEffect() e:SetDescription(1107) e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_SUMMON_PROC) e:SetTargetRange(LOCATION_HAND,0) e:SetValue(SUMMON_TYPE_TRIBUTE)
+local e=Effect.GlobalEffect() e:SetDescription(1107) e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_SUMMON_PROC) e:SetTargetRange(LOCATION_HAND,0) e:SetValue(SUMMON_TYPE_TRIBUTE|0x800000)
 e:SetCondition(function(e,c,minc) if c==nil then return true end if used then return false end local n=c:GetTributeRequirement() local p=c:GetControler()
  return n>0 and minc<=n and Duel.GetLocationCount(p,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard(gy,p,LOCATION_GRAVE,0,n,nil) end)
 e:SetTarget(aux.FieldSummonProcTg(function(e,c) return c:IsType(TYPE_SPIRIT) end,function(e,tp,eg,ep,ev,re,r,rp,chk,c) local n=c:GetTributeRequirement()
@@ -680,6 +706,154 @@ def hand_limiter(run,scale):
 def miller(scale):
  count='math.floor(Duel.GetFieldGroupCount(0,LOCATION_DECK,0)/2)' if scale>=2 else '10'
  return f'do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_STANDBY) e:SetCondition(function() return Duel.GetTurnPlayer()==0 end) e:SetOperation(function(e) e:Reset() Duel.DiscardDeck(0,{count},REASON_EFFECT) end) Duel.RegisterEffect(e,0) end'
+
+# Three curses from Discord (UberTrainer3000), the user's numbers (2026-12-08).
+FINAL_COUNTDOWN=95308449
+# Time Limit tells the client how many turns had already passed (duel.js shows Final Countdown's turns left).
+TIME_LIMIT_HINT=900000200
+def time_limit(scale):
+ """Time Limit: at the start of the opponent's first turn their Final Countdown applies, without a chain or its 2000 LP.
+ The real card's script does the counting and the win (c95308449.lua: its player effect counts turn ends, the activation
+ turn as the 1st, and Duel.Win with WIN_REASON_FINAL_COUNTDOWN at 20). A copy is created for the opponent and its
+ activation operation runs as if it resolved; amplified, the count starts at 5 (that turn is the 6th). The copy is in no
+ zone, so nothing can take it. The opponent's first turn is turn 2 either way: going second, the player's turn 1 is
+ skipped (passives.script)."""
+ passed=5 if scale>=2 else 0
+ return f'''do local done=false local function apply()
+ if done then return end done=true
+ local c=Duel.CreateToken(1,{FINAL_COUNTDOWN}) local s=c{FINAL_COUNTDOWN} local p=c:GetOwner()
+ if s and s.activate then s.activate({{GetHandler=function() return c end}},p,nil,0,0,nil,0,p) end
+ if {passed}>0 then for _,te in ipairs({{Duel.GetPlayerEffect(p,{FINAL_COUNTDOWN})}}) do if te:GetHandler()==c then te:SetValue({passed}) end end c:SetTurnCounter({passed}) end
+ Duel.Hint(HINT_MESSAGE,1-p,{TIME_LIMIT_HINT+passed})
+end
+for _,code in ipairs({{EVENT_PHASE_START|PHASE_DRAW,EVENT_PHASE_START|PHASE_STANDBY,EVENT_PHASE_START|PHASE_MAIN1}}) do
+ local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(code)
+ e:SetCondition(function() return not done and Duel.GetTurnPlayer()==1 end) e:SetOperation(apply) Duel.RegisterEffect(e,0)
+end end'''
+
+JUNK_PACK='CUSTOM-STINKERS'
+def junk_cards(run,count):
+ """Junk's cards for this duel: random cards of the Stinkers pack (all Normal Monsters), different ones while the pack
+ has enough, the same for every attempt at this duel. Locked cards (unlocks.card_allowed) are left out like in packs."""
+ import random,campaign as g,unlocks
+ from content import PACK_BY_ID
+ pack=PACK_BY_ID.get(JUNK_PACK) or {}
+ pool=[];seen=set()
+ for cid in pack.get('common',[])+pack.get('rare',[]):
+  card=g.BY_ID.get(cid)
+  if not card or not unlocks.card_allowed(card):continue
+  key=g.print_identity(cid)
+  if key not in seen:seen.add(key);pool.append(cid)
+ if not pool or count<=0:return []
+ rng=random.Random(f"{run.get('started_at')}:{run.get('loop',0)}:{run.get('round',0)}:junk")
+ return rng.sample(pool,count) if count<=len(pool) else [rng.choice(pool) for _ in range(count)]
+
+def junk(run,scale):
+ """Junk: at the start of the Duel the cards are made for this Duel only (Duel.CreateToken) and shuffled into the Deck, so
+ they never join the run's deck or collection. Stacked copies add their cards together. In Tag each duelist's Deck gets them."""
+ count=(10 if scale>=2 else 5)*run.get('curses',[]).count('junk')
+ codes=junk_cards(run,count)
+ if not codes:return ''
+ from artifact_effects import each_team_member
+ return each_team_member(f'''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
+e:SetOperation(function(e) e:Reset() local g=Group.CreateGroup() for _,code in ipairs({{{','.join(map(str,codes))}}}) do g:AddCard(Duel.CreateToken(0,code)) end Duel.SendtoDeck(g,nil,SEQ_DECKSHUFFLE,REASON_RULE) Duel.ShuffleDeck(0) end) Duel.RegisterEffect(e,0) end''')
+
+# A summon procedure value bit the core keeps out of every summon type a card sees (Card.GetSummonType and IsSummonType
+# read summon.type & 0xff00ffff), so a procedure marked with it is still a plain Tribute Summon to every card.
+TRIBUTE_PROC_MARK=0x800000
+def tribute_payment(scale,copies=1):
+ """Tribute Payment. Base: each copy adds 1 Tribute to every Tribute Summon or Tribute Set of yours. Amplified: you cannot
+ Tribute Summon or Tribute Set. Only the cursed player; Tributes for costs (Ritual Summons, Cannon Soldier) are not Tribute
+ Summons and stay as they are; a monster that needs no Tribute (Level 4 or lower, Beast King Barbaros's no-Tribute
+ Summon, a relic that drops the need to 0) is unaffected.
+ The core counts the ordinary Tributes itself (Level 5-6: 1, 7+: 2, less Tribute Free and the like), and no effect can raise
+ that count. So the ordinary Tribute Summon/Set is shut off (EFFECT_CANNOT_SUMMON/MSET on a bare SUMMON_TYPE_TRIBUTE, which
+ is what the core checks for it) and replaced by a procedure asking for the same Tributes plus the curse's. Procedures of a
+ card's own (the Gods' 3 Tributes, Barbaros's 3) go through Duel.CheckTribute/SelectTribute, which ask for the curse's
+ Tributes too; they are marked (TRIBUTE_PROC_MARK) so the shut-off does not catch them. A double-Tribute monster still
+ counts as 2 (the core counts each monster's Tribute value)."""
+ if scale>=2:
+  block='function(e,c,sp,st) return (st&SUMMON_TYPE_TRIBUTE)==SUMMON_TYPE_TRIBUTE end'
+  return f'''do local D=(_G and _G.Duel) or Duel local check=D.CheckTribute
+D.CheckTribute=function(c,mi,...) if c and c:IsControler(0) and mi and mi>0 then return false end return check(c,mi,...) end
+for _,code in ipairs({{EFFECT_CANNOT_SUMMON,EFFECT_CANNOT_MSET}}) do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(code) e:SetProperty(EFFECT_FLAG_PLAYER_TARGET) e:SetTargetRange(1,0) e:SetTarget({block}) Duel.RegisterEffect(e,0) end end'''
+ return f'''do local K={int(copies)} local MARK={TRIBUTE_PROC_MARK} local D=(_G and _G.Duel) or Duel local check,pick=D.CheckTribute,D.SelectTribute
+local function cursed(c) return c and c:IsControler(0) end
+D.CheckTribute=function(c,mi,ma,...) if cursed(c) and mi and mi>0 then ma=(ma or mi)+K mi=mi+K end return check(c,mi,ma,...) end
+D.SelectTribute=function(tp,c,mi,ma,...) if cursed(c) and mi and mi>0 then ma=(ma or mi)+K mi=mi+K end return pick(tp,c,mi,ma,...) end
+local function summon_need(c) return c:GetTributeRequirement() end
+local function set_need(c) local lv=c:GetLevel() if lv<5 then return 0,0 end local mi=lv<7 and 1 or 2 local ma=mi
+ local list={{c:IsHasEffect(EFFECT_DECREASE_TRIBUTE_SET)}} local te=list[#list]
+ if te then local v=te:GetValue() if type(v)=='function' then v=v(te,c) end v=math.tointeger(tonumber(v) or 0) or 0 mi=mi-(v&0xffff) ma=ma-(v>>16) end
+ if mi<0 then mi=0 end if ma<mi then ma=mi end return mi,ma end
+local function counts(need,c) local mi,ma=need(c) if not ma or ma<=0 then return nil end return math.max(mi,1)+K,ma+K end
+local function group(c,relzone,tp) local g=Duel.GetTributeGroup(c) if relzone then g=g:Filter(aux.IsZone,nil,relzone,tp) end return g end
+for _,v in ipairs({{{{EFFECT_SUMMON_PROC,summon_need}},{{EFFECT_SET_PROC,set_need}}}}) do local code,need=v[1],v[2]
+ local e=Effect.GlobalEffect() e:SetDescription(1) e:SetType(EFFECT_TYPE_FIELD) e:SetCode(code) e:SetTargetRange(LOCATION_HAND,0) e:SetValue(SUMMON_TYPE_TRIBUTE|MARK)
+ e:SetCondition(function(e,c,minc,zone,relzone) if c==nil then return true end local mi,ma=counts(need,c) if not mi then return false end local tp=c:GetControler()
+  return (minc or 0)<=mi and check(c,mi,ma,group(c,relzone,tp),tp,zone or 0x1f) end)
+ e:SetTarget(aux.FieldSummonProcTg(function(e,c) return c and c:IsMonster() end,function(e,tp,eg,ep,ev,re,r,rp,chk,c,minc,zone,relzone)
+  local mi,ma=counts(need,c) if not mi then return false end local g=pick(tp,c,mi,ma,group(c,relzone,tp),tp,zone or 0x1f,Duel.IsSummonCancelable())
+  if g and #g>0 then g:KeepAlive() e:SetLabelObject(g) return true end return false end))
+ e:SetOperation(function(e,tp,eg,ep,ev,re,r,rp,c) local g=e:GetLabelObject() c:SetMaterial(g) Duel.Release(g,REASON_SUMMON|REASON_MATERIAL) g:DeleteGroup() end)
+ Duel.RegisterEffect(e,0)
+end
+local procs={{[EFFECT_CANNOT_SUMMON]={{EFFECT_SUMMON_PROC,EFFECT_LIMIT_SUMMON_PROC}},[EFFECT_CANNOT_MSET]={{EFFECT_SET_PROC,EFFECT_LIMIT_SET_PROC}}}}
+local function mark(c) for _,list in pairs(procs) do for _,code in ipairs(list) do for _,te in ipairs({{c:GetCardEffect(code)}}) do if te:GetValue()==SUMMON_TYPE_TRIBUTE then te:SetValue(SUMMON_TYPE_TRIBUTE|MARK) end end end end end
+for block,list in pairs(procs) do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(block) e:SetProperty(EFFECT_FLAG_PLAYER_TARGET) e:SetTargetRange(1,0)
+ e:SetTarget(function(e,c,sp,st) if st~=SUMMON_TYPE_TRIBUTE or not c then return false end mark(c) return not c:GetCardEffect(list[2]) end) Duel.RegisterEffect(e,0) end
+local function on(code,f) local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(code) e:SetOperation(f) Duel.RegisterEffect(e,0) end
+on(EVENT_STARTUP,function() for c in Duel.GetMatchingGroup(Card.IsMonster,0,LOCATION_HAND|LOCATION_DECK|LOCATION_GRAVE|LOCATION_REMOVED,0,nil):Iter() do mark(c) end end)
+on(EVENT_TO_HAND,function(e,tp,eg) for c in eg:Filter(Card.IsControler,nil,0):Iter() do mark(c) end end)
+end'''
+
+# Two curses from Discord (2026-12-09), with the user's changes: Ashen Droll (UberTrainer3000) and Ojamagic (Xaddgx).
+def ashen_droll(scale):
+ """Ashen Droll, only you. Base: you cannot add cards from your Deck to your hand, except by drawing them (Droll & Lock
+ Bird's restriction: EFFECT_CANNOT_TO_HAND on Deck cards, which a draw is not).
+ Amplified (the user's version): you cannot add cards to your hand from anywhere (Deck, GY, banished; a card returned
+ from the field is returned, not added, so bounces still work), and the only draw left is your normal draw in your Draw
+ Phase, 1 card: every other draw is stopped (EFFECT_CANNOT_DRAW), and the normal draw is 1 whatever raises it (the core
+ keeps the highest EFFECT_DRAW_COUNT, so the others, such as Endless Archive's 2, are switched off as each Draw Phase starts).
+ Both start from turn 1, so the opening hand and the relics that put cards in it at the start of the Duel are untouched."""
+ where='not c:IsLocation(LOCATION_ONFIELD)' if scale>=2 else 'c:IsLocation(LOCATION_DECK)'
+ out=f'''do local function open() return Duel.GetTurnCount()>0 end
+local t=Effect.GlobalEffect() t:SetType(EFFECT_TYPE_FIELD) t:SetCode(EFFECT_CANNOT_TO_HAND) t:SetProperty(EFFECT_FLAG_PLAYER_TARGET) t:SetTargetRange(1,0)
+t:SetCondition(open) t:SetTarget(function(e,c) return {where} end) Duel.RegisterEffect(t,0)'''
+ if scale>=2:out+='''
+local last=-1
+local w=Effect.GlobalEffect() w:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) w:SetCode(EVENT_DRAW) w:SetOperation(function(e,tp,eg,ep) if ep==0 and open() then last=Duel.GetTurnCount() end end) Duel.RegisterEffect(w,0)
+local d=Effect.GlobalEffect() d:SetType(EFFECT_TYPE_FIELD) d:SetCode(EFFECT_CANNOT_DRAW) d:SetProperty(EFFECT_FLAG_PLAYER_TARGET) d:SetTargetRange(1,0)
+d:SetCondition(function() return open() and not (Duel.GetTurnPlayer()==0 and Duel.GetCurrentPhase()==PHASE_DRAW and last~=Duel.GetTurnCount()) end) Duel.RegisterEffect(d,0)
+local n=Effect.GlobalEffect() n:SetType(EFFECT_TYPE_FIELD) n:SetCode(EFFECT_DRAW_COUNT) n:SetProperty(EFFECT_FLAG_PLAYER_TARGET) n:SetTargetRange(1,0) n:SetValue(1) Duel.RegisterEffect(n,0)
+local s=Effect.GlobalEffect() s:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) s:SetCode(EVENT_PHASE_START|PHASE_DRAW) s:SetCondition(function() return Duel.GetTurnPlayer()==0 end)
+s:SetOperation(function() for _,te in ipairs({Duel.GetPlayerEffect(Duel.GetTurnPlayer(),EFFECT_DRAW_COUNT)}) do if te~=n then te:Reset() end end end) Duel.RegisterEffect(s,0)'''
+ return out+' end'
+
+OJAMA_TOKEN=29843092 # Ojama Trio's "Ojama Token" (Beast/LIGHT/Level 2/ATK 0/DEF 1000)
+def ojamagic(scale,copies=1):
+ """Ojamagic: at the start of each of your Standby Phases, Ojama Trio's Tokens are Special Summoned to your field in
+ Defense Position, 1 per copy (amplified 3), as many as your free Main Monster Zones hold. Like Ojama Trio's they cannot be
+ Tributed for a Tribute Summon; the user's change: each time one leaves the field (not only when destroyed) its controller
+ takes 500 damage (amplified 1000). Nothing happens while you cannot Special Summon it (No Specials Allowed; amplified
+ Shield Breaker's Defense Position ban), so those never roll with it (feedback_update.CLASHES)."""
+ count=(3 if scale>=2 else 1)*max(1,int(copies));damage=1000 if scale>=2 else 500
+ return f'''do local T={OJAMA_TOKEN}
+local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_STANDBY) e:SetCountLimit(1)
+e:SetCondition(function() return Duel.GetTurnPlayer()==0 end)
+e:SetOperation(function()
+ local n=math.min({count},Duel.GetLocationCount(0,LOCATION_MZONE))
+ if n<=0 or not Duel.IsPlayerCanSpecialSummonMonster(0,T,0,TYPES_TOKEN,0,1000,2,RACE_BEAST,ATTRIBUTE_LIGHT,POS_FACEUP_DEFENSE) then return end
+ for i=1,n do local c=Duel.CreateToken(0,T)
+  if Duel.SpecialSummonStep(c,0,0,0,false,false,POS_FACEUP_DEFENSE) then
+   local u=Effect.CreateEffect(c) u:SetType(EFFECT_TYPE_SINGLE) u:SetCode(EFFECT_UNRELEASABLE_SUM) u:SetProperty(EFFECT_FLAG_CANNOT_DISABLE) u:SetValue(1) u:SetReset(RESET_EVENT|RESETS_STANDARD) c:RegisterEffect(u,true)
+   local l=Effect.CreateEffect(c) l:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_CONTINUOUS) l:SetCode(EVENT_LEAVE_FIELD)
+   l:SetOperation(function(e) local h=e:GetHandler() Duel.Damage(h:GetPreviousControler(),{damage},REASON_EFFECT) e:Reset() end) c:RegisterEffect(l,true)
+  end
+ end
+ Duel.SpecialSummonComplete()
+end) Duel.RegisterEffect(e,0) end'''
+
 
 def battle_damage_scale(run,scale=1):
  """How much the battle damage each player takes is scaled after damage calculation, by battle_rules, Hollow Chalice

@@ -78,8 +78,15 @@ RULES={
  'wing':(_races('Winged Beast'),BROAD),'gear':(_races('Machine'),BROAD),'shell':(_races('Aqua','Fish','Sea Serpent'),BROAD),
  'fossil':(_races('Dinosaur','Reptile'),BROAD),'hive':(_races('Insect','Plant'),BROAD),'bone':(_races('Zombie'),BROAD),
  'halo':(_races('Fairy'),BROAD),'fang':(_races('Beast','Beast-Warrior'),BROAD),'horn':(_races('Fiend'),BROAD),
- 'storm_core':(_races('Pyro','Thunder'),BROAD),'chitin_carapace':(_races('Insect'),BROAD),'moth_brood':(_races('Insect'),BROAD),'photosynthesis':(_races('Plant'),BROAD),'sanctuary_hymn':(_races('Fairy'),COMMON),'parasite_infestation':(_races('Insect'),COMMON),'spring_growth':(_races('Plant'),BROAD),'pollinator':(_races('Plant'),BROAD),'dragon_triumph':(_races('Dragon'),BROAD),
+ 'storm_core':(_races('Pyro','Thunder'),BROAD),'chitin_carapace':(_races('Insect'),BROAD),'moth_brood':(_races('Insect'),BROAD),'photosynthesis':(_races('Plant'),BROAD),'sanctuary_hymn':(_races('Fairy'),COMMON),'parasite_infestation':(_races('Insect'),COMMON),'spring_growth':(_races('Plant'),BROAD),'pollinator':(_races('Plant'),BROAD),'dragon_triumph':(_races('Dragon'),BROAD),'stampede':(_races('Dinosaur'),BROAD),'mimicry':(_races('Reptile'),BROAD),'cold_blood':(_races('Reptile'),BROAD),
  'stone':(_races('Rock'),BROAD),'restless_stone':(_races('Rock'),COMMON),
+ # The user's relic picks of 2026-12-09 (relics_dec9.py).
+ 'infernal_tithe':(_races('Fiend'),BROAD),'infernal_recruiter':(_races('Fiend'),BROAD),'vanguard_call':(_races('Warrior'),BROAD),'inherited_blade':(('equip',),NARROW),
+ # The second batch (relics_dec9b.py); the Ninja, Knight and Agent relics weigh by their cards (archetype_relics.CARD_THEMES).
+ 'substitution_jutsu':(('flip',),NARROW),'feral_instinct':(_races('Beast','Beast-Warrior','Winged Beast'),BROAD),'territory':(_races('Beast'),BROAD),
+ 'court_audience':(_races('Warrior'),COMMON),'tainted_goddess_blessing':(('fusion',),NARROW),'silent_rite':(('ritual',),NARROW),'ritual_archive':(('ritual',),NARROW),
+ 'divine_knowledge':(_races('Fairy'),COMMON),'blessing_of_mars':(_races('Fairy'),COMMON),
+ 'funeral_pyre':(('attr:FIRE',),BROAD),'riptide':(('attr:WATER',),BROAD),'tailwind':(('attr:WIND',),BROAD),'bedrock':(('attr:EARTH',),BROAD),
  'overcharge':(_races('Thunder'),COMMON),'restless_dead':(_races('Zombie'),COMMON),'divine_might':(_races('Divine-Beast'),NARROW),'desert_sunlight':(_races('Divine-Beast'),NARROW),'seal_of_the_sun':(_races('Divine-Beast'),NARROW),
  'ember':(('attr:FIRE',),BROAD),'tide':(('attr:WATER',),BROAD),'gale':(('attr:WIND',),BROAD),'earth':(('attr:EARTH',),BROAD),
  'light':(('attr:LIGHT',),BROAD),'dark':(('attr:DARK',),BROAD),
@@ -281,13 +288,15 @@ def compute_card_ceilings():
   share=n/max(1,base)
   out[t]=round(min(CEILING_MAX,max(CEILING_MIN,2+CEILING_SLOPE*math.log2(CEILING_BASE_SHARE/max(share,1e-4)))),3)
  return dict(sorted(out.items()))
-def card_multipliers(cards,run):
- """{card id: offer multiplier} for general stock singles; in Tag, half of each Deck's change."""
- mine=_card_multipliers_one(cards,run);other=tag_partner(run)
+def card_multipliers(cards,run,memo=None):
+ """{card id: offer multiplier} for general stock singles; in Tag, half of each Deck's change.
+ memo: a dict shared by calls with the same run and Deck (one restock): the Deck's tags and each card's own multiplier
+ are worked out once (shop stutter, 2026-12-09: a reroll weighed the whole card list twice). Results are unchanged."""
+ mine=_card_multipliers_one(cards,run,None if memo is None else memo.setdefault('mine',{}));other=tag_partner(run)
  if other is None:return mine
- theirs=_card_multipliers_one(cards,other)
+ theirs=_card_multipliers_one(cards,other,None if memo is None else memo.setdefault('theirs',{}))
  return {k:1+.5*(mine[k]-1)+.5*(theirs[k]-1) for k in mine}
-def _card_multipliers_one(cards,run):
+def _card_multipliers_one(cards,run,memo=None):
  global _card_ceilings,_mod_ceilings
  import campaign as g
  if _card_ceilings is None:_card_ceilings=compute_card_ceilings()
@@ -297,26 +306,40 @@ def _card_multipliers_one(cards,run):
   for t in _mod_weights.card_category_specs():
    if _mod_weights.ceiling_of(t) is not None:_card_ceilings[t]=_mod_weights.ceiling_of(t)
   _mod_ceilings=True
- pool=deck_cards(run)
- total=sum(pool.values())
+ if memo and 'pool' in memo:pool,total,gain,related,raw=memo['pool'],memo['total'],memo['gain'],memo['related'],memo['raw']
+ else:
+  pool=deck_cards(run)
+  total=sum(pool.values())
+  have=Counter()
+  if total:
+   for cid,copies in pool.items():
+    for t in set(card_weight_tags(g.BY_ID[cid])):have[t]+=copies
+  # What each of the Deck's tags gives a card that has it, worked out once per tag instead of once per card and tag.
+  gain={t:1+(_card_ceilings.get(t,CEILING_MIN)-1)*(narrow_progress(n,run) if _tag_threshold(t)==NARROW else min(1,n/total/_tag_threshold(t))) for t,n in have.items() if n}
+  # Related cards (user, 2026-11-16): a single whose text names a Deck or Yes-marked card, or that one of them names, is
+  # RELATED_BOOST times as likely, so combo pieces (rituals, fusions) turn up for the cards the player builds around.
+  related=related_ids(pool) if total else set();raw={}
+  if memo is not None:memo.update(pool=pool,total=total,gain=gain,related=related,raw=raw)
  if not total:return {c['id']:1.0 for c in cards}
- have=Counter()
- for cid,copies in pool.items():
-  for t in set(card_weight_tags(g.BY_ID[cid])):have[t]+=copies
  out,boosted={},[]
  for c in cards:
-  tags=card_weight_tags(c)
-  if not tags:out[c['id']]=None;continue
-  # A card none of whose features is in the Deck counts DEAD_CARD, like a relic for cards the Deck lacks.
-  best=DEAD_CARD if not any(have[t] for t in tags) else 1.0
-  for t in tags:
-   if have[t]:best=max(best,1+(_card_ceilings.get(t,CEILING_MIN)-1)*(narrow_progress(have[t],run) if _tag_threshold(t)==NARROW else min(1,have[t]/total/_tag_threshold(t))))
-  out[c['id']]=min(CARD_BOOST_CAP,best);boosted.append(out[c['id']])
+  # Each card's own multiplier (None: no weight tags) depends only on the card and the Deck.
+  cid=c['id']
+  if cid in raw:v=raw[cid]
+  else:
+   tags=card_weight_tags(c)
+   if not tags:v=None
+   else:
+    # A card none of whose features is in the Deck counts DEAD_CARD, like a relic for cards the Deck lacks.
+    best=DEAD_CARD if not any(t in gain for t in tags) else 1.0
+    for t in tags:
+     if t in gain:best=max(best,gain[t])
+    v=min(CARD_BOOST_CAP,best)
+   raw[cid]=v
+  out[cid]=v
+  if v is not None:boosted.append(v)
  average=sum(min(NEUTRAL_CARD_CAP,v) for v in boosted)/len(boosted) if boosted else 1.0
  out={k:(average if v is None else v) for k,v in out.items()}
- # Related cards (user, 2026-11-16): a single whose text names a Deck or Yes-marked card, or that one of them names, is
- # RELATED_BOOST times as likely, so combo pieces (rituals, fusions) turn up for the cards the player builds around.
- related=related_ids(pool)
  for c in cards:
   if canonical_id(c['id']) in related:out[c['id']]=min(CARD_BOOST_CAP,out[c['id']]*RELATED_BOOST)
  return out
@@ -408,6 +431,8 @@ def category_multipliers(keys,run):
 # Owning a relic only takes that relic out of its group (user, 2026-11-17); the group keeps its chance for the rest. The shop category picked after a Duel lifts a group it shares a
 # relic with to almost 90% for that stock, when the Deck fits the theme (archetype_relics.themed_picks).
 THEME_START,THEME_TOP,THEME_CATEGORY=.25,.48,.88
+# A shop category's medium relics (shop_rewards.CATEGORY_TIERS, user 2026-12-07) lift their theme less; light ones not at all.
+THEME_CATEGORY_MEDIUM=.70
 # Specific themes come first (user, 2026-11-14): archetypes, then card-count themes (gambling, burn...), then the broad ones
 # (Attributes, Types, Levels, walls, GY). When a stock's relic slots run short, Archfiend beats DARK and Fiend.
 THEME_RANK={'set':0,'narrow':1,'common':2,'broad':2}

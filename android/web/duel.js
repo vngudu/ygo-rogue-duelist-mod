@@ -44,6 +44,8 @@ export class MobileDuel extends DuelEngine {
  wasReborn(c){return this.rebornMonsters.get(this.fieldKnowledge.key(c))===c.code}
  // A monster Summoned onto its zone that has not changed control since (trackReborn summonedMonsters).
  summonedHere(c){return !!c&&this.summonedMonsters?.get(this.fieldKnowledge.key(c))===c.code}
+ // Special Summoned onto its zone and not flipped since (The Seal of Orichalcos destroys these; Cats deck review, 2026-12-08).
+ specialSummoned(c){return !!c&&this.specialMonsters?.get(this.fieldKnowledge.key(c))===c.code}
  returnsAtEnd(c){if(!c)return false;const k=this.fieldKnowledge.key(c);return this.scientistMonsters?.get(k)===c.code||this.rescueCatMonsters?.get(k)===c.code}
  trackReborn(m){
   const key=c=>this.fieldKnowledge.key(c);
@@ -56,10 +58,10 @@ export class MobileDuel extends DuelEngine {
   // summonedMonsters (source -1): every monster Summoned onto its zone that has not changed control since. One the
   // opponent owns is ours for good then (Monster Reborn from their GY), unlike a Brain Control or Snatch Steal one
   // (flag e21a2f1d, 2026-11-29: a revived Blue-Eyes White Dragon was Tributed as "borrowed" for a Set Jinzo).
-  for(const [memory,source] of [[this.rebornMonsters,83764718],[this.scientistMonsters??=new Map(),34206604],[this.rescueCatMonsters??=new Map(),14878871],[this.summonedMonsters??=new Map(),-1]]){
+  for(const [memory,source] of [[this.rebornMonsters,83764718],[this.scientistMonsters??=new Map(),34206604],[this.rescueCatMonsters??=new Map(),14878871],[this.summonedMonsters??=new Map(),-1],[this.specialMonsters??=new Map(),-2]]){
   if([M.SUMMONING,M.SPSUMMONING,M.FLIPSUMMONING].includes(m.type)&&!(source===-1&&m.type===M.FLIPSUMMONING)){
    memory.delete(key(m));
-   if(m.type===M.SPSUMMONING&&this.resolvingChain===source||source===-1)memory.set(key(m),m.code);
+   if(m.type===M.SPSUMMONING&&(this.resolvingChain===source||source===-2)||source===-1)memory.set(key(m),m.code);
   }
   if(m.type===M.MOVE){
    const code=memory.get(key(m.from));memory.delete(key(m.from));memory.delete(key(m.to));
@@ -126,7 +128,7 @@ export class MobileDuel extends DuelEngine {
    for(const z of xyzs){const s=info(z.code);if(s.atk>top&&x.level===z.level&&field.filter(f=>f.level===z.level).length+1>=z.count){pick=i;top=s.atk}}});
   return pick;
  }
- start(...args){this.selfReturns=null;this.metalmorphShields=null;this.effectShieldUsed=new Map();this.solvingMoves=null;this.ritualScarSummons=0;this.finalCountdowns=[];this.normalSummonTurn=null;this.ordealKnown=[[],[]];this.handSeen=null;this.handNameGuesses=0;this.misprintedHandStats=[new Map(),new Map()];this.misprintedHands=[new Set(),new Set()];this.cancelledAttacks=new Map();this.tributeSets=new Set();this.releasedForSet=[0,0];this.piercingTurn={};this.piercingCards=new Map();this.feedbackStats=new Map();this.orDealGuesses=0;this.hiddenAttackGuesses=[0,0];this.reasoningSeed=Number(args[5])>>>0;this.questionGuesses=0;this.summoningPlayer=null;this.expertTarget=null;this.attackLocks=new Map();this.cardTargets=new Map();this.limiterDoom=new Set();this.cardTurnCounts=new Map();this.activationCounts=new Map();this.disabledField=0;this.trapMonsterZones=[new Map(),new Map()];this.declaredRaces=new Map();this.rebornMonsters=new Map();this.summonedMonsters=new Map();this.resolvingChain=0;this.fieldKnowledge=new FieldKnowledge();this.exodiaPlan=[false,false];this.fieldToGraveTurn=[0,0];this.aiModifiers=JSON.parse(String(args[8]||'').match(/^-- SHADOW_RUN_AI (.+)$/m)?.[1]||'{}');this.fusionSupport={};this.fusionMaterialCandidates=[];this.fusionMaterialCandidateKeys=new Set();this.pendingSummons=[];this.events=[];this.visuals=[];this.selectionHint=null;this.peak={peak_attack:0,peak_defense:0,peak_field:0,turns:0};this.sleeveMetrics=null;this.effect=null;this.materialSubject=null;this.attacker=null;this.chainDepth=0;this.battleOpen=false;this.chainedSinceAttack=false;this.activeChain=[];this.effectTargets=[];this.battleProtected=[false,false];this.attackCard=null;this.attackTarget=null;this.inDamageStep=false;this.lastSummoned=[];this.revealedHands=[{},{}];this.resolutionSource=0;
+ start(...args){this.selfReturns=null;this.metalmorphShields=null;this.effectShieldUsed=new Map();this.solvingMoves=null;this.ritualScarSummons=0;this.finalCountdowns=[];this.normalSummonTurn=null;this.ordealKnown=[[],[]];this.handSeen=null;this.handNameGuesses=0;this.misprintedHandStats=[new Map(),new Map()];this.misprintedHands=[new Set(),new Set()];this.cancelledAttacks=new Map();this.tributeSets=new Set();this.releasedForSet=[0,0];this.piercingTurn={};this.piercingCards=new Map();this.feedbackStats=new Map();this.orDealGuesses=0;this.hiddenAttackGuesses=[0,0];this.reasoningSeed=Number(args[5])>>>0;this.questionGuesses=0;this.summoningPlayer=null;this.expertTarget=null;this.attackLocks=new Map();this.cardTargets=new Map();this.limiterDoom=new Set();this.cardTurnCounts=new Map();this.activationCounts=new Map();this.disabledField=0;this.trapMonsterZones=[new Map(),new Map()];this.declaredRaces=new Map();this.rebornMonsters=new Map();this.summonedMonsters=new Map();this.specialMonsters=new Map();this.resolvingChain=0;this.fieldKnowledge=new FieldKnowledge();this.exodiaPlan=[false,false];this.fieldToGraveTurn=[0,0];this.aiModifiers=JSON.parse(String(args[8]||'').match(/^-- SHADOW_RUN_AI (.+)$/m)?.[1]||'{}');this.fusionSupport={};this.fusionMaterialCandidates=[];this.fusionMaterialCandidateKeys=new Set();this.pendingSummons=[];this.events=[];this.visuals=[];this.selectionHint=null;this.peak={peak_attack:0,peak_defense:0,peak_field:0,turns:0};this.sleeveMetrics=null;this.effect=null;this.materialSubject=null;this.attacker=null;this.chainDepth=0;this.battleOpen=false;this.chainedSinceAttack=false;this.activeChain=[];this.effectTargets=[];this.battleProtected=[false,false];this.attackCard=null;this.attackTarget=null;this.inDamageStep=false;this.lastSummoned=[];this.revealedHands=[{},{}];this.resolutionSource=0;
   // Secret (time-wizard-growth.js): only for human seats (humanSeats) holding a Time Wizard; recorded with the duel.
   if(this.humanSeats?.length)args[8]=withGrowth(args[8],args,this.humanSeats,this.data);
   return super.start(...args)}
@@ -245,6 +247,8 @@ export class MobileDuel extends DuelEngine {
   if(m.type===M.HINT&&m.hint_type===2&&Number(m.hint)===1900000050&&m.player===0)this.events.push({kind:'ancient_treasure',card:190000050});
   // Secret (time-wizard-growth.js): the giggle plays on the device whose side it is (cuesFor flips PvP seat 1).
   if(m.type===M.HINT&&m.hint_type===2&&Number(m.hint)===GROWTH_HINT)this.visuals.push({kind:'giggle',player:m.player});
+  // A mod's in-duel event happened (mod_events.py HINT + mod index * 1000 + event index): mod-events.js shows it.
+  if(m.type===M.HINT&&m.hint_type===2){const ev=Number(m.hint)-3800000000000;if(ev>=0&&ev<100000000){this.visuals.push({kind:'mod-event',index:ev,player:m.player});return;}}
   if(m.type===M.HINT&&m.hint_type===2&&Number(m.hint)===1900000051&&m.player===0){this.events.push({kind:'ritual_scar'});this.ritualScarSummons=(this.ritualScarSummons||0)+1;}
   // A mandatory effect names its card before the choice it asks for; the Battle Phase lock is named on a tap (prompt-sources.js).
   if(m.type===M.HINT&&m.hint_type===2){const code=forcedSourceCode(m.hint);if(code)this.visuals.push({kind:'forced-source',code,player:m.player});const lock=m.player===0&&battleLockState(m.hint);if(lock)this.battleLock=lock.kind?lock:null;}
@@ -381,6 +385,13 @@ export class MobileDuel extends DuelEngine {
   // Each resolved copy is remembered with its turn, so the duel can show the turns left (the activation turn is turn 1).
   // Checked before the link is marked inactive just below.
   if(m.type===M.CHAIN_SOLVED){const x=this.activeChain?.find(c=>c.link===m.chain_size);if(x&&!x.inactive&&x.code===95308449)(this.finalCountdowns??=[]).push({player:x.player,turn:this.turn})}
+  // Time Limit (curse, 2026-12-08): the opponent's Final Countdown applies without a chain, so its script sends the cursed
+  // player hint 900000200 + the turns already passed (approved_relic_effects.time_limit; 5 when amplified).
+  if(m.type===M.HINT&&m.hint_type===2){const passed=Number(m.hint)-900000200;if(passed>=0&&passed<20)(this.finalCountdowns??=[]).push({player:1-m.player,turn:this.turn-passed})}
+  // Soul Exchange (Soul Hunter deck review, 2026-12-08): the monster it resolved on is the one every Tribute of that player
+  // must be this turn; the CPU reads it (smart_policy soulExchanged) to plan Metamorphosis or the summon on it.
+  if(m.type===M.CHAIN_SOLVED){const x=this.activeChain?.find(c=>c.link===m.chain_size);if(x&&!x.inactive&&x.code===68005187&&x.targets?.[0])this.soulExchange={player:x.player,turn:this.turn,target:{...x.targets[0]}}}
+  if(m.type===M.NEW_TURN)this.soulExchange=null;
   // Once-per-turn protection from destruction by effects (The Seal of Orichalcos, flag ee24a4d9, 2026-11-27): a destroy
   // effect that targeted a card and resolved without moving it spent that card's count this turn. The CPU reads it
   // (smart_policy effectShieldSpent) so it aims at the card again only once the count is gone. Keyed by zone; a card
@@ -421,6 +432,8 @@ export class MobileDuel extends DuelEngine {
    // Acid Trap Hole and similar effects flip a card up and back down in one resolution.
    if(!!(previous&5)&&!!(current&10))this.visuals.push({kind:'flip-hide',card:{controller:m.controller,location:m.location,sequence:m.sequence}});this.visuals.push({kind:'set',card:{controller:m.controller,location:m.location,sequence:m.sequence},text:(m.controller===0?'Your monster':'Opponent’s monster')+' changes position'});}
   if((m.type===M.SUMMONING||m.type===M.SET&&m.location===L.MZONE)&&m.controller!==undefined)(this.normalSummonTurn??=[0,0])[m.controller]=this.turn;
+  // flag Dec 9 (fc57eb9ee3): which monster the Normal Summon or Set put down this turn (smart_policy: no Dark Hole on it).
+  if((m.type===M.SUMMONING||m.type===M.SET&&m.location===L.MZONE)&&m.controller!==undefined)(this.normalSummoned??=[null,null])[m.controller]={turn:this.turn,code:m.code,sequence:m.sequence};
   if(m.type===M.SET)this.visuals.push({kind:'set',card:{controller:m.controller,location:m.location,sequence:m.sequence},text:m.controller===0?'You set a card':'Opponent sets a card'});
   if(m.type===M.MOVE&&m.from.location){const reason=m.reason??(m.wire?.length>=29?new DataView(Uint8Array.from(m.wire).buffer).getUint32(25,true):0);
    // A token leaving the field has no destination; only its destruction or Tribute is shown.
@@ -581,7 +594,8 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
  // Dice Jar flips when attacked: not Set or summoned while its roll is likelier to finish us than them. Set at 2800 LP
  // against 7200 beside a monster, it was attacked and dealt us 6000 (Lamp deck review, 2026-11-22). An empty field takes
  // the attacks directly instead, so there it still comes out when only a 6 can finish us, or their attackers would.
- keptInHand(c,p){if(!c)return false;const n=this.name(c.code);if(this.mushroomKept(c,p,n))return true;if(n==='Dice Jar'&&this.cpuReviewRules?.diceJar!==false){const odds=diceJarOdds(this.lp[p],this.lp[1-p]);if(odds.death<=odds.kill)return false;if(this.query(p,L.MZONE).some(Boolean))return true;const attack=this.query(1-p,L.MZONE).reduce((s,x)=>s+(x&&(x.position&1)?Math.max(0,x.attack??0):0),0);return odds.death>1/6&&attack<this.lp[p]}return n==='Kuriboh'&&![...this.query(p,L.HAND),...this.query(p,L.SZONE)].some(x=>x&&this.name(x.code)==='Multiply')}
+ keptInHand(c,p){if(!c)return false;const n=this.name(c.code);if(this.mushroomKept(c,p,n))return true;/* Hand of Nephthys stays in hand until a monster of ours can be Tributed with it for Sacred Phoenix of Nephthys (Xaddgx: "not
+   wasted by setting it"); it was Set 29 times in 50 duels (Cats deck review, 2026-12-08). *//* Not below 3000 LP: held on an empty field it let them hit us down to 1000 (sim game 22). */if(n==='Hand of Nephthys'&&this.cpuReviewRules?.nephthysHold?.[p]!==false&&this.lp[p]>3000&&!this.query(p,L.MZONE).some(x=>x&&x.code!==61441708)&&[...this.query(p,L.HAND),...this.query(p,L.DECK)].some(x=>x?.code===61441708))return true;if(n==='Dice Jar'&&this.cpuReviewRules?.diceJar!==false){const odds=diceJarOdds(this.lp[p],this.lp[1-p]);if(odds.death<=odds.kill)return false;if(this.query(p,L.MZONE).some(Boolean))return true;const attack=this.query(1-p,L.MZONE).reduce((s,x)=>s+(x&&(x.position&1)?Math.max(0,x.attack??0):0),0);return odds.death>1/6&&attack<this.lp[p]}return n==='Kuriboh'&&![...this.query(p,L.HAND),...this.query(p,L.SZONE)].some(x=>x&&this.name(x.code)==='Multiply')}
  // Mushroom Man deck review, 2026-11-30. Mushroom Man #2 comes out beside another monster of ours (a Set Sangan or Stealth
  // Bird first): handed over alone at the End Phase it attacked our empty field (34 of 55 baseline summons were onto an
  // empty field). Never at 800 LP or less, where its Standby burn and the 500 hand-over finish us (game 01: summoned at
@@ -915,8 +929,11 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
    // was never Set again with only Traps in hand). Field Spells use the Field Zone, so they don't count. In Tag the back
    // row is shared and the partner's hand is unseen, so the slot stays kept there.
    const handSpell=(this.activeSeats&&!this.pvp)||this.query(p,L.HAND).some(x=>x&&stat(x).type&2&&!(stat(x).type&0x80000));
-   const sanctuary=(this.aiModifiers?.activeRelics?.[p]||[]).includes('cursed_spell_sanctuary'),backrowFree=backrowCount<(this.aiModifiers?.spellTrapZones??5)-(sanctuary||!handSpell?0:1);
-   const setCandidates=m.spell_sets.map((c,index)=>({c,index})).filter(x=>smart.setAllowed(x.c)&&(stat(x.c).type&4||stat(x.c).type&0x10000||sanctuary&&stat(x.c).type&2)&&(backrowFree||sanctuary&&stat(x.c).type&0x80000&&!this.query(p,L.SZONE)[5])).sort((a,b)=>smart.setScore(b.c)-smart.setScore(a.c));const set=!holdHand?(setCandidates[0]?.index??-1):-1;if(set>=0)return idle(I.SELECT_SPELL_SET,set);
+   // Soul Hunter deck review, 2026-12-08 (Xaddgx): our Set Morphing Jar discards our whole hand when it flips, so every
+   // Spell still in hand is Set too (the Spells it threw away were the ones never Set), with no slot kept free.
+   const jarSet=!this.pvp&&this.query(p,L.MZONE).some(x=>x&&!visible(x)&&this.name(x.code)==='Morphing Jar');
+   const sanctuary=(this.aiModifiers?.activeRelics?.[p]||[]).includes('cursed_spell_sanctuary'),backrowFree=backrowCount<(this.aiModifiers?.spellTrapZones??5)-(sanctuary||jarSet||!handSpell?0:1);
+   const setCandidates=m.spell_sets.map((c,index)=>({c,index})).filter(x=>smart.setAllowed(x.c)&&(stat(x.c).type&4||stat(x.c).type&0x10000||(sanctuary||jarSet&&!(stat(x.c).type&0x80000))&&stat(x.c).type&2)&&(backrowFree||sanctuary&&stat(x.c).type&0x80000&&!this.query(p,L.SZONE)[5])).sort((a,b)=>smart.setScore(b.c)-smart.setScore(a.c));const set=!holdHand?(setCandidates[0]?.index??-1):-1;if(set>=0)return idle(I.SELECT_SPELL_SET,set);
    // Never switch an attacker to Defense when the board already has lethal through the blockers.
    const boardLethal=m.to_bp&&!this.battleProtected?.[1-p]&&!theyPickTargets&&smart.planDamage()>=this.lp[1-p];
    const attackPlan=m.to_bp&&!theyPickTargets?smart.battleLine(smart.readyAttackers()):null;
@@ -947,7 +964,13 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
    // The core may withhold both phase-advance actions when an effect mandates
    // an attack. Preserve that rule, but never force an attack when the player
    // can legally move to Main Phase 2 or the End Phase.
-   if(!best&&!m.to_m2&&!m.to_ep&&m.attacks.length){const forced=m.attacks.map((c,i)=>({i,a:own.find(x=>x.sequence===c.sequence)||c,power:atk(own.find(x=>x.sequence===c.sequence)||c)})).filter(x=>{const targets=enemy.filter(t=>x.power>strength(t));return !targets.length||targets.some(t=>!smart.attackBackfires(x.a,t))}).sort((a,b)=>b.power-a.power);best=forced[0]||null;}
+   // flag Dec 9 (6aa32c3f6a): Berserk Gorilla must attack and its only target was Amazoness Swords Woman. Every attack backfired,
+   // so none was picked and the CPU answered "End Phase", which the core refuses: the duel sat still ("no move for 10
+   // seconds"); before that Exiled Force (1000) was sent into the 1500 Swords Woman as the "safe" attack. An attack is the
+   // only legal answer: one that wins its battle cleanly first (strongest), then one that destroys a monster whose battle
+   // damage comes back to us but leaves us alive, then the rest (weakest first: the least damage).
+   if(!best&&!m.to_m2&&!m.to_ep&&m.attacks.length){const rank=x=>{const beaten=enemy.filter(t=>x.power>strength(t));if(beaten.some(t=>!smart.attackBackfires(x.a,t)))return 3;if(beaten.some(t=>smart.battleDamage(x.power-strength(t))<this.lp[p]))return 2;return 1};
+    const forced=m.attacks.map((c,i)=>{const a=own.find(x=>x.sequence===c.sequence)||c;return {i,a,power:atk(a)}}).map(x=>({...x,rank:rank(x)})).sort((a,b)=>b.rank-a.rank||(a.rank===3?b.power-a.power:a.power-b.power));best=forced[0]||null;}
    return best?{type:R.SELECT_BATTLECMD,action:B.SELECT_BATTLE,index:best.i}:{type:R.SELECT_BATTLECMD,action:m.to_m2?B.TO_M2:B.TO_EP,index:null}}
   if(m.type===M.SELECT_SUM){
    // Keep engine legality checks, but try expendable materials before valuable bodies.
@@ -1001,7 +1024,7 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
       const damage=smart.battleDamage((field.position&1)||smart.pierce(attacker)?Math.max(0,power-opposing):0);
       if(damage>0&&damage>=this.lp[1-p]&&smart.attackAllowed(attacker,false)&&smart.attackScore(attacker,field,{dmg:damage})>-99999){x.score=100000000+damage;continue;}
      }
-     if(targetAttack&&field&&smart.attackBackfires(this.query(p,L.MZONE)[this.attacker.sequence]||this.attacker,field)){x.score=-Infinity;continue;}
+     if(targetAttack&&field&&smart.attackBackfires(this.query(p,L.MZONE)[this.attacker.sequence]||this.attacker,field)&&!smart.backfireFinishes(this.query(p,L.MZONE)[this.attacker.sequence]||this.attacker,field)){x.score=-Infinity;continue;} // flag Dec 9 (78b20bfd2a): unless it opens lethal
      if(targetAttack&&field&&this.expertTarget?.turn===this.turn&&this.expertTarget.attacker===this.attacker?.sequence&&this.expertTarget.target===c.sequence){x.score=10000000;continue;}
      if(targetAttack&&field&&visible(field)&&this.battleProtected?.[1-p]){x.score=-Infinity;continue;}
      if(targetAttack&&field&&tradeTarget(this.attacker.attack,field,this.query(p,L.MZONE)[this.attacker.sequence]||this.attacker)){x.score=5000+Math.min(4000,this.attacker.attack);continue;}
@@ -1037,7 +1060,7 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
    }let n=0,indicies=[];
    const held=new Set(this.query(p,L.HAND).filter(Boolean).map(c=>c.code));
    const recoverPieces=fxN==='Backup Soldier'?new Set(m.selects.filter(c=>c.controller===p&&c.location===L.GRAVE&&exodiaPieces.has(c.code)&&!held.has(c.code)).map(c=>c.code)).size:0;
-    const need=fxN==='The Cheerful Coffin'?Math.max(m.min,Math.min(m.max,candidates.filter(x=>x.score>600).length)):fxN==='Penguin Soldier'?Math.max(m.min,Math.min(m.max,candidates.filter(x=>x.c.controller!==p&&x.c.location===L.MZONE&&x.score>0).length)):recoverPieces?Math.max(m.min,Math.min(m.max,recoverPieces)):fxN==='Soul Charge'&&m.selects.every(c=>c.controller===p&&c.location===L.GRAVE)?Math.max(m.min,Math.min(m.max,5-own.length,Math.max(0,Math.floor((this.lp[p]-2000)/1000)))):fxN==='Megarock Dragon'?preferredSelectionCount(m.min,m.max,candidates.map(x=>x.score),true):m.type===M.SELECT_CARD&&m.max>m.min?preferredSelectionCount(m.min,m.max,candidates.map(x=>x.score)):m.min;
+    const need=fxN==='The Cheerful Coffin'?Math.max(m.min,Math.min(m.max,candidates.filter(x=>x.score>600).length)):fxN==='Penguin Soldier'?Math.max(m.min,Math.min(m.max,candidates.filter(x=>x.c.controller!==p&&x.c.location===L.MZONE&&x.score>0).length)):recoverPieces?Math.max(m.min,Math.min(m.max,recoverPieces)):fxN==='Soul Charge'&&m.selects.every(c=>c.controller===p&&c.location===L.GRAVE)?Math.max(m.min,Math.min(m.max,5-own.length,Math.max(0,Math.floor((this.lp[p]-2000)/1000)),candidates.filter(x=>x.score>=1000).length/* 1000 LP each: not for a 500 ATK King of the Swamp (Soul Hunter deck review, 2026-12-08) */)):fxN==='Megarock Dragon'?preferredSelectionCount(m.min,m.max,candidates.map(x=>x.score),true):m.type===M.SELECT_CARD&&m.max>m.min?preferredSelectionCount(m.min,m.max,candidates.map(x=>x.score)):m.min;
    if(m.type===M.SELECT_TRIBUTE){const selected=tributeSelection(candidates,need);if(selected)return {type:R.SELECT_TRIBUTE,indicies:selected};}
    for(const x of candidates){if(n>=need)break;if(x.score===-Infinity&&n>=m.min)continue;indicies.push(x.i);n+=m.type===M.SELECT_TRIBUTE?(x.c.release_param||1):1}
    return {type:m.type===M.SELECT_TRIBUTE?R.SELECT_TRIBUTE:R.SELECT_CARD,indicies};

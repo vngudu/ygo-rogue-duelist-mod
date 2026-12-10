@@ -12,7 +12,7 @@ def install(artifact):
  artifact('exile_standard','Exile Standard',100,'Monsters you control gain 50 ATK for each banished monster belonging to either player.','Soul Release','banished_atk',50,'offense')
  artifact('field_amplifier','Field Amplifier',120,'Double ATK/DEF increases applied by the effects of face-up Field Spells you control. ATK/DEF decreases are unchanged.','Terraforming','field_double',1,'offense')
  artifact('returning_tide','Returning Tide',300,'Once per turn, at the start of your Standby Phase, return 1 Spell/Trap on the field to the hand.','Giant Trunade','standby_bounce',1,'defense')
- artifact('final_hour','Final Hour',150,'When acquired, add 1 "Final Countdown" to your card pool. At the start of each Duel, add 1 "Final Countdown" to your hand.','Final Countdown','countdown',1,'draw')
+ artifact('final_hour','Final Hour',150,'When acquired, add 1 "Final Countdown" to your card pool. At the start of each Duel, add 1 "Final Countdown" from your Deck to your hand.','Final Countdown','countdown',1,'draw')
  artifact('this_life_mine','This Life Is Mine',90,'The first time you pay LP to activate a card each Duel, recover the same amount.','Snatch Steal','this_life_mine',0,'healing')
  artifact('boss_monster','Boss Monster',100,"Once per Duel, when your opponent activates a card or effect that targets a Level 7 or higher monster you control: Negate that effect, and if you do, destroy that card.",'Tri-Horned Dragon','boss_monster',0,'defense')
  artifact('sword_and_shield','Sword and Shield',90,'Swap the original ATK and DEF of all monsters.','Shield & Sword','swap_base_ad',0,'offense')
@@ -64,7 +64,7 @@ def install(artifact):
  # User request 2026-11-09; with Union Dock and Union Hangar it fuses into Union Buster (relic_fusions.py).
  artifact('unionize','Unionize',80,'Monsters you control gain 300 ATK for each Union monster equipped to them.','Union Attack','union_equip_atk',300,'offense')
  artifact('ten_thousand_hands','Ten-thousand Hands',90,'Add a random Ritual Monster or Ritual Spell from your Deck to your starting hand.','Manju of the Ten Thousand Hands','starting_ritual',0,'draw')
- artifact('bounty_list','Bounty List',100,'Each Duel, receive a random bounty objective in the deck editor. Complete it to earn a random 50–120 coins.','WANTED: Seeker of Sinful Spoils','bounty_list',0,'economy')
+ artifact('bounty_list','Bounty List',50,'Each Duel, receive a random bounty objective in the deck editor. Complete it to earn a random 50–120 coins.','WANTED: Seeker of Sinful Spoils','bounty_list',0,'economy')
  artifact('loyalty','Loyalty',100,'Your opponent cannot take control of monsters you control.','Blindly Loyal Goblin','loyalty',0,'defense')
  # Sphinx relics (user, 2026-11-23, for Anubis' Pyramid of Light Sphinxes); with all three they fuse into Chimera Sphinx.
  # Pyramid of Lightning's Pyramid comes from outside the Duel, as Final Hour's Final Countdown does (artifact_effects.py).

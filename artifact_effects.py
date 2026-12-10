@@ -9,8 +9,15 @@ def effect(kind,amount,attribute=''):
  from variant_relics import effect as variant_effect
  result=variant_effect(kind)
  if result is not None:return result
+ # Before the approved relics: the second Dec 9 batch's shadow relics are approved_* kinds too (relics_dec9b.CURSED).
+ from relics_dec9b import effect as dec9b_effect
+ result=dec9b_effect(kind)
+ if result is not None:return result
  from approved_relic_effects import effect as approved_effect
  result=approved_effect(kind)
+ if result is not None:return result
+ from relics_dec9 import effect as dec9_effect
+ result=dec9_effect(kind)
  if result is not None:return result
  from relic_fusions import effect as fused_effect
  result=fused_effect(kind)
@@ -165,9 +172,15 @@ end'''
  end
  install(EFFECT_DECREASE_TRIBUTE) install(EFFECT_DECREASE_TRIBUTE_SET)
  -- The Egyptian and Wicked Gods and Victory Dragon bring their own 3-Tribute procedure, which the engine's Tribute
- -- decrease never reaches (Discord 2026-11-22). Give each one you own a second, 2-Tribute procedure to choose from.
+ -- decrease never reaches (Discord 2026-11-22). Turn that procedure of each one you own into a 2-Tribute one. A second
+ -- procedure next to the 3-Tribute one made the game ask which to use (user, 2026-12-08: just summon with 2 Tributes).
  local three={[10000000]=true,[10000010]=true,[10000020]=true,[21208154]=true,[57793869]=true,[62180201]=true,[44910027]=true}
- local function give(c) if not three[c:GetOriginalCode()] or c:GetFlagEffect(10000001)>0 then return end c:RegisterFlagEffect(10000001,0,0,1) aux.AddNormalSummonProcedure(c,true,false,2,2) end
+ local function give(c) if not three[c:GetOriginalCode()] or c:GetFlagEffect(10000001)>0 then return end c:RegisterFlagEffect(10000001,0,0,1)
+  local procs={c:GetCardEffect(EFFECT_LIMIT_SUMMON_PROC)}
+  if #procs==0 then aux.AddNormalSummonProcedure(c,true,false,2,2) return end
+  for _,te in ipairs(procs) do te:SetCondition(aux.NormalSummonCondition1(2,2,nil,false)) te:SetTarget(aux.NormalSummonTarget(2,2,nil)) te:SetOperation(aux.NormalSummonOperation(2,2,nil)) end
+  local mt=c:GetMetatable() if mt and (mt.min_tribute_req==nil or mt.min_tribute_req>2) then mt.min_tribute_req=2 end
+ end
  local function on(code,f) local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(code) e:SetOperation(f) Duel.RegisterEffect(e,0) end
  on(EVENT_STARTUP,function() for c in Duel.GetMatchingGroup(Card.IsMonster,0,LOCATION_HAND|LOCATION_DECK|LOCATION_GRAVE|LOCATION_REMOVED,0,nil):Iter() do give(c) end end)
  on(EVENT_TO_HAND,function(e,tp,eg) for c in eg:Filter(Card.IsControler,nil,0):Iter() do give(c) end end)
@@ -323,7 +336,10 @@ e:SetOperation(function()
  local chosen=g:Select(0,1,1,nil)
  Duel.SendtoHand(chosen,nil,REASON_EFFECT)
 end) Duel.RegisterEffect(e,0) end'''
- if kind=='countdown':return '''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_ADJUST) e:SetOperation(function(e) e:Reset() local c=Duel.CreateToken(0,95308449) Duel.SendtoHand(c,0,REASON_RULE) end) Duel.RegisterEffect(e,0) end'''
+ # Final Hour (itch Dec 9, Voidmaster94; the user: "will change it"): the Deck's "Final Countdown", not a new one from outside
+ # the Duel, so the copy the relic adds to the card pool matters. Nothing when the Deck has none. Once per Tag member.
+ if kind=='countdown':return '''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
+e:SetOperation(function(e) e:Reset() local tc=Duel.GetFirstMatchingCard(Card.IsCode,0,LOCATION_DECK,0,nil,95308449) if tc then --[[relic-hint]] Duel.SendtoHand(tc,0,REASON_RULE) end end) Duel.RegisterEffect(e,0) end'''
  if kind=='field_double':return '''do
  for _,code in ipairs({EFFECT_UPDATE_ATTACK,EFFECT_UPDATE_DEFENSE}) do
   local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(code) e:SetTargetRange(LOCATION_MZONE,LOCATION_MZONE)
@@ -393,7 +409,7 @@ end'''
 # EVENT_STARTUP runs once with the first duelist active. Ten-thousand Hands only searched the first duelist's Deck (no
 # Ritual cards there), so the partner holding Black Illusion Ritual got nothing. The "to your starting hand" relics now run
 # once per team member (Duel.TagSwap); a 1-duelist side has GetPlayersCount 1 and nothing changes.
-TEAM_HAND_KINDS={'starting_field_spell','starting_low_level','starting_union','starting_ritual','starting_level_up'}
+TEAM_HAND_KINDS={'starting_field_spell','starting_low_level','starting_union','starting_ritual','starting_level_up','countdown'}
 def each_team_member(lua):
  head='e:SetOperation(function(e) e:Reset() ';tail=' end) Duel.RegisterEffect(e,0) end'
  if not lua or head not in lua or not lua.endswith(tail):return lua

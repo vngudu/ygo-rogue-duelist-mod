@@ -44,7 +44,9 @@ def curse_opening_hand(run,hand):
 
 def curse_description(run,key,default):
  if run.get('challenge_level',0)<2:return default
- return {'frailty':'Your monsters lose 400 ATK during this duel.', 'enemy_power':"The opponent's monsters gain 400 ATK.", 'hunger':'Your monsters lose 600 DEF.', 'tax':'Take 500 damage at the end of each of your turns.', 'mercy':'Your outgoing battle damage is reduced to one third.', 'drain':'Start this duel with 2000 fewer LP, minimum 1000.', 'brittle':'Your monsters lose 200 ATK and 400 DEF.', 'short_handed':'Start this duel with 3 fewer cards in your hand, minimum 0.', 'exposed':'You take twice as much battle damage during this duel.', 'fireproof_vest':'Your opponent takes no effect damage during this duel.','spell_jammer':'Activating a Spell Card costs 600 LP.','trap_jammer':'Activating a Trap Card costs 600 LP.','monster_jammer':'Activating a monster effect costs 600 LP.','shield_breaker':'You cannot Summon or Set monsters in Defense Position. Effects that would Summon a monster in Defense Position cannot be activated.','relic_mirror':'Your opponent gets 4 random relics you have during this duel.','hand_limiter':'Your hand size limit is reduced by 3 (min. 0).','no_specials':'You cannot Special Summon monsters.','miller':'Once per Duel, during your Standby Phase, send the top 50% of your Deck to the GY (rounded down).','effect_reverser':'Effect damage you inflict to your opponent becomes healing, and healing you give your opponent becomes damage.','no_recovery':'You cannot recover LP during this duel.', 'rain_of_mercy':"At the start of your opponent's Standby Phase, they gain 800 LP.", 'mirror_stats':'Swap the original ATK and DEF of only your monsters.'}.get(key,default)
+ # Discord Dec 9 (Nori): amplified Time Limit reads "after 15 turns ... (counting that turn as the 1st turn)", not "20 turns
+ # (counting that turn as the 6th turn)"; same count (approved_relic_effects.time_limit starts at 5 passed).
+ return {'frailty':'Your monsters lose 400 ATK during this duel.', 'enemy_power':"The opponent's monsters gain 400 ATK.", 'hunger':'Your monsters lose 600 DEF.', 'tax':'Take 500 damage at the end of each of your turns.', 'mercy':'Your outgoing battle damage is reduced to one third.', 'drain':'Start this duel with 2000 fewer LP, minimum 1000.', 'brittle':'Your monsters lose 200 ATK and 400 DEF.', 'short_handed':'Start this duel with 3 fewer cards in your hand, minimum 0.', 'exposed':'You take twice as much battle damage during this duel.', 'fireproof_vest':'Your opponent takes no effect damage during this duel.','spell_jammer':'Activating a Spell Card costs 600 LP.','trap_jammer':'Activating a Trap Card costs 600 LP.','monster_jammer':'Activating a monster effect costs 600 LP.','shield_breaker':'You cannot Summon or Set monsters in Defense Position. Effects that would Summon a monster in Defense Position cannot be activated.','relic_mirror':'Your opponent gets 4 random relics you have during this duel.','hand_limiter':'Your hand size limit is reduced by 3 (min. 0).','no_specials':'You cannot Special Summon monsters.','miller':'Once per Duel, during your Standby Phase, send the top 50% of your Deck to the GY (rounded down).','effect_reverser':'Effect damage you inflict to your opponent becomes healing, and healing you give your opponent becomes damage.','no_recovery':'You cannot recover LP during this duel.', 'rain_of_mercy':"At the start of your opponent's Standby Phase, they gain 800 LP.", 'mirror_stats':'Swap the original ATK and DEF of only your monsters.', 'time_limit':"At the start of your opponent's first turn, they apply the effect of \"Final Countdown\" without paying its cost: after 15 turns have passed (counting that turn as the 1st turn), they win the Duel.", 'junk':'At the start of the Duel, shuffle 10 random cards from the Stinkers pack into your Deck. They are only in your Deck for this Duel.', 'tribute_payment':'You cannot Tribute Summon or Tribute Set monsters.', 'ashen_droll':"You cannot add cards to your hand, except by drawing them, and you cannot draw cards, except for your normal draw (1 card) in your Draw Phase.", 'ojamagic':"During each of your Standby Phases: Special Summon 3 \"Ojama Tokens\" (Beast/LIGHT/Level 2/ATK 0/DEF 1000) to your field in Defense Position. They cannot be Tributed for a Tribute Summon. Each time one of these Tokens leaves the field, its controller takes 1000 damage."}.get(key,default)
 
 def active_modifiers(run):
  from content import CURSES
@@ -52,6 +54,8 @@ def active_modifiers(run):
  rows=[]
  import easy_mode
  if easy_mode.active(run):rows.append(easy_mode.modifier_row())
+ import mod_modes
+ rows.extend(mod_modes.modifier_rows(run))
  keys=run.get('curses') or ([run['boss_curse']] if run.get('boss_curse') else [])
  for key in dict.fromkeys(keys):
   if key in CURSES:
@@ -72,8 +76,9 @@ def active_modifiers(run):
 def suppress(run):
  """Enforce the relicless difficulty at campaign boundaries, including old saves."""
  # Easy mode (2026-11-24): no boss curses, enforced at the same boundaries (easy_mode.py).
- import easy_mode
- easy_mode.suppress(run)
+ # Mod modes with "curses": 0 too, and Easy only while its curses are not tuned up (mod_modes.py).
+ import mod_modes
+ mod_modes.suppress(run)
  if run.get('challenge_level')!=-1:return run
  run.update(artifacts=[],cursed_artifacts=[],curses=[],boss_curse=None,route_curses={},mirror_copy=None,starting_relic='none')
  run.pop('cursed_offer',None)

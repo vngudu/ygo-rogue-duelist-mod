@@ -1,7 +1,7 @@
 """Generate real core field effects for the run's artifacts and boss curses."""
 from content import ART_INFO
 from artifact_effects import effect as expanded_effect
-RACES={'Warrior':'RACE_WARRIOR','Spellcaster':'RACE_SPELLCASTER','Dragon':'RACE_DRAGON','Winged Beast':'RACE_WINGEDBEAST','Machine':'RACE_MACHINE','Aqua':'RACE_AQUA','Aqua/Fish':'RACE_AQUA|RACE_FISH','Aqua/Fish/Sea Serpent':'RACE_AQUA|RACE_FISH|RACE_SEASERPENT','Insect/Plant':'RACE_INSECT|RACE_PLANT','Pyro/Thunder':'RACE_PYRO|RACE_THUNDER','Dinosaur':'RACE_DINOSAUR','Dinosaur/Reptile':'RACE_DINOSAUR|RACE_REPTILE','Divine-Beast':'RACE_DIVINE','Insect':'RACE_INSECT','Zombie':'RACE_ZOMBIE','Fairy':'RACE_FAIRY','Beast':'RACE_BEAST','Fiend':'RACE_FIEND','Rock':'RACE_ROCK'}
+RACES={'Warrior':'RACE_WARRIOR','Spellcaster':'RACE_SPELLCASTER','Dragon':'RACE_DRAGON','Winged Beast':'RACE_WINGEDBEAST','Machine':'RACE_MACHINE','Aqua':'RACE_AQUA','Aqua/Fish':'RACE_AQUA|RACE_FISH','Aqua/Fish/Sea Serpent':'RACE_AQUA|RACE_FISH|RACE_SEASERPENT','Insect/Plant':'RACE_INSECT|RACE_PLANT','Pyro/Thunder':'RACE_PYRO|RACE_THUNDER','Dinosaur':'RACE_DINOSAUR','Reptile':'RACE_REPTILE','Dinosaur/Reptile':'RACE_DINOSAUR|RACE_REPTILE','Divine-Beast':'RACE_DIVINE','Insect':'RACE_INSECT','Zombie':'RACE_ZOMBIE','Fairy':'RACE_FAIRY','Beast':'RACE_BEAST','Fiend':'RACE_FIEND','Rock':'RACE_ROCK'}
 def ai_modifiers(run):
  from approved_relics import duel_run
  run=duel_run(run)
@@ -103,23 +103,31 @@ Duel.RegisterEffect(e,0) end''')
   expanded=expanded_effect(kind,amount,filter)
   # The core uses the last hand limit registered, so both relics write the combined limit.
   if kind in ('approved_ritual_scar','fused_grand_ritual_altar'):expanded=expanded.replace('RITUAL_SCAR_COUNT',str(run.get('ritual_scar_count',0)))
+  # Set It Up's chosen cards (relics_dec9b.set_it_up).
+  if kind=='approved_set_it_up':expanded=expanded.replace('SET_IT_UP_CODES',','.join(str(int(c)) for c in run.get('set_it_up_cards',[])))
   limit_marker={'approved_empty_hand_pact':4,'approved_starving_library':3,'approved_crowded_crypt':2,'approved_deep_pockets':9,'fused_endless_archive':8,'fused_mass_grave':4}.get(kind)
   if limit_marker:expanded=expanded.replace(f'e:SetValue({limit_marker})',f'e:SetValue({relic_hand_limit(run)})')
   if expanded is not None:
    lines.append(feedback(expanded));continue
   if kind=='echo':
-   lines.append("""do local used=false local e=Effect.GlobalEffect()
+   # flag Dec 8 (67bb5a56): a Token cannot be added to the hand, so the opponent's Scapegoat spent Echo Glass on a Sheep
+   # Token that never arrived. Tokens are skipped; the relic waits for the first real Level 4 or lower monster.
+   lines.append("""do local used=false local function echo(c) return c:IsControler(1) and c:IsFaceup() and c:IsLevelBelow(4) and not c:IsType(TYPE_TOKEN) end local e=Effect.GlobalEffect()
 e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_SUMMON_SUCCESS)
-e:SetCondition(function(e,tp,eg) return not used and eg:IsExists(function(c) return c:IsControler(1) and c:IsFaceup() and c:IsLevelBelow(4) end,1,nil) end)
-e:SetOperation(function(e,tp,eg) local g=eg:Filter(function(c) return c:IsControler(1) and c:IsFaceup() and c:IsLevelBelow(4) end,nil) local c=g:GetFirst() if c then used=true local token=Duel.CreateToken(0,c:GetOriginalCode()) Duel.SendtoHand(token,0,REASON_EFFECT) end end)
+e:SetCondition(function(e,tp,eg) return not used and eg:IsExists(echo,1,nil) end)
+e:SetOperation(function(e,tp,eg) local g=eg:Filter(echo,nil) local c=g:GetFirst() if c then used=true local token=Duel.CreateToken(0,c:GetOriginalCode()) Duel.SendtoHand(token,0,REASON_EFFECT) end end)
 Duel.RegisterEffect(e,0) local special=e:Clone() special:SetCode(EVENT_SPSUMMON_SUCCESS) Duel.RegisterEffect(special,0) local flip=e:Clone() flip:SetCode(EVENT_FLIP_SUMMON_SUCCESS) Duel.RegisterEffect(flip,0) end""")
   elif kind=='atk':
-   stat('EFFECT_UPDATE_ATTACK',amount,condition)
    # Magician Staff: "Dark Magician" monsters (approved_relic_effects.DARK_MAGICIANS) gain a second bonus.
    if params.get('dark_magician'):
     # Name Changer's "Dark Magician" pick counts too (Septarium, Discord 2026-11-26), as for the other Dark Magician relics.
     from approved_relic_effects import DARK_MAGICIANS,DARK_MAGICIAN_SET
-    stat('EFFECT_UPDATE_ATTACK',int(params['dark_magician']),'(c:IsCode('+','.join(map(str,DARK_MAGICIANS))+') or c:IsSetCard('+DARK_MAGICIAN_SET+'))')
+    magician='(c:IsCode('+','.join(map(str,DARK_MAGICIANS))+') or c:IsSetCard('+DARK_MAGICIAN_SET+'))'
+    # Discord Dec 9 (TimeLord): "Dark Magician" monsters of any Type get the first bonus too, so a Warrior one
+    # (Dark Magician Knight, a Name Changer pick) gains both, as the text says.
+    stat('EFFECT_UPDATE_ATTACK',amount,f'({condition}) or {magician}')
+    stat('EFFECT_UPDATE_ATTACK',int(params['dark_magician']),magician)
+   else:stat('EFFECT_UPDATE_ATTACK',amount,condition)
   elif kind=='def':stat('EFFECT_UPDATE_DEFENSE',amount)
   elif kind=='both':
    stat('EFFECT_UPDATE_ATTACK',amount,condition);stat('EFFECT_UPDATE_DEFENSE',amount,condition)
@@ -215,6 +223,9 @@ end
  scale=2 if run.get('challenge_level',0)>=2 else 1
  from feedback_update import opponent_script
  if not run.get('mirror_only'):lines.append(opponent_script(run))
+ # Curses from mods (mod_hooks.curses_loaded): their blocks' or trusted Lua, for the player (0).
+ import mod_hooks
+ lines+=mod_hooks.curse_lua(run)
  for curse in run.get('curses',[]):
   if curse=='frailty':stat('EFFECT_UPDATE_ATTACK',-200*scale)
   elif curse=='enemy_power':stat('EFFECT_UPDATE_ATTACK',200*scale,enemy=True)
@@ -259,6 +270,15 @@ Duel.RegisterEffect(e,0) end''')
  if 'no_specials' in run.get('curses',[]):lines.append(no_specials(scale))
  if 'hand_limiter' in run.get('curses',[]):lines.append(hand_limiter(run,scale))
  if 'miller' in run.get('curses',[]):lines.append(miller(scale))
+ # Time Limit, Junk and Tribute Payment (2026-12-08): see approved_relic_effects. Time Limit never stacks (feedback_update).
+ from approved_relic_effects import time_limit,junk,tribute_payment
+ if 'time_limit' in run.get('curses',[]):lines.append(time_limit(scale))
+ if 'junk' in run.get('curses',[]):lines.append(junk(run,scale))
+ if 'tribute_payment' in run.get('curses',[]):lines.append(tribute_payment(scale,run['curses'].count('tribute_payment')))
+ # Ashen Droll (never stacks) and Ojamagic (stacks: 1 Token per copy, 3 amplified), 2026-12-09.
+ from approved_relic_effects import ashen_droll,ojamagic
+ if 'ashen_droll' in run.get('curses',[]):lines.append(ashen_droll(scale))
+ if 'ojamagic' in run.get('curses',[]):lines.append(ojamagic(scale,run['curses'].count('ojamagic')))
 
  for code,operations in events.items():
   # Phase-start continuous events resolve without an optional activation prompt.

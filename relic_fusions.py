@@ -60,7 +60,7 @@ FUSED=[
  # The user's design, 2026-11-18: Jin Trio and Gate Calling. The text spells the effects out because no relic text names its pieces.
  ('ultimate_gate_combination','Ultimate Gate Combination','At the start of each Duel, add 1 "Sanga of the Thunder", 1 "Kazejin" and 1 "Suijin" from your Deck to your hand, except any already in your hand. Your "Gate Guardian", "Sanga of the Thunder", "Kazejin" and "Suijin" gain these effects, whatever else you control: When it attacks an opponent\'s monster, that monster\'s ATK becomes 0 in the Damage Step, until the End Phase. Once per turn each, during your opponent\'s turn, when your opponent activates a monster effect or a Spell, you can negate that effect, then return that card to the hand. Once per turn, you can Special Summon "Gate Guardian" from your Deck, ignoring its Summoning conditions.','Sanga of the Thunder',('jin_trio','gate_calling')),
  # The user's design, 2026-11-19 (TRUANT's Discord list): the four Dark Magician relics. Dark Magic Attack art is mine.
- ('immortal_dark_magic','Immortal Dark Magic','Spellcaster monsters you control gain 600 ATK. When you Normal Summon a Spellcaster monster: You can Special Summon 1 "Dark Magician" monster from your Deck, and add 1 card that mentions "Dark Magician" from your Deck to your hand. When a "Dark Magician" monster you control is destroyed and sent to the GY: Special Summon 1 monster that mentions "Dark Magician" from your Deck or Extra Deck, ignoring its Summoning conditions.','Dark Magic Attack',('mage','magicians_bond','master_and_apprentice','black_chaos_rite')),
+ ('immortal_dark_magic','Immortal Dark Magic','Spellcaster and "Dark Magician" monsters you control gain 600 ATK. When you Normal Summon a Spellcaster monster: You can Special Summon 1 "Dark Magician" monster from your Deck, and add 1 card that mentions "Dark Magician" from your Deck to your hand. When a "Dark Magician" monster you control is destroyed and sent to the GY: Special Summon 1 monster that mentions "Dark Magician" from your Deck or Extra Deck, ignoring its Summoning conditions.','Dark Magic Attack',('mage','magicians_bond','master_and_apprentice','black_chaos_rite')),
  # The user's design, 2026-11-21: the four Blue-Eyes relics (Dragon Crest, Blue-Eyes Radiance, Twin Eyes, Dragon's Claws).
  # Burst Stream of Destruction art is mine (Blue-Eyes White Dragon, Ultimate and Shining are the pieces' and Dragon Blood Fusion's).
  ('my_pride_and_soul','My Pride and Soul','Dragon monsters you control gain 800 ATK/DEF. Your opponent cannot activate Trap Cards during your Battle Phase. At the start of the Duel: Special Summon 1 "Blue-Eyes" monster from your Deck in Attack Position, then add 1 card that mentions "Blue-Eyes White Dragon" from your Deck to your hand. Once per turn, when a "Blue-Eyes" monster you control is destroyed: You can Special Summon 1 LIGHT Dragon monster from your hand, Deck or Extra Deck, ignoring its Summoning conditions.','Burst Stream of Destruction',('dragon','blue_eyes_radiance','twin_eyes','dragon_triumph')),
@@ -94,7 +94,16 @@ FUSED=[
  ('ocean_dominion','Ocean Dominion','At the start of each Duel, place 1 "Umi" or "A Legendary Ocean" from your Deck face-up in your Field Zone. Field Spells you control cannot be destroyed by card effects. Aqua, Fish and Sea Serpent monsters you control gain 600 ATK.','The Legendary Fisherman',('shell','ocean_relic')),
  ('labyrinth_bastion','Labyrinth Bastion','Defense Position monsters you control can attack, using their DEF for damage calculation. You can Normal Summon monsters in face-up Defense Position. Monsters you control gain 600 DEF. During your End Phase, gain LP equal to half the battle damage you inflicted to your opponent this turn.','Labyrinth Wall',('cursed_shield_bash','patient_guardian','anime_rule')),
  ('vampires_feast',"Vampire's Feast",'Each time a monster you control destroys an opponent\'s monster by battle, gain LP equal to half the destroyed monster\'s original ATK. Each time you gain LP by an effect other than "Vampire\'s Feast", gain 200 additional LP.','Vampire Genesis',('healing_echo','cursed_vampiric_contact','scarab')),
+ # Rex Raptor's rework (user, 2026-12-08): one fused relic for Dinosaurs and one for Reptiles. Recipes are secret.
+ ('pack_of_tyrants','Pack of Tyrants',"Dinosaur monsters you control gain 600 ATK. If a Dinosaur monster you control destroys an opponent's monster by battle: You can Special Summon 1 Level 4 or lower Dinosaur monster from your hand. Once per turn, if a Dinosaur monster you control destroys an opponent's monster by battle: It can make a second attack in a row.",'Dark Driceratops',('fossil','stampede')),
+ ('perfect_adaptation','Perfect Adaptation',"Reptile monsters you control gain 600 ATK, and are also treated as every Type and Attribute. Once per turn: You can target 1 monster in either GY; the names, Levels, and original ATK/DEF of all Reptile monsters you control become the same as that monster's.",'Gogiga Gagagigo',('mimicry','cold_blood')),
 ]
+# The user's picks of 2026-12-09 (Fiend, Warrior, Fairy, banish, FIRE, WATER, WIND, EARTH, Pyro): relics_dec9.py.
+from relics_dec9 import FUSED as _DEC9_FUSED,FUSED_KEYS as DEC9_KEYS
+FUSED+=_DEC9_FUSED
+# The user's second batch of 2026-12-09 picks (Beasts, Fusion, Ritual, Level 7+, Lucky Loot, Agents): relics_dec9b.py.
+from relics_dec9b import FUSED as _DEC9B_FUSED,FUSED_KEYS as DEC9B_KEYS
+FUSED+=_DEC9B_FUSED
 RECIPES={key:pieces for key,_,_,_,pieces in FUSED}
 KEYS=frozenset(RECIPES)
 # Sets that fuse once this many of their pieces are owned (2026-11-04: any 3 of the 6 Surgery relics), instead of all of them.
@@ -116,7 +125,8 @@ NEW_KEYS=frozenset({'spell_counter_engine','level_up_chain','terrorking_magnus',
                     'living_traps','scorched_hourglass','guardians_armory','unstable_dna','genetic_override','chimera_sphinx','insect_swarm','final_message','eternal_garden',
                     'sun_gods_ascension','solar_covenant',
                     'grimoire_of_greed','machine_kings_coating','living_monolith','storm_conduit','eye_of_the_typhoon',
-                    'rallying_banner','overkill_streak','duelist_kingdom_rules','ocean_dominion','labyrinth_bastion','vampires_feast'})
+                    'rallying_banner','overkill_streak','duelist_kingdom_rules','ocean_dominion','labyrinth_bastion','vampires_feast',
+                    'pack_of_tyrants','perfect_adaptation'})|DEC9_KEYS|DEC9B_KEYS
 CLONE_TOKEN=86871615  # Machine Duplication's token (approved_relic_effects.py)
 UMI,LEGENDARY_OCEAN=22702055,295517
 
@@ -178,7 +188,7 @@ def fuse(run):
  if made:run['fusion_events']=list(run.get('fusion_events') or [])+made;run['sleeve_relic_fusions']=int(run.get('sleeve_relic_fusions',0) or 0)+len(made)
  # The relic window shows a fused relic's pieces only once the profile knows it; that used to wait for the end of the
  # next Duel (update_profile), so a new fusion read "???" until then (Discord, 2026-11-16). Solo runs record it now.
- if made and run.get('history_mode')!='tag' and not run.get('easy'):  # Easy runs discover nothing (easy_mode, 2026-11-24)
+ if made and run.get('history_mode')!='tag' and not __import__('mod_modes').no_progress(run):  # Easy runs discover nothing (easy_mode, 2026-11-24), nor mod modes without unlocks
   try:
    import storage
    prof=storage.profile();known=set(prof.get('fused_relics',[]));new={m['relic'] for m in made}-known
@@ -311,6 +321,13 @@ Duel.RegisterEffect(dice,0) end'''
  if key=='attribute_mutation':return '''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_ADD_ATTRIBUTE)
 e:SetTargetRange(LOCATION_HAND|LOCATION_DECK|LOCATION_EXTRA|LOCATION_GRAVE|LOCATION_REMOVED|LOCATION_MZONE,0) e:SetTarget(function(e,c) return c:IsMonster() end) e:SetValue(ATTRIBUTE_ALL) Duel.RegisterEffect(e,0) end'''
  if key in ('bottomless_purse','grand_bazaar','overkill_streak'):return '' # shop and coin rules only (campaign_expansion, approved_relics.price/rewards)
+ if key in ('pack_of_tyrants','perfect_adaptation'):return dec8(key)
+ if key in DEC9_KEYS:
+  from relics_dec9 import fused
+  return fused(key)
+ if key in DEC9B_KEYS:
+  from relics_dec9b import fused
+  return fused(key)
  fused=nov29(key)
  if fused is not None:return fused
  if key=='gaia_plate':return stat('EFFECT_UPDATE_DEFENSE',1500)+'''
@@ -676,4 +693,23 @@ e:SetTarget(function(e,c) return c:IsFaceup() and c:IsType(TYPE_FIELD) end) e:Se
    'eg:IsExists(function(c) return c:IsPreviousControler(1) end,1,nil)'),'EVENT_BATTLE_DESTROYED')
   echo=label(event('EVENT_RECOVER','Duel.Recover(0,200,REASON_EFFECT)','ep==0 and ev>0 and re~=nil and re:GetLabel()~=937201'),'EVENT_RECOVER')
   return feast+'\n'+echo
+ return None
+
+def dec8(key):
+ """Rex Raptor's fused relics (user, 2026-12-08). The second attack and the GY copy are Stampede's and Mimicry's own code
+ (variant_relics.py); Perfect Adaptation copies onto every Reptile you control and keeps it while they stay face-up."""
+ from approved_relic_effects import stat,event
+ from variant_relics import second_attack,gy_copy_ignition
+ if key=='pack_of_tyrants':
+  # Optional, once for each Dinosaur that destroys a monster (no once per turn in the user's text). Amber Fossil's +300
+  # covered Reptiles too; this one is Dinosaurs only (user).
+  dino='function(c,e) return c:IsMonster() and c:IsRace(RACE_DINOSAUR) and c:IsLevelBelow(4) and c:IsCanBeSpecialSummoned(e,0,0,false,false) end'
+  summon=event('EVENT_BATTLE_DESTROYING',f'--[[relic-ask]] if not Duel.SelectYesNo(0,94) then return end Duel.Hint(HINT_SELECTMSG,0,HINTMSG_SPSUMMON) local g=Duel.SelectMatchingCard(0,{dino},0,LOCATION_HAND,0,1,1,nil,e) if #g>0 then --[[relic-hint]] Duel.SpecialSummon(g,0,0,0,false,false,POS_FACEUP) end',
+   f'eg:IsExists(function(c) return c:IsControler(0) and c:IsRace(RACE_DINOSAUR) and c:IsStatus(STATUS_OPPO_BATTLE) end,1,nil) and Duel.GetLocationCount(0,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard({dino},0,LOCATION_HAND,0,1,nil,e)')
+  return '\n'.join((stat('EFFECT_UPDATE_ATTACK',600,'c:IsRace(RACE_DINOSAUR)'),summon,second_attack()))
+ if key=='perfect_adaptation':
+  reptile='c:IsRace(RACE_REPTILE)'
+  every=''.join(f'do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode({code}) e:SetTargetRange(LOCATION_MZONE,0) e:SetTarget(function(e,c) return c:IsFaceup() and {reptile} end) e:SetValue({value}) Duel.RegisterEffect(e,0) end\n'
+   for code,value in (('EFFECT_ADD_RACE','RACE_ALL'),('EFFECT_ADD_ATTRIBUTE','ATTRIBUTE_ALL')))
+  return '\n'.join((every+stat('EFFECT_UPDATE_ATTACK',600,reptile),gy_copy_ignition(True)))
  return None

@@ -3,14 +3,22 @@ import hashlib, json, os, shutil, uuid
 from pathlib import Path
 ROOT=Path(__file__).parent/'saves'
 def encoded(value): return json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode('utf8')
+# The same bytes as encoded({'schema':1,'sha256':...,'payload':value}) from the payload's encoded bytes (sort_keys puts
+# "payload" first), so a save encodes its data once instead of three times (perf, 2026-12-08).
+def _envelope(data): return b'{"payload":'+data+b',"schema":1,"sha256":"'+hashlib.sha256(data).hexdigest().encode()+b'"}'
+# Envelope text already checked (or written) here, by path: the same text again skips the re-encode and hash check, and
+# _written lets a save back up the file it wrote last byte for byte (what re-encoding its payload gives).
+_checked={};_written={}
 def read(path,default=None,validate=None):
  path=Path(path)
  for candidate in (path,path.with_suffix('.bak')):
   try:
    if candidate.stat().st_size>8_000_000: continue
-   obj=json.loads(candidate.read_text(encoding='utf-8-sig'))
+   text=candidate.read_text(encoding='utf-8-sig');obj=json.loads(text)
    if 'payload' in obj:
-    if obj.get('schema')!=1 or hashlib.sha256(encoded(obj['payload'])).hexdigest()!=obj.get('sha256'): continue
+    if _checked.get(str(candidate))!=text:
+     if obj.get('schema')!=1 or hashlib.sha256(encoded(obj['payload'])).hexdigest()!=obj.get('sha256'): continue
+     _checked[str(candidate)]=text
     obj=obj['payload']
    if validate and not validate(obj): continue
    return obj
@@ -20,16 +28,20 @@ def write(path,value):
  path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
  if path.parent==ROOT and path.name in ('run.json','run-2.json','run-3.json','collector.json'):
   register_collection(value)
- envelope={'schema':1,'sha256':hashlib.sha256(encoded(value)).hexdigest(),'payload':value}
+ body=_envelope(encoded(value))
  tmp=path.with_name(path.name+'.'+uuid.uuid4().hex+'.tmp')
  try:
-  with tmp.open('wb') as f: f.write(encoded(envelope));f.flush();os.fsync(f.fileno())
-  previous=read(path) if path.exists() else None
+  with tmp.open('wb') as f: f.write(body);f.flush();os.fsync(f.fileno())
+  last=_written.get(str(path))
+  if last is not None and path.exists() and path.read_bytes()==last:previous=last
+  else:
+   previous=read(path) if path.exists() else None
+   if previous is not None:previous=_envelope(encoded(previous))
   if previous is not None:
    # Back up validated data, never replace a good backup with corrupt bytes.
    backup=path.with_suffix('.bak');bt=backup.with_suffix('.tmp')
-   bt.write_bytes(encoded({'schema':1,'sha256':hashlib.sha256(encoded(previous)).hexdigest(),'payload':previous}));os.replace(bt,backup)
-  os.replace(tmp,path)
+   bt.write_bytes(previous);os.replace(bt,backup);_written[str(backup)]=previous
+  os.replace(tmp,path);_written[str(path)]=body
  finally: tmp.unlink(missing_ok=True)
 def profile():
  p=read(ROOT/'profile.json',{})
@@ -193,7 +205,7 @@ def settings():
  resolution=p.get('resolution','1280x880')
  if resolution not in ['1024x768','1280x720','1280x880','1600x900','1920x1080']:resolution='1280x880'
  compatibility=p.get('compatibilityMode')
- return dict(pauseWhenHidden=bool(p.get('pauseWhenHidden',True)),performanceMode=bool(p.get('performanceMode',False)),fasterAnimations=bool(p.get('fasterAnimations',False)),skipPackAnimations=bool(p.get('skipPackAnimations',False)),foilCards=bool(p.get('foilCards',True)),autoPickSingle=bool(p.get('autoPickSingle',True)),spinEffects=bool(p.get('spinEffects',True)),orientation=p.get('orientation') if p.get('orientation') in ('portrait','landscape') else 'auto',autoPlacement=bool(p.get('autoPlacement',False)) if p.get('autoPlacementSet') else True,autoPlacementSet=bool(p.get('autoPlacementSet',False)),explainActions=bool(p.get('explainActions',True)),deckStacks=p.get('deckStacks') if isinstance(p.get('deckStacks'),bool) else None,reduceMotion=bool(p.get('reduceMotion',False)),japaneseNames=bool(p.get('japaneseNames',False)),duelMusic=(lambda v:v if isinstance(v,str) and 0<len(v)<=40 and all(c.isalnum() or c=='-' for c in v) else '')(p.get('duelMusic')),characterMusic=(lambda v:{str(k):t for k,t in list(v.items())[:200] if str(k).isdigit() and isinstance(t,str) and 0<len(t)<=40 and all(c.isalnum() or c=='-' for c in t)} if isinstance(v,dict) else {})(p.get('characterMusic')),opponentMusic=(lambda v:{str(k)[:60]:t for k,t in list(v.items())[:300] if isinstance(t,str) and 0<len(t)<=40 and all(c.isalnum() or c=='-' for c in t)} if isinstance(v,dict) else {})(p.get('opponentMusic')),deckTraitCounts=bool(p.get('deckTraitCounts',False)),deckSplit=bool(p.get('deckSplit',False)) if p.get('deckSplitSet') else True,deckSplitSet=bool(p.get('deckSplitSet',False)),deckColumns=bounded('deckColumns',0,0,20),duelTheme=p.get('duelTheme') if p.get('duelTheme') in ('duel-disk','shadow-realm','clean-tournament','millennium-stone','kaiba-hologram','pixel-art') else '',textSize=bounded('textSize',100,50,150),uiScale=(lambda v:v if v>=50 else 0)(bounded('uiScale',0,0,200)),fpsCap=bounded('fpsCap',120,30,120),simpleBackgrounds=bool(p.get('simpleBackgrounds',False)),notchSpace=bool(p.get('notchSpace',True)),compatibilityMode=None if compatibility is None else bool(compatibility),resolution=resolution,fullscreen=bool(p.get('fullscreen',False)),master=volume('master',100),unmuteMaster=volume('unmuteMaster',100),music=volume('music',40),sound=volume('sound',30),voice=volume('voice',volume('sound',30)),menu=volume('menu',volume('sound',30)),effectsOff=[k for k in (p.get('effectsOff') if isinstance(p.get('effectsOff'),list) else []) if isinstance(k,str)][:32],favoritePacks=list(dict.fromkeys(k for k in (p.get('favoritePacks') if isinstance(p.get('favoritePacks'),list) else []) if isinstance(k,str) and len(k)<=64))[:300],manualResponseWindow=bounded('manualResponseWindow',200,0,2000),cpuDelay=bounded('cpuDelay',0,0,1000),sleeve=sleeve_setting(p.get('sleeve')),sleeveUnlockedFirst=bool(p.get('sleeveUnlockedFirst',False)),modeDuelSpeed=p.get('modeDuelSpeed') if p.get('modeDuelSpeed') in (1,1.5,2,3) else 1,mat=p.get('mat') if p.get('mat') in DUEL_MATS or (isinstance(p.get('mat'),str) and re.fullmatch(r'p?skin:[a-z0-9-]{1,64}',p.get('mat'))) else '',coin=p.get('coin') if p.get('coin') in ('','custom') or (isinstance(p.get('coin'),str) and re.fullmatch(r'pcoin:[a-z0-9-]{1,64}',p.get('coin'))) else '',favorites=cosmetic_favorites(p.get('favorites'),seed_classic=not p.get('classicMatFav')),classicMatFav=True,tcgMusic=tcg_music(p.get('tcgMusic')),puzzles=puzzle_progress(p.get('puzzles')),quiz=quiz_progress(p.get('quiz')),climb=climb_progress(p.get('climb')),duelistMusic=duelist_music(p.get('duelistMusic')),characterSettings=character_settings(p.get('characterSettings')),hotkeys=hotkeys_setting(p.get('hotkeys')))
+ return dict(pauseWhenHidden=bool(p.get('pauseWhenHidden',True)),performanceMode=bool(p.get('performanceMode',False)),fasterAnimations=bool(p.get('fasterAnimations',False)),skipPackAnimations=bool(p.get('skipPackAnimations',False)),foilCards=bool(p.get('foilCards',True)),autoPickSingle=bool(p.get('autoPickSingle',True)),spinEffects=bool(p.get('spinEffects',True)),orientation=p.get('orientation') if p.get('orientation') in ('portrait','landscape') else 'auto',autoPlacement=bool(p.get('autoPlacement',False)) if p.get('autoPlacementSet') else True,autoPlacementSet=bool(p.get('autoPlacementSet',False)),explainActions=bool(p.get('explainActions',True)),deckStacks=p.get('deckStacks') if isinstance(p.get('deckStacks'),bool) else None,reduceMotion=bool(p.get('reduceMotion',False)),japaneseNames=bool(p.get('japaneseNames',False)),duelMusic=(lambda v:v if isinstance(v,str) and 0<len(v)<=40 and all(c.isalnum() or c=='-' for c in v) else '')(p.get('duelMusic')),characterMusic=(lambda v:{str(k):t for k,t in list(v.items())[:200] if str(k).isdigit() and isinstance(t,str) and 0<len(t)<=40 and all(c.isalnum() or c=='-' for c in t)} if isinstance(v,dict) else {})(p.get('characterMusic')),opponentMusic=(lambda v:{str(k)[:60]:t for k,t in list(v.items())[:300] if isinstance(t,str) and 0<len(t)<=40 and all(c.isalnum() or c=='-' for c in t)} if isinstance(v,dict) else {})(p.get('opponentMusic')),deckTraitCounts=bool(p.get('deckTraitCounts',False)),deckSplit=bool(p.get('deckSplit',False)) if p.get('deckSplitSet') else True,deckSplitSet=bool(p.get('deckSplitSet',False)),deckColumns=bounded('deckColumns',0,0,20),duelTheme=p.get('duelTheme') if p.get('duelTheme') in ('duel-disk','shadow-realm','clean-tournament','millennium-stone','kaiba-hologram','pixel-art') or isinstance(p.get('duelTheme'),str) and __import__('re').fullmatch(r'mod:[a-z0-9][a-z0-9_-]{1,39}:[a-z0-9][a-z0-9-]{1,39}',p.get('duelTheme')) else '',textSize=bounded('textSize',100,50,150),uiScale=(lambda v:v if v>=50 else 0)(bounded('uiScale',0,0,200)),fpsCap=bounded('fpsCap',120,30,120),simpleBackgrounds=bool(p.get('simpleBackgrounds',False)),notchSpace=bool(p.get('notchSpace',True)),compatibilityMode=None if compatibility is None else bool(compatibility),resolution=resolution,fullscreen=bool(p.get('fullscreen',False)),master=volume('master',100),unmuteMaster=volume('unmuteMaster',100),music=volume('music',40),sound=volume('sound',30),voice=volume('voice',volume('sound',30)),menu=volume('menu',volume('sound',30)),effectsOff=[k for k in (p.get('effectsOff') if isinstance(p.get('effectsOff'),list) else []) if isinstance(k,str)][:32],favoritePacks=list(dict.fromkeys(k for k in (p.get('favoritePacks') if isinstance(p.get('favoritePacks'),list) else []) if isinstance(k,str) and len(k)<=64))[:300],manualResponseWindow=bounded('manualResponseWindow',200,0,2000),cpuDelay=bounded('cpuDelay',0,0,1000),sleeve=sleeve_setting(p.get('sleeve')),sleeveUnlockedFirst=bool(p.get('sleeveUnlockedFirst',False)),modeDuelSpeed=p.get('modeDuelSpeed') if p.get('modeDuelSpeed') in (1,1.5,2,3) else 1,mat=p.get('mat') if p.get('mat') in DUEL_MATS or (isinstance(p.get('mat'),str) and re.fullmatch(r'p?skin:[a-z0-9-]{1,64}',p.get('mat'))) else '',coin=p.get('coin') if p.get('coin') in ('','custom') or (isinstance(p.get('coin'),str) and re.fullmatch(r'pcoin:[a-z0-9-]{1,64}',p.get('coin'))) else '',favorites=cosmetic_favorites(p.get('favorites'),seed_classic=not p.get('classicMatFav')),classicMatFav=True,tcgMusic=tcg_music(p.get('tcgMusic')),puzzles=puzzle_progress(p.get('puzzles')),quiz=quiz_progress(p.get('quiz')),climb=climb_progress(p.get('climb')),duelistMusic=duelist_music(p.get('duelistMusic')),characterSettings=character_settings(p.get('characterSettings')),hotkeys=hotkeys_setting(p.get('hotkeys')))
 
 
 def sleeve_setting(value):
@@ -307,9 +319,10 @@ def archive_run(run):
  if returned_secret(run):return
  stable=run.get('history_id') or hashlib.sha256(encoded([run.get('started_at'),run.get('character'),run.get('_save_slot'),run.get('packs',[])])).hexdigest()[:24]
  run['history_id']=stable;key=stable+':'+str(run.get('loop',0))
- row={k:run.get(k) for k in ('character','challenge_level','round','loop','lp','gold','started_at','finished_at','stats','loss','artifacts','encore_won','unlocks_earned','content_unlocks_earned')}
+ row={k:run.get(k) for k in ('character','challenge_level','round','loop','lp','gold','started_at','finished_at','active_seconds','stats','loss','artifacts','encore_won','unlocks_earned','content_unlocks_earned')}
  row.update(id=key,cursed_artifacts=run.get('cursed_artifacts'),secret_challenge=run.get('secret_challenge'),deck=[cid for cid in (run['pool'][i] for i in run.get('selected',[]) if 0<=i<len(run.get('pool',[]))) if not 191_000_000<=cid<201_000_000],mode=run.get('history_mode','solo'),partner=run.get('history_partner'),result='complete' if run.get('round',0)>=9 or run.get('stage')=='complete' else 'lost',timeline=[x for x in run.get('timeline',[]) if x.get('loop',1)==run.get('loop',0)+1])
  if run.get('easy'):row['easy']=True
+ if run.get('mode'):row['run_mode']=run['mode']  # a mod mode (mod_modes.py); "mode" here is solo / tag
  p=profile();rows=p.setdefault('run_history',[])
  old=next((i for i,x in enumerate(rows) if x.get('id')==key),None)
  if old is not None:
@@ -333,6 +346,39 @@ def run_history():
  return sorted(rows,key=lambda row:row.get('finished_at') or row.get('started_at') or 0,reverse=True)
 
 
+ONLINE_MODES=('tag','tag-finale','draft','draft-2v2','collector')
+ONLINE_SEEN_MAX=500
+
+
+def add_online_results(p, entries):
+ """Stats > Device stats > Online (Discord Dec 9, mango): one win or loss per finished online duel, sent by
+ android/web/online-record.js. Each entry's key (mode, room code, duel number and end time or seed) is remembered, so
+ a reconnect or a repeated poll never counts a duel twice. Returns the tally {mode: {'w', 'l'}}."""
+ record=merge_online_records(p.get('online_record'),None)
+ seen=[k for k in (p.get('online_seen') or []) if isinstance(k,str)];known=set(seen)
+ for entry in entries if isinstance(entries,list) else []:
+  if not isinstance(entry,dict):continue
+  mode,key=entry.get('mode'),entry.get('key')
+  if mode not in ONLINE_MODES or not isinstance(key,str) or not key or len(key)>160 or key in known:continue
+  known.add(key);seen.append(key)
+  row=record.setdefault(mode,{'w':0,'l':0});row['w' if entry.get('won') is True else 'l']+=1
+ p['online_record']=record;p['online_seen']=seen[-ONLINE_SEEN_MAX:]
+ return record
+
+
+def merge_online_records(a, b):
+ """Per mode, the larger win and loss counts of two tallies (bad rows are skipped)."""
+ out={}
+ for source in (a,b):
+  if not isinstance(source,dict):continue
+  for mode,row in source.items():
+   if mode not in ONLINE_MODES or not isinstance(row,dict):continue
+   mine=out.setdefault(mode,{'w':0,'l':0})
+   for k in ('w','l'):
+    if type(row.get(k)) is int and 0<=row[k]<=10**9:mine[k]=max(mine[k],row[k])
+ return out
+
+
 def merge_room_profile(incoming, current=None):
  """A Tag/Draft room hands back the profile it snapshotted when the room was made, plus that room's progress. A resumed
  old room must not roll newer progress back: unlocks, clears and counters only ever grow, and anything the room's copy
@@ -353,6 +399,12 @@ def merge_room_profile(incoming, current=None):
   if current.get(key):merged[key]=current[key]
  for key in ('wins','runs','victories'):
   if isinstance(current.get(key),(int,float)) and isinstance(incoming.get(key),(int,float)):merged[key]=max(current[key],incoming[key])
+ # Online wins and losses (Discord Dec 9) only grow too: the room's copy predates the duels counted since.
+ record=merge_online_records(incoming.get('online_record'),current.get('online_record'))
+ if record:merged['online_record']=record
+ seen=[k for k in (incoming.get('online_seen') or []) if isinstance(k,str)];known=set(seen)
+ seen+=[k for k in (current.get('online_seen') or []) if isinstance(k,str) and k not in known]
+ if seen:merged['online_seen']=seen[-ONLINE_SEEN_MAX:]
  rows=incoming.get('run_history');old=current.get('run_history')
  if isinstance(rows,list) and isinstance(old,list):
   ids={r.get('id') for r in rows if isinstance(r,dict) and r.get('id')}
@@ -398,7 +450,7 @@ def merge_desktop_profile(raw, metrics=()):
  for row in rows:
   if not isinstance(row,dict) or type(row.get('character'))!=int or row.get('result') not in ('complete','lost'):raise ValueError('Invalid run history entry.')
   if 'id' in row and not isinstance(row['id'],str):raise ValueError('Invalid run history ID.')
-  for key in ('finished_at','started_at','round','loop','lp','gold','challenge_level'):
+  for key in ('finished_at','started_at','active_seconds','round','loop','lp','gold','challenge_level'):
    if row.get(key) is not None and (type(row[key]) not in (int,float) or not -1<=row[key]<=10**12):raise ValueError('Invalid run history value.')
   for key in ('artifacts','timeline'):
    if key in row and not isinstance(row[key],list):raise ValueError('Invalid run history details.')
@@ -415,18 +467,19 @@ _collection_aliases={int(k):v for k,v in json.loads((Path(__file__).parent/'data
 def register_collection(value):
  """Register owned cards only, never shop offers, opponents, or preview decks."""
  # Easy runs unlock nothing, so their cards stay out of the collection too (easy_mode.py).
- if not isinstance(value,dict) or value.get('easy'):return
+ if not isinstance(value,dict) or __import__('mod_modes').no_progress(value):return  # mod modes without unlocks too
  ids=set()
  def collect(row):
   if not isinstance(row,dict):return
   for key in ('pool','guaranteed'):
-   # Randomized cards (191000000+, random_cards.py) last for their run only and never join the collection.
-   ids.update(x for x in row.get(key,[]) if type(x)==int and 0<x<191000000)
+   # Randomized cards (191000000-200999999, random_cards.py) last for their run only and never join the collection;
+   # mod cards (201000000+) do.
+   ids.update(x for x in row.get(key,[]) if type(x)==int and x>0 and not 191000000<=x<201000000)
   for key in ('deck','draftDeck','defeatedDeck'):
    deck=row.get(key)
    if isinstance(deck,dict):
     for zone in ('main','side','extra'):
-     ids.update(x for x in deck.get(zone,[]) if type(x)==int and 0<x<191000000)
+     ids.update(x for x in deck.get(zone,[]) if type(x)==int and x>0 and not 191000000<=x<201000000)
  collect(value)
  for row in value.get('duelists',[]):collect(row)
  ids.update(_collection_aliases.get(x,x) for x in list(ids))

@@ -6,6 +6,7 @@
 import {currentLanguage} from './i18n.js';
 import {replayVersion} from './replay-version.js';
 import {surveyBanner} from './survey.js';
+import {surveyBanner50k,maybeShowSurvey50k,queueSurvey50k} from './survey-50k.js';
 const SEEN_KEY='ygo-patch-notes-seen';
 // The sheets are laid out 1400 px wide, like the image; the window zooms them to fit.
 const SHEET_WIDTH=1400;
@@ -17,8 +18,15 @@ async function loadIndex(){
  if(!Array.isArray(index.versions))index={versions:[]};
  return index;
 }
+// itch.io builds pack every sheet into patch-notes/sheets.json ({"0.2.55/en": html}, index.bundled): itch refuses ZIPs
+// with 1,000+ entries and each version's 10 sheets plus folder counted (user, 2026-12-08: "keep the itch apps under 1000 files").
+let bundled=null;
 async function sheet(entry){
  const lang=entry.languages?.includes(currentLanguage())?currentLanguage():'en';
+ if(index?.bundled){
+  bundled??=fetch('patch-notes/sheets.json').then(r=>r.ok?r.json():{}).catch(()=>({}));
+  return (await bundled)[`${entry.version}/${lang}`]||'';
+ }
  try{const r=await fetch(`patch-notes/${entry.version}/${lang}.html`);if(r.ok)return r.text()}catch{}
  return '';
 }
@@ -34,7 +42,8 @@ async function show(dialog,entries,title,onClosed=null,{survey=false}={}){
  const notes=html=>`<div class="patch-notes" data-no-i18n>${html}</div>`;
  // The 10K survey results card (survey.js) only lives in the bell window now, right under the newest update's notes
  // (user, 2026-11-29: no more popup on the main menu).
- const banner=survey?surveyBanner():'';
+ // The 50K survey card (survey-50k.js) comes first, until it is sent; it is translated, so Arabic gets it too.
+ const banner=surveyBanner50k()+(survey?surveyBanner():'');
  dialog(title,parts.length?notes(parts[0])+banner+(parts.length>1?notes(parts.slice(1).join('')):''):banner+'<p class="muted patch-notes">No patch notes yet. They start with the next update.</p>');
  const first=document.querySelector('#modal .patch-notes, dialog[open] .patch-notes');if(!first)return;
  const win=first.closest?.('dialog'),scope=win||document,boxes=typeof scope.querySelectorAll==='function'?[...scope.querySelectorAll('.patch-notes')]:[first];
@@ -45,7 +54,11 @@ async function show(dialog,entries,title,onClosed=null,{survey=false}={}){
 
 export async function openPatchNotes(dialog){
  const {versions}=await loadIndex();
- await show(dialog,versions,'Patch notes',null,{survey:true});
+ // The Arabic edition translates the sheets it has; older sheets stay English upstream, and the
+ // survey card is English-only, so Arabic shows just the translated release notes.
+ const arabic=currentLanguage()==='ar';
+ const entries=arabic?versions.filter(v=>v.languages?.includes('ar')):[];
+ await show(dialog,entries.length?entries:versions,'Patch notes',null,{survey:!arabic});
 }
 
 // On the main menu, when this version has notes and nothing else is open. It counts as seen only once the player
@@ -55,10 +68,12 @@ let showing=false;
 export async function maybeShowNewPatchNotes(dialog,canShow){
  let seen=null;try{seen=localStorage.getItem(SEEN_KEY)}catch{}
  if(showing)return;
- if(seen===replayVersion)return;
+ // The 50K survey opens once too: on its own when the notes were seen, else once they are closed (survey-50k.js waits
+ // for the windows queued behind them).
+ if(seen===replayVersion){maybeShowSurvey50k(canShow);return}
  const {versions}=await loadIndex(),entry=versions.find(v=>v.version===replayVersion);
- if(!entry)return;
+ if(!entry){maybeShowSurvey50k(canShow);return}
  if(showing||!canShow())return;
- showing=true;
+ showing=true;queueSurvey50k(canShow);
  await show(dialog,[entry],`What's new in v${replayVersion}`,()=>{try{localStorage.setItem(SEEN_KEY,replayVersion)}catch{}showing=false});
 }

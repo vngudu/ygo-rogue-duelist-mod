@@ -7,19 +7,22 @@
 //   assets/..., sound/..., textures/...   replaced or added pictures and sounds (blob: URLs)
 // With no mod on, nothing is wrapped and the game runs exactly as before.
 import {listMods,updateMod} from './mod-store.js';
-import {loadOrder,readJSON} from './mod-format.js';
+import {loadOrder,readJSON,looksOnly} from './mod-format.js';
 import {patchCampaign as patchCampaignFiles,patchContent as patchContentFile,patchEngineData as patchEngineFile,patchScripts as patchScriptFile,patchLanguage as patchLanguageFile} from './mod-merge.js';
 // Shadow Betting's standalone app (idle-bets-standalone.js isStandalone) never loads mods. Checked here without importing
 // that module, which pulls in cloud code that tests run without a browser cannot load.
 const isStandalone=()=>globalThis.SHADOW_BETTING_APP===true||new URLSearchParams(globalThis.location?.search||'').has('shadow-betting');
 import {cardImages} from './card-assets.js';
+import {modCardPicture} from './mod-card-picture.js';
+import {patchRandomTable} from './mod-randomizer.js';
 import {keepEnglish,addLanguage,isModLanguage} from './i18n.js';
 import {levelText} from './challenge-level.js';
+import {optionValues} from './mod-options.js';
 import {testRequested,currentTest,waitForTest,watchTest,reportTest,testSave} from './mod-test.js';
 
-// Players get the Mods button, the mods folder and installed mods only once this is true (user, 2026-12-07: hidden in
-// 0.2.54). The mod-game test site (mod-maker-sites) always has them.
-const MODS_RELEASED=false;
+// Players get the Mods button, the mods folder and installed mods only while this is true (user, 2026-12-07: hidden in
+// 0.2.54; user, 2026-12-09: released with the Mod Maker). The mod-game test site (mod-maker-sites) always has them.
+const MODS_RELEASED=true;
 export const modsReleased=()=>MODS_RELEASED||/^mod-game\./.test(globalThis.location?.hostname||'');
 const BOOTING='ygo-mods-booting',params=new URLSearchParams(globalThis.location?.search||'');
 const state={test:null,active:false,mods:[],problems:[],folder:[],skipped:null,hash:'',separateSave:false,assets:new Map(),cardArt:new Map(),js:[],menuCode:new Map(),css:[],generatedScripts:{}};
@@ -71,7 +74,8 @@ async function activate(enabled){
  if(!state.mods.length)return;
  state.active=true;
  state.separateSave=state.mods.some(m=>m.manifest.separateSave);
- const ids=state.mods.map(m=>m.id+'@'+m.manifest.version+':'+m.hash).join('|');
+ // A mod's options change play (mod-options.js), so rooms pair only players who set them the same way.
+ const ids=state.mods.map(m=>m.id+'@'+m.manifest.version+':'+m.hash+(m.manifest.options?.length?':'+JSON.stringify(optionValues(m)):'')).join('|');
  state.hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ids))),n=>n.toString(16).padStart(2,'0')).join('');
  for(const mod of state.mods)for(const [path,bytes] of mod.files){
   const art=/^cards\/art\/(\d+)\.(jpe?g|png|webp)$/i.exec(path);
@@ -88,12 +92,22 @@ async function activate(enabled){
   addLanguage(m[1],info.name,info.locale,info.flag?state.assets.get(String(info.flag).replace(/^\.\//,'')):null);
  }
  for(const [id,url] of state.cardArt)cardImages.set(id,url);
- installFetch();installStyles();if(state.assets.size)installObserver();
+ installFetch();installStyles();if(state.assets.size){observing=true;installObserver()}
 }
 
 // ---- Merging into the game's files (mod-merge.js) ------------------------------------------------------------------
 const patchCampaign=files=>patchCampaignFiles(files,state.mods,state.problems);
-const patchContent=content=>patchContentFile(content,state.mods,state.problems,new Set(state.cardArt.keys()));
+let observing=false;
+const patchContent=content=>{
+ const before=new Set([...content.cards,...(content.tokenCards||[])].map(c=>Number(c.id))),out=patchContentFile(content,state.mods,state.problems,new Set(state.cardArt.keys()));
+ // A card a mod adds without a picture gets a drawn stand-in (mod-card-picture.js), or the card preloader stops the game.
+ for(const card of [...out.cards,...(out.tokenCards||[])]){
+  const id=Number(card.id);if(before.has(id)||state.cardArt.has(id))continue;
+  const url=modCardPicture(card);state.cardArt.set(id,url);state.assets.set(`assets/cards/${id}.jpg`,url);cardImages.set(id,url);card.image=`assets/cards/${id}.jpg`;
+  if(!observing){observing=true;installObserver()}
+ }
+ return out;
+};
 const patchEngineData=data=>patchEngineFile(data,state.mods);
 // Scripts Python wrote for cards made from blocks (refreshContentFromPython) join the mods' own Lua.
 const patchScripts=scripts=>patchScriptFile(scripts,state.mods,state.generatedScripts);
@@ -118,6 +132,9 @@ function installFetch(){
    if(path==='content.json')return patched(await nativeFetch(input,init),patchContent);
    if(path==='engine-data.json')return patched(await nativeFetch(input,init),patchEngineData);
    if(/^scripts(-\d+)?\.json$/.test(path))return patched(await nativeFetch(input,init),patchScripts);
+   // Randomized-card clause tables (i18n/random/<lang>.json): the mods' translations of reworded blocks join them.
+   const random=/^i18n\/random\/([a-z]{2,3}(?:-[a-z0-9]{2,8})?)\.json$/.exec(path);
+   if(random)return patched(await nativeFetch(input,init),t=>patchRandomTable(t,random[1],state.mods));
    const lang=/^i18n\/([a-z]{2,3}(?:-[a-z0-9]{2,8})?)\.json$/.exec(path);
    // A language a mod adds has no game file: its bundle is the mods' texts alone.
    if(lang&&isModLanguage(lang[1]))return jsonResponse(patchLanguage({ui:{},cards:null},lang[1]));
@@ -130,6 +147,8 @@ function installFetch(){
 // ---- Pictures, sounds and styles -----------------------------------------------------------------------------------
 // A trusted mod's menu code (menus/<id>.js, user 2026-12-07); mod-events.js runs it when its menu opens.
 export const modMenuCodeURL=(mod,path)=>state.menuCode.get(`${mod}:${path}`);
+// A curse's icon from a mod (curses.json "icon", mod_hooks.CURSE_ICONS): a file in assets/curses/ or a game icon name.
+export const modCurseIcon=key=>state.active?state.curseIcons?.[key]:undefined;
 export const modAssetURL=path=>state.active?state.assets.get(decodeURIComponent(String(path)).replace(/^\.\//,'').split('?')[0]):undefined;
 function rewriteCSS(text){return text.replace(/url\((['"]?)([^'")]+)\1\)/g,(all,q,path)=>{const url=modAssetURL(path.replace(/^(\.\.\/)+/,''));return url?`url("${url}")`:all})}
 function installStyles(){
@@ -152,6 +171,10 @@ function installObserver(){
 // One JSON file from every loaded mod that has it, in load order: [{mod, data}] (mod-events.js).
 export const modFiles=path=>state.mods.filter(m=>m.files.has(path)).map(mod=>{try{return {mod,data:readJSON(mod.files,path)}}catch(error){state.problems.push(`${mod.manifest.name}: ${error.message}`);return null}}).filter(Boolean);
 export const modsActive=()=>state.active;
+// The player's options of a loaded mod ({id: value}, defaults when unset; mod-options.js).
+export const modOptionValues=id=>{const m=state.mods.find(x=>x.id===id);return m?optionValues(m):{}};
+// A loaded mod's place in the load order (in-duel event hints carry it; mod-events-merge.js writes the same index).
+export const modIndex=id=>state.mods.findIndex(m=>m.id===id);
 // The Mod Maker's "Test in a duel" setup for this test (mod-test.js), or null.
 export const modTestScenario=()=>state.test?.scenario||null;
 export const modsInfo=()=>({active:state.active,mods:state.mods.map(m=>({id:m.id,name:m.manifest.name,version:m.manifest.version,code:m.code.length>0})),problems:[...state.problems],folder:[...state.folder],skipped:state.skipped,separateSave:state.separateSave,hash:state.hash,test:state.test?{name:state.test.record.manifest.name,origin:state.test.origin}:null});
@@ -160,6 +183,10 @@ export const modsInfo=()=>({active:state.active,mods:state.mods.map(m=>({id:m.id
 export const roomVersion=version=>state.active?`${version}+m${state.hash.slice(0,12)}`:version;
 // Modded play uploads only global stats (developer, 2026-12-01); the rest stays on the device. A test uploads nothing.
 export const uploadAllowed=kind=>!state.test&&(!state.active||kind==='stats');
+// Results that name a duelist, an opponent or a relic (Character, CPU and relic stats) only when no mod changes play
+// (user, 2026-12-08: "anything related to specific opponents, duels, etc. should not merge with the vanilla stats",
+// except mods that don't touch duelists). Looks-only mods (mod-format.js looksOnly) keep them.
+export const resultsAllowed=()=>!state.test&&(!state.active||state.mods.every(m=>looksOnly(m.files,m.manifest)));
 
 // The separate save (a mod ticks "separateSave"): its own IndexedDB database, so the normal save is never touched.
 function saveDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open('ygo-modded-save',1);r.onupgradeneeded=()=>r.result.createObjectStore('saves');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
@@ -174,11 +201,18 @@ export const modSave={
 // Python builds (packs, characters), so the interface shows what the campaign really uses.
 export async function refreshContentFromPython(py,content){
  if(!state.active)return;
- const {modProblems=[],blockCards={},relicUi={},levelTexts={},...result}=JSON.parse(await py.runPythonAsync('import mod_hooks\nmod_hooks.ui_content_json()'));
+ const {modProblems=[],blockCards={},relicUi={},levelTexts={},modCurses=null,curseIcons={},modCoinRules=[],...result}=JSON.parse(await py.runPythonAsync('import mod_hooks\nmod_hooks.ui_content_json()'));
  state.problems.push(...modProblems);
  Object.assign(content,result);
+ // Mods' duel feats (feats.json, mod_feats.py) join the coin lists after the game's; hidden ones only once found.
+ if(modCoinRules.length)content.battleCoinRules=[...(content.battleCoinRules||[]).filter(r=>!r.mod),...modCoinRules];
  // Relics mods added (at the end, as in Python) or changed; the rest of content.artifacts stays as built.
  Object.assign(content.artifacts,relicUi.artifacts||{});Object.assign(content.artifactInfo,relicUi.artifactInfo||{});
+ // Fused relics a mod adds: their Fusion Material (shown once fused) and the fused-relic list (user 2026-12-07).
+ if(relicUi.fusions&&Object.keys(relicUi.fusions).length){content.fusionMaterials={...(content.fusionMaterials||{}),...relicUi.fusions};content.fusedRelics=[...new Set([...(content.fusedRelics||[]),...Object.keys(relicUi.fusions)])]}
+ // Curses with mods' new and changed ones (names and texts on the boss screens).
+ if(modCurses)content.curses=modCurses;
+ state.curseIcons=curseIcons;
  // Challenge Level texts a mod rewrites (challenges.json), shown by the level select and the Relics window.
  // Levels after 6 (user 2026-12-07) are added in order, a gap with a plain text, like challenge_levels.DESCRIPTIONS.
  const top=Math.max(-1,...Object.keys(levelTexts).map(Number).filter(Number.isInteger));

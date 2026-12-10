@@ -2,6 +2,9 @@
 // on the bundles as they load, and tools/tests run them on the real data files to check the campaign with a mod.
 // mods: [{id, manifest, trusted, files: Map(path -> Uint8Array)}] in load order.
 import {applyPatch,readJSON} from './mod-format.js';
+import {patchEventFiles} from './mod-events-merge.js';
+import {attachCpuHints,cpuHintProblems} from './mod-cpu.js';
+import {patchSleeveFile,patchCosmeticsContent} from './mod-cosmetics.js';
 
 const decoder=new TextDecoder(),utf8=b=>decoder.decode(b).replace(/^﻿/,'');
 
@@ -9,7 +12,10 @@ const decoder=new TextDecoder(),utf8=b=>decoder.decode(b).replace(/^﻿/,'');
 // EDOPro bits, so a mod can write "race": "Dragon" instead of "race": "8192".
 export const RACES={Warrior:0x1,Spellcaster:0x2,Fairy:0x4,Fiend:0x8,Zombie:0x10,Machine:0x20,Aqua:0x40,Pyro:0x80,Rock:0x100,'Winged Beast':0x200,Plant:0x400,Insect:0x800,Thunder:0x1000,Dragon:0x2000,Beast:0x4000,'Beast-Warrior':0x8000,Dinosaur:0x10000,Fish:0x20000,'Sea Serpent':0x40000,Reptile:0x80000,Psychic:0x100000,'Divine-Beast':0x200000,'Creator God':0x400000,Wyrm:0x800000,Cyberse:0x1000000};
 export const ATTRIBUTES={EARTH:0x1,WATER:0x2,FIRE:0x4,WIND:0x8,LIGHT:0x10,DARK:0x20,DIVINE:0x40};
-const MONSTER_TYPES={'Normal Monster':0x11,'Effect Monster':0x21,'Flip Effect Monster':0x200021,'Fusion Monster':0x41,'Ritual Monster':0x81,'Ritual Effect Monster':0xA1,'Spirit Monster':0x221,'Toon Monster':0x400021,'Union Effect Monster':0x421,'Gemini Monster':0x821};
+// "Token": a card only effects make (Duel.CreateToken); it lives in the duel data and the duel screen, never in packs,
+// decks or the Collection, like the game's own tokens (content.tokenCards).
+export const isToken=card=>card?.type==='Token';
+const MONSTER_TYPES={Token:0x4011,'Normal Monster':0x11,'Effect Monster':0x21,'Flip Effect Monster':0x200021,'Fusion Monster':0x41,'Ritual Monster':0x81,'Ritual Effect Monster':0xA1,'Spirit Monster':0x221,'Toon Monster':0x400021,'Union Effect Monster':0x421,'Gemini Monster':0x821};
 const SPELL_KINDS={Normal:0,'Quick-Play':0x10000,Continuous:0x20000,Equip:0x40000,Field:0x80000,Ritual:0x80};
 const TRAP_KINDS={Normal:0,Continuous:0x20000,Counter:0x100000};
 // Keys that only say where a card goes; they are not stored with the card.
@@ -27,6 +33,8 @@ export function typeBits(card){
 // when the mod leaves it out. Returns {card, placement}.
 export function normalizeCard(input){
  const id=Number(input.id);if(!Number.isInteger(id)||id<=0)throw Error(`a card needs a whole-number "id" (got ${input.id})`);
+ // 191,000,000-200,999,999 are randomized cards (random_cards.py): the game drops them from collections and run history.
+ if(id>=191000000&&id<201000000)throw Error(`card ${id}: IDs 191,000,000 to 200,999,999 belong to the game's randomized cards; use 201,000,000 to 299,999,999 (opening the mod in the Mod Maker moves them)`);
  if(typeof input.name!=='string'||!input.name.trim())throw Error(`card ${id} needs a "name"`);
  const card={...input,id,name:input.name.trim()};const placement={};
  for(const key of PLACEMENT)if(key in card){placement[key]=card[key];delete card[key]}
@@ -54,7 +62,7 @@ export function modCards(mods,problems=[]){
  return {added,changed};
 }
 // The cards made from effect blocks (code-free): Python writes their script and text at start (mod_hooks.py).
-export const blockCards=mods=>modCards(mods).added.filter(({card})=>Array.isArray(card.effects)&&card.effects.length).map(({card})=>card.id);
+export const blockCards=mods=>modCards(mods).added.filter(({card})=>!isToken(card)&&Array.isArray(card.effects)&&card.effects.length).map(({card})=>card.id);
 
 // ---- Packs ---------------------------------------------------------------------------------------------------------
 const RARITY_SLOT=rarity=>/^common$/i.test(rarity||'Common')?'common':'rare';
@@ -78,6 +86,8 @@ export function patchCampaign(files,mods,problems=[],{trusted=m=>!!m.trusted}={}
  const edit=(name,fn)=>{if(name in files)write(name,fn(read(name)))};
  // Any data/*.json file (and data/decks/index.json) takes add/change/remove patches.
  for(const mod of mods)for(const [path] of mod.files)if(/^data\/.+\.json$/.test(path)&&path in files)edit(path,value=>applyPatch(value,readJSON(mod.files,path)));
+ // Card sleeves (sleeves.json, mod-cosmetics.js): their unlock rules for sleeve_progress.py.
+ patchSleeveFile(files,mods,problems);
  // Decks: whole .ydk files.
  for(const mod of mods)for(const [path,bytes] of mod.files){const deck=/^(?:data\/)?decks\/([\w .-]+\.ydk)$/i.exec(path);if(deck)files['data/decks/'+deck[1]]=utf8(bytes)}
  // Packs: packs.json patches; new packs filled with defaults; "starting" gives a pack to characters' loadouts.
@@ -89,12 +99,14 @@ export function patchCampaign(files,mods,problems=[],{trusted=m=>!!m.trusted}={}
  }
  // Cards: new ones join the custom-card pool, changes apply to whichever file holds the card.
  const {added,changed}=modCards(mods,problems);
- if(added.length)edit('data/custom-cards.json',cards=>applyPatch(cards,{add:added.map(a=>a.card)}));
+ const pooled=added.filter(a=>!isToken(a.card));
+ if(pooled.length)edit('data/custom-cards.json',cards=>applyPatch(cards,{add:pooled.map(a=>a.card)}));
  for(const {id,change} of changed){const {data,...fields}=change;for(const name of ['data/era-cards.json','data/custom-cards.json'])edit(name,cards=>applyPatch(cards,{change:{[id]:{...fields,...(data?{data}:{})}}}))}
  // Card placement: packs and opponent decks named on the card.
  if(added.length){
   const packs=read('data/packs.json'),index=read('data/decks/index.json')||{};
   for(const {mod,card,placement} of added){
+   if(isToken(card)){if(placement.packs?.length||placement.decks?.length)problems.push(`${mod.manifest.name}: token ${card.id} is made by card effects, so it goes in no pack or deck.`);continue}
    for(const entry of placement.packs||[]){
     const {pack:id,rarity}=typeof entry==='string'?{pack:entry}:entry,pack=packs?.find(p=>p.id===id);
     if(pack)addToPack(pack,card.id,rarity);else problems.push(`${mod.manifest.name}: card ${card.id} names the pack ${id}, which does not exist.`);
@@ -102,25 +114,58 @@ export function patchCampaign(files,mods,problems=[],{trusted=m=>!!m.trusted}={}
    for(const entry of placement.decks||[]){
     const {deck,copies=1,section='main'}=typeof entry==='string'?{deck:entry}:entry,name=`data/decks/${index[deck]||deck}.ydk`;
     if(!(name in files)){problems.push(`${mod.manifest.name}: card ${card.id} names the deck ${deck}, which does not exist.`);continue}
-    files[name]=addToDeck(files[name],card.id,Math.max(1,Math.min(3,Number(copies)||1)),section==='extra'?'extra':'main');
+    // A deck holds at most 3 copies in all (more makes the game refuse the whole deck), and only Fusion Monsters go
+    // in the Extra Deck.
+    const extra=section==='extra';
+    if(extra&&!(Number(card.data?.type)&0x40)){problems.push(`${mod.manifest.name}: card ${card.id} is not a Fusion Monster, so it cannot go in the Extra Deck of ${deck}.`);continue}
+    const have=files[name].split(/\r?\n/).filter(l=>l.trim()===String(card.id)).length,room=3-have;
+    if(room<=0){problems.push(`${mod.manifest.name}: the deck ${deck} already holds 3 copies of card ${card.id}.`);continue}
+    files[name]=addToDeck(files[name],card.id,Math.min(room,Math.max(1,Math.min(3,Number(copies)||1))),extra?'extra':'main');
    }
   }
   if(packs)write('data/packs.json',packs);
  }
+ // A pack needs at least nine different cards, or opening it stops the run (campaign_expansion.open_pack). The Mod Maker
+ // refuses smaller packs before export; hand-made mods hear it here, in the Mods window (docs/modding/README.md).
+ for(const mod of mods){
+  const patch=readJSON(mod.files,'packs.json');if(!patch)continue;
+  const packs=read('data/packs.json')||[];
+  for(const id of new Set([...(patch.add||[]).map(p=>p?.id),...Object.keys(patch.change||{})])){
+   const pack=packs.find(p=>p.id===id);if(!pack)continue;
+   const n=new Set(['common','rare','basic'].flatMap(slot=>pack[slot]||[]).map(Number)).size;
+   if(n<9)problems.push(`${mod.manifest.name}: the pack ${id} has ${n} different card${n===1?'':'s'}; a pack needs at least 9.`);
+  }
+ }
  // Relics (relics.json, relic Lua in relics/<key>.lua from trusted mods) and relic weights (weights.json): mod_hooks.py.
  files['mods/relics.json']=JSON.stringify(mods.map(mod=>({mod:mod.manifest.name,data:readJSON(mod.files,'relics.json')||{},
-  lua:trusted(mod)?Object.fromEntries([...mod.files].filter(([p])=>/^relics\/[a-z0-9_]{2,40}\.lua$/.test(p)).map(([p,b])=>[p.slice(7,-4),utf8(b)])):{}})).filter(e=>Object.keys(e.data).length||Object.keys(e.lua).length));
+  lua:trusted(mod)?Object.fromEntries([...mod.files].filter(([p])=>/^relics\/[a-z0-9_]{2,40}\.lua$/.test(p)).map(([p,b])=>[p.slice(7,-4),utf8(b)])):{},
+  // A relic's Python (relics/<key>.py, user 2026-12-07): its moments outside duels and run-wide totals; trusted mods only.
+  python:trusted(mod)?Object.fromEntries([...mod.files].filter(([p])=>/^relics\/[a-z0-9_]{2,40}\.py$/.test(p)).map(([p,b])=>[p.slice(7,-3),utf8(b)])):{}}))
+  .filter(e=>Object.keys(e.data).length||Object.keys(e.lua).length||Object.keys(e.python).length));
+ // Curses (curses.json, user 2026-12-07): new ones join the bosses' curse pool; Lua in curses/<key>.lua from trusted mods.
+ files['mods/curses.json']=JSON.stringify(mods.map(mod=>({mod:mod.manifest.name,data:readJSON(mod.files,'curses.json')||{},
+  lua:trusted(mod)?Object.fromEntries([...mod.files].filter(([p])=>/^curses\/[a-z0-9_]{2,40}\.lua$/.test(p)).map(([p,b])=>[p.slice(7,-4),utf8(b)])):{}})).filter(e=>Object.keys(e.data).length||Object.keys(e.lua).length));
  files['mods/weights.json']=JSON.stringify(mods.map(mod=>({mod:mod.manifest.name,data:readJSON(mod.files,'weights.json')})).filter(e=>e.data));
+ // The card randomizer's settings (randomizer.json, mod_randomizer.py; 2026-12-09).
+ files['mods/randomizer.json']=JSON.stringify(mods.map(mod=>({mod:mod.manifest.name,data:readJSON(mod.files,'randomizer.json')})).filter(e=>e.data));
+ // Deck rules (deck-rules.json, user 2026-12-09): deck sizes, copies and banlists that change during a run (mod_deck_rules.py).
+ files['mods/deck-rules.json']=JSON.stringify(mods.map(mod=>({mod:mod.manifest.name,data:readJSON(mod.files,'deck-rules.json')})).filter(e=>e.data));
  // Run rules, progression, bosses, Challenge Levels and achievements (mod_hooks.py); rule Lua and Python only from
  // trusted mods.
  files['mods/rules.json']=JSON.stringify(mods.map(mod=>({mod:mod.manifest.name,run:readJSON(mod.files,'run.json'),bosses:readJSON(mod.files,'bosses.json'),challenges:readJSON(mod.files,'challenges.json'),achievements:readJSON(mod.files,'achievements.json'),
   lua:trusted(mod)?Object.fromEntries([...mod.files].filter(([p])=>/^(rules|bosses|challenges)\/[\w-]+\.(lua|py)$/.test(p)).map(([p,b])=>[p,utf8(b)])):{}})).filter(e=>e.run||e.bosses||e.challenges||e.achievements));
+ // Modes (modes.json, 2026-12-09): Easy / Endless tuning and new modes (mod_modes.py); modes/*.lua|py and rules/*.lua|py
+ // of trusted mods are the Lua and Python their rules name (the Mod Maker's rule editor suggests rules/).
+ files['mods/modes.json']=JSON.stringify(mods.map(mod=>({mod:mod.manifest.name,data:readJSON(mod.files,'modes.json'),
+  lua:trusted(mod)?Object.fromEntries([...mod.files].filter(([p])=>/^(modes|rules)\/[\w-]+\.(lua|py)$/.test(p)).map(([p,b])=>[p,utf8(b)])):{}})).filter(e=>e.data));
  // Characters (characters.json): mod_hooks.py adds and changes them while content.py loads.
  files['mods/characters.json']=JSON.stringify(mods.map(mod=>({mod:mod.manifest.name,data:readJSON(mod.files,'characters.json')})).filter(e=>e.data));
  // Python from trusted mods, and the list mod_hooks.py reads.
  for(const mod of mods)if(trusted(mod))for(const [path,bytes] of mod.files)if(/^code\/python\/[\w-]+\.py$/.test(path))files[`mods/${pythonPackage(mod.id)}/${path.slice(12)}`]=utf8(bytes);
  files['mods/enabled.json']=JSON.stringify(mods.map(m=>({id:m.id,package:pythonPackage(m.id),name:m.manifest.name,version:m.manifest.version,trusted:trusted(m)})));
  files['mods/block-cards.json']=JSON.stringify(blockCards(mods));
+ // Events and menus (their rewards and in-duel events), duel feats and the players' mod options (mod-events-merge.js).
+ patchEventFiles(files,mods);
  return files;
 }
 export const pythonPackage=id=>'m_'+id.replace(/-/g,'_');
@@ -151,10 +196,15 @@ export function addToDeck(text,id,copies,section){
 export function patchContent(content,mods,problems=[],cardArt=new Set()){
  const known=new Set(content.cards.map(c=>Number(c.id)));
  const {added,changed}=modCards(mods);
+ for(const t of content.tokenCards||[])known.add(Number(t.id));
  const fresh=added.map(a=>a.card).filter(card=>{if(known.has(card.id)){problems.push(`Card ${card.id} already exists; change it with "change" instead of "add".`);return false}known.add(card.id);return true});
- content.cards=applyPatch(content.cards,{add:fresh});
+ content.cards=applyPatch(content.cards,{add:fresh.filter(c=>!isToken(c))});
+ const tokens=fresh.filter(isToken);if(tokens.length)content.tokenCards=[...(content.tokenCards||[]),...tokens];
  for(const {id,change} of changed)content.cards=applyPatch(content.cards,{change:{[id]:change}});
- for(const card of content.cards)if(cardArt.has(Number(card.id)))card.image=`assets/cards/${card.id}.jpg`;
+ for(const card of [...content.cards,...(content.tokenCards||[])])if(cardArt.has(Number(card.id)))card.image=`assets/cards/${card.id}.jpg`;
+ // Sleeves and music tracks from mods (mod-cosmetics.js): the sleeve picker and the music pickers list them.
+ patchCosmeticsContent(content,mods,problems);
+ problems.push(...cpuHintProblems(mods));   // cpu.json mistakes, read once at start (mod-cpu.js)
  return content;
 }
 
@@ -163,6 +213,8 @@ export function patchEngineData(data,mods){
  const {added,changed}=modCards(mods);
  for(const {card} of added)data[String(card.id)]=card.data;
  for(const {id,change} of changed)if(change.data&&data[id])data[id]={...data[id],...change.data};
+ // CPU hints (cpu.json, mod-cpu.js): on each card's duel data as data[id].cpu.
+ attachCpuHints(data,mods);
  return data;
 }
 // generated: {"c<id>.lua": text} written by Python for cards made from blocks.

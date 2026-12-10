@@ -122,8 +122,11 @@ def _add_character(content, raw):
         content.GAME_DECKS[cid] = rows
     unlock = raw.get('unlock')
     if unlock:
-        content.PROGRESSION['unlocks'][str(cid)] = dict(metric=str(unlock['metric']), target=int(unlock.get('target', 1)),
-                                                        description=str(unlock.get('description', '')))
+        # {"metric", "target"} or {"achievement": id} (mod_unlocks.py: the duelist unlocks with that achievement).
+        import mod_unlocks
+        content.PROGRESSION['unlocks'][str(cid)] = mod_unlocks.character_rule(unlock)
+        if unlock.get('achievement'):
+            mod_unlocks.register('duelist', cid, c['name'], unlock)
     else:
         content.PROGRESSION['unlocks'][str(cid)] = dict(metric='runs', target=0, description='Available from the beginning')
         ALWAYS_UNLOCKED.add(cid)
@@ -235,7 +238,10 @@ def apply_characters(content):
                 for variant, row in (change.get('loadouts') or {}).items():
                     _change_loadout(content, c, int(variant), dict(row))
                 if change.get('unlock'):
-                    content.PROGRESSION['unlocks'][str(cid)] = dict(change['unlock'])
+                    import mod_unlocks
+                    content.PROGRESSION['unlocks'][str(cid)] = mod_unlocks.character_rule(change['unlock'], mod)
+                    if change['unlock'].get('achievement'):
+                        mod_unlocks.register('duelist', cid, c['name'], change['unlock'], mod)
             attempt(change_character)
         for ref, rows in (data.get('loadouts') or {}).items():
             attempt(lambda ref=ref, rows=rows: _add_loadouts(content, _character_ref(content, ref), rows))
@@ -270,6 +276,17 @@ def content_loaded(content):
         apply_characters(content)
     except Exception:
         problems.append('The characters of a mod could not be added.\n' + traceback.format_exc(limit=3))
+    try:
+        curses_loaded(content)
+    except Exception:
+        problems.append('The curses of a mod could not be added.\n' + traceback.format_exc(limit=3))
+    # Packs and loadouts locked behind achievements (mod_unlocks.py), and packs' own shop fields (mod_shop.py).
+    try:
+        import mod_unlocks, mod_shop
+        mod_unlocks.content_loaded(content)
+        mod_shop.packs_loaded(content)
+    except Exception:
+        problems.append('The unlocks or packs of a mod could not be read.\n' + traceback.format_exc(limit=3))
     # Challenge Level texts a mod rewrites (challenges.json); the screen gets them from ui_content_json.
     import challenge_levels
     # Levels after the game's last one are added in order; a gap gets a plain text (user 2026-12-07: levels past 6).
@@ -279,6 +296,12 @@ def content_loaded(content):
     for level, text in texts.items():
         if 0 <= level < len(challenge_levels.DESCRIPTIONS):
             challenge_levels.DESCRIPTIONS[level] = text
+    # Easy and Endless numbers from modes.json (mod_modes.py).
+    try:
+        import mod_modes
+        mod_modes.content_loaded()
+    except Exception:
+        problems.append('The modes of a mod could not be read.\n' + traceback.format_exc(limit=3))
     run('content_loaded', content=content)
 
 
@@ -286,6 +309,12 @@ def profile_loaded(profile):
     """Characters a mod adds without an unlock rule are unlocked from the start (storage.profile)."""
     if ALWAYS_UNLOCKED:
         profile['unlocked'] = sorted(set(profile.get('unlocked', [0, 1])) | ALWAYS_UNLOCKED)
+    # Things mods lock behind achievements (mod_unlocks.py): the screens read profile['mod_locks'].
+    import mod_unlocks
+    if mod_unlocks.LOCKS:
+        profile['mod_locks'] = mod_unlocks.client_locks(profile)
+    else:
+        profile.pop('mod_locks', None)
 
 
 # ---- Relics (relics.json) -------------------------------------------------------------------------------------------
@@ -307,7 +336,55 @@ RELIC_BLOCKS = {}
 RELIC_PASSIVES = {}
 # True when a Challenge Level's player blocks hold effects outside duels (shop blocks, after a duel...): _rule_files.
 LEVEL_PASSIVES = False
+# Shadow relics a mod adds (user 2026-12-07): keys start with "cursed_" like the game's own (the interface knows shadow
+# relics by that prefix); cursed_relics.approved() offers them after bosses with the game's.
+SHADOW_RELICS = set()
+# Fused relics a mod adds: {key: (pieces, needed)}; relic_fusions fuses them like the game's own (install_fusions).
+MOD_FUSIONS = {}
+# A trusted mod's Python for a relic (relics/<key>.py): {key: namespace}. on_<moment>(run, info) at the moments outside
+# duels (duel_won, shop_opened...: mod_relic_blocks.CAMPAIGN_WHENS) and amount(run, kind) for the run-wide totals.
+RELIC_PY = {}
+# Game relics whose own effect a mod replaced ("replace": true): approved_relics.has / copies no longer see them, so the
+# game's shop and after-duel code for them stops too; the mod's code runs instead.
+REPLACED_RELICS = set()
 _relic_entries = None
+
+
+def _relic_python(mod, key, source):
+    """Runs a relic's Python (relics/<key>.py of a trusted mod) and keeps its functions."""
+    namespace = {'__name__': f'mod_relic_{key}'}
+    try:
+        exec(compile(source, f'{mod}/relics/{key}.py', 'exec'), namespace)
+        RELIC_PY[key] = namespace
+    except Exception:
+        problems.append(f'{mod}: relics/{key}.py failed to load.\n{traceback.format_exc(limit=3)}')
+
+
+def install_fusions(content):
+    """Mod fused relics into relic_fusions (their pieces fuse into them like the game's sets), after every relic exists."""
+    if not MOD_FUSIONS:
+        return
+    import relic_fusions
+    for key, (pieces, needed) in list(MOD_FUSIONS.items()):
+        bad = [p for p in pieces if p not in content.ARTIFACTS or p == key]
+        if bad or len(pieces) < 2:
+            msg = f'{MOD_RELICS.get(key, "A mod")}: the fused relic "{key}" needs 2 or more existing relics to fuse from' + (f' ({", ".join(bad)} do not exist)' if bad else '')
+            if msg not in problems:
+                problems.append(msg)
+            MOD_FUSIONS.pop(key)
+            continue
+        relic_fusions.RECIPES[key] = tuple(pieces)
+        if needed and 2 <= int(needed) < len(pieces):
+            relic_fusions.NEEDED[key] = int(needed)
+        if key not in relic_fusions.ORDER:
+            relic_fusions.ORDER.append(key)
+    relic_fusions.KEYS = frozenset(relic_fusions.RECIPES)
+    # A fused relic with no price of its own sells for its pieces' price, like the game's (relic_fusions.install).
+    for key, (pieces, needed) in MOD_FUSIONS.items():
+        name, price, text = content.ARTIFACTS[key]
+        if price <= 0:
+            costs = sorted(content.ARTIFACTS[p][1] for p in pieces)[:int(needed or len(pieces))]
+            content.ARTIFACTS[key] = (name, sum(costs), text)
 
 
 def _relic_files():
@@ -325,8 +402,9 @@ def relics_reloaded(content):
         return
     from artifact_text import description
     effects = {v['effect'] for k, v in content.ART_INFO.items() if k not in MOD_RELICS} | {''}
+    import approved_relics
     for entry in entries:
-        mod, data, lua = entry['mod'], entry.get('data') or {}, entry.get('lua') or {}
+        mod, data, lua, python = entry['mod'], entry.get('data') or {}, entry.get('lua') or {}, entry.get('python') or {}
         for raw in data.get('add', []):
             try:
                 key = str(raw.get('key', ''))
@@ -334,6 +412,13 @@ def relics_reloaded(content):
                     raise ValueError(f'a relic needs a "key" of 2-40 lowercase letters, digits or "_" (got "{key}")')
                 if key in content.ARTIFACTS and key not in MOD_RELICS:
                     raise ValueError(f'the relic "{key}" already exists; change it with "change" instead of "add"')
+                if raw.get('shadow') and not key.startswith('cursed_'):
+                    raise ValueError(f'a shadow relic\'s key starts with "cursed_" (got "{key}")')
+                pieces = raw.get('fused_from')
+                if pieces is not None and (not isinstance(pieces, list) or not all(isinstance(p, str) for p in pieces)):
+                    raise ValueError(f'"fused_from" of "{key}" is a list of relic keys')
+                if pieces and key.startswith('cursed_'):
+                    raise ValueError(f'"{key}" cannot be both a shadow relic and a fused relic')
                 # Effects made of relic blocks (mod_relic_blocks.py): the game writes their Lua, so no code is needed.
                 blocks = raw.get('blocks')
                 effect = 'mod_lua' if key in lua or blocks else str(raw.get('effect', ''))
@@ -346,7 +431,10 @@ def relics_reloaded(content):
                     raw = dict(raw, description=raw.get('description') or mod_relic_blocks.text(blocks))
                 elif effect == 'mod_lua':
                     RELIC_LUA[key] = lua[key]
-                price = int(raw.get('price', 80))
+                if key in python:
+                    _relic_python(mod, key, python[key])
+                # Fused relics with no price take their pieces' (install_fusions); others default to 80.
+                price = int(raw.get('price', 0 if pieces else 80))
                 info = dict(art=raw.get('art', 'Pot of Greed'), effect=effect, amount=raw.get('amount', 0),
                             tag=str(raw.get('tag', 'other')), filter=str(raw.get('filter', '')))
                 content.artifact(key, str(raw.get('name') or key), max(0, price), '', **info)
@@ -356,10 +444,20 @@ def relics_reloaded(content):
                     raise ValueError(f'the relic "{key}" needs a "description" (its effect has no text of its own)')
                 content.ARTIFACTS[key] = (content.ARTIFACTS[key][0], content.ARTIFACTS[key][1], text)
                 MOD_RELICS[key] = mod
+                if key.startswith('cursed_'):
+                    SHADOW_RELICS.add(key)
+                if pieces:
+                    MOD_FUSIONS[key] = (list(dict.fromkeys(pieces)), raw.get('needed'))
             except (ValueError, TypeError) as error:
                 if f'{mod}: {error}' not in problems:
                     problems.append(f'{mod}: {error}')
-        for key, change in (data.get('change') or {}).items():
+        # A game relic with only code (relics/<key>.lua or .py, nothing else changed) is a change too.
+        added = {str(r.get('key', '')) for r in data.get('add', [])}
+        changes = dict(data.get('change') or {})
+        for key in [*lua, *python]:
+            if key not in changes and key not in added and key in content.ARTIFACTS and key not in MOD_RELICS:
+                changes[key] = {}
+        for key, change in changes.items():
             if key not in content.ARTIFACTS:
                 msg = f'{mod}: there is no relic "{key}" to change'
                 if msg not in problems:
@@ -383,9 +481,14 @@ def relics_reloaded(content):
                     _keep_blocks(key, change['blocks'])
                 except ValueError as error:
                     problems.append(f'{mod}: {key}: {error}')
-            if code and change.get('replace'):
+            if key in python:
+                _relic_python(mod, key, python[key])
+            # "replace": the mod's code (Lua, blocks or Python) instead of the game's effect, in duels and outside them.
+            if change.get('replace') and (code or key in RELIC_PY):
                 info['effect'] = 'mod_lua'
                 RELIC_LUA[key] = code
+                REPLACED_RELICS.add(key)
+                approved_relics.REPLACED.add(key)
             elif code:
                 EXTRA_RELIC_LUA[key] = code
             if 'description' in change:
@@ -395,10 +498,109 @@ def relics_reloaded(content):
             content.ARTIFACTS[key] = (change.get('name', name), int(change.get('price', price)), text)
             CHANGED_RELICS.add(key)
         REMOVED_RELICS.update(str(k) for k in data.get('remove', []))
+    install_fusions(content)
+    # Shop fields: rarity, never_for, unlock and levels (mod_shop.py).
+    import mod_shop
+    mod_shop.relics_loaded(content, entries)
 
 
 def relic_lua(key):
     return RELIC_LUA.get(key, '')
+
+
+# ---- Curses (curses.json in a mod, user 2026-12-07) -----------------------------------------------------------------
+# mod-merge.js writes mods/curses.json: [{"mod", "data": {"add": [{key, name, description, blocks}], "change": {key:
+# {name, description, blocks}}, "remove": [keys]}, "lua": {key: code from curses/<key>.lua of a trusted mod}}].
+# New curses join content.CURSES, so bosses and Challenge Level 6 draw them like the game's; their Lua (from the same
+# blocks as relics, for the player as owner 0) runs in the duels they curse (passives.script). Changed game curses keep
+# their effect; the mod's blocks or Lua run beside it.
+CURSE_LUA = {}
+MOD_CURSES = {}
+# A curse's icon (user 2026-12-07): a picture in the mod's assets/curses/ ("storm.png") or the name of one of the game's
+# curse icons ("reduce-life-points": assets/icons/yugipedia/genres-<name>.png). experience-ui.curseIconFile shows it.
+CURSE_ICONS = {}
+CURSE_ICON = re.compile(r'^[A-Za-z0-9_-]{1,60}(\.(png|jpe?g|webp|svg))?$')
+
+
+def _curse_icon(key, icon):
+    if icon in (None, ''):
+        return
+    if not isinstance(icon, str) or not CURSE_ICON.match(icon):
+        raise ValueError(f'the curse "{key}": "icon" is a picture in assets/curses/ ("storm.png") or a game icon name')
+    CURSE_ICONS[key] = icon
+REMOVED_CURSES = set()
+CURSE_KEY = RELIC_KEY
+
+
+def _curse_lua(key, blocks, code=''):
+    import mod_relic_blocks
+    if blocks:
+        mod_relic_blocks.check(blocks)
+        whens = {e['when']['k'] for e in mod_relic_blocks.normalize(blocks)}
+        acts = {b['k'] for e in blocks for b in e.get('do', [])}
+        if whens & mod_relic_blocks.CAMPAIGN_WHENS or acts & set(mod_relic_blocks.PASSIVE_ACTIONS):
+            raise ValueError('a curse lasts one duel: it takes no shop or after-duel blocks')
+        code = (code + '\n' if code else '') + mod_relic_blocks.lua(blocks, 0)
+    return code
+
+
+def curses_loaded(content):
+    """New and changed curses from mods/curses.json (content_loaded)."""
+    path = ROOT / 'mods/curses.json'
+    entries = json.loads(path.read_text(encoding='utf8')) if path.exists() else []
+    import mod_relic_blocks
+    for entry in entries:
+        mod, data, lua = entry['mod'], entry.get('data') or {}, entry.get('lua') or {}
+        for raw in data.get('add', []):
+            try:
+                key = str(raw.get('key', ''))
+                if not CURSE_KEY.match(key):
+                    raise ValueError(f'a curse needs a "key" of 2-40 lowercase letters, digits or "_" (got "{key}")')
+                if key in content.CURSES and key not in MOD_CURSES:
+                    raise ValueError(f'the curse "{key}" already exists; change it with "change" instead of "add"')
+                blocks = raw.get('blocks')
+                code = _curse_lua(key, blocks, lua.get(key, ''))
+                if not code:
+                    raise ValueError(f'the curse "{key}" needs blocks, or curses/{key}.lua in a mod you trust')
+                text = raw.get('description') or (mod_relic_blocks.text(blocks) if blocks else '')
+                if not text:
+                    raise ValueError(f'the curse "{key}" needs a "description"')
+                _curse_icon(key, raw.get('icon'))
+                content.CURSES[key] = (str(raw.get('name') or key), text)
+                CURSE_LUA[key] = code
+                MOD_CURSES[key] = mod
+            except (ValueError, TypeError, KeyError) as error:
+                if f'{mod}: {error}' not in problems:
+                    problems.append(f'{mod}: {error}')
+        # A game curse with only curses/<key>.lua is a change too.
+        added = {str(r.get('key', '')) for r in data.get('add', [])}
+        changes = dict(data.get('change') or {})
+        for key in lua:
+            if key not in changes and key not in added and key in content.CURSES and key not in MOD_CURSES:
+                changes[key] = {}
+        for key, change in changes.items():
+            if key not in content.CURSES:
+                problems.append(f'{mod}: there is no curse "{key}" to change')
+                continue
+            try:
+                code = _curse_lua(key, change.get('blocks'), lua.get(key, ''))
+            except (ValueError, TypeError, KeyError) as error:
+                problems.append(f'{mod}: {key}: {error}')
+                code = ''
+            if code:
+                CURSE_LUA[key] = (CURSE_LUA[key] + '\n' if key in CURSE_LUA and key in MOD_CURSES else '') + code
+            name, text = content.CURSES[key]
+            content.CURSES[key] = (str(change.get('name') or name), str(change.get('description') or text))
+            try:
+                _curse_icon(key, change.get('icon'))
+            except ValueError as error:
+                problems.append(f'{mod}: {error}')
+        REMOVED_CURSES.update(str(k) for k in data.get('remove', []) if str(k) in content.CURSES)
+
+
+def curse_lua(run):
+    """Lua of the run's curses from mods (passives.script)."""
+    return [CURSE_LUA[c] for c in run.get('curses', []) if c in CURSE_LUA] if CURSE_LUA else []
 
 
 def _keep_blocks(key, blocks):
@@ -419,7 +621,10 @@ def _owned(run):
 def _level_blocks(run):
     """The player's blocks (challenges.json "blocks") of the run's Challenge Level and the levels below it."""
     level = int(run.get('challenge_level') or 0)
-    return [spec['effects'] for spec in _rule_files()['level_blocks'] if spec['owner'] == 0 and spec['level'] <= level] if enabled() else []
+    if not enabled():
+        return []
+    import mod_modes  # a mod mode's player blocks (modes.json) apply like a level's
+    return [spec['effects'] for spec in _rule_files()['level_blocks'] if spec['owner'] == 0 and spec['level'] <= level] + mod_modes.player_blocks(run)
 
 
 def level_passives():
@@ -433,16 +638,34 @@ def relic_amount(run, kind):
     """campaign_expansion.amount: what the run's mod relics, and its Challenge Level's shop blocks, add to an effect total
     (discount, extra_artifact, gold...)."""
     total = sum(RELIC_PASSIVES[a].get(kind, 0) for a in _owned(run) if a in RELIC_PASSIVES) if RELIC_PASSIVES else 0
+    for key in _owned(run) if RELIC_PY else ():
+        fn = RELIC_PY.get(key, {}).get('amount')
+        if fn:
+            try:
+                total += int(fn(run, kind) or 0)
+            except Exception:
+                _relic_py_failed(key, 'amount')
     if level_passives():
         import mod_relic_blocks
         total += sum(mod_relic_blocks.passives(effects).get(kind, 0) for effects in _level_blocks(run))
     return total
 
 
-def relic_moment(run, when, rng=None, only=None):
+def _relic_py_failed(key, name):
+    msg = f'{MOD_RELICS.get(key) or "A mod"}: {name} of relics/{key}.py failed.\n{traceback.format_exc(limit=3)}'
+    if msg not in problems:
+        problems.append(msg)
+
+
+def relic_moment(run, when, rng=None, only=None, item=None):
     """Coins and healing of mod relics' effects outside duels: after a duel, when the relic is got ("acquired", only for
-    that relic), when a shop opens or is rerolled, when something is bought (item_bought, relic_bought...)."""
-    if not RELIC_BLOCKS and not level_passives():
+    that relic), when a shop opens or is rerolled, when something is bought (item_bought, relic_bought...). A relic's
+    Python (relics/<key>.py) gets on_<moment>(run, info) there too."""
+    # Run rules at these moments (run.json "when": shop_opened, item_bought...; mod_events.moment, user 2026-12-09).
+    if when in MOMENTS and enabled():
+        import mod_events
+        mod_events.moment(run, when, rng, item)
+    if not RELIC_BLOCKS and not RELIC_PY and not level_passives():
         return
     import random
     import mod_relic_blocks
@@ -450,6 +673,12 @@ def relic_moment(run, when, rng=None, only=None):
     for key in ([only] if only else _owned(run)):
         if key in RELIC_BLOCKS:
             mod_relic_blocks.apply_campaign(RELIC_BLOCKS[key], when, run, rng)
+        fn = RELIC_PY.get(key, {}).get('on_' + when)
+        if fn:
+            try:
+                fn(run, dict(rng=rng, item=item, relic=key))
+            except Exception:
+                _relic_py_failed(key, 'on_' + when)
     if level_passives() and when != 'acquired':
         for effects in _level_blocks(run):
             mod_relic_blocks.apply_campaign(effects, when, run, rng)
@@ -457,11 +686,13 @@ def relic_moment(run, when, rng=None, only=None):
 
 def item_bought(run, item, rng=None):
     """campaign_expansion.buy: item_bought, then relic_bought / pack_bought / single_bought."""
-    if RELIC_BLOCKS or level_passives():
-        relic_moment(run, 'item_bought', rng)
+    if RELIC_BLOCKS or RELIC_PY or level_passives() or enabled():
+        relic_moment(run, 'item_bought', rng, item=item)
         kind = {'artifact': 'relic_bought', 'pack': 'pack_bought', 'single': 'single_bought'}.get(item.get('kind'))
         if kind:
-            relic_moment(run, kind, rng)
+            relic_moment(run, kind, rng, item=item)
+        if kind == 'pack':
+            relic_moment(run, 'pack_opened', rng, item=item)
 
 
 def relic_ui():
@@ -611,7 +842,11 @@ def relic_weights(weights, run):
 #         enemy_def, lua; duel_won / duel_lost / boss_won: coins, heal, lp, count; run_won / run_lost: count
 # Numbers add; {"add": n}, {"set": n} or {"multiply": f} say how. "count" adds 1 to the profile counter "mod:<name>",
 # which achievements and character unlocks read like the game's own counters.
-WHENS = ('run_start', 'duel_start', 'duel_won', 'duel_lost', 'boss_won', 'run_won', 'run_lost')
+# More moments (user 2026-12-09, mod_events.moment): the shop and the route. Their "do" takes coins, heal, lp, count and
+# the rewards of mod_events.apply_rewards (relic, relic_choice, cards, pack, curse, remove_relic, remove_card).
+MOMENTS = ('shop_opened', 'shop_rerolled', 'item_bought', 'relic_bought', 'pack_bought', 'single_bought', 'pack_opened',
+           'shop_left', 'opponent_chosen')
+WHENS = ('run_start', 'duel_start', 'duel_won', 'duel_lost', 'boss_won', 'run_won', 'run_lost') + MOMENTS
 _rules = None
 
 
@@ -665,7 +900,7 @@ def _rule_files():
                         try:
                             mod_relic_blocks.check(spec[key])
                             _rules['level_blocks'].append(dict(level=int(level), owner=owner, effects=spec[key], mod=mod))
-                            if owner == 0 and any(e['when']['k'] in mod_relic_blocks.CAMPAIGN_WHENS or mod_relic_blocks.passives([e]) for e in spec[key]):
+                            if owner == 0 and any(e['when']['k'] in mod_relic_blocks.CAMPAIGN_WHENS or mod_relic_blocks.passives([e]) for e in mod_relic_blocks.normalize(spec[key])):
                                 LEVEL_PASSIVES = True
                         except ValueError as error:
                             problems.append(f'{mod}: Challenge Level {level} {key}: {error}')
@@ -675,6 +910,9 @@ def _rule_files():
                 _rules['achievements'].append(dict(row, mod=mod))
         except (ValueError, TypeError, AttributeError) as error:
             problems.append(f'{mod}: its run rules could not be read ({error}).')
+    # Modes (modes.json, mod_modes.py): each mode's rules ("if": {"mode": id}) and achievements join these.
+    import mod_modes
+    mod_modes.add_rules(_rules)
     return _rules
 
 
@@ -710,8 +948,16 @@ def _holds(rule, run, ctx, rng):
         return False
     if 'relic' in cond and cond['relic'] not in run.get('artifacts', []):
         return False
+    if 'mode' in cond:  # "normal", "easy" or a mod mode's id (mod_modes.py)
+        import mod_modes
+        if not mod_modes.matches(cond['mode'], run):
+            return False
     if 'chance' in cond and rng.random() >= float(cond['chance']):
         return False
+    # card, deck_card, coins, lp, deck_size, easy, counter, achievement, option (mod_events.holds, user 2026-12-09).
+    if cond.keys() & {'card', 'deck_card', 'coins', 'lp', 'deck_size', 'easy', 'counter', 'achievement', 'option'}:
+        import mod_events
+        return mod_events.holds(cond, run, rule.get('mod'))
     return True
 
 
@@ -766,6 +1012,9 @@ def run_started(run, rng=None):
             if key in content.ARTIFACTS and key not in run['artifacts']:
                 run['artifacts'].append(key)
         run['pool'].extend(int(c) for c in do.get('cards', []))
+        if do.keys() & {'relic', 'relic_choice', 'pack', 'curse', 'remove_relic', 'remove_card'}:
+            import mod_events
+            mod_events.apply_rewards(run, do, rng, skip=('coins', 'heal', 'relics', 'cards'), mod=rule.get('mod', ''))
         _code(rule, run, {'when': 'run_start'})
 
 
@@ -818,6 +1067,10 @@ def duel_lua(run):
         for spec in _rule_files()['level_blocks']:
             if level >= spec['level']:
                 lines.append(f'-- mod Challenge Level {spec["level"]} ({spec["mod"]})\n' + mod_relic_blocks.lua(spec['effects'], spec['owner']))
+    import mod_modes  # the run's mod mode: its player and opponent blocks (modes.json)
+    lines.extend(mod_modes.duel_lua(run))
+    import mod_events  # in-duel events (events.json turn_start, lp_below, card_played, monster_destroyed)
+    lines.extend(mod_events.duel_lua(run))
     for i in run.get('mod_duel_rules') or []:
         if i >= len(rules):
             continue
@@ -849,6 +1102,8 @@ def duel_ended(run, won, boss, duel_number, opponent, rng=None):
     whens = ['duel_won'] + (['boss_won'] if boss else []) if won else ['duel_lost']
     for when in whens:
         relic_moment(run, when, rng)
+        # Relics that level up with duels ("level_up", mod_shop.py).
+        __import__('mod_shop').level_moment(run, when)
         for rule in _matching(when, run, ctx, rng):
             do = rule.get('do') or {}
             if 'coins' in do:
@@ -860,11 +1115,16 @@ def duel_ended(run, won, boss, duel_number, opponent, rng=None):
             if do.get('count'):
                 counts = run.setdefault('mod_counts', {})
                 counts[str(do['count'])] = counts.get(str(do['count']), 0) + 1
+            if do.keys() & {'relic', 'relics', 'relic_choice', 'cards', 'pack', 'curse', 'remove_relic', 'remove_card'}:
+                import mod_events  # rewards (user 2026-12-09): a relic, cards, a pack, a curse for the next boss...
+                mod_events.apply_rewards(run, do, rng, skip=('coins', 'heal'), mod=rule.get('mod', ''))
             _code(rule, run, dict(ctx, when=when, won=won))
 
 
 def run_ended(run, profile, won):
     """update_profile: run_won / run_lost counters, and the run's own counters, go into the profile ("mod:<name>")."""
+    import mod_modes
+    mod_modes.count_run(run, won)  # mode_<id>_runs / mode_<id>_wins of a mod mode
     for rule in _matching('run_won' if won else 'run_lost', run):
         if (rule.get('do') or {}).get('count'):
             counts = run.setdefault('mod_counts', {})
@@ -884,7 +1144,8 @@ def route_override(run, choices, boss):
         choices = _route_spec(spec, choices)
     for spec in duels.get(str(int(run.get('round', 0)) + 1), []):
         choices = _route_spec(spec, choices)
-    return choices
+    import mod_modes  # the run's mod mode: its "duels" and fixed "order" (modes.json)
+    return mod_modes.route_override(run, choices, boss)
 
 
 def _route_spec(spec, choices):
@@ -924,7 +1185,9 @@ def achievements(profile):
                          reward=str(row.get('reward', '')), description=str(row.get('description', '')), value=min(value, target),
                          target=target, done=value >= target, cumulative=bool(row.get('cumulative', True)), testing=False,
                          image=str(row.get('image', 'card-back.jpg'))))
-    return rows
+    # Unlocks tied to achievements (mod_unlocks.py): inline conditions get their own rows; rewards list what they unlock.
+    import mod_unlocks
+    return mod_unlocks.rows(rows, profile) if mod_unlocks.LOCKS else rows
 
 
 # ---- Cards made from effect blocks (code-free) ----------------------------------------------------------------------
@@ -955,7 +1218,125 @@ def block_problem(card, randomizer):
             for piece in effect.get(key, []):
                 if not isinstance(piece, dict) or piece.get('k') not in randomizer.CATEGORIES[key]:
                     return f"effect {n} uses an unknown {key[:-1]} block {piece.get('k') if isinstance(piece, dict) else piece!r}"
+        problem = wrap_problem(effect, randomizer)
+        if problem:
+            return f"effect {n}: {problem}"
     return None
+
+
+# Coin tosses and die rolls (user 2026-12-08: "blocks for dice rolls and coin tosses that then trigger a new effect
+# block"): the randomizer's wrap pieces in "others". The effect's actions are what Heads (or a right call) does;
+# "tails_acts" are what Tails (or a wrong call) does; a die's "bands" each run their own actions on a range of results
+# ({"lo": 1, "hi": 3, "acts": [...]}). randomizer.lua runs them all; these checks keep a mod's card from breaking.
+WRAPS = ('coin', 'call', 'dice_mult', 'dice_branch')
+
+
+def wrap_problem(effect, randomizer):
+    wraps = [p for p in effect.get('others', []) if isinstance(p, dict) and p.get('k') in WRAPS]
+    if not wraps:
+        return None
+    if len(wraps) > 1:
+        return 'it has two coin tosses or die rolls'
+    w = wraps[0]
+    if effect.get('kind', 'activated') != 'activated':
+        return 'only an activated effect can toss a coin or roll a die'
+
+    def acts_problem(acts, where):
+        if not isinstance(acts, list):
+            return f'{where} must be a list of action blocks'
+        for a in acts:
+            if not isinstance(a, dict) or a.get('k') not in randomizer.ACTS:
+                return f"{where} uses an unknown action block {a.get('k') if isinstance(a, dict) else a!r}"
+        return None
+
+    def number(v, lo, hi):
+        return isinstance(v, int) and not isinstance(v, bool) and lo <= v <= hi
+
+    if w['k'] in ('coin', 'call'):
+        if w.get('coins') is not None and not number(w['coins'], 1, 5):
+            return 'a coin toss tosses 1 to 5 coins'
+        if w.get('heads') is not None and not number(w['heads'], 1, w.get('coins') or 1):
+            return 'the Heads needed must be between 1 and the number of coins'
+        problem = acts_problem(w.get('tails_acts', []), 'Tails')
+        if problem:
+            return problem
+        if not effect.get('acts') and not w.get('tails_acts'):
+            return 'the coin toss has nothing to do'
+    if w['k'] == 'dice_branch' and w.get('bands') is not None:
+        bands = w['bands']
+        if not isinstance(bands, list) or not bands:
+            return 'the die roll needs at least one range of results'
+        for b in bands:
+            if not isinstance(b, dict) or not number(b.get('lo'), 1, 6) or not number(b.get('hi'), b.get('lo') or 1, 6):
+                return 'each range of the die needs a low and a high result from 1 to 6 (low first)'
+            problem = acts_problem(b.get('acts', []), f"the die's {b['lo']}-{b['hi']}")
+            if problem:
+                return problem
+            problem = band_extras_problem(b, randomizer, f"the die's {b['lo']}-{b['hi']}")
+            if problem:
+                return problem
+        seen = [d for b in bands for d in range(b['lo'], b['hi'] + 1)]
+        if len(seen) != len(set(seen)):
+            return 'two ranges of the die share a result'
+    elif w['k'] == 'dice_branch' and len(effect.get('acts', [])) not in (1, 2):
+        return 'a die roll without ranges needs 1 or 2 actions (1-3 runs the first, 4-6 the second)'
+    if w['k'] == 'dice_mult' and not effect.get('acts'):
+        return 'the die has no action whose amount it multiplies'
+    return None
+
+
+def band_extras_problem(b, randomizer, where):
+    """A die range's own costs and limits (Dec 8): only the costs that work while the effect resolves
+    (randomizer.BAND_COSTS), and the limits once per turn/Duel and the three locks."""
+    costs, limits = b.get('costs', []), b.get('limits', [])
+    if not isinstance(costs, list) or not isinstance(limits, list):
+        return f'{where}: its costs and limits must be lists of blocks'
+    for p in costs:
+        k = p.get('k') if isinstance(p, dict) else p
+        if k not in randomizer.BAND_COSTS:
+            return f'{where} uses the cost {k!r}, which a die result cannot pay (it can: ' + ', '.join(randomizer.BAND_COSTS) + ')'
+        if '{n}' in randomizer.COSTS[k].get('text', '') and not (isinstance(p.get('n'), int) and not isinstance(p.get('n'), bool) and p['n'] > 0):
+            return f'{where}: the cost {k!r} needs a number above 0'
+    ks = [p.get('k') if isinstance(p, dict) else p for p in limits]
+    allowed = {*randomizer.BAND_ONCE, *randomizer.BAND_LOCKS}
+    for k in ks:
+        if k not in allowed:
+            return f'{where} uses the limit {k!r}; a die result can use: ' + ', '.join(sorted(allowed))
+    if len(set(ks)) != len(ks) or sum(k in randomizer.BAND_ONCE for k in ks) > 1:
+        return f'{where} repeats a limit or has both once per turn and once per Duel'
+    return None
+
+
+def band_acts(effect):
+    """A die with ranges and no actions of its own: the effect's actions become the ranges' actions (each once). The
+    game runs only the ranges' actions, but takes the effect's actions for its targets ("Target 1 monster ...; roll a
+    six-sided die"), its categories and its text."""
+    w = next((p for p in effect.get('others', []) if isinstance(p, dict) and p.get('k') == 'dice_branch' and p.get('bands')), None)
+    if not w or effect.get('acts'):
+        return effect
+    acts = []
+    for b in w['bands']:
+        for a in b.get('acts', []):
+            if a not in acts:
+                acts.append(a)
+    return {**effect, 'acts': acts}
+
+
+def split_always_on(effects, randomizer):
+    """An always-on block ("This card's effects cannot be negated.") put among an activated effect's actions becomes
+    its own always-on effect (Deds on Discord, 2026-12-07: a Summon trigger with a draw and that block did nothing, and
+    its text read "..., then This card's effects cannot be negated."). The game builds an effect as always-on or
+    activated from its first action, so a mixed list either crashed or lost the activated part."""
+    out = []
+    for effect in effects:
+        acts = effect.get('acts', [])
+        always = [b for b in acts if isinstance(b, dict) and b.get('k') in randomizer.AURAS]
+        if effect.get('kind', 'activated') != 'activated' or not always or len(always) == len(acts):
+            out.append(effect)
+            continue
+        out.append({**effect, 'acts': [b for b in acts if b not in always]})
+        out.append({'kind': 'continuous', **{k: [] for k in EFFECT_KEYS}, 'acts': always})
+    return out
 
 
 def build_block_cards(game):
@@ -973,6 +1354,7 @@ def build_block_cards(game):
             # is always on), as the user asked on 2026-12-07; it is not a broken card.
             effects=[{'kind': e.get('kind', 'activated'), **{k: [b for b in e.get(k, []) if not (isinstance(b, dict) and not b.get('k'))] for k in EFFECT_KEYS}}
                              for e in card['effects']])
+        spec['effects'] = [band_acts(e) for e in split_always_on(spec['effects'], randomizer)]
         for key in ('materials', 'monster_kind', 'union'):
             if card.get(key):
                 spec[key] = card[key]
@@ -1016,7 +1398,16 @@ def ui_content_json():
     """The parts of content.json Python builds, after mods changed them (tools/build_android.py makes the same keys)."""
     import content
     artifacts, artifact_info = relic_ui()
-    return json.dumps(dict(characters=content.CHARACTERS, playable=display_order(content), packs=content.PACKS,
+    import relic_fusions
+    fusions = {k: dict(pieces=list(relic_fusions.RECIPES[k]), needed=relic_fusions.NEEDED.get(k, len(relic_fusions.RECIPES[k])))
+               for k in MOD_FUSIONS if k in relic_fusions.RECIPES}
+    import mod_events, mod_feats  # in-duel events checked now; the mods' duel feats for the coin lists (user 2026-12-09)
+    boss_intros = mod_events.ui_data()
+    coin_rules = mod_feats.ui()
+    return json.dumps(dict(characters=content.CHARACTERS, playable=display_order(content), packs=content.PACKS, modCoinRules=coin_rules,
+                           modBossIntros=boss_intros,
                            modProblems=problems, blockCards=block_results,
-                           relicUi=dict(artifacts=artifacts, artifactInfo=artifact_info),
-                           levelTexts={str(k): v for k, v in level_texts().items()}), ensure_ascii=False)
+                           relicUi=dict(artifacts=artifacts, artifactInfo=artifact_info, fusions=fusions),
+                           modCurses={k: list(v) for k, v in content.CURSES.items()}, curseIcons=CURSE_ICONS,
+                           levelTexts={str(k): v for k, v in level_texts().items()},
+                           modModes=__import__('mod_modes').ui()), ensure_ascii=False)
