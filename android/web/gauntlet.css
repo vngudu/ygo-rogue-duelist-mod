@@ -594,3 +594,32 @@
 .g-shop-bar{gap:8px}
 .g-shop-bar button:not(.primary){flex:0 0 auto}
 .g-shop-bar button.primary{min-width:0;flex:0 1 auto}
+
+/* The tables as a winding path (gauntlet-ui.js zigzagMap; user, 2026-12-10: "a labyrinth run like map, just with tables") */
+.g-zz{position:relative;min-width:0;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#2c261e,#16130f 70%,#0c0a08);border:1px solid rgba(var(--ui-accent-rgb,232,185,74),.25);overflow:hidden}
+.g-zz-path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.g-zz-path path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.g-zz-path .ahead{stroke:rgba(var(--ui-accent-rgb,232,185,74),.55);stroke-width:3px;stroke-dasharray:2 7}
+.g-zz-path .walked{stroke:rgb(var(--ui-accent-rgb,232,185,74));stroke-width:4px}
+.g-zz-path path.all{stroke:#3a3127;stroke-width:10px}
+.g-zz-path .all{filter:drop-shadow(0 0 2px #000)}
+.g-node.g-table{position:absolute;transform:translate(-50%,-50%);width:66px;min-width:0;height:58px;padding:6px 2px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;border-radius:12px;background:radial-gradient(circle at 50% 30%,#3a3127,#16120d 80%);border:2px solid rgba(var(--ui-accent-rgb,232,185,74),.45);box-shadow:inset 0 0 0 2px #0009,0 3px 8px #000a;color:#e8dcc2;z-index:1}
+.g-node svg{width:22px;height:22px;filter:drop-shadow(0 1px 1px #000)}
+.g-node small{font-size:11px;font-weight:700;color:inherit;line-height:1}
+.g-node.coreBooster{color:#9fd3ff}.g-node.elite{color:#ffcf5a;background:radial-gradient(circle at 50% 30%,#5a3f19,#1c140a 80%)}.g-node.promo{color:#f2ead8}
+.g-node.structureDeck,.g-node.starterDeck{color:#8fe0b0}.g-node.tournamentPack{color:#ff9f6b}
+.g-node.cleared{opacity:.6;background:radial-gradient(circle at 50% 30%,#2e3a26,#11160d 80%);border-color:#6f9f5f}
+.g-node.cleared::after{content:'✓';position:absolute;right:4px;top:1px;color:#9be28f;font-weight:bold;font-size:12px}
+.g-node.locked{opacity:.42}
+.g-node.open{opacity:1;border-color:#fff3cf;animation:g-node-pulse 1.3s infinite}
+@keyframes g-node-pulse{50%{box-shadow:inset 0 0 0 2px #0009,0 0 16px rgba(var(--ui-accent-rgb,232,185,74),.8)}}
+.g-node.active{outline:3px solid rgb(var(--ui-accent-rgb,232,185,74));outline-offset:2px;opacity:1;z-index:2}
+.g-node.retry{box-shadow:0 0 0 3px #ff9d8a88}
+.g-node-lv{position:absolute;top:-11px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10px;line-height:1;padding:3px 6px;border-radius:7px;background:var(--ui-active,#7d2431);color:#fff;border:1px solid rgba(var(--ui-accent-rgb,232,185,74),.7)}
+.g-node .g-loss{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font-size:9px;color:#ff8a7a;font-style:normal;letter-spacing:1px}
+.g-zz-end{position:absolute;left:50%;transform:translateX(-50%);font-weight:700;font-size:12px;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:rgb(var(--ui-accent-rgb,232,185,74));opacity:.85;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+.g-zz-end.goal{font-family:Georgia,serif;text-transform:none;letter-spacing:0;font-size:14px}
+/* The player's token on the table map: walks from the last table to the one being played */
+.g-token{position:absolute;z-index:3;width:34px;height:34px;transform:translate(-128%,-118%);transition:left .9s ease-in-out,top .9s ease-in-out;pointer-events:none;filter:drop-shadow(0 3px 4px #000c)}
+.g-token img{width:100%;height:100%;object-fit:cover;border-radius:50%;border:2px solid rgb(var(--ui-accent-rgb,232,185,74));background:#000}
+.g-token::after{content:"";position:absolute;right:-5px;bottom:-5px;border:5px solid transparent;border-top-color:rgb(var(--ui-accent-rgb,232,185,74));transform:rotate(-45deg)}

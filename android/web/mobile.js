@@ -59,7 +59,7 @@ import {installEscapeInspection} from './escape-inspection.js';
 import {installDuelKeys,nextPhaseButton} from './duel-keys.js';
 import * as hotkeys from './hotkeys.js';
 import {hotkeysPane,hotkeyAction} from './hotkeys-ui.js';
-import {installGamepad} from './gamepad.js?v=3';
+import {installGamepad} from './gamepad.js?v=6';
 
 import {installHandHover} from './hand-hover.js';
 
@@ -241,7 +241,7 @@ import {installDesktopStorage} from './desktop-storage.js';
 
 import {CPUViewer} from './cpu-viewer.js';
 import {SandboxSetup,loadSandboxSetup} from './sandbox-setup.js';
-import {GauntletUI,portraitPath} from './gauntlet-ui.js?v=2';
+import {GauntletUI,portraitPath} from './gauntlet-ui.js?v=4';
 import {TableOneUI} from './table-one-ui.js?v=2';
 import {DraftNightUI} from './draft-night-ui.js?v=5';
 import {trackCards} from './card-tracker.js';
@@ -290,7 +290,7 @@ import {statText,signedStatText} from './stat-cap.js';
 import {adminAction,isDuelAdmin,showAdminText} from './room-admin.js';
 import {cheatModeOn,cheatButton,cheatPanel,setCheatTab,setRelicFilter,wireCheatPanel,syncRelicGroups} from './cheat-mode.js';
 import {loadPuzzles,puzzleById,puzzleScript,nextPuzzle,puzzleListMarkup,puzzleBriefMarkup} from './puzzles-ui.js';
-import {ClimbUI} from './climb-ui.js?v=40';
+import {ClimbUI} from './climb-ui.js?v=42';
 import {loadQuiz,makeQuestion,setupMarkup as quizSetupMarkup,questionMarkup as quizQuestionMarkup,resultMarkup as quizResultMarkup,statsMarkup as quizStatsMarkup,TYPES as QUIZ_TYPES,ERAS as QUIZ_ERAS,LIVES as QUIZ_LIVES,setTypesOpen as quizTypesOpen} from './quiz-ui.js?v=2';
 import {floppyIcon,deckSlots,slotFromDeck,deckFromSlot,withSlot,deckSlotsMarkup,saveOverMarkup} from './deck-slots.js';
 

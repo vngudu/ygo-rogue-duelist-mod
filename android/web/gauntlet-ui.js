@@ -40,6 +40,17 @@ const PRODUCT_TYPES=/^(?:Speed Duel Starter Deck|Custom Structure Deck|Structure
 export const portraitPath=p=>String(p).startsWith('studio/')?`personal/portraits/${p}.png`:`gauntlet/portraits/${p}.jpg`;
 export const productName=t=>String(t?.product||t?.set||'').replace(PRODUCT_TYPES,'').trim();
 
+// Table symbols on the Gauntlet map, by product type (filled 24x24, like the Labyrinth Run's).
+const tsvg=d=>`<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true">${d}</svg>`;
+const TABLE_ICON={
+ coreBooster:tsvg('<path d="M6 2.5h12l-1 2.2 1 2.1v12.4l1 2.3H6l1-2.3V6.8L6 4.7zM12 8.5l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z"/>'),
+ elite:tsvg('<path d="M3 7.5l4.5 3.5L12 4l4.5 7L21 7.5l-2 10H5zM5 19h14v2H5z"/>'),
+ promo:tsvg('<path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/>'),
+ structureDeck:tsvg('<path d="M4 7.5L12 3.5l8 4v9.5l-8 4-8-4zM12 12.2v6.6l5.8-2.9V9.3zM6.2 9.3v6.6l4.8 2.4v-6.6z"/>'),
+ tournamentPack:tsvg('<path d="M7 3h10v2h3v3c0 2.6-1.8 4.6-4.3 4.9A5 5 0 0 1 13 15.7V18h3v3H8v-3h3v-2.3a5 5 0 0 1-2.7-2.8C5.8 12.6 4 10.6 4 8V5h3zM6 7v1c0 1.3.7 2.3 1.7 2.7A9 9 0 0 1 7 7zM18 7h-1c0 1.3-.2 2.6-.7 3.7 1-.4 1.7-1.4 1.7-2.7z"/>'),
+ starterDeck:tsvg('<path d="M8.5 4.5h10c.8 0 1.5.7 1.5 1.5v13c0 .8-.7 1.5-1.5 1.5h-10C7.7 20.5 7 19.8 7 19V6c0-.8.7-1.5 1.5-1.5zM4 6.5l2-.6v13.4L4.7 19z"/>')
+};
+
 export class GauntletUI{
  constructor({root,content,command,inspect,dialog,closeDialog,toast,onDuel,onExit,sound=()=>{},tickSound=()=>{},stopTick=()=>{},reduced=()=>false}){
   Object.assign(this,{root,content,command,inspect,dialog,closeDialog,toast,onDuel,onExit,sound,tickSound,stopTick,reduced});
@@ -313,10 +324,9 @@ export class GauntletUI{
   // The reward as a card count (user, 2026-11-29: "Reward: 3 to 9 cards"): at least the table fee, at most the keep limit.
   const keepMax=t.reward?.kind==='booster'?this.data.boosters[t.reward.choice].keep:t.reward?.kind==='elite'?t.reward.keep:t.reward?.kind==='side'?this.data.sides[t.reward.pool].keep:0,keepMin=free?0:Math.min(r.options?.fee??this.data.rules.tableFee,keepMax);
   const rewardText=keepMax?(keepMin===keepMax?`${keepMax} cards`:free?`up to ${keepMax} cards`:`${keepMin} to ${keepMax} cards`)+(t.id===inRun[inRun.length-1]?.id?'. Clearing it wins the Gauntlet.':''):'';
-  const level=[...levels.entries()];
   this.root.innerHTML=this.shell('Locals Gauntlet',`<span class="g-progress">${r.progress?.[0]?`${r.progress[0]}/${inRun.length}<span class="g-lbl"> cleared</span>`:`<span class="g-lbl">Table </span>${esc(String(inRun[0]?.label||'1-A').replace('Table ',''))}`}</span><button data-g="deck" title="Deck">Deck ${main}</button>${this.favButton()}<button data-g="abandon" title="Abandon" aria-label="Abandon">⚑<span class="g-lbl"> Abandon</span></button><button data-g="hub">Back</button>`,`
    <div class="g-map-layout">
-    <div class="g-map">${level.map(([lv,list])=>`<div class="g-level"><span class="g-level-no">${lv}</span><div class="g-level-tables">${list.map(x=>{const s=this.tableState(x);return `<button class="g-table ${s} ${x.type}${x.id===t.id?' active':''}${r.retry===x.id?' retry':''}" data-g="table" data-id="${esc(x.id)}" title="${esc(x.product)}"><small>${esc(x.label.replace('Table ',''))}</small><span>${esc(productName(x))}</span>${r.losses[x.id]?`<i class="g-loss">${'●'.repeat(r.losses[x.id])}</i>`:''}</button>`}).join('')}</div></div>`).join('')}</div>
+    ${this.zigzagMap(inRun,t,r)}
     <aside class="g-detail panel">
      ${t.art||this.data.banners?.[t.id]?`<img class="g-banner" src="${esc(this.data.banners?.[t.id]||`assets/gauntlet/banners/${t.id}.jpg`)}" alt="${esc(t.product)}">`:''}
      <h3>${esc(t.label)} · ${esc(t.product)}</h3>
@@ -333,7 +343,26 @@ export class GauntletUI{
      ${this.optionChips(r)}
     </aside>
    </div>`,'g-map-page');
-  this.root.querySelector('.g-table.active')?.scrollIntoView({block:'nearest'});
+  this.root.querySelector('.g-node.active')?.scrollIntoView({block:'center'});
+  const tk=this.root.querySelector('.g-token');if(tk)setTimeout(()=>{tk.style.left=tk.dataset.x+'%';tk.style.top=tk.dataset.y+'px'},60);
+ }
+
+ // The run's tables as one winding path (user, 2026-12-10: "draw a labyrinth run like map, just with tables and you move
+ // along the tables ... connected in a zigzag pattern"). Tables open one after another (gauntlet.py available_tables),
+ // so the path is the run's order: rows of 4 (5 on wide screens) from the bottom up, each row running the other way,
+ // straight rows (user, 2026-12-10: "the tables still can be aligned straight"). The first table of each level carries the
+ // level number. A token with the player's portrait stands at the table being played and walks there from the last one.
+ zigzagMap(list,sel,r){
+  const C=(window.innerWidth||800)<720?4:5,ROW=104,PAD=64,rows=Math.max(1,Math.ceil(list.length/C)),H=rows*ROW+PAD*2;
+  const at=i=>{const row=Math.floor(i/C),k=i%C,col=row%2?C-1-k:k;return {x:(col+.5)/C*100,y:H-PAD-row*ROW}};
+  const state=list.map(x=>this.tableState(x));let all='',walked='',ahead='';
+  for(let i=1;i<list.length;i++){const a=at(i-1),b=at(i),d=`M${a.x} ${a.y}L${b.x} ${b.y}`;all+=d;if(state[i-1]==='cleared'&&state[i]!=='locked')walked+=d;else if(state[i-1]==='cleared'||state[i]==='open')ahead+=d}
+  const nodes=list.map((x,i)=>{const p=at(i),s=state[i],first=!i||list[i-1].level!==x.level;
+   return `<button class="g-node g-table ${s} ${esc(x.type)}${x.id===sel.id?' active':''}${r.retry===x.id?' retry':''}" style="left:${p.x}%;top:${p.y}px" data-g="table" data-id="${esc(x.id)}" title="${esc(x.product)}">${first?`<b class="g-node-lv">Lv ${x.level}</b>`:''}${TABLE_ICON[x.type]||TABLE_ICON.promo}<small>${esc(x.label.replace('Table ',''))}</small>${r.losses[x.id]?`<i class="g-loss">${'●'.repeat(r.losses[x.id])}</i>`:''}</button>`}).join('');
+  let here=state.findIndex(x=>x==='open');if(here<0)here=Math.max(0,state.lastIndexOf('cleared'));
+  const to=at(here),from=this.tokenAt&&this.tokenAt.n===list.length?this.tokenAt:to;this.tokenAt={...to,n:list.length};
+  const token=list.length?`<span class="g-token" style="left:${from.x}%;top:${from.y}px" data-x="${to.x}" data-y="${to.y}"><img src="${esc(this.iconSrc(r.portrait||this.view.archive?.portrait))}" alt=""></span>`:'';
+  return `<div class="g-zz" style="height:${H}px">${token}<svg class="g-zz-path" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="all" d="${all}"/><path class="ahead" d="${ahead}"/><path class="walked" d="${walked}"/></svg>${nodes}<span class="g-zz-end start" style="top:${H-PAD+40}px">Start</span><span class="g-zz-end goal" style="top:${PAD-58}px">${esc(list[list.length-1]?.product||'')}</span></div>`;
  }
 
  // Free run (user, 2026-12-02: "opponent will not be randomized but can be selected"): every duelist at the table, the

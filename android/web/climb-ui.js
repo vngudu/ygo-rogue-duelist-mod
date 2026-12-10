@@ -26,21 +26,24 @@ const HERO_TAGS={'Dark Magician':['DM',275],'Harpie Lady':['HL',140],'Kuriboh':[
  'Judgment Dragon':['LS',55],'Ancient Fairy Dragon':['AF',120],'Destiny HERO - Dogma':['DH',245],'Gladiator Beast Heraklinos':['GB',15],
  'Caius the Shadow Monarch':['MO',280],'Endymion, the Master Magician':['EN',265],'Sky Striker Ace - Raye':['SS',350]};
 function heroTag(h){const t=HERO_TAGS[h.name];if(t)return t;const w=String(h.name||'?').replace(/[^A-Za-z ]/g,' ').split(/\s+/).filter(x=>x&&!/^(the|of|a)$/i.test(x));return [((w[0]?.[0]||'?')+(w[1]?.[0]||w[0]?.[1]||'')).toUpperCase(),((h.order|0)*47)%360]}
+// Filled, game-style symbols (user, 2026-12-10: "the symbols, icons could be better"); svg() stays for outline glyphs.
+const fsvg=d=>`<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true">${d}</svg>`;
+const SKULL='<path d="M12 3.5c-4.3 0-7 2.9-7 6.6 0 2.2 1 3.7 2.4 4.6v2.6c0 .6.4 1 1 1h1.1v2.2h2V18.3h1v2.2h2V18.3h1.1c.6 0 1-.4 1-1v-2.6c1.4-.9 2.4-2.4 2.4-4.6 0-3.7-2.7-6.6-7-6.6zM9.1 10a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 1 0 0-3.8zM14.9 10a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 1 0 0-3.8zM12 14.2l-1 1.9h2z"/>';
 const ICON={
- attack:svg('<path d="M14.5 3.5L20.5 3.5L20.5 9.5L9 21L3 15Z"/><path d="M6 12l6 6"/>'),
- defend:svg('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'),
- buff:svg('<path d="M12 19V5M5 12l7-7 7 7"/>'),
- bound:svg('<path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>'),
- debuff:svg('<circle cx="12" cy="10" r="7"/><path d="M9 21h6M10 17v4M14 17v4"/><circle cx="9.5" cy="10" r="1" fill="currentColor"/><circle cx="14.5" cy="10" r="1" fill="currentColor"/>'),
- summon:svg('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 8v8M8 12h8"/>'),
- escape:svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+ attack:fsvg('<path d="M21 3l-.6 4.2-9.2 9.2-3.6-3.6L16.8 3.6zM4.3 12.6l1.4-1.4 7.1 7.1-1.4 1.4zM6.6 16l1.4 1.4-3.9 3.9-1.4-1.4z"/>'),
+ defend:fsvg('<path d="M12 2.5l8 3v6.2c0 5-3.4 8.6-8 9.8-4.6-1.2-8-4.8-8-9.8V5.5zM12 5.2v13.6c3.2-1.1 5.5-3.8 5.5-7.4V7.2z" opacity=".95"/>'),
+ buff:fsvg('<path d="M12 2.5l7.5 8h-4.6V21H9.1V10.5H4.5z"/>'),
+ bound:fsvg('<path d="M7.5 10.5V8a4.5 4.5 0 0 1 9 0v2.5h1.2c.7 0 1.3.6 1.3 1.3v8c0 .7-.6 1.2-1.3 1.2H6.3c-.7 0-1.3-.5-1.3-1.2v-8c0-.7.6-1.3 1.3-1.3zM9.7 10.5h4.6V8a2.3 2.3 0 0 0-4.6 0zM11 14.2v3.6h2v-3.6z"/>'),
+ debuff:fsvg(SKULL),
+ summon:fsvg('<path d="M6.5 2.5h11c.8 0 1.5.7 1.5 1.5v16c0 .8-.7 1.5-1.5 1.5h-11c-.8 0-1.5-.7-1.5-1.5V4c0-.8.7-1.5 1.5-1.5zM11 7v4H7v2h4v4h2v-4h4v-2h-4V7z"/>'),
+ escape:svg('<path d="M14 4H6v16h8M10 12h11M17 8l4 4-4 4"/>'),
  unknown:svg('<path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 1-1 1.7V15M12 19h.01"/>'),
- duel:svg('<path d="M4 4l10 10M14 14l-2 4M14 14l4-2M20 4L10 14M10 14l2 4M10 14l-4-2"/>'),
- elite:svg('<path d="M4 6l4 3 4-5 4 5 4-3-2 12H6z"/><path d="M6 21h12"/>'),
- rest:svg('<path d="M12 3c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z"/>'),
- shop:svg('<circle cx="12" cy="13" r="7"/><path d="M12 9v8M9.5 11.5c0-1 1-1.5 2.5-1.5s2.5.5 2.5 1.5-1 1.5-2.5 1.5-2.5.5-2.5 1.5 1 1.5 2.5 1.5 2.5-.5 2.5-1.5M9 3h6l-1 3h-4z"/>'),
- treasure:svg('<rect x="3" y="9" width="18" height="11" rx="1.5"/><path d="M3 9c0-3 2-5 9-5s9 2 9 5M3 13h18M11 12h2v3h-2z"/>'),
- event:svg('<path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 1-1 1.7V15M12 19h.01"/>')
+ duel:fsvg('<path d="M3 3L6.2 3.9L15.4 13.1L13.1 15.4L3.9 6.2Z"/><path d="M11.7 17.3L17.3 11.7L18.6 13L13 18.6Z"/><path d="M16.6 15.3L20.3 19L19 20.3L15.3 16.6Z"/><path d="M20.6 19.2a1.4 1.4 0 1 1 0 2.8a1.4 1.4 0 1 1 0-2.8z"/><path d="M21 3L17.8 3.9L8.6 13.1L10.9 15.4L20.1 6.2Z"/><path d="M12.3 17.3L6.7 11.7L5.4 13L11 18.6Z"/><path d="M7.4 15.3L3.7 19L5 20.3L8.7 16.6Z"/><path d="M3.4 19.2a1.4 1.4 0 1 1 0 2.8a1.4 1.4 0 1 1 0-2.8z"/>'),
+ elite:fsvg(SKULL+'<path d="M5.4 8.4C3.3 7.7 2.2 5.7 2.4 3c1.2 1.7 2.9 2.5 4.6 2.7zM18.6 8.4c2.1-.7 3.2-2.7 3-5.4-1.2 1.7-2.9 2.5-4.6 2.7z"/>'),
+ rest:fsvg('<path d="M12 2.3c.6 2.7 4 4.4 4 8.1a4 4 0 0 1-8 0c0-1.7.8-2.8 1.8-3.6.1 1.3.7 2.1 1.6 2.4-.4-2.5.1-4.8.6-6.9z"/><path d="M3.8 18.4l15-4 .8 3-15 4z"/><path d="M20.2 18.4l-15-4-.8 3 15 4z"/>'),
+ shop:fsvg('<path d="M8.8 2.8h6.4l-1.7 3.4c3.4 1.4 5.8 5 5.8 8.7 0 4.2-2.7 6.3-7.3 6.3s-7.3-2.1-7.3-6.3c0-3.7 2.4-7.3 5.8-8.7zM12 11.4a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 1 0 0-6.2zM12 12.9a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 1 1 0-3.2z"/>'),
+ treasure:fsvg('<path d="M3 10c0-3.4 2.7-5.6 9-5.6s9 2.2 9 5.6zM3 11.5h18v7.6c0 .8-.7 1.4-1.5 1.4h-15c-.8 0-1.5-.6-1.5-1.4zM10.7 12.6v3.8h2.6v-3.8z"/>'),
+ event:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="2.5" width="15" height="19" rx="2" fill="currentColor" opacity=".28"/><rect x="4.5" y="2.5" width="15" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 9.2a2.7 2.7 0 1 1 3.6 2.5c-.6.3-1 .9-1 1.6v.9M12 17.4h.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'
 };
 const STEP={item:420,gainItem:300,attack:380,damage:260,trap:520,destroyed:420,block:200,stat:240,power:200,negated:300,'enemy-turn':300,relic:420,move:300,summon:400,escape:400};
 // ---- Progression after a climb (user, 2026-12-08: "a similar progression to STS"). Every climb scores points; the
@@ -443,9 +446,14 @@ export class ClimbUI{
   const bossCan=can.has('boss'),bossId=this.C().encounters[r.boss]?.enemies?.[0];
   const boss=`<button class="cl-node t-boss ${bossCan?'can':''}" style="left:50%;top:${bossTop}px" data-cl="${bossCan?'go-boss':'node-info'}" data-type="boss">${bossId?this.art(this.stats(bossId).art):ICON.elite}</button>`;
   const legend=Object.entries(NODE).filter(([k])=>k!=='boss').map(([k,v])=>`<span class="t-${k}">${ICON[k]}${v}</span>`).join('');
-  return `${this.topbar(`${(r.acts||1)>1?`Act ${r.act||1} · `:''}${r.pos?`Floor ${Math.min(r.pos.row+1,MAP_ROWS)} / ${MAP_ROWS}`:`${tr(ERAS[(r.act||1)-1]?.name||'')}: ${tr('Choose an entrance')}`}`)}<section class="cl-map-wrap"><div class="cl-map" style="height:${H}px">${lines}${nodes}${boss}</div></section><div class="cl-legend">${legend}</div>`;
+  // The hero's token (user, 2026-12-10: "a small icon of the chosen monster moving"): it stands on the current room, below
+  // the first floor before the climb starts, and walks from where it stood last time (scrollMap moves it).
+  const tTo=r.pos?P(r.pos.row,r.pos.col):{x:50,y:H-4},tFrom=this.tokenAt&&this.tokenAt.act===(r.act||1)?this.tokenAt:tTo;this.tokenAt={...tTo,act:r.act||1};
+  const token=`<span class="cl-token" style="left:${tFrom.x}%;top:${tFrom.y}px" data-x="${tTo.x}" data-y="${tTo.y}">${this.art(this.heroStats(r.hero.id).art,'',r.hero.name)}</span>`;
+  return `${this.topbar(`${(r.acts||1)>1?`Act ${r.act||1} · `:''}${r.pos?`Floor ${Math.min(r.pos.row+1,MAP_ROWS)} / ${MAP_ROWS}`:`${tr(ERAS[(r.act||1)-1]?.name||'')}: ${tr('Choose an entrance')}`}`)}<section class="cl-map-wrap"><div class="cl-map" style="height:${H}px">${lines}${nodes}${boss}${token}</div></section><div class="cl-legend">${legend}</div>`;
  }
- scrollMap(){const t=this.root.querySelector('.cl-node.can')||this.root.querySelector('.cl-node.here');t?.scrollIntoView({block:'center'});this.drawEdges()}
+ scrollMap(){const t=this.root.querySelector('.cl-node.can')||this.root.querySelector('.cl-node.here');t?.scrollIntoView({block:'center'});this.drawEdges();
+  const tk=this.root.querySelector('.cl-token');if(tk)setTimeout(()=>{tk.style.left=tk.dataset.x+'%';tk.style.top=tk.dataset.y+'px'},60)}
  drawEdges(){
   const map=this.root.querySelector('.cl-map');if(!map)return;const w=map.clientWidth;
   for(const e of map.querySelectorAll('.cl-edge')){

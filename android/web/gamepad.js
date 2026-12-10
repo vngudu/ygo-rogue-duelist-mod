@@ -93,7 +93,7 @@ export function nearest(from,list,dx,dy){
 export function installGamepad({screen=()=>'',phaseButton=()=>null,options=()=>false,chainStep=()=>{},shopButton=()=>null,carousel=()=>null,autoPress=()=>false,cursorClass=()=>'',cursorAnchor=()=>null,jump=()=>null,settingsButton=()=>null,confirmJump=()=>null,aButton=()=>null,toggleDetails=()=>false,legend=()=>null,snap=()=>null,confirm=()=>null,steer=()=>null,covers=()=>[],startButton=()=>null,hold=()=>null,screenBack=()=>{},inspect=()=>false,back=()=>false,enabled=()=>true}={}){
  if(!navigator.getGamepads)return ()=>{};
  const memory=new WeakMap();
- let raf=0,scroller=null,snapKey=null,snapIdle=true,lastPop=null,padType='xinput',legendBox=null,legendKey='',cursorKind='',menuMode=false,focus=null,lastSig='',lastWhere='',lastRect=null,cursor=null,prev=new Array(16).fill(false),heldDir=null,repeatAt=0,active=false,frame=0,holdTimer=0;
+ let raf=0,scroller=null,snapKey=null,snapIdle=true,lastPop=null,padType='xinput',legendBox=null,legendKey='',cursorKind='',menuMode=false,menuAway=null,focus=null,lastSig='',lastWhere='',lastRect=null,cursor=null,prev=new Array(16).fill(false),heldDir=null,repeatAt=0,active=false,frame=0,holdTimer=0;
  const rest=new Map();
  // hold(): a control that covers the page and takes every input until it goes away; an open dialog over it wins.
  // A coin toss waiting for its tap had the selection on the hand card under it, so A never started it (2026-12-07).
@@ -150,7 +150,9 @@ export function installGamepad({screen=()=>'',phaseButton=()=>null,options=()=>f
   place();
  }
  function reacquire(){
-  const list=candidates(held());if(!list.length){setFocus(null);return}
+  // The now-playing chip is only reached on purpose with the D-pad, never picked when a screen opens or redraws.
+  let list=candidates(held());if(!list.length){setFocus(null);return}
+  {const rest=list.filter(el=>!el.matches('.now-playing'));if(rest.length)list=rest}
   // Each layer remembers its own selection, so closing a dialog returns to the card that opened it.
   const top=layer(),memo=memory.get(top||document)||{sig:lastSig,rect:lastRect,where:lastWhere};
   // The same card can show twice (deck and collection): the copy nearest the old spot keeps the selection where it was.
@@ -158,10 +160,18 @@ export function installGamepad({screen=()=>'',phaseButton=()=>null,options=()=>f
   let pick=list[0];
   // A new screen or dialog starts on its selected item; a re-render of the same one stays near the old spot.
   const moved=screen()+'|'+(top?.className??'page')!==memo.where;
-  if(memo.rect&&!(moved&&list.some(el=>el.matches(PREFERRED)))){const p=center(memo.rect);let d=Infinity;for(const el of list){const c=center(el.getBoundingClientRect()),e=Math.hypot(c.x-p.x,c.y-p.y);if(e<d){d=e;pick=el}}}
+  // A new screen with no selected item starts on its main button (Locals Gauntlet started on the now-playing chip
+  // after a run summary, 2026-12-10).
+  const main=moved&&!list.some(el=>el.matches(PREFERRED))&&list.find(el=>el.matches('#app button.primary'));
+  if(main)pick=main;
+  else if(memo.rect&&!(moved&&list.some(el=>el.matches(PREFERRED)))){const p=center(memo.rect);let d=Infinity;for(const el of list){const c=center(el.getBoundingClientRect()),e=Math.hypot(c.x-p.x,c.y-p.y);if(e<d){d=e;pick=el}}}
   else pick=list.find(el=>el.matches(PREFERRED))||pick;
   setFocus(pick,{scroll:false});
  }
+ // Left/Right along the icons above the main menu's carousel (Up stays there, Down goes back to the cards).
+ function iconStep(dx){if(!dx)return;const cards=document.querySelector('.menu-card')?.getBoundingClientRect().top??Infinity;
+  const row=candidates().filter(el=>!el.closest('.menu-card')&&el.getBoundingClientRect().bottom<=cards).sort((a,b)=>center(a.getBoundingClientRect()).x-center(b.getBoundingClientRect()).x);
+  const next=row[row.indexOf(focus)+dx];if(next)setFocus(next,{scroll:false})}
  function move(dx,dy){
   if(!focus?.isConnected||!visible(focus)||held()&&!inScope(focus)){reacquire();if(focus)return}
   if(!focus)return;
@@ -243,9 +253,14 @@ export function installGamepad({screen=()=>'',phaseButton=()=>null,options=()=>f
   if(!active)return;
   const down=i=>downs[i];
   // The main menu is a carousel: directions turn it and A/Start press the front card, with no cursor.
-  const menu=any||frame%6===0?(layer()?null:carousel()):menuMode?carousel():null;menuMode=!!menu;
+  // Up from the carousel steps onto the icons above it (Mods, patch notes, language: 0.2.56 put Mods there, 2026-12-10);
+  // the carousel takes over again once the selection is back on a menu card or the screen changes.
+  if(menuAway&&(focus?.matches?.('.menu-card')||screen()!==menuAway))menuAway=null;
+  const menu=menuAway?null:any||frame%6===0?(layer()?null:carousel()):menuMode?carousel():null;menuMode=!!menu;
+  if(menu&&menu.center&&dir==='0,-1'&&dir!==heldDir){const top=menu.center.getBoundingClientRect().top,icons=candidates().filter(el=>!el.closest('.menu-card')&&el.getBoundingClientRect().bottom<=top);
+   if(icons.length){const c=center(menu.center.getBoundingClientRect());menuAway=screen()||'menu';menuMode=false;setFocus(icons.reduce((a,b)=>Math.abs(center(b.getBoundingClientRect()).x-c.x)<Math.abs(center(a.getBoundingClientRect()).x-c.x)?b:a),{scroll:false});return}}
   if(menu&&menu.center&&focus!==menu.center)setFocus(menu.center,{scroll:false});
-  if(dir&&(dir!==heldDir||now>=repeatAt)){repeatAt=now+(dir===heldDir?(menu?MENU_EVERY:REPEAT_EVERY):REPEAT_DELAY);const [dx,dy]=dir.split(',').map(Number);if(menu)menu.step(dx||dy);else move(dx,dy)}
+  if(dir&&(dir!==heldDir||now>=repeatAt)){repeatAt=now+(dir===heldDir?(menu?MENU_EVERY:REPEAT_EVERY):REPEAT_DELAY);const [dx,dy]=dir.split(',').map(Number);if(menu)menu.step(dx||dy);else if(menuAway&&dy<=0)iconStep(dx);else move(dx,dy)}
   // The right stick scrolls the scroller holding the selection, else the biggest one on screen; found once per push.
   if(Math.abs(ry)>.25||Math.abs(rx)>.25){if(!scroller?.isConnected)scroller=findScroller(Math.abs(ry)>=Math.abs(rx));scroller?.scrollBy(Math.round(rx*rx*rx*8),Math.round(ry*ry*ry*8))}
   else scroller=null;
@@ -255,7 +270,9 @@ export function installGamepad({screen=()=>'',phaseButton=()=>null,options=()=>f
   if(down(A)){const fixed=aButton(layer()),next=!fixed&&focus&&confirmJump(focus);if(fixed)press(fixed);else if(next){if(autoPress(focus))press(focus);setFocus(next)}else press(focus)}
   // Shop: RB buys, LB rerolls, Start is Next Duel, Select is Edit deck. Duel: RB/LB step the chain mode, Start confirms, Select opens Options.
   const where=screen(),shop=where==='shop'&&!layer();
-  if(down(START)){if(where==='duel')press(confirm());else if(shop)press(shopButton('next'));else if(where==='title'&&!layer())press(focus);else press(startButton(layer()))}
+  if(down(START)){const top=layer(),duelOk=where==='duel'&&confirm();
+   // A window over the duel (surrender question, options) takes Start for its own main button (2026-12-10).
+   if(duelOk&&(!top||top.contains(duelOk)))press(duelOk);else if(where==='duel'&&top)press(startButton(top));else if(where==='duel')press(confirm());else if(shop)press(shopButton('next'));else if(where==='title'&&!layer())press(focus);else press(startButton(layer()))}
   // Select: duel Options, shop Edit deck, elsewhere the screen's or window's Settings button.
   if(down(SELECT)){if(where==='duel')options();else if(shop)press(shopButton('deck'));else press(settingsButton())}
   // One B press can also reach the game as Android's Back button (mobile.js androidBack); only the first one acts.
