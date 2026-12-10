@@ -681,8 +681,8 @@ export class ClimbUI{
   if(a==='asc-down'||a==='asc-up'){const id=this.heroId();this.chosenAsc||={};this.chosenAsc[id]=Math.max(0,Math.min(this.ascMax(id),this.ascOf(id)+(a==='asc-up'?1:-1)));this.render();return}
   if(a==='history'){this.historyDialog();return}
   if(a==='continue'){this.resume();return}
-  if(a==='abandon'){if(!confirm('Abandon the saved climb? It counts as a lost run.'))return;const d=this.savedRun();this.run=d?.run||null;this.finishRun(false);this.run=null;this.render();return}
-  if(a==='new'){if(this.page==='intro'&&this.savedRun()&&!confirm('Start a new climb? The saved one counts as a lost run.'))return;if(this.page==='intro'&&this.savedRun()){const keep=this.run;this.run=this.savedRun().run;this.finishRun(false);this.run=keep}if(this.page!=='intro'){this.run=null;this.page='intro';this.render();return}this.newRun();return}
+  if(a==='abandon'){if(!await askConfirm('Abandon the saved climb? It counts as a lost run.'))return;const d=this.savedRun();this.run=d?.run||null;this.finishRun(false);this.run=null;this.render();return}
+  if(a==='new'){if(this.page==='intro'&&this.savedRun()&&!await askConfirm('Start a new climb? The saved one counts as a lost run.'))return;if(this.page==='intro'&&this.savedRun()){const keep=this.run;this.run=this.savedRun().run;this.finishRun(false);this.run=keep}if(this.page!=='intro'){this.run=null;this.page='intro';this.render();return}this.newRun();return}
   if(a==='deck'){this.deckDialog('Deck',r.deck);return}
   if(a==='relic'){const id=el.dataset.id;if(this.C().relics[id])this.dialog(this.C().relics[id].name,`<div class="cl-inspect">${this.relicBody(id)}</div>`);return}
   if(a==='item'){const i=+el.dataset.i;if(this.itemSel===i){this.itemSel=null;this.render();return}this.itemDialog(i);return}

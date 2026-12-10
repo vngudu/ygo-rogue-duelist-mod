@@ -1,7 +1,7 @@
 // Table One screens (user, 2026-11-29): the King of the Hill mode of the user's Master Duel mod. The rules are in
 // table_one.py (commands tableone-*); this module draws the hub, the roster, the run, the custom deck editor and the
 // records. It reuses the Locals Gauntlet's screen class (cards, reel, dialogs) and its duel path in mobile.js.
-import {GauntletUI,esc,portraitPath} from './gauntlet-ui.js';
+import {GauntletUI,esc,portraitPath} from './gauntlet-ui.js?v=2';
 import {parseYdk,saveYdk,pickText} from './deck-files.js';
 const TYPE_TABS=['All','Monster','Spell','Trap','Extra'];
 const CUSTOM={custom_full:{name:'Build your own',deck:'Full format pool',text:'Every legal card of the format, with its copy limits. You face all 400 duelists.'},custom_instant:{name:'Instant draft',deck:'200 random cards',text:'200 different random cards of the format, three copies each; the copy limits still apply. You face all 400 duelists.'}};
@@ -165,9 +165,9 @@ export class TableOneUI extends GauntletUI{
   box.addEventListener('click',async e=>{
    const store=e.target.closest('[data-t1-store]'),load=e.target.closest('[data-t1-load]'),del=e.target.closest('[data-t1-del]');
    try{
-    if(store){const name=box.querySelector('[data-t1-name]').value.trim();if(!name)return this.toast('Name the deck first.');if(rows.some(x=>x.name.toLowerCase()===name.toLowerCase())&&!confirm(`Replace the saved deck "${name}"?`))return;await this.command('tableone-deck-store',{format:fid,name,...this.deck});this.toast(`Saved as "${name}".`);return this.savedDecksDialog()}
+    if(store){const name=box.querySelector('[data-t1-name]').value.trim();if(!name)return this.toast('Name the deck first.');if(rows.some(x=>x.name.toLowerCase()===name.toLowerCase())&&!await askConfirm(`Replace the saved deck "${name}"?`))return;await this.command('tableone-deck-store',{format:fid,name,...this.deck});this.toast(`Saved as "${name}".`);return this.savedDecksDialog()}
     if(load){const d=rows.find(x=>x.name===load.dataset.t1Load);if(!d)return;const {deck,dropped}=this.fitDeck(d);this.deck=deck;this.closeDialog();this.renderDeck();this.toast(dropped?`Loaded "${d.name}". ${dropped} cards no longer allowed were left out.`:`Loaded "${d.name}". Save to use it.`);return}
-    if(del){if(!confirm(`Delete the saved deck "${del.dataset.t1Del}"?`))return;await this.command('tableone-deck-delete',{format:fid,name:del.dataset.t1Del});return this.savedDecksDialog()}
+    if(del){if(!await askConfirm(`Delete the saved deck "${del.dataset.t1Del}"?`))return;await this.command('tableone-deck-delete',{format:fid,name:del.dataset.t1Del});return this.savedDecksDialog()}
    }catch(err){this.toast(String(err?.message||err).split('ValueError:').pop().trim())}
   });
  }
@@ -238,7 +238,7 @@ export class TableOneUI extends GauntletUI{
   if(a==='records'){this.recordsFormat=this.format;this.page='records';this.render();return}
   if(a==='records-format'){this.recordsFormat=el.dataset.id;this.renderRecords();return}
   if(a==='continue'){this.page='run';this.render();return}
-  if(a==='new'){if(r?.phase==='duel')return this.dialog(this.modeName,'<p>Finish your pending duel first.</p>');if(r&&r.phase!=='lost'&&!confirm('Start a new run? The current one ends.'))return;if(this.page==='run'&&r)this.format=r.format;this.selectedChar='random';this.rosterQuery='';this.page='roster';this.render();return}
+  if(a==='new'){if(r?.phase==='duel')return this.dialog(this.modeName,'<p>Finish your pending duel first.</p>');if(r&&r.phase!=='lost'&&!await askConfirm('Start a new run? The current one ends.'))return;if(this.page==='run'&&r)this.format=r.format;this.selectedChar='random';this.rosterQuery='';this.page='roster';this.render();return}
   if(a==='pick-char'){this.selectedChar=el.dataset.id;this.root.querySelectorAll('.t1-char.active,.t1-mode.active').forEach(x=>x.classList.remove('active'));el.classList.add('active');const detail=this.root.querySelector('.t1-detail');detail.innerHTML=this.rosterDetail(this.selectedChar);if(matchMedia('(max-width:760px)').matches)detail.scrollIntoView({block:'nearest',behavior:'smooth'});return}
   if(a==='t1-relics'){this.renderRelicPicker();return}
   if(a==='t1-pick-relic'){(this.relicPick??={})[this.format+':'+(this.selectedChar||'random')]=el.dataset.key||'';this.renderRoster();return}
@@ -250,7 +250,7 @@ export class TableOneUI extends GauntletUI{
    await this.loadPool(this.poolKey(run));this.deck=null;this.query='';this.deckTab='All';this.page=run.custom?'deck':'run';this.render();
    if(chosen==='random')this.toast(`You play ${this.who(run).name}: ${this.who(run).deck}.`);return}
   if(a==='ending'){this.page='ending';this.render();return}
-  if(a==='abandon'){if(!confirm('End this run? Your records stay.'))return;await this.run('abandon');this.page=this.view.run?.ending?'ending':'hub';this.render();return}
+  if(a==='abandon'){if(!await askConfirm('End this run? Your records stay.'))return;await this.run('abandon');this.page=this.view.run?.ending?'ending':'hub';this.render();return}
   if(a==='view-deck'){this.viewDeck();return}
   if(a==='deck'){await this.loadPool(this.poolKey(r));this.deck=null;this.query='';this.deckTab='All';this.page='deck';this.render();return}
   if(a==='deck-tab'){this.deckTab=el.dataset.tab;this.renderDeck();return}

@@ -7,7 +7,7 @@ const A=0,BTN_B=1,X=2,Y=3,LB=4,RB=5,SELECT=8,START=9,UP=12,DOWN=13,LEFT=14,RIGHT
 const SONY=/054c|sony|dualshock|dualsense|wireless controller/i;
 const SONY_ORDER=[1,2,0,3,4,5,6,7,8,9,10,11];
 const TARGETS='button,a[href],input,select,textarea,summary,[role="button"],[data-do],[data-inspect],[data-pick],[data-shop-item],[data-zone],[data-hand],[data-preview],[data-pile],[data-reveal],[data-tag],[data-relic],[data-enemy-relic],[data-curse],[data-pack],[tabindex]:not([tabindex="-1"])';
-const PREFERRED='.menu-card[data-distance="0"],.selected,[aria-pressed="true"],[autofocus]';
+const PREFERRED='.menu-card[data-distance="0"],.selected,[aria-pressed="true"],[aria-selected="true"],[autofocus],[data-cl="go"],.climb:not(.climb-battle) button.primary,[data-do="quiz-answer"],[data-do="quiz-next"],[data-do="start"][data-opponent]';
 const MENU_EVERY=260,DEAD=.5,REPEAT_DELAY=320,REPEAT_EVERY=110,HOLD_MS=560;
 
 // "Xbox Wireless Controller" matched the Sony test and showed PlayStation glyphs (found 2026-11-15).
@@ -49,6 +49,20 @@ const signature=el=>el.tagName+[...el.attributes].filter(a=>a.name.startsWith('d
 const opened=new WeakMap();let openSeq=0;
 if(typeof HTMLDialogElement!=='undefined')for(const name of ['showModal','show']){const original=HTMLDialogElement.prototype[name];HTMLDialogElement.prototype[name]=function(...args){opened.set(this,++openSeq);return original.apply(this,args)}}
 function layer(){let top=null,best=-1;for(const d of document.querySelectorAll('dialog[open]')){const n=opened.get(d)||0;if(n>=best){best=n;top=d}}return top}
+// A drop-down list cannot be opened by a controller, so A shows its options in a dialog (SteamOS, 2026-12-10):
+// the D-pad moves, A picks and fires change like a real choice, B closes without changing anything.
+function pickOption(select){
+ if(!select.options.length||select.disabled)return;
+ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+ const title=select.getAttribute('aria-label')||select.title||select.closest('label')?.textContent.replace(select.textContent,'').trim()||'';
+ const d=document.createElement('dialog');d.className='pad-select';
+ d.innerHTML=`${title?`<h3>${esc(title)}</h3>`:''}<div class="pad-select-list">${[...select.options].map((o,i)=>`<button type="button" data-pad-option="${i}"${o.disabled?' disabled':''}${i===select.selectedIndex?' class="selected" aria-pressed="true"':''}>${esc(o.textContent.trim())}</button>`).join('')}</div>`;
+ d.addEventListener('click',e=>{const b=e.target.closest('[data-pad-option]');if(!b)return;const i=Number(b.dataset.padOption);d.close();if(i!==select.selectedIndex){select.selectedIndex=i;select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}))}});
+ d.addEventListener('close',()=>d.remove());
+ document.body.append(d);d.showModal();d.querySelector('.selected')?.scrollIntoView({block:'center'});
+}
+// A <details> menu that is open and floats over the page; null for folds that push the page down.
+const floatingFold=el=>{const d=el?.closest?.('details[open]');if(!d)return null;const body=d.querySelector(':scope > :not(summary)');return body&&['absolute','fixed'].includes(getComputedStyle(body).position)?d:null};
 const inLayer=el=>{const top=layer();return top?top.contains(el):!el.closest('dialog')};
 function candidates(){
  const top=layer(),scope=top||document.body;
@@ -133,7 +147,8 @@ export function installGamepad({screen=()=>'',phaseButton=()=>null,options=()=>f
   const list=candidates();if(!list.length){setFocus(null);return}
   // Each layer remembers its own selection, so closing a dialog returns to the card that opened it.
   const top=layer(),memo=memory.get(top||document)||{sig:lastSig,rect:lastRect,where:lastWhere};
-  const same=list.find(el=>signature(el)===memo.sig);if(same)return setFocus(same,{scroll:false});
+  // The same card can show twice (deck and collection): the copy nearest the old spot keeps the selection where it was.
+  const sames=list.filter(el=>signature(el)===memo.sig);if(sames.length){const p=memo.rect&&center(memo.rect),gap=el=>{if(!p)return 0;const c=center(el.getBoundingClientRect());return Math.hypot(c.x-p.x,c.y-p.y)};return setFocus(sames.reduce((a,b)=>gap(b)<gap(a)?b:a),{scroll:false})}
   let pick=list[0];
   // A new screen or dialog starts on its selected item; a re-render of the same one stays near the old spot.
   const moved=screen()+'|'+(top?.className??'page')!==memo.where;
@@ -149,7 +164,8 @@ export function installGamepad({screen=()=>'',phaseButton=()=>null,options=()=>f
   const shields=covers().map(p=>({p,r:p.getBoundingClientRect()})),under=(el,r)=>shields.some(s=>!s.p.contains(el)&&(c=>c.x>=s.r.left&&c.x<=s.r.right&&c.y>=s.r.top&&c.y<=s.r.bottom)(center(r)));
   // A card's action menu (Summon, Set, Inspect) keeps the D-pad on its own buttons until it closes (B or a choice):
   // the zones under it lined up with Summon and Inspect, so Set took diagonal moves to reach (Discord, 2026-11-15).
-  const pop=!layer()&&document.querySelector('.action-pop'),inPop=pop&&pop.contains(focus);
+  // An open drop-down menu (a <details> whose list floats over the page, like "★ All") holds the D-pad the same way (SteamOS, 2026-12-10).
+  const pop=!layer()&&document.querySelector('.action-pop')||floatingFold(focus),inPop=pop&&pop.contains(focus);
   const from=focus.getBoundingClientRect(),list=candidates().filter(el=>el!==focus&&(!inPop||pop.contains(el))).map(el=>({el,r:el.getBoundingClientRect()})).filter(({el,r})=>!under(el,r));
   // A screen can fix where a direction leads (down from the duel phase buttons goes to your own side).
   const next=(!inPop&&steer(focus,dx,dy,from))||nearest(from,list,dx,dy);if(!next)return;
@@ -160,7 +176,7 @@ export function installGamepad({screen=()=>'',phaseButton=()=>null,options=()=>f
  // A is exactly a mouse click: the full pointer/mouse sequence with detail 1, so tap gestures and click handlers both see it.
  function press(el){
   if(!el?.isConnected)return;
-  if(el.matches('select')){const n=el.options.length;if(n){el.selectedIndex=(el.selectedIndex+1)%n;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}return}
+  if(el.matches('select')){pickOption(el);return}
   if(el.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]),textarea')){el.focus();return}
   fire(el,'pointerdown',{button:0,buttons:1});fire(el,'mousedown',{button:0,buttons:1});
   fire(el,'pointerup',{button:0,buttons:0});fire(el,'mouseup',{button:0,buttons:0});
@@ -180,6 +196,8 @@ export function installGamepad({screen=()=>'',phaseButton=()=>null,options=()=>f
  function rightClick(el){
   // A card's action menu closes like a tap elsewhere would, and the selection returns to the card.
   const pop=!layer()&&document.querySelector('.action-pop');
+  // B closes an open drop-down menu and returns to its button.
+  const fold=!pop&&floatingFold(el);if(fold){fold.open=false;const s=fold.querySelector('summary');if(s)setFocus(s);return}
   // Menu screens treat B as their Back button before any right click.
   if(!pop&&!layer()&&screen()!=='duel'&&screenBack())return;
   if(pop){document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:7031,pointerType:'mouse',button:0,buttons:1}));document.body.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:7031,pointerType:'mouse',button:0}));if(pop.contains(focus))reacquire();return}
@@ -231,7 +249,7 @@ export function installGamepad({screen=()=>'',phaseButton=()=>null,options=()=>f
   if(down(A)){const fixed=aButton(layer()),next=!fixed&&focus&&confirmJump(focus);if(fixed)press(fixed);else if(next){if(autoPress(focus))press(focus);setFocus(next)}else press(focus)}
   // Shop: RB buys, LB rerolls, Start is Next Duel, Select is Edit deck. Duel: RB/LB step the chain mode, Start confirms, Select opens Options.
   const where=screen(),shop=where==='shop'&&!layer();
-  if(down(START)){if(where==='duel')press(confirm());else if(shop)press(shopButton('next'));else if((where==='characters'||where==='draft')&&!layer())press(startButton());else if(where==='title')press(focus)}
+  if(down(START)){if(where==='duel')press(confirm());else if(shop)press(shopButton('next'));else if(where==='title'&&!layer())press(focus);else press(startButton(layer()))}
   // Select: duel Options, shop Edit deck, elsewhere the screen's or window's Settings button.
   if(down(SELECT)){if(where==='duel')options();else if(shop)press(shopButton('deck'));else press(settingsButton())}
   // One B press can also reach the game as Android's Back button (mobile.js androidBack); only the first one acts.
@@ -266,5 +284,7 @@ export function installGamepad({screen=()=>'',phaseButton=()=>null,options=()=>f
  start();
  const stop=()=>{cancelAnimationFrame(raf);raf=0;clearTimeout(holdTimer);window.removeEventListener('gamepadconnected',connected);window.removeEventListener('pointermove',pointer);window.removeEventListener('pointerdown',pointer,{capture:true});cursor?.remove();legendBox?.remove();sleep()};
  stop.restart=start;
+ // A screen can hand the selection to an element (a section jump moves it into that section); ignored while the mouse is in use.
+ stop.focus=el=>{if(active&&el?.isConnected&&visible(el))setFocus(el,{scroll:false})};
  return stop;
 }

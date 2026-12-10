@@ -518,3 +518,11 @@ button.cl-intent{font:inherit;font-weight:800;font-size:14px;cursor:pointer;colo
 .cl-meta.cl-meta-plain{text-transform:none}
 /* 2026-12-09: straight corridors from room to room; round ends so diagonal ramps meet cleanly at the rooms */
 .cl-corridors path{stroke-linejoin:round;stroke-linecap:round}
+/* Short wide screens (Steam Deck 1280x800, 2026-12-09): the fight fits the window, so End turn stays on screen. */
+@media (min-width:761px) and (max-height:900px){
+ .climb-battle{height:100%;min-height:0;overflow:hidden}
+ .climb-battle .cl-field{overflow:hidden;gap:4px}
+ .climb-battle .cl-slot{width:min(130px,12.5dvh)}
+ .climb-battle .cl-slot.hero{width:min(140px,13.5dvh)}
+ .climb-battle .cl-hand{height:min(180px,21dvh);flex:none}
+}

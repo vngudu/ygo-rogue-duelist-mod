@@ -532,7 +532,7 @@ export class GauntletUI{
  async deckEditAction(a,el){
   const e=this.edit;if(!e)return;const speed=e.mode==='speed',d=e.decks[e.mode];
   const dirty=()=>JSON.stringify(e.decks)!==JSON.stringify(this.editDecks(e.info));
-  if(a==='de-back'){if(dirty()&&!confirm('Leave without saving your changes?'))return;this.edit=null;if(e.onBack)return e.onBack();this.page='collection';this.colTab='duelists';this.render();if(e.from)this.showDuelist(e.from);return}
+  if(a==='de-back'){if(dirty()&&!await askConfirm('Leave without saving your changes?'))return;this.edit=null;if(e.onBack)return e.onBack();this.page='collection';this.colTab='duelists';this.render();if(e.from)this.showDuelist(e.from);return}
   if(a==='de-mode'){e.mode=el.dataset.mode;e.tab='All';e.limit=COL_PAGE;this.render();return}
   if(a==='de-tab'){e.tab=el.dataset.tab;e.limit=COL_PAGE;this.render();return}
   if(a==='de-more'){e.limit+=COL_PAGE;this.render();return}
@@ -628,7 +628,7 @@ export class GauntletUI{
   if(a.startsWith('de-')){await this.deckEditAction(a,el);return}
   if(a==='col-duelist'){this.showDuelist(el.dataset.id);return}
   if(a==='continue'){this.page=r?.pending?'reward':r?.status==='starter'?'starter':'map';this.render();return}
-  if(a==='new'){if(r&&['active','starter'].includes(r.status)&&!confirm('Start a new run? The current one ends.'))return;this.page='setup';this.render();return}
+  if(a==='new'){if(r&&['active','starter'].includes(r.status)&&!await askConfirm('Start a new run? The current one ends.'))return;this.page='setup';this.render();return}
   if(a==='setup'){this.page='setup';this.render();return}
   if(a==='portraits'){this.page='portraits';this.render();return}
   if(a==='relics'){if(this.view.archive.portrait){this.page='relics';this.render()}return}
@@ -643,7 +643,7 @@ export class GauntletUI{
   if(a==='staple'){await this.run('staple',{index:+el.dataset.index});this.picked=new Set();this.afterExchange();return}
   if(a==='table'){this.selectedTable=el.dataset.id;this.renderMap();return}
   if(a==='ending'){this.page='ending';this.render();return}
-  if(a==='abandon'){if(!confirm('Abandon this run? It counts as a finished run.'))return;await this.run('abandon');this.page=this.view.run?.ending?'ending':'hub';this.render();return}
+  if(a==='abandon'){if(!await askConfirm('Abandon this run? It counts as a finished run.'))return;await this.run('abandon');this.page=this.view.run?.ending?'ending':'hub';this.render();return}
   if(a==='deck'){this.deck=null;this.deckTab='All';this.page='deck';this.render();return}
   if(a==='deck-tab'){this.deckTab=el.dataset.tab;this.renderDeck();return}
   if(a==='filters-clear'){this.filterState={...this.filters(),q:'',attr:'',race:'',level:'',min:''};this.render();return}

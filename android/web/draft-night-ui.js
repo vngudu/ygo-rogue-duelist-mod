@@ -1,7 +1,7 @@
 // Draft Night screens (user, 2026-11-29): the Quick Draft mode of the user's Master Duel mod. The rules are in
 // draft_night.py (commands draftnight-*); this module draws the hub, the draft, the review, the run, the deck editor and
 // the records. It reuses the Locals Gauntlet's screen class (cards, reel, dialogs) and its duel path in mobile.js.
-import {GauntletUI,esc,portraitPath} from './gauntlet-ui.js';
+import {GauntletUI,esc,portraitPath} from './gauntlet-ui.js?v=2';
 const TYPE_TABS=['All','Monster','Spell','Trap','Extra'];
 
 export class DraftNightUI extends GauntletUI{
@@ -192,7 +192,7 @@ export class DraftNightUI extends GauntletUI{
   if(a==='new'){
    if(r?.phase==='duel')return this.dialog(this.modeName,'<p>Finish your pending duel first.</p>');
    if(this.page==='run'&&r)this.cubeId=r.cube;
-   if(this.live(r)&&!confirm('Start a new draft? The current one ends.'))return;
+   if(this.live(r)&&!await askConfirm('Start a new draft? The current one ends.'))return;
    const st=this.dnSet(),own=this.dnSettings[this.cubeId]||{};if(st.max<st.min)return this.toast('Too few cards for these settings.');
    const settings={copies:st.copies,repeat:st.repeat,banlist:st.banlist,offer:st.offer,keep:st.keep,archetype:st.archetype,...(own.roundsSet?{rounds:st.rounds}:{})};
    await this.run('new',{cube:this.cubeId,speed:!!this.speed&&!this.cube().rush,relics:!!this.relics,carry:!!this.carry,settings});if(['draft','relic'].includes(this.view.run?.phase)){this.picked=new Set();this.page=this.pageFor(this.view.run);this.render()}return}
@@ -201,10 +201,10 @@ export class DraftNightUI extends GauntletUI{
   if(a==='dn-relic'){await this.run('relic',el.dataset.key);this.page=this.pageFor(this.view.run);this.render();return}
   if(a==='pick'){const id=+el.dataset.index,k=this.keepN();if(this.picked.has(id))this.picked.delete(id);else if(this.picked.size<k)this.picked.add(id);else return this.toast(`Keep exactly ${k}. Tap a chosen card to put it back.`);this.renderDraft();return}
   if(a==='keep'){const cards=[...this.picked];this.picked=new Set();await this.run('pick',cards);this.page=this.pageFor(this.view.run);this.render();return}
-  if(a==='skip'){if(!confirm('Skip the remaining Extra Deck rounds?'))return;this.picked=new Set();await this.run('skip');this.page=this.pageFor(this.view.run);this.render();return}
+  if(a==='skip'){if(!await askConfirm('Skip the remaining Extra Deck rounds?'))return;this.picked=new Set();await this.run('skip');this.page=this.pageFor(this.view.run);this.render();return}
   if(a==='confirm'){await this.run('confirm');this.page='run';this.render();return}
   if(a==='ending'){this.page='ending';this.render();return}
-  if(a==='abandon'){if(!confirm('End this draft? Your records stay.'))return;await this.run('abandon');this.page=this.view.run?.ending?'ending':'hub';this.render();return}
+  if(a==='abandon'){if(!await askConfirm('End this draft? Your records stay.'))return;await this.run('abandon');this.page=this.view.run?.ending?'ending':'hub';this.render();return}
   if(a==='view-deck'){this.viewDeck();return}
   if(a==='deck'){this.deck=null;this.deckTab='All';this.page='deck';this.render();return}
   if(a==='deck-tab'){this.deckTab=el.dataset.tab;this.renderDeck();return}

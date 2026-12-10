@@ -54,7 +54,7 @@ import {installEscapeInspection} from './escape-inspection.js';
 import {installDuelKeys,nextPhaseButton} from './duel-keys.js';
 import * as hotkeys from './hotkeys.js';
 import {hotkeysPane,hotkeyAction} from './hotkeys-ui.js';
-import {installGamepad} from './gamepad.js';
+import {installGamepad} from './gamepad.js?v=3';
 
 import {installHandHover} from './hand-hover.js';
 
@@ -230,9 +230,9 @@ import {installDesktopStorage} from './desktop-storage.js';
 
 import {CPUViewer} from './cpu-viewer.js';
 import {SandboxSetup,loadSandboxSetup} from './sandbox-setup.js';
-import {GauntletUI,portraitPath} from './gauntlet-ui.js';
-import {TableOneUI} from './table-one-ui.js';
-import {DraftNightUI} from './draft-night-ui.js?v=4';
+import {GauntletUI,portraitPath} from './gauntlet-ui.js?v=2';
+import {TableOneUI} from './table-one-ui.js?v=2';
+import {DraftNightUI} from './draft-night-ui.js?v=5';
 import {trackCards} from './card-tracker.js';
 import {shuffleCPUMainDecks} from './cpu-deck-model.js';
 
@@ -277,11 +277,13 @@ import {statText,signedStatText} from './stat-cap.js';
 import {adminAction,isDuelAdmin,showAdminText} from './room-admin.js';
 import {cheatModeOn,cheatButton,cheatPanel,setCheatTab,setRelicFilter,wireCheatPanel,syncRelicGroups} from './cheat-mode.js';
 import {loadPuzzles,puzzleById,puzzleScript,nextPuzzle,puzzleListMarkup,puzzleBriefMarkup} from './puzzles-ui.js';
-import {ClimbUI} from './climb-ui.js?v=39';
+import {ClimbUI} from './climb-ui.js?v=40';
 import {loadQuiz,makeQuestion,setupMarkup as quizSetupMarkup,questionMarkup as quizQuestionMarkup,resultMarkup as quizResultMarkup,statsMarkup as quizStatsMarkup,TYPES as QUIZ_TYPES,ERAS as QUIZ_ERAS,LIVES as QUIZ_LIVES,setTypesOpen as quizTypesOpen} from './quiz-ui.js?v=2';
 import {floppyIcon,deckSlots,slotFromDeck,deckFromSlot,withSlot,deckSlotsMarkup,saveOverMarkup} from './deck-slots.js';
 
 const app=document.querySelector('#app'),modal=document.querySelector('#modal');
+// In-game Yes/No (SteamOS, 2026-12-09): the browser's own confirm() box cannot be answered with a controller, so the game asks in a dialog the pad can drive. B or Esc cancels.
+window.askConfirm=message=>new Promise(resolve=>{const d=document.createElement('dialog');d.className='ask-dialog';d.innerHTML=`<p>${String(tr(message)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])}</p><div class="actions"><button type="button" data-ask="no">${tr('Cancel')}</button><button type="button" class="primary" data-ask="yes">${tr('OK')}</button></div>`;let yes=false;d.addEventListener('click',e=>{const b=e.target.closest('[data-ask]');if(!b)return;yes=b.dataset.ask==='yes';d.close()});d.addEventListener('close',()=>{d.remove();resolve(yes)});document.body.append(d);d.showModal();d.querySelector('.primary').focus()});
 
 let duelScene=null,duelSceneOwner=null,duelSceneNumber=0;
 installVectorBackgrounds(app,modal,()=>({...state?.settings,...(destinyPerfOn()?{performanceMode:true}:{}),duelScene:duelSceneOwner&&snapshot&&duelSceneOwner===engine?duelScene:null}));
@@ -1603,7 +1605,7 @@ const displaySettings=()=>orientationSetting()+settingToggle('Notch Space','Keep
 const cpuDelay=()=>Math.max(0,Math.min(1000,Number(state?.settings?.cpuDelay)||0));globalThis.shadowCpuDelay=cpuDelay;
 function cpuDelaySetting(){return settingSlider('CPU Action Delay','Extra wait before each CPU action.','cpu-delay',cpuDelay(),0,1000,50,' ms')}
 function manualResponseWindowSetting(){const value=Math.max(0,Math.min(2000,Number(state.settings.manualResponseWindow??200)||0));return settingSlider('Response Window','Time to chain on the opponent’s turn.','manual-response-window',value,0,2000,50,' ms')}
-function gameplaySettings(){return settingToggle('Stack Duplicate Cards','Copies of a card show as one card in the deck editor.','data-deck-stacks',stacksOn())+settingToggle('Pause When Tabbed Out','','data-pause-hidden',state.settings.pauseWhenHidden!==false)+settingToggle('Faster Animations','Only your own actions.','data-faster-animations',state.settings.fasterAnimations)+settingToggle('Skip Pack Animations','Opened packs go straight to the summary of your pulls.','data-skip-packs',!!state.settings.skipPackAnimations)+settingToggle('Foil Cards','Super, Ultra and Secret Rares shine in the TCG modes. Turn off on slower phones.','data-foil-cards',state.settings.foilCards!==false)+settingToggle('Explain Unavailable Actions','Greyed-out Activate buttons tell you why.','data-explain-actions',state.settings.explainActions!==false)+settingToggle('Controller Input','Turn off to ignore gamepads and controllers.','data-pad-input',padInputOn())+settingToggle('Controller Button Guide','','data-pad-legend',padLegendOn())+settingToggle('Auto-Placement','Picks the zone for your cards.','data-auto-placement',state.settings.autoPlacement)+settingToggle('Auto-Pick Single Choices','When a prompt has only one possible card, it is picked for you.','data-auto-pick-single',state.settings.autoPickSingle!==false)+(OFFLINE?'':settingToggle('Online chat','The chat button in Tag, Draft Duels and Ultimate Collector rooms. Off hides it and ignores incoming messages.','data-online-chat-setting',state.settings.onlineChat!==false))+manualResponseWindowSetting()+cpuDelaySetting()+'<div class="set-row keyboard-shortcuts"><span class="set-text"><b>Keyboard Shortcuts</b><small>Space: next phase · Enter: confirm · C: chain prompts · L: duel log</small></span></div>'}
+function gameplaySettings(){return settingToggle('Stack Duplicate Cards','Copies of a card show as one card in the deck editor.','data-deck-stacks',stacksOn())+settingToggle('Pause When Tabbed Out','','data-pause-hidden',state.settings.pauseWhenHidden!==false)+settingToggle('Faster Animations','Only your own actions.','data-faster-animations',state.settings.fasterAnimations)+settingToggle('Skip Pack Animations','Opened packs go straight to the summary of your pulls.','data-skip-packs',!!state.settings.skipPackAnimations)+settingToggle('Foil Cards','Super, Ultra and Secret Rares shine in the TCG modes. Turn off on slower phones.','data-foil-cards',state.settings.foilCards!==false)+settingToggle('Explain Unavailable Actions','Greyed-out Activate buttons tell you why.','data-explain-actions',state.settings.explainActions!==false)+settingToggle('Controller Input','Turn off to ignore gamepads and controllers.','data-pad-input',padInputOn())+settingToggle('Controller Button Guide','Shows which controller button does what in the corner of the screen.','data-pad-legend',padLegendOn())+settingToggle('Auto-Placement','Picks the zone for your cards.','data-auto-placement',state.settings.autoPlacement)+settingToggle('Auto-Pick Single Choices','When a prompt has only one possible card, it is picked for you.','data-auto-pick-single',state.settings.autoPickSingle!==false)+(OFFLINE?'':settingToggle('Online chat','The chat button in Tag, Draft Duels and Ultimate Collector rooms. Off hides it and ignores incoming messages.','data-online-chat-setting',state.settings.onlineChat!==false))+manualResponseWindowSetting()+cpuDelaySetting()+'<div class="set-row keyboard-shortcuts"><span class="set-text"><b>Keyboard Shortcuts</b><small>Space: next phase · Enter: confirm · C: chain prompts · L: duel log</small></span></div>'}
 // Frame cap (2026-11-09): frame-cap.js, at most 120 frames a second; lower caps use less power.
 const fpsCapValue=()=>Math.max(30,Math.min(120,Math.round((Number(state.settings.fpsCap)||120)/10)*10));
 function duelBackgroundSetting(){return settingSlider('FPS Cap','Lower uses less power.','fps-cap',fpsCapValue(),30,120,10,' FPS')+settingToggle('Performance Mode','Fewer decorative effects.','data-performance-mode',state.settings.performanceMode)+settingToggle('Simple Backgrounds','Uses less battery.','data-simple-backgrounds',state.settings.simpleBackgrounds)+settingToggle('Compatibility Mode','Fixes flickering in some browsers.','data-compatibility-mode',compatibilityEnabled())}
@@ -1688,7 +1690,9 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-cos-jump
  // Stop below whatever stays pinned over the section: the bar, and on phones the preview stacked under it.
  const s=sec.getBoundingClientRect();
  const pinned=[bar,box.querySelector('.cos-preview')].filter(el=>el&&getComputedStyle(el).position==='sticky'&&el.getBoundingClientRect().left<s.right&&el.getBoundingClientRect().right>s.left).reduce((m,el)=>Math.max(m,(parseFloat(getComputedStyle(el).top)||0)+el.offsetHeight),0);
- box.scrollTo({top:s.top-box.getBoundingClientRect().top+box.scrollTop-pinned-6,behavior:'smooth'})});
+ box.scrollTo({top:s.top-box.getBoundingClientRect().top+box.scrollTop-pinned-6,behavior:'smooth'});
+ // With a controller the selection follows into the section, on its active option when it has one.
+ setTimeout(()=>{const shown=sel=>[...sec.querySelectorAll(sel)].find(el=>el.offsetWidth&&el.offsetHeight),pick=shown('.active,[aria-pressed="true"]')||shown('button,select,summary,input');if(pick)padControl?.focus?.(pick)},450)});
 function renderCosmetics(){shell('Cosmetics',`<div class="scroll cosmetics settings-v2"><nav class="cos-jump" aria-label="Jump to section">${COS_SECTIONS.map(([id,label])=>`<button type="button" data-cos-jump="${id}">${label}</button>`).join('')}</nav>${cosmeticsPreview()}<div class="cos-list"><section class="set-group ui-theme-group" data-cos-section="theme">${themeSetting()}</section><section class="set-group" data-cos-section="look">${duelThemeSetting()}</section><section class="set-group" data-cos-section="sleeve">${sleeveSetting()}</section><section class="set-group" data-cos-section="mat">${matSetting(state.settings.mat||'',esc)}</section><section class="set-group" data-cos-section="coin">${coinSetting(state.settings.coin||'',esc)}</section><section class="set-group" data-cos-section="music">${tcgMusicSection()}</section></div></div>`,'','cosmetics-page');void fillSkinOptions(state.settings.mat||'',esc);void fillCoinOptions(state.settings.coin||'',esc);attachPreview(document.querySelector('.cosmetics'),esc);const page=document.querySelector('.cosmetics');if(page)cosFav.watchFavorites?.(page,state.settings)}
 // Starring an option (cosmetic-favorites.js): saved with the settings; the button sits inside the option's label, so it
 // must not choose the option too.
@@ -1953,7 +1957,7 @@ async function quizAction(a,el){
  if(a==='quiz-types-all'||a==='quiz-types-none'){saveQuiz({...pr,types:a==='quiz-types-all'?QUIZ_TYPES.map(t=>t.key):[]});render();return}
  if(a==='quiz-setup'){quizPage='setup';quizRun=null;render();return}
  if(a==='quiz-stats'){quizPage='stats';render();return}
- if(a==='quiz-stats-reset'){if(!confirm('Reset all quiz statistics and highscores?'))return;saveQuiz({...pr,best:{},stats:{},runs:0},true);render();return}
+ if(a==='quiz-stats-reset'){if(!await askConfirm('Reset all quiz statistics and highscores?'))return;saveQuiz({...pr,best:{},stats:{},runs:0},true);render();return}
  if(a==='quiz-start'){if(!pr.types.length)return;quizRun={era:pr.era,best0:pr.best[pr.era]||0,types:[...pr.types],score:0,wrong:0,streak:0,bestStreak:0,byType:{},recent:[],q:null};quizNext();return}
  if(a==='quiz-answer'&&quizRun?.q&&quizRun.q.picked==null){
   const q=quizRun.q,i=Number(el.dataset.index),right=i===q.answer;q.picked=i;
@@ -2836,7 +2840,8 @@ function promptKey(){return tagUI?snapshot?.tag?.responseNumber:engine?.pending}
 // staged the answer for a small ✓ that sat over the opponent's field, so the player found no way to answer. A plain
 // Yes/No option (system strings 1213/1214) answers on the first tap, and the prompt shows the card and its question.
 const yesNoOption=m=>m?.type===M.SELECT_OPTION&&(m.options||[]).length>0&&m.options.every(v=>[1213,1214].includes(Number(v)));
-const summonWayChoice=m=>m?.type===M.SELECT_OPTION&&(m.options||[]).length>1&&m.options.every(v=>/^(Normal|Tribute) Summon/i.test(String(engine.description(v)||'')));
+// The option texts come in the interface language ("Normalbeschwörung"), so the words are matched in English and translated (2026-12-10).
+const summonWayChoice=m=>{if(m?.type!==M.SELECT_OPTION||(m.options||[]).length<2)return false;const words=['Normal Summon','Tribute Summon'].flatMap(w=>[w,tr(w)]).map(w=>String(w).toLowerCase());return m.options.every(v=>{const d=String(engine.description(v)||'').trim().toLowerCase();return words.some(w=>d.startsWith(w))})};
 function stageChoice(response,label,code=0,source=null){
 
  if(code)setPreview(code,source?{dataset:{zone:[source.controller,source.location,source.sequence].join(',')}}:null);
@@ -3492,7 +3497,7 @@ async function action(a,el={dataset:{}},silent=false){
  if(a==='sandbox-leave'||a==='sandbox-setup'||a==='sandbox-rematch'){closeDialog();await leaveSandbox(a.slice(8));return}
  if(a==='puzzle-open'){openPuzzleBrief(el.dataset.id);return}if(a==='puzzle-start'){closeDialog();await startPuzzle(el.dataset.id);return}if(a==='puzzle-next'){closeDialog();await leaveSandbox('puzzle-next');return}if(a==='puzzle-hint'){const p=puzzleById(sandbox?.setup?.puzzle);if(p)dialog(p.title,`<div class="pz-brief"><p class="pz-goal"><b>Goal:</b> ${esc(p.objective||'Win this turn.')}</p>${p.intro?`<p>${esc(p.intro)}</p>`:''}${p.solution?`<details class="pz-hint"><summary>Show the solution</summary><p class="pz-solution">${esc(p.solution)}</p></details>`:''}</div>`);return}
  if(sandbox?.gauntlet&&screen==='duel'&&['duel-options','pause','pause-title','title','surrender'].includes(a)){modal.dataset.duelOptionsPause='1';clearTimeout(aiTimer);const home=sandbox.gauntlet.screen,ends=home==='tableone'||home==='draftnight';dialog(sandbox.gauntlet.ui?.modeName||'Locals Gauntlet',`<div class="duel-options-grid">${btn('Log','log')}${btn('Settings','duel-settings')}${btn(home==='draftnight'?'Surrender (ends the draft)':ends?'Surrender (ends the run)':'Surrender (counts as a loss)','gauntlet-surrender')}</div>`);return}
- if(a==='gauntlet-surrender'&&sandbox?.gauntlet){closeDialog();if(confirm(sandbox.gauntlet.screen==='tableone'?'Surrender this duel? It ends your Table One run.':sandbox.gauntlet.screen==='draftnight'?'Surrender this duel? It ends your draft.':'Surrender this duel? It counts as a loss at this table.'))await finishSandbox(1);return}
+ if(a==='gauntlet-surrender'&&sandbox?.gauntlet){closeDialog();if(await askConfirm(sandbox.gauntlet.screen==='tableone'?'Surrender this duel? It ends your Table One run.':sandbox.gauntlet.screen==='draftnight'?'Surrender this duel? It ends your draft.':'Surrender this duel? It counts as a loss at this table.'))await finishSandbox(1);return}
  if(sandbox&&screen==='duel'){
   if(['duel-options','pause','pause-title','title','surrender'].includes(a)&&sandbox.setup?.puzzle){if(a!=='duel-options')modal.dataset.duelOptionsPause='1';clearTimeout(aiTimer);dialog(puzzleById(sandbox.setup.puzzle)?.title||'Duel Puzzle',`<div class="duel-options-grid">${btn('Goal','puzzle-hint')}${btn('Log','log')}${btn('Settings','duel-settings')}${btn('Restart puzzle','sandbox-rematch')}${btn('Puzzle list','sandbox-leave')}</div>`);return}
   if(['duel-options','pause','pause-title','title','surrender'].includes(a)){if(a!=='duel-options')modal.dataset.duelOptionsPause='1';clearTimeout(aiTimer);dialog('Free Duel',`<div class="duel-options-grid">${btn('Your relics','relic-ledger')}${btn('Opponent relics','active-curses')}${btn('Log','log')}${btn('Flag behaviour','flag-behaviour')}${btn('Settings','duel-settings')}${sandbox.setup?.destiny?'':`${btn('Restart duel','sandbox-rematch')}${btn('Change setup','sandbox-setup')}${btn('Leave Free Duels','sandbox-leave')}`}</div>`);return}
@@ -3661,7 +3666,7 @@ if(a==='difficulty-easy'){confirmEasyRun();return}
 
  if(a==='cloud-first-later'){localStorage.setItem(CLOUD_ASKED,'true');closeDialog();return}
 
- if(a==='cloud-delete'){if(el.disabled||!confirm('Delete your cloud save? It is removed from the server and your code stops working. Progress on this device stays.'))return;el.disabled=true;try{await deviceBackup.deleteCloud();renderSettings();toast('Cloud save deleted.')}catch(error){dialog('Cloud save',`<p>${esc(error.message)}</p>`)}finally{el.disabled=false}return}
+ if(a==='cloud-delete'){if(el.disabled||!await askConfirm('Delete your cloud save? It is removed from the server and your code stops working. Progress on this device stays.'))return;el.disabled=true;try{await deviceBackup.deleteCloud();renderSettings();toast('Cloud save deleted.')}catch(error){dialog('Cloud save',`<p>${esc(error.message)}</p>`)}finally{el.disabled=false}return}
 
  if(a==='device-sync-create'||a==='device-sync-join'||a==='device-sync-now'||a==='device-sync-unlink'){
 
@@ -4744,7 +4749,7 @@ function cloudStartup(newDevice){
 async function importSaveFile(file){
  try{if(!file)return;if(file.size>20*1024*1024)throw Error('Recovery file is too large.');let recovery;try{recovery=recoveryFromFile(JSON.parse(await file.text()))}catch(error){throw error instanceof SyntaxError?Error('Choose a save file exported from the game.'):error}validateRecovery(recovery);
 
- if(!confirm('Import this save? This replaces current runs, progress and Ultimate Collectors.'))return;
+ if(!await askConfirm('Import this save? This replaces current runs, progress and Ultimate Collectors.'))return;
 
  deviceBackup.destroy();
 
@@ -4770,7 +4775,7 @@ window.addEventListener('resize',()=>tagUI?.drawTurnTimer?.());
 
 installHandHover(app);
 // Opens the card window for a card tile (controller X, the Inspect hotkey).
-function inspectElement(el){const id=Number(el.dataset.inspect||el.dataset.preview||el.dataset.code||el.dataset.id);if(!id||!card(id))return false;if(screen==='duel')setPreview(id,el);noteCardNavSource(el);inspect(id);return true}
+function inspectElement(el){const clCard=screen==='climb'&&climbUI&&el.closest?.('[data-cl-card]');if(clCard){climbUI.inspectKey(clCard.dataset.clCard);return true}const id=Number(el.dataset.inspect||el.dataset.preview||el.dataset.code||el.dataset.id||el.dataset.card);if(!id||!card(id))return false;if(screen==='duel')setPreview(id,el);noteCardNavSource(el);inspect(id);return true}
 // Controller buttons replay existing inputs; these hooks cover what has no pointer equivalent.
 const padUsable=el=>!!el&&!el.disabled&&el.checkVisibility();
 // Y in the deck editor hides or shows the controller's hover details (this session only).
@@ -4778,9 +4783,21 @@ let padDetailsHidden=false;
 // Stable ids for engine prompt objects, so the controller snap can tell prompts apart.
 const padPromptIds=new WeakMap();let padPromptCount=0;
 function padPromptId(){const p=promptKey();if(!p||typeof p!=='object')return String(p);if(!padPromptIds.has(p))padPromptIds.set(p,++padPromptCount);return padPromptIds.get(p)}
+// Start presses the screen's main button (SteamOS, 2026-12-09): a dialog's highlighted button, a Labyrinth fight's End turn, else the page's first highlighted button. The legend names it.
+function padStartButton(top){
+ if(top)return top===modal&&screen==='duel'?null:[...top.querySelectorAll('button.primary')].find(padUsable)||null;
+ if(screen==='characters')return [...app.querySelectorAll('[data-do="new"]')].find(padUsable)||null;
+ if(screen==='draft')return [...app.querySelectorAll('.draft-next[data-do="routes"]')].find(padUsable)||null;
+ // Base-game pages mark their open tab as primary, so only the TCG modes use the page fallback.
+ if(!['gauntlet','tableone','draftnight','climb','puzzles','quiz','tcg-achievements'].includes(screen))return null;
+ if(screen==='climb'){const end=[...app.querySelectorAll('[data-cl="end"]')].find(padUsable);if(end)return end}
+ return [...app.querySelectorAll('button.primary,[data-g="shop-done"]')].find(padUsable)||null;
+}
+function padClimbBack(){const page=climbUI?.page;return page==='shop'?'[data-cl="leave"]':['map','intro','cleared','lost'].includes(page)?'[data-cl="exit"]':''}
+function padStartLegend(top){const b=padStartButton(top);if(!b)return [];const text=(b.getAttribute('aria-label')||b.textContent||'').replace(/\s+/g,' ').trim();return [['start',text&&text.length<=22?text:'Confirm']]}
 const padControl=installGamepad({
  enabled:padInputOn,
- screen:()=>screen,
+ screen:()=>screen==='climb'&&climbUI?.page?'climb-'+climbUI.page:screen==='quiz'?'quiz-'+quizPage:screen,
  phaseButton:()=>nextPhaseButton(app)||[...app.querySelectorAll('.phases [data-phase]')].find(padUsable)||null,
  options:()=>{const el=[...app.querySelectorAll('[data-do="duel-options"],[data-do="pause"]')].find(padUsable);if(el&&!modal.open)el.click();else if(modal.dataset.duelOptionsPause==='1')window.androidBack()},
  chainStep:dir=>{if(cpuViewer||!padUsable(document.getElementById('chain-toggle')))return;heldChainPrompt=null;chainMode=(dir>0?{always:'never',never:'sometimes',sometimes:'always'}:{never:'always',sometimes:'never',always:'sometimes'})[chainMode];refreshChainToggle();if(!busy){renderDuel();scheduleAI()}},
@@ -4796,10 +4813,12 @@ const padControl=installGamepad({
  snap:()=>{if(screen!=='duel')return null;if(modal.open&&(modal.dataset.duelOptionsPause||modal.querySelector('.inspect,.pile-inspection,.duel-log')))return {key:null,el:null};
   // Every prompt counts: field targets and zones, chain cards, and cards or choices inside a selection window.
   const inWindow=modal.open,area=inWindow?modal:app;
-  let list=[...area.querySelectorAll(inWindow?'[data-target]':'.reaction-available:not(.reaction-orb),.zone.selectable,.hand [data-field-target]')].filter(padUsable);
-  if(!list.length&&inWindow)list=[...modal.querySelectorAll('[data-response]')].filter(padUsable).slice(0,1);
+  // On wide screens the same choices sit in a prompt on the board instead of a window (SteamOS, 2026-12-09); the cursor jumps into it too.
+  const onBoard=!inWindow&&[...app.querySelectorAll('.duel :is(.prompt,.selection-dialog,.return-prompt)')].find(el=>padUsable(el)&&el.querySelector('[data-target],[data-response]'));
+  let list=onBoard?[...onBoard.querySelectorAll('[data-target]')].filter(padUsable):[...area.querySelectorAll(inWindow?'[data-target]':'.reaction-available:not(.reaction-orb),.zone.selectable,.hand [data-field-target]')].filter(padUsable);
+  if(!list.length&&(inWindow||onBoard))list=[...(onBoard||modal).querySelectorAll('[data-response]')].filter(padUsable).slice(0,1);
   if(!list.length)return null;
-  const forced=list.find(el=>el.dataset.reactionForced!==undefined),box=(inWindow?modal:app.querySelector('.mat'))?.getBoundingClientRect(),cx=box?box.left+box.width/2:innerWidth/2,cy=box?box.top+box.height/2:innerHeight/2,d=el=>{const r=el.getBoundingClientRect();return Math.hypot(r.left+r.width/2-cx,r.top+r.height/2-cy)};
+  const forced=list.find(el=>el.dataset.reactionForced!==undefined),box=(inWindow?modal:onBoard||app.querySelector('.mat'))?.getBoundingClientRect(),cx=box?box.left+box.width/2:innerWidth/2,cy=box?box.top+box.height/2:innerHeight/2,d=el=>{const r=el.getBoundingClientRect();return Math.hypot(r.left+r.width/2-cx,r.top+r.height/2-cy)};
   // One engine prompt can hold several picks (Change of Heart: its zone, then its target), so the choices are part of the key.
   return {key:padPromptId()+'|'+engine?.pending?.type+'|'+list.map(el=>el.dataset.zone||el.dataset.target||el.dataset.fieldTarget||el.dataset.response||'').join(','),el:forced||list.reduce((a,b)=>d(b)<d(a)?b:a)}},
  steer:(el,dx,dy,from)=>{if(screen!=='duel'||dy<=0||!el.closest('.duel .phases'))return null;const cx=from.left+from.width/2;
@@ -4812,7 +4831,7 @@ const padControl=installGamepad({
  legend:top=>{
   if(!padLegendOn())return null;
   if(top?.matches('.pack-theatre'))return top.classList.contains('all-revealed')?[['a','Next pack'],['x','Inspect'],['b','Close']]:[['a','Reveal'],['b','Close']];
-  if(top)return screen==='duel'&&!modal.dataset.duelOptionsPause?[['a','Select'],['x','Inspect'],['start','Confirm'],['b','Cancel']]:[['a','Select'],['x','Inspect'],['b','Close']];
+  if(top)return screen==='duel'&&!modal.dataset.duelOptionsPause?[['a','Select'],['x','Inspect'],['start','Confirm'],['b','Cancel']]:[['a','Select'],['x','Inspect'],...padStartLegend(top),['b','Close']];
   if(screen==='title')return [['dpad','Browse'],['a','Open']];
   if(screen==='characters')return [['a','Choose'],['rb','Variants'],['lb','Roster'],['start','Start run'],['select','Settings'],['b','Back']];
   if(screen==='shop')return [['a','Select'],['x','Info'],['rb','Buy'],['lb','Reroll'],['start','Next duel'],['select','Edit deck']];
@@ -4820,9 +4839,9 @@ const padControl=installGamepad({
   if(screen==='routes')return [['a','Select'],['select','Settings'],['b','Back']];
   if(screen==='duel')return [['a','Select'],['b','Cancel'],['x','Inspect'],['y','Phases'],[['lb','rb'],'Chain mode'],['start','Confirm'],['select','Options']];
   if(screen==='loading')return null;
-  return [['a','Select'],['x','Inspect'],...(app.querySelector('[data-do="settings"]')?[['select','Settings']]:[]),['b','Back']];
+  return [['a','Select'],['x','Inspect'],...padStartLegend(null),...(app.querySelector('[data-do="settings"]')?[['select','Settings']]:[]),...(screen==='quiz'&&quizPage==='play'?[]:screen!=='climb'||!climbUI?[['b','Back']]:climbUI.page==='battle'?[['b','Deselect']]:padClimbBack()?[['b','Back']]:[])];
  },
- startButton:()=>[...app.querySelectorAll(screen==='characters'?'[data-do="new"]':screen==='draft'?'.draft-next[data-do="routes"]':':not(*)')].find(padUsable)||null,
+ startButton:padStartButton,
  carousel:()=>screen==='title'&&titleMotion&&!modal.open?{center:[...app.querySelectorAll('.menu-card')].reduce((best,el)=>!best||Math.abs(el.dataset.distance)<Math.abs(best.dataset.distance)?el:best,null),step:dir=>action(dir>0?'menu-next':'menu-prev')}:null,
  // B steps back from the screens a main-menu card opens, from the Online submenu, and from the opponent screen.
  screenBack:()=>{if(modal.open||busy)return false;
@@ -4831,10 +4850,17 @@ const padControl=installGamepad({
   if(screen==='routes'&&['shop','draft'].includes(previousScreen)){go(previousScreen);return true}
   if(screen==='settings'){action('settings-back');return true}
   if(screen==='cpu'&&cpuViewer){cpuViewer.back();return true}
-  if(['characters','collection','stats','achievements'].includes(screen)){go('title');return true}
+  if(['characters','collection','stats','achievements','cosmetics','gallery'].includes(screen)){go('title');return true}
+  // TCG modes (SteamOS, 2026-12-09): B presses the page's own Back/Leave control. In the Labyrinth it leaves only from the map, start page and shop; in a fight it drops the selected card, and rooms with a choice ignore it so a stray B never skips them.
+  if(screen==='climb'&&climbUI&&!climbUI.editor){if(climbUI.page==='battle'){if(climbUI.sel!=null||climbUI.itemSel!=null){climbUI.sel=null;climbUI.itemSel=null;climbUI.render()}return true}const way=padClimbBack();const leave=way&&[...app.querySelectorAll(way)].find(padUsable);if(leave)leave.click();return true}
+  const back=[...app.querySelectorAll(['gauntlet','tableone','draftnight'].includes(screen)?'header .g-back,header [data-g="exit"],header [data-g="deck-cancel"]':'header [data-do="quiz-setup"],header [data-do="title"]')].find(padUsable);
+  if(screen==='quiz'&&quizPage==='play')return true;
+  // The deck editors' Cancel drops every change at once, so B asks first.
+  if(back?.dataset.g==='deck-cancel'){void askConfirm('Leave the deck editor? Unsaved changes are lost.').then(ok=>{if(ok&&back.isConnected)back.click()});return true}
+  if(back&&['gauntlet','tableone','draftnight','puzzles','quiz','tcg-achievements'].includes(screen)){back.click();return true}
   return false},
  inspect:el=>inspectElement(el),
- back:d=>{if(d===modal||d.classList.contains('replay-upload-reminder')){window.androidBack();return}if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close()},
+ back:d=>{if(d===modal||d.classList.contains('replay-upload-reminder')){const at=window.padBackAt;window.padBackAt=0;try{window.androidBack()}finally{window.padBackAt=at}return}if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close()},
 });
 
 installMouseDetails(app,el=>{

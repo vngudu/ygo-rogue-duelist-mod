@@ -5272,3 +5272,6 @@ label.cpu-rule span{flex:1;text-align:left}
 }
 /* Let sideways finger moves on the quiz go to the swipe instead of browser panning. */
 .quiz-play{touch-action:pan-y}
+
+.ask-dialog{width:min(460px,90vw)}.ask-dialog p{margin:0 0 16px;line-height:1.4}.ask-dialog .actions{justify-content:flex-end}
+.pad-select{width:min(420px,90vw);padding:14px}.pad-select h3{margin:0 0 10px;font-size:15px}.pad-select-list{display:flex;flex-direction:column;gap:4px;max-height:65dvh;overflow-y:auto}.pad-select-list button{text-align:left;justify-content:flex-start}.pad-select-list button.selected{outline:2px solid #e8c25a}
