@@ -223,16 +223,35 @@ if ! up; then
 fi
 # The game's own window: its own browser profile, so the window stays a program of its own until you close it.
 DATA=${XDG_DATA_HOME:-$HOME/.local/share}/rogue-duelist-tcg
+# Fullscreen (user, 2026-12-10: "The game is not fullscreen in Steam Deck" ... "it is still vertical"): started from Steam,
+# on a Steam Deck or under gamescope, the window fills the screen. The Deck's panel is a portrait 800x1280 screen turned
+# sideways, and in Game Mode Chrome can take that portrait size for its window, so the window gets an explicit landscape
+# size (as Steam's own Chrome shortcut on the Deck does). In Game Mode (gamescope) the window is a kiosk: no browser bar,
+# no way out but Steam's own menu. Overrides: ROGUE_DUELIST_FULLSCREEN=1 or 0, ROGUE_DUELIST_SIZE=1920,1080.
+FULL=
+GAMEMODE=
+DECK=
+if [ -n "$GAMESCOPE_WAYLAND_DISPLAY" ] || [ "$XDG_CURRENT_DESKTOP" = gamescope ] || [ "$XDG_SESSION_DESKTOP" = gamescope ]; then GAMEMODE=1; fi
+if [ -n "$SteamDeck" ] || [ -n "$GAMEMODE" ] || grep -qi -e jupiter -e galileo /sys/devices/virtual/dmi/id/product_name 2>/dev/null; then DECK=1; fi
+SIZE=${ROGUE_DUELIST_SIZE:-}
+[ -z "$SIZE" ] && [ -n "$DECK" ] && SIZE=1280,800
+case "${ROGUE_DUELIST_FULLSCREEN:-auto}" in
+  1|yes|true) FULL=--start-fullscreen ;;
+  0|no|false) FULL= ; GAMEMODE= ;;
+  *) if [ -n "$DECK" ] || [ -n "$SteamGameId" ] || [ -n "$SteamAppId" ]; then FULL=--start-fullscreen; fi ;;
+esac
+[ -n "$GAMEMODE" ] && FULL="--kiosk --start-fullscreen"
+[ -n "$SIZE" ] && FULL="$FULL --window-size=$SIZE --window-position=0,0"
 for b in google-chrome google-chrome-stable chromium chromium-browser brave-browser microsoft-edge; do
   if command -v "$b" >/dev/null 2>&1; then
-    "$b" --app="$URL" --user-data-dir="$DATA/$b" --no-first-run --no-default-browser-check "$@"
+    "$b" --app="$URL" --user-data-dir="$DATA/$b" --no-first-run --no-default-browser-check $FULL "$@"
     exit 0
   fi
 done
 if command -v flatpak >/dev/null 2>&1; then
   for id in com.google.Chrome org.chromium.Chromium com.brave.Browser com.microsoft.Edge; do
     if flatpak info "$id" >/dev/null 2>&1; then
-      flatpak run "$id" --app="$URL" --user-data-dir="$HOME/.var/app/$id/rogue-duelist-tcg" --no-first-run --no-default-browser-check "$@"
+      flatpak run "$id" --app="$URL" --user-data-dir="$HOME/.var/app/$id/rogue-duelist-tcg" --no-first-run --no-default-browser-check $FULL "$@"
       exit 0
     fi
   done
@@ -291,7 +310,9 @@ How to play on Linux or Steam Deck
      them it opens your default browser instead.
   3. Steam Deck Game Mode: in Steam (Desktop Mode) choose "Add a Non-Steam Game", browse to this folder and pick
      "Start Rogue Duelist.sh" (set the file type filter to "All files"). The game is then in your library.
-     For artwork, "game files/textures/AppIcon.png" is the game's icon.
+     For artwork, "game files/textures/AppIcon.png" is the game's icon. Started from Steam, the game fills the screen
+     in landscape (1280x800 on the Deck). Optional launch options: ROGUE_DUELIST_FULLSCREEN=0 %command% for a window,
+     or ROGUE_DUELIST_SIZE=1920,1080 %command% for another screen size (for example a TV in Game Mode).
   Your progress is saved in the game's own browser profile on that device (~/.local/share/rogue-duelist-tcg, or in
   the browser's Flatpak folder), separate from Windows.
 
