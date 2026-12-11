@@ -1,9 +1,11 @@
 {
  "_comment": "This mod's own identity (user, 2026-12-02: \"for the mod add TCG expansion at the version number. make the apk be its own version, so it can exist parallelly to the original version. also make our game be offline\"). tools/build_android.py writes android/web/mod-edition.js from it, empties the page's connect-src when offline, and builds the APK under its own package and name so it installs next to the original game.",
  "edition": "TCG Expansion",
- "version": "1.0.4",
+ "version": "1.0.5",
  "_version": "The mod's own version (user, 2026-12-06: \"Add a Version number to the mod\"), next to the base game's VERSION. Shown on the main menu as v<VERSION> TCG Expansion <version>, in the APK version name and in the friends folder name. Raise it for every personal APK or friends build with changes.",
  "offline": true,
  "package": "com.shadowrun.game.tcg",
- "appName": "Rogue Duelist TCG"
+ "appName": "Rogue Duelist TCG",
+ "updates": "vngudu/ygo-rogue-duelist-mod",
+ "_updates": "The GitHub repository whose releases the main menu's update button checks (user, 2026-12-11: \"I would add an Update Button/Symbol in the Main Menu Corner ... Check Update? Will connect to Internet. X MB will be downloaded, please confirm. or No Update available\"). The game stays offline until the player confirms; the APK keeps the internet and install permissions for this. Release tags: v<VERSION>-tcg-<version>, assets ending in -Android.apk and -PC.zip. Leave it out for a fully offline build without the button."
 }

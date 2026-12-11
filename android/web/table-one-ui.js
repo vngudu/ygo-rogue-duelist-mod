@@ -1,7 +1,7 @@
 // Table One screens (user, 2026-11-29): the King of the Hill mode of the user's Master Duel mod. The rules are in
 // table_one.py (commands tableone-*); this module draws the hub, the roster, the run, the custom deck editor and the
 // records. It reuses the Locals Gauntlet's screen class (cards, reel, dialogs) and its duel path in mobile.js.
-import {GauntletUI,esc,portraitPath} from './gauntlet-ui.js?v=2';
+import {GauntletUI,esc,portraitPath} from './gauntlet-ui.js?v=7';
 import {parseYdk,saveYdk,pickText} from './deck-files.js';
 const TYPE_TABS=['All','Monster','Spell','Trap','Extra'];
 const CUSTOM={custom_full:{name:'Build your own',deck:'Full format pool',text:'Every legal card of the format, with its copy limits. You face all 400 duelists.'},custom_instant:{name:'Instant draft',deck:'200 random cards',text:'200 different random cards of the format, three copies each; the copy limits still apply. You face all 400 duelists.'}};

@@ -5367,3 +5367,14 @@ label.cpu-rule span{flex:1;text-align:left}
 /* Device stats → Online (Discord Dec 9): one tile per online mode, no portrait. */
 .online-record-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.online-record small{font-size:12px;opacity:.8}
 .mod-boss-intro{position:absolute;z-index:4;left:50%;bottom:6%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;max-width:min(620px,90vw);text-align:center;pointer-events:none;animation:mod-boss-intro .45s ease-out both}.mod-boss-intro img{max-height:28vh;max-width:100%;object-fit:contain;filter:drop-shadow(0 0 18px #bcdff677)}.mod-boss-intro p{margin:0;font:italic clamp(15px,2.4vw,22px) Georgia;color:#fff;text-shadow:0 2px 8px #000}@keyframes mod-boss-intro{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}@media(prefers-reduced-motion:reduce){.mod-boss-intro{animation:none}}
+/* The opponent's hand always in view (user, 2026-12-11: "Always have to click on a card and then back on the screen so
+   the computers hand to show for about 1 second"): the tilted 3D mat is composited as its own layer and covered the
+   flat hand until something forced a repaint. The hand gets a layer of its own, above the mat, and a small count. */
+.enemy-hand{transform:translateZ(0)}
+.duel:not(.cpu-watch) .enemy-hand::after{content:attr(data-n);align-self:center;margin-left:3px;min-width:1.5em;padding:1px 4px;border-radius:8px;background:#000b;border:1px solid #ffffff40;color:#fff;font:700 11px/1.3 system-ui,sans-serif;text-align:center}
+.duel:not(.cpu-watch) .enemy-hand[data-n="0"]::after{opacity:.6}
+/* This edition's update button (mod-update.js, 2026-12-11): under the Mods button in the main menu's corner. */
+.update-button{position:absolute;top:calc(max(12px,var(--safe-top)) + 92px);left:max(12px,var(--safe-left));z-index:25;width:38px;height:38px;min-height:0;display:grid;place-items:center;padding:8px;color:#9fe0b0;background:#111b2ecc;border:0;border-radius:10px}
+.update-button.alone{top:calc(max(12px,var(--safe-top)) + 46px)}
+.update-button svg{width:100%;height:100%}
+.update-button:hover,.update-button:focus-visible{color:#c9ffd6;background:#1b2b45}

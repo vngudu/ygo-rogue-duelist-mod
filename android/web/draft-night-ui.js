@@ -1,7 +1,7 @@
 // Draft Night screens (user, 2026-11-29): the Quick Draft mode of the user's Master Duel mod. The rules are in
 // draft_night.py (commands draftnight-*); this module draws the hub, the draft, the review, the run, the deck editor and
 // the records. It reuses the Locals Gauntlet's screen class (cards, reel, dialogs) and its duel path in mobile.js.
-import {GauntletUI,esc,portraitPath} from './gauntlet-ui.js?v=2';
+import {GauntletUI,esc,portraitPath} from './gauntlet-ui.js?v=7';
 const TYPE_TABS=['All','Monster','Spell','Trap','Extra'];
 
 export class DraftNightUI extends GauntletUI{

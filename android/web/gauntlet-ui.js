@@ -51,6 +51,7 @@ const TABLE_ICON={
  starterDeck:tsvg('<path d="M8.5 4.5h10c.8 0 1.5.7 1.5 1.5v13c0 .8-.7 1.5-1.5 1.5h-10C7.7 20.5 7 19.8 7 19V6c0-.8.7-1.5 1.5-1.5zM4 6.5l2-.6v13.4L4.7 19z"/>')
 };
 
+const PAGE_KEY='ygo-gauntlet-page-size';
 export class GauntletUI{
  constructor({root,content,command,inspect,dialog,closeDialog,toast,onDuel,onExit,sound=()=>{},tickSound=()=>{},stopTick=()=>{},reduced=()=>false}){
   Object.assign(this,{root,content,command,inspect,dialog,closeDialog,toast,onDuel,onExit,sound,tickSound,stopTick,reduced});
@@ -319,15 +320,28 @@ export class GauntletUI{
  renderMap(){
   const r=this.view.run,levels=new Map(),inRun=this.runTables(r);for(const t of inRun){if(!levels.has(t.level))levels.set(t.level,[]);levels.get(t.level).push(t)}
   if(!this.selectedTable||!this.tables.has(this.selectedTable))this.selectedTable=r.retry||r.available[0]||this.data.tables[0].id;
+  const t=this.tables.get(this.selectedTable),main=r.deck.main.length;
+  // Empty first (2026-12-11, timed in Chrome with 432 tables): writing the page over a drawn map in one step took 6-7 s
+  // (drawing an opponent, every redraw on the map); emptying it and then writing takes about 30 ms.
+  this.root.replaceChildren();
+  this.root.innerHTML=this.shell('Locals Gauntlet',`<span class="g-progress">${r.progress?.[0]?`${r.progress[0]}/${inRun.length}<span class="g-lbl"> cleared</span>`:`<span class="g-lbl">Table </span>${esc(String(inRun[0]?.label||'1-A').replace('Table ',''))}`}</span><button data-g="deck" title="Deck">Deck ${main}</button>${this.favButton()}<button data-g="abandon" title="Abandon" aria-label="Abandon">⚑<span class="g-lbl"> Abandon</span></button><button data-g="hub">Back</button>`,`
+   <div class="g-map-layout">
+    ${this.zigzagMap(inRun,t,r)}
+    ${this.mapDetail(r,inRun)}
+   </div>`,'g-map-page');
+  this.root.querySelector('.g-node.active')?.scrollIntoView({block:'center'});
+  const tk=this.root.querySelector('.g-token');if(tk)setTimeout(()=>{tk.style.left=tk.dataset.x+'%';tk.style.top=tk.dataset.y+'px'},60);
+ }
+
+ // The table panel beside the map. A click on a table (user, 2026-12-11: "when you click from node to node. It takes a
+ // while to update") swaps only this panel and the highlighted table instead of drawing every table of the run again.
+ mapDetail(r,inRun){
   const t=this.tables.get(this.selectedTable),st=this.tableState(t),opp=r.opponents?.[t.id]?this.data.decks[r.opponents[t.id]]:null,losses=r.losses[t.id]||0,free=!!r.options?.free,playable=st==='open'||free&&st==='cleared';
   const deckOk=!r.problems?.length,main=r.deck.main.length,extra=r.deck.extra.length;
   // The reward as a card count (user, 2026-11-29: "Reward: 3 to 9 cards"): at least the table fee, at most the keep limit.
   const keepMax=t.reward?.kind==='booster'?this.data.boosters[t.reward.choice].keep:t.reward?.kind==='elite'?t.reward.keep:t.reward?.kind==='side'?this.data.sides[t.reward.pool].keep:0,keepMin=free?0:Math.min(r.options?.fee??this.data.rules.tableFee,keepMax);
   const rewardText=keepMax?(keepMin===keepMax?`${keepMax} cards`:free?`up to ${keepMax} cards`:`${keepMin} to ${keepMax} cards`)+(t.id===inRun[inRun.length-1]?.id?'. Clearing it wins the Gauntlet.':''):'';
-  this.root.innerHTML=this.shell('Locals Gauntlet',`<span class="g-progress">${r.progress?.[0]?`${r.progress[0]}/${inRun.length}<span class="g-lbl"> cleared</span>`:`<span class="g-lbl">Table </span>${esc(String(inRun[0]?.label||'1-A').replace('Table ',''))}`}</span><button data-g="deck" title="Deck">Deck ${main}</button>${this.favButton()}<button data-g="abandon" title="Abandon" aria-label="Abandon">⚑<span class="g-lbl"> Abandon</span></button><button data-g="hub">Back</button>`,`
-   <div class="g-map-layout">
-    ${this.zigzagMap(inRun,t,r)}
-    <aside class="g-detail panel">
+  return `<aside class="g-detail panel">
      ${t.art||this.data.banners?.[t.id]?`<img class="g-banner" src="${esc(this.data.banners?.[t.id]||`assets/gauntlet/banners/${t.id}.jpg`)}" alt="${esc(t.product)}">`:''}
      <h3>${esc(t.label)} · ${esc(t.product)}</h3>
      <p class="g-meta">${esc(TYPE_LABEL[t.type]||t.type)} · ${esc(t.date||'')} · Banlist: ${esc(t.banlist)}</p>
@@ -341,11 +355,11 @@ export class GauntletUI{
       `${deckOk?'':`<p class="g-problem">${esc(r.problems[0])}</p>`}<button class="primary g-duel" data-g="duel" ${deckOk?'':'disabled'}>Duel ${esc(opp.character)}</button>`}
      <p class="g-deck-line">Deck: ${main} Main${extra?' · '+extra+' Extra':''} · Pool: ${r.pool.length} cards</p>
      ${this.optionChips(r)}
-    </aside>
-   </div>`,'g-map-page');
-  this.root.querySelector('.g-node.active')?.scrollIntoView({block:'center'});
-  const tk=this.root.querySelector('.g-token');if(tk)setTimeout(()=>{tk.style.left=tk.dataset.x+'%';tk.style.top=tk.dataset.y+'px'},60);
+    </aside>`;
  }
+ pickTable(id){this.selectedTable=id;const map=this.root.querySelector('.g-map-page .g-map-layout'),side=map?.querySelector('.g-detail');if(!side)return this.renderMap();
+  for(const n of map.querySelectorAll('.g-node.active'))n.classList.remove('active');map.querySelector(`.g-node[data-id="${CSS.escape(id)}"]`)?.classList.add('active');
+  const r=this.view.run,t=document.createElement('template');t.innerHTML=this.mapDetail(r,this.runTables(r));side.replaceWith(t.content.firstElementChild)}
 
  // The run's tables as one winding path (user, 2026-12-10: "draw a labyrinth run like map, just with tables and you move
  // along the tables ... connected in a zigzag pattern"). Tables open one after another (gauntlet.py available_tables),
@@ -434,11 +448,21 @@ export class GauntletUI{
   const tabs=`<div class="g-shop-tabs">${[['spin',`Staple wheel · ${pr.spin}`],['buy','Buy from the product'],['protect',`Protect · from ${pr.protect?.common}`]].map(([k,l])=>`<button class="${tab===k?'on':''}" data-g="shop-tab" data-key="${k}">${l}</button>`).join('')}</div>`;
   let body='';
   if(tab==='spin')body=`<p>Spin for one of the ${shop.staples.length} strongest cards the Gauntlet has given up to ${esc(t.product)}. It joins your pool already protected.</p>${(()=>{const spin=`<button class="primary" data-g="shop-spin" ${shop.staples.length?can(pr.spin):'disabled'}>Spin for ${pr.spin} points</button>`;return `<div class="g-mini has-bar">${shop.staples.map(id=>this.cardTile(id,{badge:this.ownedBadge(id)})).join('')}</div><div class="g-shop-bar">${spin}</div>`})()}`;
-  else if(tab==='buy'){const c=shop.product.find(x=>x.id===sel.buy);body=`<p>Cards of ${esc(t.product)}, priced by rarity. A bought card joins your pool protected. Tap to choose, then buy at the bottom · hold to read.</p><div class="g-grid has-bar">${shop.product.map(x=>this.cardTile(x.id,{attr:`data-g="shop-sel" data-kind="buy" data-id="${x.id}"`,selected:sel.buy===x.id,rarity:x.r,badge:`<b class="g-price${pts<x.price?' short':''}">${x.price}</b>${this.ownedBadge(x.id)}`})).join('')}</div><div class="g-shop-bar"><button class="primary" data-g="shop-buy" ${c?can(c.price):'disabled'}>${c?`Buy ${esc(this.card(c.id)?.name||'')} for ${c.price}`:'Choose a card'}</button></div>`}
-  else{const i=sel.protect,cost=k=>pr.protect?.[r.pool_rarity?.[k]||'common']??pr.protect?.common;body=`<p>A protected card is never taken by a table fee for the rest of the run. You can still retire it yourself. The price follows the copy's rarity, a little below buying it. Tap to choose · hold to read.</p><div class="g-grid has-bar">${this.retireOrder(pool).map(i=>this.cardTile(pool[i],{attr:r.protected?.[i]?'disabled':`data-g="shop-sel" data-kind="protect" data-index="${i}"`,selected:sel.protect===i,badge:(r.protected?.[i]?this.shieldBadge(i):`<b class="g-price${pts<cost(i)?' short':''}">${cost(i)}</b>`)+this.inDeckBadge(pool[i],i),rarity:r.pool_rarity?.[i]})).join('')}</div><div class="g-shop-bar"><button class="primary" data-g="shop-protect" ${Number.isInteger(i)?can(cost(i)):'disabled'}>${Number.isInteger(i)?`Protect ${esc(this.card(pool[i])?.name||'')} for ${cost(i)}`:'Choose a card'}</button></div>`}
+  else if(tab==='buy'){const c=shop.product.find(x=>x.id===sel.buy);body=`<p>Cards of ${esc(t.product)}, priced by rarity. A bought card joins your pool protected. Tap to choose, then buy at the bottom · hold to read.</p><div class="g-grid has-bar">${shop.product.map(x=>this.cardTile(x.id,{attr:`data-g="shop-sel" data-kind="buy" data-id="${x.id}"`,selected:sel.buy===x.id,rarity:x.r,badge:`<b class="g-price${pts<x.price?' short':''}">${x.price}</b>${this.ownedBadge(x.id)}`})).join('')}</div><div class="g-shop-bar">${this.shopAction()}</div>`}
+  else{const cost=k=>this.protectCost(k);body=`<p>A protected card is never taken by a table fee for the rest of the run. You can still retire it yourself. The price follows the copy's rarity, a little below buying it. Tap to choose · hold to read.</p>${(pg=>pg.bar+`<div class="g-grid has-bar">${pg.items.map(i=>this.cardTile(pool[i],{attr:r.protected?.[i]?'disabled':`data-g="shop-sel" data-kind="protect" data-index="${i}"`,selected:sel.protect===i,badge:(r.protected?.[i]?this.shieldBadge(i):`<b class="g-price${pts<cost(i)?' short':''}">${cost(i)}</b>`)+this.inDeckBadge(pool[i],i),rarity:r.pool_rarity?.[i]})).join('')}</div>`)(this.paged('protect',this.retireOrder(pool)))}<div class="g-shop-bar">${this.shopAction()}</div>`}
   const say=`<p>${lines?'':'You won! '}Your duel earned <strong>${p.points?.earned||0} Duel Points</strong>. You have <strong class="g-points">${pts}</strong> to spend.</p>${lines?`<details class="g-tally-box"><summary>How you earned them</summary><ul class="g-tally">${lines}</ul></details>`:''}${gained.length&&retires?`<p class="muted">${gained.length} card${gained.length>1?'s':''} gained here: retire ${gained.length} more after the reward.</p>`:''}<p class="muted">Next: ${o.free?'':`the table fee${o.fee?` (${o.fee} cards, never protected ones)`:''}, then `}your reward.</p>`;
   this.root.innerHTML=this.shell(`${esc(t.label)} cleared · Duel Points`,`<span class="g-progress">${pts}<span class="g-lbl"> points</span></span>`,`${this.guide(10802915,'Tour Guide From the Underworld',say,'tour-guide')}${gained.length?`<h3 class="g-sub">Gained</h3><div class="g-mini">${gained.map(id=>this.cardTile(id,{badge:'<b class="g-shield"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1 15 3.6v5.2c0 4.1-3 7-7 8.2C4 15.8 1 12.9 1 8.8V3.6z" fill="#f2cf83" stroke="#2a1d05" stroke-width="1.4"/><path d="M8 4v10.2C5.5 13.2 3.8 11.2 3.8 8.6V5.4z" fill="#fff6d8" opacity=".55"/></svg></b>'})).join('')}</div>`:''}${tabs}${body.includes('<div class="g-shop-bar">')?body.replace('<div class="g-shop-bar">','<div class="g-shop-bar"><button data-g="shop-done">Continue</button>'):body+'<div class="g-actions dn-float"><button class="primary" data-g="shop-done">Continue</button></div>'}`,'g-reward-page g-shop-page');
  }
+ // The shop's main button for the open tab and selection (Buy or Protect), shared by the page and a tap on a card.
+ protectCost(i){const r=this.view.run,pr=r.shop?.prices||{};return pr.protect?.[r.pool_rarity?.[i]||'common']??pr.protect?.common}
+ shopAction(){const r=this.view.run,shop=r.shop||{product:[]},pts=Number(r.points||0),sel=this.shopSel||{},can=n=>pts>=n?'':'disabled';
+  if((this.shopTab||'spin')==='buy'){const c=shop.product.find(x=>x.id===sel.buy);return `<button class="primary" data-g="shop-buy" ${c?can(c.price):'disabled'}>${c?`Buy ${esc(this.card(c.id)?.name||'')} for ${c.price}`:'Choose a card'}</button>`}
+  const i=sel.protect,ok=Number.isInteger(i);return `<button class="primary" data-g="shop-protect" ${ok?can(this.protectCost(i)):'disabled'}>${ok?`Protect ${esc(this.card(r.pool[i])?.name||'')} for ${this.protectCost(i)}`:'Choose a card'}</button>`}
+ // A tap on a shop card (user, 2026-12-11: "Ill click on a card to buy and it'll take about 5 seconds for the buy button
+ // to load"): only the highlight and the button change; redrawing the page meant every tile of a big pool again.
+ shopPick(){const page=this.root.querySelector('.g-shop-page'),btn=page?.querySelector('.g-shop-bar [data-g="shop-buy"],.g-shop-bar [data-g="shop-protect"]');if(!btn)return this.renderShop();
+  const sel=this.shopSel||{};for(const el of page.querySelectorAll('[data-g="shop-sel"]')){const k=el.dataset.kind,v=k==='buy'?+el.dataset.id:+el.dataset.index;el.classList.toggle('selected',sel[k]===v)}
+  const t=document.createElement('template');t.innerHTML=this.shopAction();btn.replaceWith(t.content.firstChild)}
  renderReward(){
   const r=this.view.run,p=r.pending,t=this.tables.get(p.table);
   if(p.stage==='shop')return this.renderShop();
@@ -459,8 +483,22 @@ export class GauntletUI{
    return;
   }
   const n=this.picked.size,pool=r.pool;
-  this.root.innerHTML=this.shell(`Retire ${p.retire} card${p.retire===1?"":"s"}`,``,`${r.options?.shop?this.trader(`<p>Your pool returns to its size: choose ${p.retire} card${p.retire===1?"":"s"} to give up.</p>`):''}<p>${r.options?.shop?'':`Your pool returns to its size: choose ${p.retire} card${p.retire===1?"":"s"} to give up. `}Cards in your deck are marked${r.options?.shop?', protected ones carry a shield':''}.</p><div class="g-grid">${this.retireOrder(pool).map(i=>this.cardTile(pool[i],{attr:`data-g="pick" data-index="${i}"`,selected:this.picked.has(i),badge:this.shieldBadge(i)+this.inDeckBadge(pool[i],i),rarity:r.pool_rarity?.[i]})).join('')}</div><div class="g-actions dn-float"><button class="primary" data-g="retire" ${n===p.retire?'':'disabled'}>Retire ${n} / ${p.retire}</button></div>`,'g-reward-page');
+  this.root.innerHTML=this.shell(`Retire ${p.retire} card${p.retire===1?"":"s"}`,``,`${r.options?.shop?this.trader(`<p>Your pool returns to its size: choose ${p.retire} card${p.retire===1?"":"s"} to give up.</p>`):''}<p>${r.options?.shop?'':`Your pool returns to its size: choose ${p.retire} card${p.retire===1?"":"s"} to give up. `}Cards in your deck are marked${r.options?.shop?', protected ones carry a shield':''}.</p>${(pg=>pg.bar+`<div class="g-grid">${pg.items.map(i=>this.cardTile(pool[i],{attr:`data-g="pick" data-index="${i}"`,selected:this.picked.has(i),badge:this.shieldBadge(i)+this.inDeckBadge(pool[i],i),rarity:r.pool_rarity?.[i]})).join('')}</div>`)(this.paged('retire',this.retireOrder(pool)))}<div class="g-actions dn-float"><button class="primary" data-g="retire" ${n===p.retire?'':'disabled'}>Retire ${n} / ${p.retire}</button></div>`,'g-reward-page');
  }
+ // Long pool grids in pages (user, 2026-12-11: "Should the displayed card pool be limited with pagination and a setting, so
+ // anyone can decide by themselves?"): the Protect tab of the shop and the Retire screen show 60, 120 (default), 240 or
+ // all cards at a time; the choice is kept on this device and applies to both.
+ pageSize(){let v='';try{v=localStorage.getItem(PAGE_KEY)||''}catch{}return v==='all'?'all':[60,120,240].includes(+v)?+v:120}
+ paged(key,items){const size=this.pageSize(),n=size==='all'?items.length||1:size,pages=Math.max(1,Math.ceil(items.length/n)),at=this.pageAt??={},p=Math.min(Math.max(0,at[key]||0),pages-1);at[key]=p;
+  if(items.length<=60)return {items,bar:''};
+  const sizes=[60,120,240,'all'].map(v=>`<button data-g="page-size" data-n="${v}" class="${v===size?'on':''}">${v==='all'?'All':v}</button>`).join('');
+  const nav=pages>1?`<span class="g-pages"><button data-g="page" data-key="${key}" data-p="${p-1}" ${p?'':'disabled'} aria-label="Previous page">‹</button><b>${p+1} / ${pages}</b><button data-g="page" data-key="${key}" data-p="${p+1}" ${p<pages-1?'':'disabled'} aria-label="Next page">›</button></span>`:'';
+  return {items:items.slice(p*n,(p+1)*n),bar:`<div class="g-pager"><span class="g-pager-lbl">Cards per page</span><span class="g-sizes">${sizes}</span>${nav}</div>`}}
+ repage(top){if(this.root.querySelector('.g-shop-page'))this.renderShop();else this.renderReward();if(top)this.root.querySelector('.g-pager')?.scrollIntoView({block:'nearest'})}
+ // A tap on the Retire screen: only that card's highlight and the button change (the page held the whole pool).
+ retirePick(p){const btn=this.root.querySelector('.g-reward-page [data-g="retire"]');if(!btn)return false;
+  for(const el of this.root.querySelectorAll('.g-reward-page [data-g="pick"]'))el.classList.toggle('selected',this.picked.has(+el.dataset.index));
+  const n=this.picked.size;btn.disabled=n!==p.retire;btn.textContent=`Retire ${n} / ${p.retire}`;return true}
  retireOrder(pool){const k={Monster:0,Spell:1,Trap:2,Extra:3},deck=i=>this.inDeckBadge(pool[i],i)?1:0;return pool.map((_,i)=>i).sort((a,b)=>deck(a)-deck(b)||k[this.kind(pool[a])]-k[this.kind(pool[b])]||String(this.card(pool[a])?.name).localeCompare(String(this.card(pool[b])?.name))||a-b)}
  ownedBadge(id){const n=this.view.run.pool.filter(x=>x===id).length;return n?`<b class="g-owned">own ${n}</b>`:'<b class="g-new">new</b>'}
  // Card rarities (phase 1, user 2026-12-06): the best rarity of each card id among the run's pool copies.
@@ -670,7 +708,7 @@ export class GauntletUI{
   if(a==='start-focus'){await this.run('start-focus',el.dataset.id);if(this.view.run?.status==='active'){this.page='map';this.selectedTable=null;this.render()}return}
   if(a==='opening-seen'){await this.run('opening-seen');this.page='map';this.selectedTable=null;this.render();return}
   if(a==='staple'){await this.run('staple',{index:+el.dataset.index});this.picked=new Set();this.afterExchange();return}
-  if(a==='table'){this.selectedTable=el.dataset.id;this.renderMap();return}
+  if(a==='table'){this.pickTable(el.dataset.id);return}
   if(a==='ending'){this.page='ending';this.render();return}
   if(a==='abandon'){if(!await askConfirm('Abandon this run? It counts as a finished run.'))return;await this.run('abandon');this.page=this.view.run?.ending?'ending':'hub';this.render();return}
   if(a==='deck'){this.deck=null;this.deckTab='All';this.page='deck';this.render();return}
@@ -686,14 +724,16 @@ export class GauntletUI{
   if(a==='pick-opp'){await this.run('draw',{table:this.selectedTable,opponent:el.dataset.id});this.renderMap();return}
   if(a==='duel'){await this.startDuel();return}
   if(a==='focus'){await this.run('focus',el.dataset.id);this.picked=new Set();this.render();return}
+  if(a==='page-size'){try{localStorage.setItem(PAGE_KEY,el.dataset.n)}catch{}this.pageAt={};this.repage();return}
+  if(a==='page'){(this.pageAt??={})[el.dataset.key]=+el.dataset.p;this.repage(true);return}
   if(a==='shop-tab'){this.shopTab=el.dataset.key;this.shopSel={};this.renderShop();return}
-  if(a==='shop-sel'){const k=el.dataset.kind,v=k==='buy'?+el.dataset.id:+el.dataset.index;this.shopSel=this.shopSel?.[k]===v?{}:{[k]:v};this.renderShop();return}
+  if(a==='shop-sel'){const k=el.dataset.kind,v=k==='buy'?+el.dataset.id:+el.dataset.index;this.shopSel=this.shopSel?.[k]===v?{}:{[k]:v};this.shopPick();return}
   if(a==='shop-protect'){const i=this.shopSel?.protect;if(!Number.isInteger(i))return;await this.run('shop-protect',{index:i});this.shopSel={};this.sound('specialsummon',.2);this.renderShop();return}
   if(a==='shop-buy'){const id=this.shopSel?.buy;if(!id)return;await this.run('shop-buy',{card:id});this.shopSel={};this.sound('specialsummon',.2);this.renderShop();return}
   if(a==='shop-spin'){const res=await this.run('shop-spin');if(!res?.wheel)return;const items=res.wheel.length>12?[res.card,...res.wheel.filter(x=>x!==res.card).sort(()=>Math.random()-.5).slice(0,11)].sort(()=>Math.random()-.5):res.wheel;
    await this.playWheels('THE STAPLE WHEEL',[{items:items.map(x=>({img:`assets/cards/${x}.jpg`})),land:items.indexOf(res.card),caption:this.card(res.card)?.name||''}]).catch(()=>{});this.renderShop();return}
   if(a==='shop-done'){const left=Number(r.points||0),cheap=Math.min(r.shop?.prices?.protect?.common??60,r.shop?.prices?.spin??70);if(left>=cheap&&!await this.confirmShop(left))return;await this.run('shop-done');this.shopSel={};this.shopTab=null;if(this.view.run?.pending){this.render();await this.feeWheel();await this.focusWheel();this.render()}else this.afterExchange();return}
-  if(a==='pick'){const i=+el.dataset.index,p=r.pending,max=p.stage==='keep'?p.keep:p.retire;if(p.stage==='retire'&&!this.picked.has(i)&&r.protected?.[i]&&this.picked.size<max)this.toast(`${this.card(r.pool[i])?.name||'This card'} is protected. Retiring it gives up the card and its protection.`);if(this.picked.has(i))this.picked.delete(i);else if(this.picked.size<max)this.picked.add(i);else return this.toast(p.stage==='keep'?`You can keep up to ${max}.`:`Retire exactly ${max}.`);this.renderReward();return}
+  if(a==='pick'){const i=+el.dataset.index,p=r.pending,max=p.stage==='keep'?p.keep:p.retire;if(p.stage==='retire'&&!this.picked.has(i)&&r.protected?.[i]&&this.picked.size<max)this.toast(`${this.card(r.pool[i])?.name||'This card'} is protected. Retiring it gives up the card and its protection.`);if(this.picked.has(i))this.picked.delete(i);else if(this.picked.size<max)this.picked.add(i);else return this.toast(p.stage==='keep'?`You can keep up to ${max}.`:`Retire exactly ${max}.`);if(p.stage==='retire'&&this.retirePick(p))return;this.renderReward();return}
   if(a==='keep'){const p=r.pending;await this.run('keep',{indexes:[...this.picked]});this.picked=new Set();this.afterExchange();return}
   if(a==='retire'){await this.run('retire',{indexes:[...this.picked]});this.picked=new Set();this.afterExchange();return}
  }

@@ -1,5 +1,19 @@
 # Rogue Duelist TCG Expansion: changelog
 
+## 1.0.5 (2026-12-11), on base game v0.2.56
+
+### Update button (new)
+- A download arrow in the main menu's top-left corner checks GitHub for a new TCG Expansion version. It asks first ("This connects to the internet once"), then shows "No update available" or the new version and its download size, and downloads only after you confirm. Android installs it over the old app (progress stays); PC downloads the zip. The game stays offline otherwise. 1.0.4 has no button: install 1.0.5 by hand once.
+
+### Locals Gauntlet: speed
+- Tables map: clicking a table took about 6 s with all 432 tables; now about 0.03 s. Drawing an opponent and other map redraws are just as fast now.
+- Shop: tapping a card no longer redraws the whole pool (0.7 s → 0.14 s with 700 cards). Same for choosing cards to retire.
+- Long card pools (shop Protect tab, Retire) show in pages: Cards per page 60 · 120 · 240 · All, remembered per device (default 120).
+- Foil shine in card lists only moves on the selected or hovered card.
+
+### Duels
+- The opponent's hand is always visible, with its card count as a badge.
+
 ## 1.0.4 (2026-12-09), on base game v0.2.54
 
 ### Labyrinth Run (new)
