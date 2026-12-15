@@ -544,3 +544,14 @@ button.cl-intent{font:inherit;font-weight:800;font-size:14px;cursor:pointer;colo
 .cl-token{position:absolute;z-index:4;width:34px;height:34px;transform:translate(-50%,-118%);transition:left .9s ease-in-out,top .9s ease-in-out;pointer-events:none;filter:drop-shadow(0 3px 4px #000c)}
 .cl-token .cl-art{display:block;width:100%;height:100%;border-radius:50%;border:2px solid rgb(var(--ui-accent-rgb,232,185,74));background-size:cover;background-position:50% 30%}
 .cl-token::after{content:'';position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:6px solid transparent;border-top-color:rgb(var(--ui-accent-rgb,232,185,74))}
+/* Performance Mode and Reduce Motion in Labyrinth Run (user, 2026-12-13): the endless pulses (targetable enemies,
+   reachable rooms, open corridors) stand still with their outline kept; Reduce Motion also drops the lunge, shake,
+   float and token-walk motions. */
+.performance-mode .cl-mon.targetable,.performance-mode .cl-node.can,.performance-mode .cl-corridors .open{animation:none}
+.performance-mode .cl-corridors .open,.performance-mode .cl-token{filter:none}
+@media (prefers-reduced-motion:reduce){
+ .cl-mon.targetable,.cl-node.can,.cl-corridors .open,.cl-mon.lunge,.enemy.cl-mon.lunge,.cl-mon.shake,.cl-relics .fired .cl-relic-art{animation:none}
+ .cl-float{animation:cl-float-still 1.1s steps(1,end) forwards}
+ .cl-token{transition:none}
+}
+@keyframes cl-float-still{to{opacity:0}}

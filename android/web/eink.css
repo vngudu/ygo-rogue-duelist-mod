@@ -1,0 +1,34 @@
+/* E-ink Screen (Settings › Display, user 2026-12-13: "so maybe you could even play on eink devices", to test on a Boox
+   Tab Mini C). html.eink is set by display-modes.js applyEink. An e-ink panel redraws in a quarter to half a second
+   and ghosts, so:
+   - nothing moves: every animation and transition runs in 1 ms, which jumps it to its end state (fill-mode forwards
+     still ends visible) and still fires animationend / transitionend for code that waits on them;
+   - no blur, glow, translucency or text shadow: on 16 grey levels they only make text and edges soft;
+   - text is full white, borders solid. The dark look stays: e-readers show it well and the game's art is dark. */
+html.eink *,html.eink *::before,html.eink *::after{
+ animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;
+ transition-duration:1ms!important;transition-delay:0s!important;
+ scroll-behavior:auto!important;text-shadow:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.eink{scroll-behavior:auto!important}
+/* Plain black behind the menus: the dimmed playmat photo only adds grey noise and ghosting. */
+:root.eink .bg-stage,:root.eink .game-vector-background>.bg-stage{background:#000!important}
+:root.eink .bg-stage::after,:root.eink .bg-stage::before{display:none!important}
+/* Secondary text in full contrast: grey on black is hard to read on 16 grey levels. */
+html.eink .muted,html.eink small,html.eink .title-meta,html.eink .title-edition,html.eink .title-version,html.eink footer{color:#f2f2f2!important;opacity:1!important}
+/* Gold accents turn mid-grey on e-ink: headings, selections and the accent colour go white. */
+html.eink{--ui-accent-rgb:255,255,255!important;--ui-accent:#fff!important;--gold:#fff!important}
+html.eink h1,html.eink h2,html.eink h3{color:#fff!important}
+/* A chosen card gets a thick white frame instead of a soft glow. */
+html.eink .g-card.selected{border-color:#fff!important;box-shadow:0 0 0 3px #fff!important}
+/* In grey, spell (green) and trap (purple) frames look like monsters: a label says which. */
+html.eink .g-card[data-kind=spell]::after,html.eink .g-card[data-kind=trap]::after{content:"SPELL";position:absolute;left:50%;bottom:3px;transform:translateX(-50%);z-index:2;padding:1px 4px;font:700 9px/1.25 system-ui,sans-serif;letter-spacing:.05em;color:#000;background:#fff;border:1px solid #000;border-radius:3px;pointer-events:none}
+html.eink .g-card[data-kind=trap]::after{content:"TRAP";color:#fff;background:#000;border-color:#fff}
+/* Gauntlet: no product art behind the table panel's text, a plain black map. */
+html.eink .g-banner{display:none!important}
+html.eink .g-zz{background:#000!important}
+/* Duels: no playmat picture (its zone art is grey noise on e-ink); empty zones are black with a white outline. The duel
+   skin's own rules (duel-skin-style, added later and more specific) need the :not(#eink) id weight to be outranked. */
+:root.eink:not(#eink) .duel .mat::before,:root.eink:not(#eink) .duel .mat::after{display:none!important}
+:root.eink:not(#eink) .duel .zone.empty{background:#000!important;box-shadow:none!important;outline:1px solid #ffffffb0;outline-offset:-1px}
+:root.eink:not(#eink) .duel .phases{background:#000!important}

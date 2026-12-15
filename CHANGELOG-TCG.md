@@ -1,5 +1,12 @@
 # Rogue Duelist TCG Expansion: changelog
 
+## 1.0.6 (test build, 2026-12-13), on base game v0.2.56
+
+### Display modes and E-ink (new)
+- Settings › Display › **Display Mode**: Normal, Battery Saver, Low-end Device or E-ink in one tap. Changing a single switch shows "Custom"; Normal puts everything back.
+- **E-ink Screen** switch: no motion (each change is one screen refresh), plain black backgrounds, high-contrast white text and selection frames, SPELL / TRAP labels on card tiles. For e-readers like Boox.
+- The Gauntlet, Table One, Draft Night and Labyrinth Run screens now honor Performance Mode and Reduce Motion (no pulsing tables, glows, foil shine or lunges).
+
 ## 1.0.5 (2026-12-11), on base game v0.2.56
 
 ### Update button (new)
