@@ -2215,12 +2215,12 @@ async function finishSandbox(winner){engine?.finishDuelLog?.({winner:winner===0|
  if(isCardWin(snapshot.finished)){removeActions();if(modal.open)modal.close();engine.visuals=[];await playCardWin(snapshot.finished)}else if(winner===0){duelSound('specialsummon',.6);await duelDelay(1150)}
  if(!sandbox)return;renderDuel();await duelFinish(winner);if(!sandbox)return;
  if(sandbox.setup?.destiny){const record=sandbox.setup.destiny.record;  /* setup is null in the Gauntlet, Table One and Draft Night (mod) */await leaveSandbox('destiny');await openDuelBets({destinyResult:{winner,record}});return}
- if(sandbox.setup.modDuel){const md=sandbox.setup.modDuel,turns=snapshot?.turn||0;await leaveSandbox('mod');returnFromModDuel(md,duelResult(winner,turns));return}
+ if(sandbox.setup?.modDuel){const md=sandbox.setup.modDuel,turns=snapshot?.turn||0;await leaveSandbox('mod');returnFromModDuel(md,duelResult(winner,turns));return}
  if(winner!==0)track('defeat');
  if(sandbox.gauntlet){await finishGauntletDuel(winner);return}
  if(sandbox.setup?.puzzle){await finishPuzzle(winner);return}
  // A Free Duels tournament duel: the result goes on the saved bracket, and the window leads back to it.
- if(sandbox.setup.tournament){const name=e=>tournamentEntryName({...content,characters:{...content.characters,...content.cpuWatchOpponents}},e),lines=recordFreeTournamentDuel(sandbox.setup.tournament,winner,snapshot?.finished,name);await creditFreeTournamentDuel(winner);if(!sandbox)return;
+ if(sandbox.setup?.tournament){const name=e=>tournamentEntryName({...content,characters:{...content.characters,...content.cpuWatchOpponents}},e),lines=recordFreeTournamentDuel(sandbox.setup.tournament,winner,snapshot?.finished,name);await creditFreeTournamentDuel(winner);if(!sandbox)return;
   dialog(winner===0?'Victory':winner===1?'Defeat':'Draw',`<div class="lesson-done sandbox-done">${lines.map(l=>`<p>${esc(l)}</p>`).join('')}${btn('Back to the bracket','sandbox-bracket','','primary')}${btn('Main menu','sandbox-leave')}</div>`,false);return}
  dialog(winner===0?'Victory':winner===1?'Defeat':'Draw',`<div class="lesson-done sandbox-done"><p>Free Duel · Nothing was saved.</p>${btn('Rematch','sandbox-rematch','','primary')}${btn('Change setup','sandbox-setup')}${btn('Main menu','sandbox-leave')}</div>`,false);
 }
