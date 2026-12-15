@@ -1,5 +1,10 @@
 # Rogue Duelist TCG Expansion: changelog
 
+## 1.0.7 (2026-12-15), on base game v0.2.62
+
+### Fix
+- Locals Gauntlet, Table One and Draft Night: the game froze when a duel ended (opponent or you at 0 LP) and never showed the result. Came with the v0.2.62 update in 1.0.6.
+
 ## 1.0.6 (2026-12-15), on base game v0.2.62
 
 ### Base game v0.2.62
