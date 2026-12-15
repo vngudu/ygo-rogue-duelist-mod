@@ -41,7 +41,12 @@ export const RELIC_SUMMONS={
  soul_fusion:{from:EXTRA,card:fusion},
  // Only Fusions that list a "Blue-Eyes" or "Red-Eyes" monster as material can use it.
  dragon_blood_fusion:{from:EXTRA,card:c=>fusion(c)&&/"(?:Blue|Red)-Eyes/.test(String(c?.desc||''))},
+ // Unbound Rite: Ritual Summon from the hand without a Ritual Spell (relics_dec9b.silent_rite(False)).
+ unbound_rite:{from:HAND,card:c=>/\bRitual\b/.test(String(c?.type||''))},
 };
+// Unbound Rite's Ritual Summon of a Thousand-Hand Rite Extra Deck card (relics_dec9b.rite_vault_summon): an activation the
+// core lists at location 0 with the "Ritual Summon" description. Ritual Spells use that description too, but never there.
+const RITE_SUMMON_DESC=1171;
 // A card's own summoning procedure (effect-chooser.procedureChoices reads the same words): such a hand or Extra Deck
 // summon may be the card's own, so no relic is credited with it.
 const OWN_PROCEDURE=/special summon (?:this card|it)\b|can be special summoned|must (?:first )?be special summoned/i;
@@ -51,11 +56,13 @@ const OWN_PROCEDURE=/special summon (?:this card|it)\b|can be special summoned|m
 export function usableRelics(m,{owned=[],mirrorCopy=null,card=()=>null,M,L}={}){
  const out=new Set();
  if(!m||m.player!==0||!owned.length||!M)return out;
- const have=new Set(owned),active=key=>have.has(key)||key===mirrorCopy&&have.has('magic_mirror');
- const add=key=>{if(have.has(key))out.add(key);if(key===mirrorCopy&&have.has('magic_mirror'))out.add('magic_mirror')};
+ // Copycat Mirror (relics_dec10_b) copies through the same field.
+ const have=new Set(owned),mirror=have.has('magic_mirror')?'magic_mirror':have.has('copycat_mirror')?'copycat_mirror':null,active=key=>have.has(key)||key===mirrorCopy&&!!mirror;
+ const add=key=>{if(have.has(key))out.add(key);if(key===mirrorCopy&&mirror)out.add(mirror)};
  const described=list=>{for(const c of list||[]){if(c?.controller!==undefined&&c.controller!==0)continue;for(const key of RELIC_EFFECT_DESCRIPTIONS[Number(c?.description)]||[])if(active(key))add(key)}};
  if(m.type===M.SELECT_IDLECMD){
   described(m.activates);
+  if(active('unbound_rite')&&(m.activates||[]).some(c=>(c?.controller===undefined||c.controller===0)&&Number(c?.location)===0&&Number(c?.description)===RITE_SUMMON_DESC))add('unbound_rite');
   const summons=Object.entries(RELIC_SUMMONS).filter(([key])=>active(key));
   if(summons.length)for(const c of m.special_summons||[]){
    if(c?.controller!==undefined&&c.controller!==0)continue;

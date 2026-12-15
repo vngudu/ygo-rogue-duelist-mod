@@ -53,5 +53,6 @@ ok(not any(f'Debug.AddCard({cid},0,0,LOCATION_DECK' in duel_lua(['jin_trio']) fo
 for lang in ('de','es','fr','it','pt','ja','ko','zh'):
  table=json.loads((ROOT/f'data/i18n/ui/{lang}.json').read_text(encoding='utf8'))
  for key in ('jin_trio','ultimate_gate_combination'):
-  ok(table.get(A[key][0]) and table.get(A[key][2]),f'{lang}: {key} name and text')
+  # The screen reads a text's line breaks as spaces (i18n.js), so its key does too.
+  ok(table.get(A[key][0]) and table.get(' '.join(A[key][2].split())),f'{lang}: {key} name and text')
 print('PASS Jin Trio and Ultimate Gate Combination:',checks,'checks')

@@ -13237,7 +13237,7 @@
  },
  {
   "group": "relic",
-  "en": "Amber Fossil",
+  "en": "Scales and Claws",
   "kind": "exact",
   "ctx": "relic name (fossil)"
  },
@@ -13651,7 +13651,7 @@
  },
  {
   "group": "relic",
-  "en": "Underdog's Banner",
+  "en": "Underdog's Emblem",
   "kind": "exact",
   "ctx": "relic name (desperate)"
  },
@@ -25405,7 +25405,13 @@
  },
  {
   "group": "relic",
-  "en": "Your \"Sanga of the Thunder\", \"Kazejin\" and \"Suijin\" gain effects for each of them you control. 1 or more: When one of them attacks an opponent's monster, that monster's ATK becomes 0 in the Damage Step, until the End Phase. 2 or more: Once per turn each, during your opponent's turn, when your opponent activates a monster effect or a Spell, you can negate that effect, then return that card to the hand. 3: Once per turn, you can Special Summon \"Gate Guardian\" from your Deck, ignoring its Summoning conditions.",
+  "en": "Your \"Sanga of the Thunder\", \"Kazejin\" and \"Suijin\" gain these effects, depending on how many of them you control. ● 1 or more: When this card attacks an opponent's monster, that monster's ATK becomes 0 in the Damage Step, until the End Phase. ● 2 or more: Once per turn, during your opponent's turn, when your opponent activates a monster effect or a Spell, you can negate that effect, then return that card to the hand. ● 3: Once per turn, you can Special Summon \"Gate Guardian\" from your Deck, ignoring its Summoning conditions.",
+  "kind": "exact",
+  "ctx": "text added 2026-11-18 (Jin Trio, Ultimate Gate Combination)"
+ },
+ {
+  "group": "relic",
+  "en": "At the start of each Duel, add 1 \"Sanga of the Thunder\", 1 \"Kazejin\" and 1 \"Suijin\" from your Deck to your hand, except any already in your hand. Your \"Gate Guardian\", \"Sanga of the Thunder\", \"Kazejin\" and \"Suijin\" gain these effects, whatever else you control. ● When this card attacks an opponent's monster, that monster's ATK becomes 0 in the Damage Step, until the End Phase. ● Once per turn, during your opponent's turn, when your opponent activates a monster effect or a Spell, you can negate that effect, then return that card to the hand. ● Once per turn, you can Special Summon \"Gate Guardian\" from your Deck, ignoring its Summoning conditions.",
   "kind": "exact",
   "ctx": "text added 2026-11-18 (Jin Trio, Ultimate Gate Combination)"
  },
@@ -29575,7 +29581,7 @@
  },
  {
   "group": "relic",
-  "en": "Rock monsters you control gain 600 ATK/DEF and can change their battle positions the turn they are Summoned or Set. Twice per turn, during your Main Phase: You can change 1 face-up monster you control to face-down Defense Position.",
+  "en": "Rock monsters you control gain 600 ATK/DEF and can change their battle positions the turn they are Summoned or Set. Monsters you control gain this effect. ● Twice per turn, during your Main Phase: You can change this card to face-down Defense Position.",
   "kind": "exact",
   "ctx": "relic effect (living_monolith)"
  },
@@ -30841,696 +30847,6 @@
  },
  {
   "group": "ui",
-  "en": "{0} Xyz Materials",
-  "kind": "pattern",
-  "ctx": "hover text (title), Xyz Materials badge, 2026-11-29"
- },
- {
-  "group": "ui",
-  "en": "Coin toss · who starts?",
-  "kind": "exact",
-  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Who starts",
-  "kind": "exact",
-  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Your opponent goes first",
-  "kind": "exact",
-  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Heads: you go first!",
-  "kind": "exact",
-  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Tails: your opponent goes first.",
-  "kind": "exact",
-  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Press anywhere to continue",
-  "kind": "exact",
-  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Preview",
-  "kind": "exact",
-  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Your duel",
-  "kind": "exact",
-  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Not equipped",
-  "kind": "exact",
-  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Duel Mat",
-  "kind": "exact",
-  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Coin",
-  "kind": "exact",
-  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Classic",
-  "kind": "exact",
-  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Premature Triumph: you go first.",
-  "kind": "exact",
-  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Blind Fortune: your opponent goes first.",
-  "kind": "exact",
-  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Heads · Tails",
-  "kind": "exact",
-  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "TABLE ONE · RUN OVER",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "DRAFT NIGHT · RUN OVER",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "DRAFT NIGHT · CLEARED",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "LOCALS GAUNTLET · RUN OVER",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "LOCALS GAUNTLET · CLEARED",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "BEST STREAK",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "DUELISTS BEATEN",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "TABLES CLEARED",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "DUELS",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "WINS",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "CARDS PICKED",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "BATTLE DAMAGE",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "EFFECT DAMAGE",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "EXTRA SUMMONS",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "TURNS / DUEL",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "MOST ACTIVATED",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "No activations recorded",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Loss · run over",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "DUELISTS BEATEN · {0}",
-  "kind": "pattern",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "DUELISTS BEATEN · LAST {0} OF {1}",
-  "kind": "pattern",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "{0} CONSECUTIVE WINS",
-  "kind": "pattern",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "{0} CONSECUTIVE WIN",
-  "kind": "pattern",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "{0} consecutive wins",
-  "kind": "pattern",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "{0} consecutive win",
-  "kind": "pattern",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "CUBE CLEARED!",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Cube cleared!",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "GAUNTLET CLEARED!",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Gauntlet cleared!",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "NO TABLE CLEARED",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "No table cleared",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "TABLE {0} CLEARED",
-  "kind": "pattern",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Table {0} cleared",
-  "kind": "pattern",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "{0} · {1} wins in this run",
-  "kind": "pattern",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "{0} · {1} of {2} duelists",
-  "kind": "pattern",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "{0} of {1} tables",
-  "kind": "pattern",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "{0} of {1} tables · Three losses at Table {2}.",
-  "kind": "pattern",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "{0} of {1} tables · Gauntlet cleared.",
-  "kind": "pattern",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "{0} of {1} tables · Run abandoned.",
-  "kind": "pattern",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "{0} format",
-  "kind": "pattern",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "{0} cube",
-  "kind": "pattern",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Character deck",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Build your own",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Instant draft",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "LP carry over",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Full LP every duel",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "8000 LP, standard field",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Rush Duel rules",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Speed duel: 4000 LP, 20+ card decks, 3 zones",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Speed duel: 4000 LP, 20–24 card decks, 3 zones",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Speed run: 4000 LP, 20+ card decks, 3 zones",
-  "kind": "exact",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "{0} Main + {1} Extra picks",
-  "kind": "pattern",
-  "ctx": "mode run summary image / Run summary page, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "DUELS / LOSSES",
-  "kind": "exact",
-  "ctx": "favourite cosmetics / mode summary image stats, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "DAMAGE TAKEN",
-  "kind": "exact",
-  "ctx": "favourite cosmetics / mode summary image stats, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Favorite cosmetics",
-  "kind": "exact",
-  "ctx": "favourite cosmetics / mode summary image stats, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Star options on the Cosmetics page to add them here. Choosing one equips it.",
-  "kind": "exact",
-  "ctx": "favourite cosmetics / mode summary image stats, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "No favorites here yet.",
-  "kind": "exact",
-  "ctx": "favourite cosmetics / mode summary image stats, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Added to favorites.",
-  "kind": "exact",
-  "ctx": "favourite cosmetics / mode summary image stats, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Removed from favorites.",
-  "kind": "exact",
-  "ctx": "favourite cosmetics / mode summary image stats, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Add to favorites",
-  "kind": "exact",
-  "ctx": "favourite cosmetics / mode summary image stats, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Remove from favorites",
-  "kind": "exact",
-  "ctx": "favourite cosmetics / mode summary image stats, 2026-12-01"
- },
- {
-  "group": "ui",
-  "en": "Rogue Duelist",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Continue Rogue Duelist",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Found and missing duelists",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Read card",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Base look",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "AI learning",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Your picks, retired cards, decks and duels are logged on this device to teach the CPU. Share your log with others, or import theirs: only new entries are added.",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Your name in shared logs",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Optional. Shown to players who import your log.",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Export learning log",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Import learning logs",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Humans choose more often than chance",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Humans avoid",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Not enough decisions yet.",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Learning logs imported",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "UI theme",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Colours of menus, panels and text. Custom lets you set each element yourself.",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Gauntlet background everywhere",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "The Locals Gauntlet art behind every screen.",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Hue",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Saturation",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Lightness",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Brightness",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Panels",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Lines",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Text",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Accent",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Selection",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Start from TCG Expansion",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "TCG Achievements",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Earn fields, sleeves, coins, portraits and themes in the TCG modes.",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "CPU rules learned from replays",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Behaviour the CPU took from players' duel replays. Untick one to switch it off.",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "CPU cards learned from human duels",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Cards the CPU plays the way humans did, where its own rules had no opinion. Untick a card to switch that off.",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Abandon",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "None yet: the CPU learns a card after a few logged duels with it in similar situations.",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "ui",
-  "en": "Cards the CPU plays the way humans did in the same situation (LP, a stronger attacker against it, whose turn, board and hand), where its own rules had no opinion. Untick a card to switch that off.",
-  "kind": "exact",
-  "ctx": "title menu: the campaign mode card names, 2026-12-02"
- },
- {
-  "group": "relic",
-  "en": "At the start of each Duel, add 1 \"Sanga of the Thunder\", 1 \"Kazejin\" and 1 \"Suijin\" from your Deck to your hand, except any already in your hand. Your \"Gate Guardian\", \"Sanga of the Thunder\", \"Kazejin\" and \"Suijin\" gain these effects, whatever else you control: When it attacks an opponent's monster, that monster's ATK becomes 0 in the Damage Step, until the End Phase. Once per turn each, during your opponent's turn, when your opponent activates a monster effect or a Spell, you can negate that effect, then return that card to the hand. Once per turn, you can Special Summon \"Gate Guardian\" from your Deck, ignoring its Summoning conditions.",
-  "kind": "exact",
-  "ctx": "text added 2026-11-18 (Jin Trio, Ultimate Gate Combination)"
- },
- {
-  "group": "ui",
   "en": "Auto-play Destiny Duels",
   "kind": "exact",
   "ctx": "idle-bets.js Shadow Betting Settings › Gameplay › Auto-play Destiny Duels (2026-12-07)"
@@ -32761,7 +32077,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn: You can target 1 Reptile monster you control and 1 monster in either GY; until the end of this turn, that Reptile monster's name and original ATK/DEF become the same as that monster's.",
+  "en": "Reptile monsters you control gain this effect. ● Once per turn: You can target this card and 1 monster in either GY; until the end of this turn, this card's name and original ATK/DEF become the same as that monster's.",
   "kind": "exact",
   "ctx": "relic effect (mimicry)"
  },
@@ -32797,7 +32113,7 @@
  },
  {
   "group": "relic",
-  "en": "Reptile monsters you control gain 600 ATK, and are also treated as every Type and Attribute. Once per turn: You can target 1 monster in either GY; the names, Levels, and original ATK/DEF of all Reptile monsters you control become the same as that monster's.",
+  "en": "Reptile monsters you control gain 600 ATK, are also treated as every Type and Attribute, and gain this effect. ● Once per turn: You can target 1 monster in either GY; the names, Levels, and original ATK/DEF of all Reptile monsters you control become the same as that monster's.",
   "kind": "exact",
   "ctx": "relic effect (perfect_adaptation)"
  },
@@ -33127,7 +32443,7 @@
  },
  {
   "group": "relic",
-  "en": "WATER monsters you control gain 400 ATK/DEF. Each time a WATER monster you control is destroyed by battle, return the monster that destroyed it to the hand. Once per turn, during your Main Phase, if you control 3 or more face-up WATER monsters: You can target 1 card your opponent controls; return it to the hand.",
+  "en": "WATER monsters you control gain 400 ATK/DEF. Each time a WATER monster you control is destroyed by battle, return the monster that destroyed it to the hand. WATER monsters you control gain this effect. ● Once per turn, during your Main Phase, if you control 3 or more face-up WATER monsters: You can target 1 card your opponent controls; return it to the hand.",
   "kind": "exact",
   "ctx": "relic effect (maelstrom)"
  },
@@ -33451,7 +32767,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn, during your Main Phase: You can reveal 1 Fusion Monster in your Extra Deck, then target 2 monsters you control; until the end of this turn, they are treated as the Fusion Materials listed on the revealed monster.",
+  "en": "Monsters you control gain this effect. ● Once per turn, during your Main Phase: You can reveal 1 Fusion Monster in your Extra Deck, then target 2 monsters you control; until the end of this turn, they are treated as the Fusion Materials listed on the revealed monster.",
   "kind": "exact",
   "ctx": "relic effect (tainted_goddess_blessing)"
  },
@@ -33619,7 +32935,7 @@
  },
  {
   "group": "relic",
-  "en": "Once per turn, in place of your Normal Summon or Set, you can Special Summon 1 Ritual Monster from your hand by Tributing the monsters a Normal Summon of its Level would need. Ritual Spell Cards you activate can Ritual Summon any Ritual Monster from your hand or Deck.",
+  "en": "You can Ritual Summon 1 Ritual Monster from your hand or Extra Deck without a Ritual Spell Card, by Tributing monsters from your hand or field whose total Levels equal or exceed its Level. Ritual Spell Cards you activate can Ritual Summon any Ritual Monster from your hand, Deck or Extra Deck, without Tributing.",
   "kind": "exact",
   "ctx": "relic effect (unbound_rite)"
  },
@@ -33658,5 +32974,3821 @@
   "en": "Once per turn, when you activate a Field Spell Card: You can Special Summon up to 3 \"Agent\" monsters from your Deck. Each time you Normal Summon an \"Agent\" monster: Add 1 \"The Sanctuary in the Sky\" from your Deck to your hand. While \"The Sanctuary in the Sky\" is face-up on the field, \"Agent\" monsters you control are unaffected by your opponent's Spell and Trap effects.",
   "kind": "exact",
   "ctx": "relic effect (agents_of_heaven)"
+ },
+ {
+  "group": "ui",
+  "en": "Toon cards",
+  "kind": "exact",
+  "ctx": "Dec 10 review: Toon shop boost label (was \"Toon monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "Ask to banish",
+  "kind": "exact",
+  "ctx": "tag-ui.js / relic-lock.js: Tag banish requests (Dec 10 decision)"
+ },
+ {
+  "group": "ui",
+  "en": "Banish requested",
+  "kind": "exact",
+  "ctx": "tag-ui.js / relic-lock.js: Tag banish requests (Dec 10 decision)"
+ },
+ {
+  "group": "ui",
+  "en": "Withdraw",
+  "kind": "exact",
+  "ctx": "tag-ui.js / relic-lock.js: Tag banish requests (Dec 10 decision)"
+ },
+ {
+  "group": "ui",
+  "en": "Banish?",
+  "kind": "exact",
+  "ctx": "tag-ui.js / relic-lock.js: Tag banish requests (Dec 10 decision)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} asks to banish {1}",
+  "kind": "pattern",
+  "ctx": "tag-ui.js / relic-lock.js: Tag banish requests (Dec 10 decision)"
+ },
+ {
+  "group": "python",
+  "en": "That relic is waiting for a banish answer.",
+  "kind": "exact",
+  "ctx": "tag_campaign.py: Tag banish requests (Dec 10 decision)"
+ },
+ {
+  "group": "python",
+  "en": "You already asked to banish this relic. Your teammate decides.",
+  "kind": "exact",
+  "ctx": "tag_campaign.py: Tag banish requests (Dec 10 decision)"
+ },
+ {
+  "group": "python",
+  "en": "That banish request has already ended.",
+  "kind": "exact",
+  "ctx": "tag_campaign.py: Tag banish requests (Dec 10 decision)"
+ },
+ {
+  "group": "python",
+  "en": "The shop changed. Choose the relic again.",
+  "kind": "exact",
+  "ctx": "tag_campaign.py: Tag banish requests (Dec 10 decision)"
+ },
+ {
+  "group": "curse",
+  "en": "At the start of the Duel: Special Summon 2 \"Ojama Tokens\" (Beast/LIGHT/Level 2/ATK 0/DEF 1000) to your field in Defense Position. They cannot be Tributed for a Tribute Summon. Each time one of these Tokens leaves the field, its controller takes 1000 damage.",
+  "kind": "exact",
+  "ctx": "Ojamagic amplified text: 2 Tokens once at the start of the Duel (3 until Dec 12)"
+ },
+ {
+  "group": "relic",
+  "en": "During your Main Phase, you can Normal Summon 1 \"Queen's Knight\", \"King's Knight\" or \"Jack's Knight\" in addition to your Normal Summon or Set. (You can only gain this effect once per turn.) Once per turn, \"Jack's Knight\" can be Normal Summoned without Tributing.",
+  "kind": "exact",
+  "ctx": "relic effect (court_audience), Dec 10: once per turn Jack's Knight without Tributing"
+ },
+ {
+  "group": "ui",
+  "en": "Aqua cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "Beast cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "Beast-Warrior cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "Dinosaur cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "Dragon cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "Fairy cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "Fiend cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "Fish cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "Insect cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "Machine cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "Plant cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "Pyro cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "Reptile cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "Rock cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "Sea Serpent cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "Spellcaster cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "Thunder cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "Warrior cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "Winged Beast cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "Zombie cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "LIGHT cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "DARK cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "EARTH cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "WIND cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "WATER cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "FIRE cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "DIVINE cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "Divine-Beast cards",
+  "kind": "exact",
+  "ctx": "Dec 10: Type/Attribute shop category label (was \"X monsters\")"
+ },
+ {
+  "group": "ui",
+  "en": "Which save should this mod use?",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: which save a mod plays on, its help line and buttons"
+ },
+ {
+  "group": "ui",
+  "en": "A separate save",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: which save a mod plays on, its help line and buttons"
+ },
+ {
+  "group": "ui",
+  "en": "My normal save",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: which save a mod plays on, its help line and buttons"
+ },
+ {
+  "group": "ui",
+  "en": "Starts fresh. Your normal save stays as it is.",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: which save a mod plays on, its help line and buttons"
+ },
+ {
+  "group": "ui",
+  "en": "Keeps your progress. What you earn with the mod stays in it.",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: which save a mod plays on, its help line and buttons"
+ },
+ {
+  "group": "ui",
+  "en": "Plays on a separate save for this mod.",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: which save a mod plays on, its help line and buttons"
+ },
+ {
+  "group": "ui",
+  "en": "Plays on your normal save.",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: which save a mod plays on, its help line and buttons"
+ },
+ {
+  "group": "ui",
+  "en": "Change save…",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: which save a mod plays on, its help line and buttons"
+ },
+ {
+  "group": "ui",
+  "en": "Restart the game to use this save.",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: which save a mod plays on, its help line and buttons"
+ },
+ {
+  "group": "ui",
+  "en": "Select a mod's .zip file to install it.",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: which save a mod plays on, its help line and buttons"
+ },
+ {
+  "group": "ui",
+  "en": "This mod contains code.",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: which save a mod plays on, its help line and buttons"
+ },
+ {
+  "group": "ui",
+  "en": "Only install it if you trust its maker.",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: which save a mod plays on, its help line and buttons"
+ },
+ {
+  "group": "ui",
+  "en": "Install a mod…",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: which save a mod plays on, its help line and buttons"
+ },
+ {
+  "group": "ui",
+  "en": "Make a mod",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: which save a mod plays on, its help line and buttons"
+ },
+ {
+  "group": "ui",
+  "en": "Restart game",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: which save a mod plays on, its help line and buttons"
+ },
+ {
+  "group": "ui",
+  "en": "Turn off",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: which save a mod plays on, its help line and buttons"
+ },
+ {
+  "group": "ui",
+  "en": "No mods installed yet.",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: which save a mod plays on, its help line and buttons"
+ },
+ {
+  "group": "ui",
+  "en": "Restart the game to apply your changes.",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: which save a mod plays on, its help line and buttons"
+ },
+ {
+  "group": "ui",
+  "en": "Install",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: which save a mod plays on, its help line and buttons"
+ },
+ {
+  "group": "ui",
+  "en": "Trust and install",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: which save a mod plays on, its help line and buttons"
+ },
+ {
+  "group": "ui",
+  "en": "Install mod",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: which save a mod plays on, its help line and buttons"
+ },
+ {
+  "group": "ui",
+  "en": "Remove mod",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: which save a mod plays on, its help line and buttons"
+ },
+ {
+  "group": "ui",
+  "en": "Music per Screen",
+  "kind": "exact",
+  "ctx": "Dec 10, Settings > Music per Screen (mobile.js screenMusicRoster / screenMusicMenu)"
+ },
+ {
+  "group": "ui",
+  "en": "Choose the tracks of the menus, shop, pack opening, duels and more. Several tracks take turns.",
+  "kind": "exact",
+  "ctx": "Dec 10, Settings > Music per Screen (mobile.js screenMusicRoster / screenMusicMenu)"
+ },
+ {
+  "group": "ui",
+  "en": "Tap a screen to choose its tracks.",
+  "kind": "exact",
+  "ctx": "Dec 10, Settings > Music per Screen (mobile.js screenMusicRoster / screenMusicMenu)"
+ },
+ {
+  "group": "ui",
+  "en": "Main menu and other menus",
+  "kind": "exact",
+  "ctx": "Dec 10, Settings > Music per Screen (mobile.js screenMusicRoster / screenMusicMenu)"
+ },
+ {
+  "group": "ui",
+  "en": "Duelist select",
+  "kind": "exact",
+  "ctx": "Dec 10, Settings > Music per Screen (mobile.js screenMusicRoster / screenMusicMenu)"
+ },
+ {
+  "group": "ui",
+  "en": "Draft and route map",
+  "kind": "exact",
+  "ctx": "Dec 10, Settings > Music per Screen (mobile.js screenMusicRoster / screenMusicMenu)"
+ },
+ {
+  "group": "ui",
+  "en": "Duels",
+  "kind": "exact",
+  "ctx": "Dec 10, Settings > Music per Screen (mobile.js screenMusicRoster / screenMusicMenu)"
+ },
+ {
+  "group": "ui",
+  "en": "Boss route and cursed shop",
+  "kind": "exact",
+  "ctx": "Dec 10, Settings > Music per Screen (mobile.js screenMusicRoster / screenMusicMenu)"
+ },
+ {
+  "group": "ui",
+  "en": "Opening packs",
+  "kind": "exact",
+  "ctx": "Dec 10, Settings > Music per Screen (mobile.js screenMusicRoster / screenMusicMenu)"
+ },
+ {
+  "group": "ui",
+  "en": "Run won",
+  "kind": "exact",
+  "ctx": "Dec 10, Settings > Music per Screen (mobile.js screenMusicRoster / screenMusicMenu)"
+ },
+ {
+  "group": "ui",
+  "en": "Run lost",
+  "kind": "exact",
+  "ctx": "Dec 10, Settings > Music per Screen (mobile.js screenMusicRoster / screenMusicMenu)"
+ },
+ {
+  "group": "ui",
+  "en": "World Champion encore and Tag PvP",
+  "kind": "exact",
+  "ctx": "Dec 10, Settings > Music per Screen (mobile.js screenMusicRoster / screenMusicMenu)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} tracks",
+  "kind": "pattern",
+  "ctx": "Dec 10, Settings > Music per Screen (mobile.js screenMusicRoster / screenMusicMenu)"
+ },
+ {
+  "group": "ui",
+  "en": "Your tracks take turns here.",
+  "kind": "exact",
+  "ctx": "Dec 10, Settings > Music per Screen (mobile.js screenMusicRoster / screenMusicMenu)"
+ },
+ {
+  "group": "ui",
+  "en": "The game's music plays here.",
+  "kind": "exact",
+  "ctx": "Dec 10, Settings > Music per Screen (mobile.js screenMusicRoster / screenMusicMenu)"
+ },
+ {
+  "group": "ui",
+  "en": "Back to default",
+  "kind": "exact",
+  "ctx": "Dec 10, Settings > Music per Screen (mobile.js screenMusicRoster / screenMusicMenu)"
+ },
+ {
+  "group": "ui",
+  "en": "Added",
+  "kind": "exact",
+  "ctx": "Dec 10, Settings > Music per Screen (mobile.js screenMusicRoster / screenMusicMenu)"
+ },
+ {
+  "group": "ui",
+  "en": "Every screen plays the game's music again.",
+  "kind": "exact",
+  "ctx": "Dec 10, Settings > Music per Screen (mobile.js screenMusicRoster / screenMusicMenu)"
+ },
+ {
+  "group": "ui",
+  "en": "Tabs",
+  "kind": "exact",
+  "ctx": "Controller button legend (a short label next to the button icons)"
+ },
+ {
+  "group": "ui",
+  "en": "Page",
+  "kind": "exact",
+  "ctx": "Controller button legend (a short label next to the button icons)"
+ },
+ {
+  "group": "ui",
+  "en": "Quick Match",
+  "kind": "exact",
+  "ctx": "Dec 10, Quick Match window and button (android/web/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Searching for players…",
+  "kind": "exact",
+  "ctx": "Dec 10, Quick Match window and button (android/web/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Nobody found yet. Still searching…",
+  "kind": "exact",
+  "ctx": "Dec 10, Quick Match window and button (android/web/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Match found!",
+  "kind": "exact",
+  "ctx": "Dec 10, Quick Match window and button (android/web/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Waiting for the room…",
+  "kind": "exact",
+  "ctx": "Dec 10, Quick Match window and button (android/web/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Opening the room…",
+  "kind": "exact",
+  "ctx": "Dec 10, Quick Match window and button (android/web/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Joining the room…",
+  "kind": "exact",
+  "ctx": "Dec 10, Quick Match window and button (android/web/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "The other player left. Searching again…",
+  "kind": "exact",
+  "ctx": "Dec 10, Quick Match window and button (android/web/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Connection lost. Reconnecting…",
+  "kind": "exact",
+  "ctx": "Dec 10, Quick Match window and button (android/web/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Nobody came to the room. Searching again…",
+  "kind": "exact",
+  "ctx": "Dec 10, Quick Match window and button (android/web/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "The room could not be joined. Searching again…",
+  "kind": "exact",
+  "ctx": "Dec 10, Quick Match window and button (android/web/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Nobody found in 10 minutes. Try again, or host a room for others to join.",
+  "kind": "exact",
+  "ctx": "Dec 10, Quick Match window and button (android/web/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Quick Match is busy right now. Try again in a minute.",
+  "kind": "exact",
+  "ctx": "Dec 10, Quick Match window and button (android/web/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Quick Match was opened somewhere else.",
+  "kind": "exact",
+  "ctx": "Dec 10, Quick Match window and button (android/web/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "The room could not be opened. Try again.",
+  "kind": "exact",
+  "ctx": "Dec 10, Quick Match window and button (android/web/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "The room could not be joined. Try again.",
+  "kind": "exact",
+  "ctx": "Dec 10, Quick Match window and button (android/web/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Quick Match is not available right now.",
+  "kind": "exact",
+  "ctx": "Dec 10, Quick Match window and button (android/web/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Search again",
+  "kind": "exact",
+  "ctx": "Dec 10, Quick Match window and button (android/web/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Easy only meets Easy. Otherwise the room plays the lower of both LVLs.",
+  "kind": "exact",
+  "ctx": "Dec 10, Quick Match window and button (android/web/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "No relics and Starter relics are on only if every player ticked them.",
+  "kind": "exact",
+  "ctx": "Dec 10, Quick Match window and button (android/web/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "All three Tag save slots are full. Choose the one to overwrite if you end up hosting.",
+  "kind": "exact",
+  "ctx": "Dec 10, Quick Match window and button (android/web/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Waiting for the other players…",
+  "kind": "exact",
+  "ctx": "Dec 10, Quick Match window and button (android/web/quick-match.js, tag-ui.js, draft-character-select.js, collector-ui.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Open mods folder",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: the mods folder buttons"
+ },
+ {
+  "group": "ui",
+  "en": "Change mods folder…",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: the mods folder buttons"
+ },
+ {
+  "group": "ui",
+  "en": "Default mods folder",
+  "kind": "exact",
+  "ctx": "Dec 10, Mods window: the mods folder buttons"
+ },
+ {
+  "group": "relic",
+  "en": "EARTH monsters you control gain 400 ATK/DEF. Any battle damage your opponent takes from battles involving a Defense Position EARTH monster you control is doubled. Attack Position monsters your opponent controls must attack, if able. Once per turn, at the start of your opponent's Battle Phase, you can change 1 Defense Position monster your opponent controls to face-up Attack Position.",
+  "kind": "exact",
+  "ctx": "fused relic effect (gaias_bulwark), Dec 10: Barbarian's Rage joins the recipe"
+ },
+ {
+  "group": "relic",
+  "en": "Doomsday Clock",
+  "kind": "exact",
+  "ctx": "relic name (doomsday_clock)"
+ },
+ {
+  "group": "relic",
+  "en": "At the start of your opponent's Standby Phase, inflict 300 damage to them. Each time this effect inflicts damage, the damage it inflicts during this Duel increases by 100. Once per turn, the first time you would take effect damage, you take no damage instead, and the next damage this effect inflicts is increased by that amount.",
+  "kind": "exact",
+  "ctx": "relic effect (doomsday_clock)"
+ },
+ {
+  "group": "relic",
+  "en": "Retribution Ward",
+  "kind": "exact",
+  "ctx": "relic name (retribution_ward)"
+ },
+ {
+  "group": "relic",
+  "en": "Each time you would take effect damage, reduce that damage by 400 (min. 0), and inflict damage to your opponent equal to the amount reduced. Halve battle damage you take (rounded down). Earn 7 coins every time you lose LP, paid after each victory.",
+  "kind": "exact",
+  "ctx": "relic effect (retribution_ward)"
+ },
+ {
+  "group": "relic",
+  "en": "Royal Guard",
+  "kind": "exact",
+  "ctx": "relic name (royal_guard)"
+ },
+ {
+  "group": "relic",
+  "en": "Your opponent cannot take control of monsters you control. Once per Duel, negate your opponent's first Spell, Trap or monster effect activation that can be negated; for the rest of the Duel, your opponent cannot activate cards or effects with that card's name. If curses are active, 2 random curses are disabled until the end of the Duel.",
+  "kind": "exact",
+  "ctx": "relic effect (royal_guard)"
+ },
+ {
+  "group": "relic",
+  "en": "Copycat Mirror",
+  "kind": "exact",
+  "ctx": "relic name (copycat_mirror)"
+ },
+ {
+  "group": "relic",
+  "en": "Before each Duel, choose 1 other relic you own, except \"Blank Relic\"; copy its effects during that Duel. Once per turn, when your opponent Normal or Special Summons a face-up monster: You can Special Summon 1 copy of that monster from outside the Duel to your field, ignoring its Summoning conditions.",
+  "kind": "exact",
+  "ctx": "relic effect (copycat_mirror)"
+ },
+ {
+  "group": "relic",
+  "en": "Spell Ambush",
+  "kind": "exact",
+  "ctx": "relic name (spell_ambush)"
+ },
+ {
+  "group": "relic",
+  "en": "You can activate Set Spell Cards during your opponent's turn, including the turn they were Set. Once per turn, when a Set Spell Card you activated during your opponent's turn resolves and would be sent to the GY: Return it to your hand instead. Once per turn, at the start of your Standby Phase: You can return 1 Spell/Trap Card your opponent controls to the hand.",
+  "kind": "exact",
+  "ctx": "relic effect (spell_ambush)"
+ },
+ {
+  "group": "relic",
+  "en": "Thousand-Hand Rite",
+  "kind": "exact",
+  "ctx": "relic name (thousand_hand_rite)"
+ },
+ {
+  "group": "relic",
+  "en": "Ritual Monsters in your Main Deck are placed in your Extra Deck instead. At the start of the Duel, Special Summon 1 random Ritual Monster from your Extra Deck, ignoring its Summoning conditions. You can Ritual Summon Ritual Monsters from your Extra Deck with Ritual Spell Cards in your hand, by banishing monsters from your hand or GY whose total Levels equal or exceed its Level instead of Tributing. Each time a Ritual Monster is Special Summoned to your field: Draw 2 cards.",
+  "kind": "exact",
+  "ctx": "relic effect (thousand_hand_rite)"
+ },
+ {
+  "group": "relic",
+  "en": "Sudden Death",
+  "kind": "exact",
+  "ctx": "relic name (sudden_death)"
+ },
+ {
+  "group": "relic",
+  "en": "Both players start each Duel with exactly 2,000 LP; boss and challenge level LP changes do not apply. If you win a Duel, triple its victory coins (x6 if you win by turn 6).",
+  "kind": "exact",
+  "ctx": "relic effect (sudden_death)"
+ },
+ {
+  "group": "relic",
+  "en": "Destiny Draw",
+  "kind": "exact",
+  "ctx": "relic name (destiny_draw)"
+ },
+ {
+  "group": "relic",
+  "en": "Your opening hand contains 2 additional cards. Once per Duel, during your Draw Phase, instead of conducting your normal draw: You can add 1 card of your choice from your Deck to your hand.",
+  "kind": "exact",
+  "ctx": "relic effect (destiny_draw)"
+ },
+ {
+  "group": "ui",
+  "en": "Credits",
+  "kind": "exact",
+  "ctx": "mobile.js / credits.js: Credits window in Settings > About and Tutorial (Dec 11)"
+ },
+ {
+  "group": "ui",
+  "en": "Art",
+  "kind": "exact",
+  "ctx": "mobile.js / credits.js: Credits window in Settings > About and Tutorial (Dec 11)"
+ },
+ {
+  "group": "ui",
+  "en": "Voices",
+  "kind": "exact",
+  "ctx": "mobile.js / credits.js: Credits window in Settings > About and Tutorial (Dec 11)"
+ },
+ {
+  "group": "ui",
+  "en": "Translations",
+  "kind": "exact",
+  "ctx": "mobile.js / credits.js: Credits window in Settings > About and Tutorial (Dec 11)"
+ },
+ {
+  "group": "ui",
+  "en": "Code contributions",
+  "kind": "exact",
+  "ctx": "mobile.js / credits.js: Credits window in Settings > About and Tutorial (Dec 11)"
+ },
+ {
+  "group": "ui",
+  "en": "Engine, data and fonts",
+  "kind": "exact",
+  "ctx": "mobile.js / credits.js: Credits window in Settings > About and Tutorial (Dec 11)"
+ },
+ {
+  "group": "ui",
+  "en": "Discord contributors",
+  "kind": "exact",
+  "ctx": "mobile.js / credits.js: Credits window in Settings > About and Tutorial (Dec 11)"
+ },
+ {
+  "group": "ui",
+  "en": "Hold to Read Cards",
+  "kind": "exact",
+  "ctx": "Dec 11, Settings > Gameplay: Hold to Read Cards (touch screens)"
+ },
+ {
+  "group": "ui",
+  "en": "Touch screens: hold a card in a duel to read it, let go to close it.",
+  "kind": "exact",
+  "ctx": "Dec 11, Settings > Gameplay: Hold to Read Cards (touch screens)"
+ },
+ {
+  "group": "ui",
+  "en": "Pick nothing?",
+  "kind": "exact",
+  "ctx": "Dec 11 evening, duel: question before Cancel on a relic pick that can be left empty"
+ },
+ {
+  "group": "ui",
+  "en": "Pick nothing",
+  "kind": "exact",
+  "ctx": "Dec 11 evening, duel: question before Cancel on a relic pick that can be left empty"
+ },
+ {
+  "group": "ui",
+  "en": "If you pick no cards, this relic's effect does nothing.",
+  "kind": "exact",
+  "ctx": "Dec 11 evening, duel: question before Cancel on a relic pick that can be left empty"
+ },
+ {
+  "group": "ui",
+  "en": "{0} of {1} slots still empty. Tap one to choose a duelist.",
+  "kind": "exact",
+  "ctx": "Dec 11 evening (dec11c): Watch CPU duel tournament empty-slot count; Firefox notice \"Don't show this again\""
+ },
+ {
+  "group": "ui",
+  "en": "Don't show this again",
+  "kind": "exact",
+  "ctx": "Dec 11 evening (dec11c): Watch CPU duel tournament empty-slot count; Firefox notice \"Don't show this again\""
+ },
+ {
+  "group": "ui",
+  "en": "Buy every card, pack and deck you can afford",
+  "kind": "exact",
+  "ctx": {
+   "Buy every card, pack and deck you can afford": "Dec 11 evening, Endless shop: tooltip of the Buy all button",
+   "Cause of defeat": "Dec 11 evening, run end: button that swaps a lost run's deck back to its cause of defeat"
+  }
+ },
+ {
+  "group": "ui",
+  "en": "Cause of defeat",
+  "kind": "exact",
+  "ctx": {
+   "Buy every card, pack and deck you can afford": "Dec 11 evening, Endless shop: tooltip of the Buy all button",
+   "Cause of defeat": "Dec 11 evening, run end: button that swaps a lost run's deck back to its cause of defeat"
+  }
+ },
+ {
+  "group": "ui",
+  "en": "Ritual Summon these with a Ritual Spell from your hand.",
+  "kind": "exact",
+  "ctx": "Dec 11 evening (dec11c): Thousand-Hand Rite, Extra Deck pile note on how its Ritual Monsters are summoned"
+ },
+ {
+  "group": "ui",
+  "en": "Search by card name",
+  "kind": "exact",
+  "ctx": "Dec 12 (search by card name): Mod Maker action block that adds named cards from a zone to the hand"
+ },
+ {
+  "group": "ui",
+  "en": "Tournament settings",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Single elimination",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Double elimination",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Best of {0}",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Starting LP: {0}",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Turn limit: {0}",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Opening hand: {0}",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "This tournament has started, so its settings can't change. Start a new tournament to change them.",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Settings apply to the next tournament and are remembered on this device.",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Format",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Double elimination: a duelist is out after losing two matches.",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Match length",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "A drawn duel counts for neither duelist. After 3 draws in one match, a coin toss decides it.",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Starting LP",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Turn limit",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "After turn {0}",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Turns count both duelists. At the limit, more LP wins; equal LP is a draw.",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Opening hand",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Duel speed",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "The playback speed the tournament starts at.",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Keep current",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Shuffle the bracket at the start",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Start the next duel by itself",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Winners' final",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Losers' final",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Losers' round {0}",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Losers' bracket",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Grand final",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Bracket reset",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Skip match",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "After {0} draws in one match, a coin toss sent {1} through.",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Equal LP at the turn limit: a draw, so it is played again.",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Equal LP at the turn limit: a draw.",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "{0} wins on LP at the turn limit.",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "{0}: {1} vs {2}",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Add 1 \"Metalmorph\" to your starting hand. Machine monsters you control gain 600 ATK. Once per turn, during your End Phase: You can target 1 face-up Machine monster you control; Special Summon 1 \"Clone Token\" with the same original ATK/DEF as that monster. Each time a Machine monster you control destroys an opponent's monster by battle: Special Summon 1 monster that mentions \"Metalmorph\" from your hand or Deck, ignoring its Summoning conditions.",
+  "kind": "exact",
+  "ctx": "relic_fusions.py machine_kings_coating description (Dec 12: starting-hand Metalmorph)"
+ },
+ {
+  "group": "ui",
+  "en": "Or paste a mod's GitHub link: its repository (the .zip of its latest release) or a .zip on GitHub.",
+  "kind": "exact",
+  "ctx": "mod-link.js"
+ },
+ {
+  "group": "ui",
+  "en": "Install from link",
+  "kind": "exact",
+  "ctx": "mod-link.js"
+ },
+ {
+  "group": "ui",
+  "en": "Mod's GitHub link",
+  "kind": "exact",
+  "ctx": "mod-link.js"
+ },
+ {
+  "group": "ui",
+  "en": "Paste a mod's GitHub link first.",
+  "kind": "exact",
+  "ctx": "mod-link.js"
+ },
+ {
+  "group": "ui",
+  "en": "Downloading the mod…",
+  "kind": "exact",
+  "ctx": "mod-link.js"
+ },
+ {
+  "group": "ui",
+  "en": "The game can only download mods from GitHub (other sites block it). Put the mod's .zip on GitHub: a release of a repository, or the .zip in it.",
+  "kind": "exact",
+  "ctx": "mod-link.js"
+ },
+ {
+  "group": "ui",
+  "en": "A GitHub link must be the mod's repository (https://github.com/<owner>/<repo>, with the .zip attached to its latest release) or a .zip file on GitHub.",
+  "kind": "exact",
+  "ctx": "mod-link.js"
+ },
+ {
+  "group": "ui",
+  "en": "The results are in!",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Thank you to all 50K+ players!",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Results minigame",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Skip to results",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Which character got more favourite votes?",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Which character got more least favourite votes?",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Which opponent got more favourite votes?",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Which opponent got more least favourite votes?",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Which relic got more favourite votes?",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Which shadow relic got more favourite votes?",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Which fused relic got more favourite votes?",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Which place has more players?",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "{0} answers to sort",
+  "kind": "pattern",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "{0} right in a row",
+  "kind": "pattern",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "{0} votes",
+  "kind": "pattern",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "{0} vote",
+  "kind": "pattern",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Wrong!",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "You sorted them all!",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "{0} right in this question",
+  "kind": "pattern",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Next: question {0} of {1}",
+  "kind": "pattern",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Skip this question",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Higher or Lower",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Your best: {0}",
+  "kind": "pattern",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Right picks",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Your Higher or Lower score",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Your Higher or Lower score: {0}",
+  "kind": "pattern",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "50K player survey results",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Most popular suggestions",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "The 6 things players asked for most, out of {0} survey answers",
+  "kind": "pattern",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "{0} answers asked for it",
+  "kind": "pattern",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "My reply",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Reply coming soon",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "GX, 5D's and later eras",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Archetype and card support",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "More cards and packs",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Balance, difficulty and luck",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "More relics and relic ideas",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "More playable characters",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "1 player",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Play Higher or Lower again",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Play Higher or Lower",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "See who won what, then test yourself in a game of Higher or Lower.",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "{0} players answered",
+  "kind": "pattern",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Question {0} of {1}",
+  "kind": "pattern",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Favourite character",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Least favourite character",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Favourite opponent",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Least favourite opponent",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Favourite normal relic",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Favourite shadow relic",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Favourite fused relic",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Where players are from",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Score",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "See your score",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "See results",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "The score image could not be drawn.",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "{0} players answered. Thank you!",
+  "kind": "pattern",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "players answered",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "places represented",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "most loved character",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "favourite online mode",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Characters: loved vs. disliked",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Favourite picks grow right, least favourite picks grow left.",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Opponents: loved vs. disliked",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Who players enjoy facing, and who they dread.",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Favourite relics",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Favourite online mode",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "{0} answers",
+  "kind": "pattern",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "{0} players told us",
+  "kind": "pattern",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "World map of where players are from",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "No players",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Hover or tap a country. Scroll or pinch to zoom.",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "{0} players ({1}%)",
+  "kind": "pattern",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Least favourite",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Favourite",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Show top and bottom only",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Show all {0}",
+  "kind": "pattern",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Play again",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results popup, Higher or Lower minigame, most asked-for things, results page"
+ },
+ {
+  "group": "ui",
+  "en": "Thank you to the whole community for all the feedback and support. You shaped this game into what it is today.",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results page, my replies to the most asked-for things and the community thank-you"
+ },
+ {
+  "group": "ui",
+  "en": "The 6 things players asked for most, out of {0} wishes",
+  "kind": "pattern",
+  "ctx": "Dec 12 (survey reveal): 50K survey results page, my replies to the most asked-for things and the community thank-you"
+ },
+ {
+  "group": "ui",
+  "en": "Once v1.0 of this game is finished, I'm planning to make a GX sequel, followed by another sequel covering 5D's and beyond.",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results page, my replies to the most asked-for things and the community thank-you"
+ },
+ {
+  "group": "ui",
+  "en": "I'm not planning to add any more cards to this game. Instead, I've given many archetypes extra support through relics. Archetypes that had no support in the DM era and only got it later will be playable in the sequel once this game is done, so look forward to that!",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results page, my replies to the most asked-for things and the community thank-you"
+ },
+ {
+  "group": "ui",
+  "en": "Same as above: I'm not adding any more cards to this game, but you can look forward to the cards from later eras in the sequel.",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results page, my replies to the most asked-for things and the community thank-you"
+ },
+ {
+  "group": "ui",
+  "en": "I got a lot of feedback saying the game is either too hard or too easy. It definitely has a learning curve: players who come from roguelike deckbuilders tend to pick it up faster than competitive Yu-Gi-Oh! players, since this game plays very differently from regular Yu-Gi-Oh! Once you get used to its systems and learn how to prepare your deck for a run, it gets a lot easier, especially on the lower difficulties. I believe the balance is in a good spot right now, but if you disagree, please tell me on the Discord. I really appreciate all the feedback I get, and I try to reply to everyone there and talk through their feedback and suggestions to see whether they fit the game.",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results page, my replies to the most asked-for things and the community thank-you"
+ },
+ {
+  "group": "ui",
+  "en": "This game is nearing its final stages, and with almost 400 relics already in it, I'm not planning to add many more so the pool doesn't get diluted. That said, if I get an exceptionally good idea, especially for a new fused relic or shadow relic, I'm happy to add it, so please send yours on the Discord. The new mod support also makes adding relics very easy: if you want more, make your own or try someone else's mod. For now, the Discord is also the only place to find mods.",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results page, my replies to the most asked-for things and the community thank-you"
+ },
+ {
+  "group": "ui",
+  "en": "I'm absolutely not planning to add any more playable characters to this game. 36 is already a lot, and I'm still fine-tuning the balance of each one. That said, the Mod Maker and mod loader make it extremely easy to add your own character ideas to the game, so give them a try!",
+  "kind": "exact",
+  "ctx": "Dec 12 (survey reveal): 50K survey results page, my replies to the most asked-for things and the community thank-you"
+ },
+ {
+  "group": "ui",
+  "en": "Completed in Easy mode",
+  "kind": "exact",
+  "ctx": "character roster: hover text of the flower on a portrait cleared in Easy mode"
+ },
+ {
+  "group": "ui",
+  "en": "Part of your save could not be read after an interrupted save and was skipped. If progress is missing and you use cloud save, restore it in Settings › Saved Data › Restore from code.",
+  "kind": "exact",
+  "ctx": "mobile.js boot notices after a damaged save (itch.io, 2026-12-13)"
+ },
+ {
+  "group": "ui",
+  "en": "Your run in progress could not be read after an interrupted save, so it was set aside. Your profile, unlocks and collection are safe.",
+  "kind": "exact",
+  "ctx": "mobile.js boot notices after a damaged save (itch.io, 2026-12-13)"
+ },
+ {
+  "group": "ui",
+  "en": "Your latest save could not be read, so the last good copy kept on this device was loaded.",
+  "kind": "exact",
+  "ctx": "mobile.js boot notices after a damaged save (itch.io, 2026-12-13)"
+ },
+ {
+  "group": "ui",
+  "en": "Quit tournament",
+  "kind": "exact",
+  "ctx": "Dec 13 (free tourney): Free Duels tournaments where the player is in the bracket"
+ },
+ {
+  "group": "ui",
+  "en": "Play my duel",
+  "kind": "exact",
+  "ctx": "Dec 13 (free tourney): Free Duels tournaments where the player is in the bracket"
+ },
+ {
+  "group": "ui",
+  "en": "Watch the match",
+  "kind": "exact",
+  "ctx": "Dec 13 (free tourney): Free Duels tournaments where the player is in the bracket"
+ },
+ {
+  "group": "ui",
+  "en": "Watch the duel",
+  "kind": "exact",
+  "ctx": "Dec 13 (free tourney): Free Duels tournaments where the player is in the bracket"
+ },
+ {
+  "group": "ui",
+  "en": "Finish the tournament",
+  "kind": "exact",
+  "ctx": "Dec 13 (free tourney): Free Duels tournaments where the player is in the bracket"
+ },
+ {
+  "group": "ui",
+  "en": "Skip to my duel",
+  "kind": "exact",
+  "ctx": "Dec 13 (free tourney): Free Duels tournaments where the player is in the bracket"
+ },
+ {
+  "group": "ui",
+  "en": "You are out of the tournament.",
+  "kind": "exact",
+  "ctx": "Dec 13 (free tourney): Free Duels tournaments where the player is in the bracket"
+ },
+ {
+  "group": "ui",
+  "en": "You win the tournament!",
+  "kind": "exact",
+  "ctx": "Dec 13 (free tourney): Free Duels tournaments where the player is in the bracket"
+ },
+ {
+  "group": "ui",
+  "en": "Back to the bracket",
+  "kind": "exact",
+  "ctx": "Dec 13 (free tourney): Free Duels tournaments where the player is in the bracket"
+ },
+ {
+  "group": "ui",
+  "en": "You take the first slot with your Free Duel deck. Choose your opponents or fill the slots at random.",
+  "kind": "exact",
+  "ctx": "Dec 13 (free tourney): Free Duels tournaments where the player is in the bracket"
+ },
+ {
+  "group": "ui",
+  "en": "Match score: {0}–{1}",
+  "kind": "pattern",
+  "ctx": "Dec 13 (free tourney): Free Duels tournaments where the player is in the bracket"
+ },
+ {
+  "group": "ui",
+  "en": "You win the match and move on.",
+  "kind": "exact",
+  "ctx": "Dec 13 (free tourney): Free Duels tournaments where the player is in the bracket"
+ },
+ {
+  "group": "ui",
+  "en": "You drop to the losers' bracket.",
+  "kind": "exact",
+  "ctx": "Dec 13 (free tourney): Free Duels tournaments where the player is in the bracket"
+ },
+ {
+  "group": "ui",
+  "en": "After {0} draws in one match, a coin toss sent you through.",
+  "kind": "pattern",
+  "ctx": "Dec 13 (free tourney): Free Duels tournaments where the player is in the bracket"
+ },
+ {
+  "group": "ui",
+  "en": "You win on LP at the turn limit.",
+  "kind": "exact",
+  "ctx": "Dec 13 (free tourney): Free Duels tournaments where the player is in the bracket"
+ },
+ {
+  "group": "ui",
+  "en": "Playing the CPU matches… {0} left",
+  "kind": "pattern",
+  "ctx": "Dec 13 (free tourney): Free Duels tournaments where the player is in the bracket"
+ },
+ {
+  "group": "ui",
+  "en": "Quit this tournament? Its bracket will be lost.",
+  "kind": "exact",
+  "ctx": "Dec 13 (free tourney): Free Duels tournaments where the player is in the bracket"
+ },
+ {
+  "group": "ui",
+  "en": "The duels could not start.",
+  "kind": "exact",
+  "ctx": "Shadow Betting minigame: duel engine failed to start (2026-12-13)"
+ },
+ {
+  "group": "relic",
+  "en": "When acquired, add each \"Destiny Board\" and \"Spirit Message\" card your card pool is missing to your card pool. At the start of each Duel, add 1 \"Destiny Board\" from your Deck to your hand. \"Destiny Board\" and \"Spirit Message\" cards you control cannot be targeted by card effects.",
+  "kind": "exact",
+  "ctx": "relic effect (final_message)"
+ },
+ {
+  "group": "character",
+  "en": "Fiendish Engine",
+  "kind": "exact",
+  "ctx": "variant title of Bandit Keith"
+ },
+ {
+  "group": "relic",
+  "en": "Grandmaster's Scroll",
+  "kind": "exact",
+  "ctx": "relic name (grandmasters_scroll)"
+ },
+ {
+  "group": "relic",
+  "en": "Add 1 \"Ninjitsu Art of Transformation\" to your starting hand. \"Ninja\" monsters you control gain 500 ATK/DEF. If a \"Ninja\" monster you control is destroyed by a card effect: Special Summon 1 \"Ninja\" monster with a different name from your hand or GY in face-down Defense Position.",
+  "kind": "exact",
+  "ctx": "relic effect (grandmasters_scroll)"
+ },
+ {
+  "group": "relic",
+  "en": "Fusion Monsters you control gain 500 ATK. Any monster can be used as any Fusion Material for your Fusion Summons. During your Standby Phase, if you control no monsters, Special Summon 1 monster from your Fusion Deck.",
+  "kind": "exact",
+  "ctx": "relic effect (fusion_gate)"
+ },
+ {
+  "group": "relic",
+  "en": "Add 1 \"Necrovalley\" to your starting hand. Your Gravekeeper's monsters gain 800 ATK/DEF. Your Field Spell cannot be destroyed.",
+  "kind": "exact",
+  "ctx": "relic effect (necrovalley_throne)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} can still attack: monsters you control must attack, if able.",
+  "kind": "pattern",
+  "ctx": "duel phase bar notice naming the monsters that can still attack (mobile.js forcedBattleNotice), flag fc040c92d1af, 2026-12-13"
+ },
+ {
+  "group": "ui",
+  "en": "You take the first slot with your Free Duel deck.",
+  "kind": "exact",
+  "ctx": "Dec 13 (free tourney): Free Duels tournaments where the player is in the bracket"
+ },
+ {
+  "group": "ui",
+  "en": "Opponents are drawn at random, each tier equally likely.",
+  "kind": "exact",
+  "ctx": "Dec 13 (free tourney): Free Duels tournaments where the player is in the bracket"
+ },
+ {
+  "group": "ui",
+  "en": "Tap your own slot to change your deck, saved decks from My decks included.",
+  "kind": "exact",
+  "ctx": "Dec 13 (free tourney): Free Duels tournaments where the player is in the bracket"
+ },
+ {
+  "group": "ui",
+  "en": "New opponents",
+  "kind": "exact",
+  "ctx": "Dec 13 (free tourney): Free Duels tournaments where the player is in the bracket"
+ },
+ {
+  "group": "ui",
+  "en": "Choose your deck",
+  "kind": "exact",
+  "ctx": "Dec 13 (free tourney): Free Duels tournaments where the player is in the bracket"
+ },
+ {
+  "group": "ui",
+  "en": "Build any deck and duel any opponent. Free Duels don't unlock achievements, except in Tournament mode.",
+  "kind": "exact",
+  "ctx": "Dec 14 (free tourney achievements): Free Duels unlock achievements only in Tournament mode"
+ },
+ {
+  "group": "ui",
+  "en": "You and a CPU partner against two CPU opponents. Free Duels don't unlock achievements, except in Tournament mode.",
+  "kind": "exact",
+  "ctx": "Dec 14 (free tourney achievements): Free Duels unlock achievements only in Tournament mode"
+ },
+ {
+  "group": "ui",
+  "en": "The duels you play here count toward achievements.",
+  "kind": "exact",
+  "ctx": "Dec 14 (free tourney achievements): Free Duels unlock achievements only in Tournament mode"
+ },
+ {
+  "group": "ui",
+  "en": "{0} teams",
+  "kind": "pattern",
+  "ctx": "Dec 14 (Tag tournaments): Watch CPU duel and Free Duels tournaments of two-duelist teams"
+ },
+ {
+  "group": "ui",
+  "en": "Tournament · {0} teams",
+  "kind": "pattern",
+  "ctx": "Dec 14 (Tag tournaments): Watch CPU duel and Free Duels tournaments of two-duelist teams"
+ },
+ {
+  "group": "ui",
+  "en": "Teams of two share their LP.",
+  "kind": "exact",
+  "ctx": "Dec 14 (Tag tournaments): Watch CPU duel and Free Duels tournaments of two-duelist teams"
+ },
+ {
+  "group": "ui",
+  "en": "Teams of two share their LP. A CPU partner duels beside you.",
+  "kind": "exact",
+  "ctx": "Dec 14 (Tag tournaments): Watch CPU duel and Free Duels tournaments of two-duelist teams"
+ },
+ {
+  "group": "ui",
+  "en": "Tap your own slot to change your deck or your partner.",
+  "kind": "exact",
+  "ctx": "Dec 14 (Tag tournaments): Watch CPU duel and Free Duels tournaments of two-duelist teams"
+ },
+ {
+  "group": "ui",
+  "en": "Duelist 1",
+  "kind": "exact",
+  "ctx": "Dec 14 (Tag tournaments): Watch CPU duel and Free Duels tournaments of two-duelist teams"
+ },
+ {
+  "group": "ui",
+  "en": "Duelist 2",
+  "kind": "exact",
+  "ctx": "Dec 14 (Tag tournaments): Watch CPU duel and Free Duels tournaments of two-duelist teams"
+ },
+ {
+  "group": "ui",
+  "en": "Your partner",
+  "kind": "exact",
+  "ctx": "Dec 14 (Tag tournaments): Watch CPU duel and Free Duels tournaments of two-duelist teams"
+ },
+ {
+  "group": "ui",
+  "en": "Add to saved decks",
+  "kind": "exact",
+  "ctx": "Dec 14 (run deck save): run end screen \"Add to saved decks\" and its name window"
+ },
+ {
+  "group": "ui",
+  "en": "It joins My decks in Free Duels and Watch CPU duel.",
+  "kind": "exact",
+  "ctx": "Dec 14 (run deck save): run end screen \"Add to saved decks\" and its name window"
+ },
+ {
+  "group": "ui",
+  "en": "1 randomized card is left out.",
+  "kind": "exact",
+  "ctx": "Dec 14 (run deck save): run end screen \"Add to saved decks\" and its name window"
+ },
+ {
+  "group": "ui",
+  "en": "{0} randomized cards are left out.",
+  "kind": "pattern",
+  "ctx": "Dec 14 (run deck save): run end screen \"Add to saved decks\" and its name window"
+ },
+ {
+  "group": "ui",
+  "en": "Saved to My decks.",
+  "kind": "exact",
+  "ctx": "Dec 14 (run deck save): run end screen \"Add to saved decks\" and its name window"
+ },
+ {
+  "group": "ui",
+  "en": "Deck name",
+  "kind": "exact",
+  "ctx": "Dec 14 (run deck save): run end screen \"Add to saved decks\" and its name window"
+ },
+ {
+  "group": "ui",
+  "en": "Quick Match is always 1v1 with relics, no starter relics, first to 3 wins.",
+  "kind": "exact",
+  "ctx": "Draft Quick Match window note: the fixed room setup (android/web/quick-match.js HINT.draft)"
+ },
+ {
+  "group": "ui",
+  "en": "A curry stall deck: Mooyan Curry, Bean Soldier and Mystic Tomato hold the line while Final Flame, Just Desserts and Pineapple Blast wear the opponent down.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-14 (Jafar Shin)"
+ },
+ {
+  "group": "ui",
+  "en": "Jafar Shin",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-14 (Jafar Shin)"
+ },
+ {
+  "group": "ui",
+  "en": "Kazejin and Whirlwind Prodigy lead a WIND Tribute deck, while Brain Control steals monsters and Messenger of Peace and Widespread Ruin hold off attackers.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-14 (Para and Dox)"
+ },
+ {
+  "group": "ui",
+  "en": "Suijin and Sanga of the Thunder arrive through Tribute Doll and Unshaven Angler, Soul Exchange feeds them the opponent's monsters, and Messenger of Peace and Widespread Ruin hold off attackers.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-14 (Para and Dox)"
+ },
+ {
+  "group": "ui",
+  "en": "Para",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-14 (Para and Dox)"
+ },
+ {
+  "group": "ui",
+  "en": "Dox",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-14 (Para and Dox)"
+ },
+ {
+  "group": "ui",
+  "en": "Mermaid Knight, Cure Mermaid and Abyss Soldier rule A Legendary Ocean, while King of the Swamp and Fusion Gate call up her ocean Fusion Monsters.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-14 (Miho Nosaka)"
+ },
+ {
+  "group": "ui",
+  "en": "Miho Nosaka",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-14 (Miho Nosaka)"
+ },
+ {
+  "group": "ui",
+  "en": "Blast Magician gathers a Spell Counter for every Spell, while Messenger of Peace and Spell Absorption keep it safe and Giant Trunade sends the Spells back to be played again.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-14 (Blast Magician)"
+ },
+ {
+  "group": "relic",
+  "en": "Pure Chaos",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Randomly generates an effect that works with your current Deck. The effect of this relic changes after every Duel.",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Current effect",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "{0} you control gain {1} ATK.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "{0} you control gain {1} DEF.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "If {0} you control attacks a Defense Position monster, inflict piercing battle damage to your opponent.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "{0} you control cannot be destroyed by battle.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "{0} you control cannot be destroyed by card effects.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "{0} you control cannot be targeted by your opponent's card effects.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "You can Normal Summon 1 {0} in addition to your Normal Summon/Set. (You can only gain this effect once per turn.)",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "{0} you control can make a second attack during each Battle Phase.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "While you control a face-up \"{0}\", monsters you control gain {1} ATK.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "While you control a face-up {0}, monsters your opponent controls lose {1} ATK.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "{0} you control gain {1} ATK for each monster in your GY.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "At the start of the Duel: Add 1 {0} from your Deck to your hand.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "At the start of the Duel: Add 1 \"{0}\" from your Deck to your hand.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "At the start of the Duel: Add 1 Spell from your Deck to your hand.",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "At the start of the Duel: Add 1 Trap from your Deck to your hand.",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "At the start of the Duel: Set 1 random Spell/Trap from your Deck, except a Field Spell.",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "During your Standby Phase, if you control a face-up {0}: Draw 1 card.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per turn, when {0} is Normal Summoned to your field: Draw 1 card.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Each time {0} is Summoned to your field: That monster gains {1} ATK.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Each time {0} is Summoned to your field: That monster inflicts piercing battle damage to your opponent.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Each time {0} is Summoned to your field: That monster cannot be destroyed by battle.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Each time {0} you control destroys an opponent's monster by battle: Inflict {1} damage to your opponent.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per turn, if {0} you control destroys an opponent's monster by battle: Draw 1 card.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per turn, if {0} you control is destroyed by battle: Draw 1 card.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, at the start of your Main Phase 1, if {0} is in your GY: You can Special Summon 1 {1} from your GY.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during your Standby Phase: You can Special Summon 1 random Level 4 or lower {0} from your Deck.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Each time you Tribute Summon a monster: Draw 1 card.",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Each time you Tribute Summon a monster: That monster gains {0} ATK.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per turn, if a monster you control is flipped face-up: Draw 1 card.",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, at the start of your Main Phase 1, if \"{0}\" is in your GY: You can add 1 \"{1}\" from your GY to your hand.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, during your End Phase: You can add 1 random Spell from your GY to your hand.",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "During your End Phase, if you control a face-up {0}: Gain {1} LP.",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "\"{0}\" monsters",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a \"{0}\" monster",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "an \"{0}\" monster",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "\"{0}\" monster",
+  "kind": "pattern",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Aqua monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "an Aqua monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Aqua monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Beast monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Beast monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Beast monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Beast-Warrior monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Beast-Warrior monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Beast-Warrior monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Dinosaur monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Dinosaur monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Dinosaur monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Divine-Beast monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Divine-Beast monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Divine-Beast monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Dragon monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Dragon monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Dragon monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Fairy monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Fairy monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Fairy monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Fiend monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Fiend monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Fiend monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Fish monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Fish monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Fish monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Insect monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "an Insect monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Insect monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Machine monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Machine monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Machine monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Plant monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Plant monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Plant monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Psychic monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Psychic monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Psychic monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Pyro monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Pyro monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Pyro monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Reptile monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Reptile monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Reptile monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Rock monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Rock monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Rock monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Sea Serpent monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Sea Serpent monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Sea Serpent monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Spellcaster monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Spellcaster monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Spellcaster monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Thunder monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Thunder monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Thunder monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Warrior monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Warrior monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Warrior monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Winged Beast monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Winged Beast monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Winged Beast monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Zombie monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Zombie monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Zombie monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "DARK monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a DARK monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "DARK monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "DIVINE monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a DIVINE monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "DIVINE monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "EARTH monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "an EARTH monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "EARTH monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "FIRE monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a FIRE monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "FIRE monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "LIGHT monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a LIGHT monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "LIGHT monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "WATER monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a WATER monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "WATER monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "WIND monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a WIND monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "WIND monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Normal Monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Normal Monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Normal Monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Effect Monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "an Effect Monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Effect Monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Fusion Monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Fusion Monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Fusion Monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Ritual Monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Ritual Monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Ritual Monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Level 4 or lower monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Level 4 or lower monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Level 4 or lower monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Level 5 or higher monsters",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "a Level 5 or higher monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "relic",
+  "en": "Level 5 or higher monster",
+  "kind": "exact",
+  "ctx": "relic effect (pure_chaos)"
+ },
+ {
+  "group": "ui",
+  "en": "Control returns",
+  "kind": "exact",
+  "ctx": "Dec 15 (control return): End Phase chooser entry for a control change ending (Change of Heart)"
+ },
+ {
+  "group": "ui",
+  "en": "The effect that took control of this card ends, and it goes back to its owner. Pick this or the card's End Phase effect to choose which happens first.",
+  "kind": "exact",
+  "ctx": "Dec 15 (control return): End Phase chooser entry for a control change ending (Change of Heart)"
+ },
+ {
+  "group": "ui",
+  "en": "Hundred Dragon",
+  "kind": "exact",
+  "ctx": "Dec 15: card sleeve name (Deds' Hundred Dragon picture, the first Thousand Dragon sleeve)"
+ },
+ {
+  "group": "ui",
+  "en": "Change of Heart, Brain Control and Creature Swap take the opponent's monsters, while Morphing Jar, Man-Eater Bug and White Magical Hat work from face-down.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-15 (cpu-decks forum: Ryou Bakura, Yako Tenma, Card Shop Manager, Shadow Coliseum Manager)"
+ },
+ {
+  "group": "ui",
+  "en": "Summoner Monk, Cost Down and Fiend's Sanctuary race to the Wicked Gods, while Rogue Doll, Mystical Elf and Silent Doom hold the line.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-15 (cpu-decks forum: Ryou Bakura, Yako Tenma, Card Shop Manager, Shadow Coliseum Manager)"
+ },
+ {
+  "group": "ui",
+  "en": "Normal Monsters grow stronger with Heart of the Underdog and Dark Factory of Mass Production, and Enchanting Fitting Room and Order to Charge put them to work.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-15 (cpu-decks forum: Ryou Bakura, Yako Tenma, Card Shop Manager, Shadow Coliseum Manager)"
+ },
+ {
+  "group": "ui",
+  "en": "Kaiser Colosseum keeps the opponent's field no bigger than his own, while Gagagigo, Negate Attack and Attack and Receive hold off their attacks.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-15 (cpu-decks forum: Ryou Bakura, Yako Tenma, Card Shop Manager, Shadow Coliseum Manager)"
+ },
+ {
+  "group": "ui",
+  "en": "Ryou Bakura",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-15 (cpu-decks forum: Ryou Bakura, Yako Tenma, Card Shop Manager, Shadow Coliseum Manager)"
+ },
+ {
+  "group": "ui",
+  "en": "Yako Tenma",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-15 (cpu-decks forum: Ryou Bakura, Yako Tenma, Card Shop Manager, Shadow Coliseum Manager)"
+ },
+ {
+  "group": "ui",
+  "en": "Card Shop Manager",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-15 (cpu-decks forum: Ryou Bakura, Yako Tenma, Card Shop Manager, Shadow Coliseum Manager)"
+ },
+ {
+  "group": "ui",
+  "en": "Shadow Coliseum Manager",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-15 (cpu-decks forum: Ryou Bakura, Yako Tenma, Card Shop Manager, Shadow Coliseum Manager)"
+ },
+ {
+  "group": "ui",
+  "en": "Gigaplant leads this deck, backed by Lord Poison and Dandylion.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Infernal Flame Emperor leads this deck, backed by Spirit of Flames and Molten Destruction.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Don Zaloog leads this deck, backed by Dark Scorpion - Meanae the Thorn and The A. Forces.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Twin-Headed Thunder Dragon leads this deck, backed by Electric Virus and Thunder Nyan Nyan.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Black Luster Soldier leads this deck, backed by Manju of the Ten Thousand Hands and Super Rejuvenation.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Mausoleum of the Emperor leads this deck, backed by Monster Gate and Reasoning.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Ectoplasmer leads this deck, backed by Card of Safe Return and Giant Germ.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "The Seal of Orichalcos leads this deck, backed by Dark Titan of Terror and Reaper on the Nightmare.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Ultimate Baseball Kid leads this deck, backed by DNA Transplant and Gravity Bind.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Big Koala leads this deck, backed by Des Kangaroo and Ninjitsu Art of Transformation.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Sorcerer of Dark Magic leads this deck, backed by Dark Magician and Magical Dimension.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Barrel Dragon leads this deck, backed by Gambler of Legend and Warrior Lady of the Wasteland.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Soul-Absorbing Bone Tower leads this deck, backed by Pyramid Turtle and Book of Life.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Van'Dalgyon the Dark Dragon Lord leads this deck, backed by Magic Jammer and Metal Reflect Slime.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Blue-Eyes White Dragon leads this deck, backed by King of the Swamp and Polymerization.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "The Bistro Butcher leads this deck, backed by Greed and Hiro's Shadow Scout.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Judge Man leads this deck, backed by The Judgement Hand and Ms. Judge.",
+  "kind": "exact",
+  "ctx": "opponent theme added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Tytannial, Princess of Camellias",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Infernal Flame Emperor",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Don Zaloog",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Wattkid",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Black Luster Soldier",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Jinzo",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Ultimate Baseball Kid",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Big Koala",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Sorcerer of Dark Magic",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Van'Dalgyon the Dark Dragon Lord",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "The Bistro Butcher",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Judge Man",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Heishin",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Orichalcos Soldier",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Shane Jordan",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Bone Tower",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Mythic Dragon",
+  "kind": "exact",
+  "ctx": "opponent name added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} Xyz Materials",
+  "kind": "pattern",
+  "ctx": "hover text (title), Xyz Materials badge, 2026-11-29"
+ },
+ {
+  "group": "ui",
+  "en": "Coin toss · who starts?",
+  "kind": "exact",
+  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Who starts",
+  "kind": "exact",
+  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Your opponent goes first",
+  "kind": "exact",
+  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Heads: you go first!",
+  "kind": "exact",
+  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Tails: your opponent goes first.",
+  "kind": "exact",
+  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Press anywhere to continue",
+  "kind": "exact",
+  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Preview",
+  "kind": "exact",
+  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Your duel",
+  "kind": "exact",
+  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Not equipped",
+  "kind": "exact",
+  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Duel Mat",
+  "kind": "exact",
+  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Coin",
+  "kind": "exact",
+  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Classic",
+  "kind": "exact",
+  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Premature Triumph: you go first.",
+  "kind": "exact",
+  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Blind Fortune: your opponent goes first.",
+  "kind": "exact",
+  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Heads · Tails",
+  "kind": "exact",
+  "ctx": "duel-start coin toss / Cosmetics preview, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "TABLE ONE · RUN OVER",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "DRAFT NIGHT · RUN OVER",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "DRAFT NIGHT · CLEARED",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "LOCALS GAUNTLET · RUN OVER",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "LOCALS GAUNTLET · CLEARED",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "BEST STREAK",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "DUELISTS BEATEN",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "TABLES CLEARED",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "DUELS",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "WINS",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "CARDS PICKED",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "BATTLE DAMAGE",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "EFFECT DAMAGE",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "EXTRA SUMMONS",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "TURNS / DUEL",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "MOST ACTIVATED",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "No activations recorded",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Loss · run over",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "DUELISTS BEATEN · {0}",
+  "kind": "pattern",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "DUELISTS BEATEN · LAST {0} OF {1}",
+  "kind": "pattern",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "{0} CONSECUTIVE WINS",
+  "kind": "pattern",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "{0} CONSECUTIVE WIN",
+  "kind": "pattern",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "{0} consecutive wins",
+  "kind": "pattern",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "{0} consecutive win",
+  "kind": "pattern",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "CUBE CLEARED!",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Cube cleared!",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "GAUNTLET CLEARED!",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Gauntlet cleared!",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "NO TABLE CLEARED",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "No table cleared",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "TABLE {0} CLEARED",
+  "kind": "pattern",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Table {0} cleared",
+  "kind": "pattern",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "{0} · {1} wins in this run",
+  "kind": "pattern",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "{0} · {1} of {2} duelists",
+  "kind": "pattern",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "{0} of {1} tables",
+  "kind": "pattern",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "{0} of {1} tables · Three losses at Table {2}.",
+  "kind": "pattern",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "{0} of {1} tables · Gauntlet cleared.",
+  "kind": "pattern",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "{0} of {1} tables · Run abandoned.",
+  "kind": "pattern",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "{0} format",
+  "kind": "pattern",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "{0} cube",
+  "kind": "pattern",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Character deck",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Build your own",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Instant draft",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "LP carry over",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Full LP every duel",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "8000 LP, standard field",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Rush Duel rules",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Speed duel: 4000 LP, 20+ card decks, 3 zones",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Speed duel: 4000 LP, 20–24 card decks, 3 zones",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Speed run: 4000 LP, 20+ card decks, 3 zones",
+  "kind": "exact",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "{0} Main + {1} Extra picks",
+  "kind": "pattern",
+  "ctx": "mode run summary image / Run summary page, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "DUELS / LOSSES",
+  "kind": "exact",
+  "ctx": "favourite cosmetics / mode summary image stats, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "DAMAGE TAKEN",
+  "kind": "exact",
+  "ctx": "favourite cosmetics / mode summary image stats, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Favorite cosmetics",
+  "kind": "exact",
+  "ctx": "favourite cosmetics / mode summary image stats, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Star options on the Cosmetics page to add them here. Choosing one equips it.",
+  "kind": "exact",
+  "ctx": "favourite cosmetics / mode summary image stats, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "No favorites here yet.",
+  "kind": "exact",
+  "ctx": "favourite cosmetics / mode summary image stats, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Added to favorites.",
+  "kind": "exact",
+  "ctx": "favourite cosmetics / mode summary image stats, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Removed from favorites.",
+  "kind": "exact",
+  "ctx": "favourite cosmetics / mode summary image stats, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Add to favorites",
+  "kind": "exact",
+  "ctx": "favourite cosmetics / mode summary image stats, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Remove from favorites",
+  "kind": "exact",
+  "ctx": "favourite cosmetics / mode summary image stats, 2026-12-01"
+ },
+ {
+  "group": "ui",
+  "en": "Rogue Duelist",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Continue Rogue Duelist",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Found and missing duelists",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Read card",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Base look",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "AI learning",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Your picks, retired cards, decks and duels are logged on this device to teach the CPU. Share your log with others, or import theirs: only new entries are added.",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Your name in shared logs",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Optional. Shown to players who import your log.",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Export learning log",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Import learning logs",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Humans choose more often than chance",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Humans avoid",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Not enough decisions yet.",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Learning logs imported",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "UI theme",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Colours of menus, panels and text. Custom lets you set each element yourself.",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Gauntlet background everywhere",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "The Locals Gauntlet art behind every screen.",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Hue",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Saturation",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Lightness",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Brightness",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Panels",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Lines",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Text",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Accent",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Selection",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Start from TCG Expansion",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "TCG Achievements",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Earn fields, sleeves, coins, portraits and themes in the TCG modes.",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "CPU rules learned from replays",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Behaviour the CPU took from players' duel replays. Untick one to switch it off.",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "CPU cards learned from human duels",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Cards the CPU plays the way humans did, where its own rules had no opinion. Untick a card to switch that off.",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Abandon",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "None yet: the CPU learns a card after a few logged duels with it in similar situations.",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
+ },
+ {
+  "group": "ui",
+  "en": "Cards the CPU plays the way humans did in the same situation (LP, a stronger attacker against it, whose turn, board and hand), where its own rules had no opinion. Untick a card to switch that off.",
+  "kind": "exact",
+  "ctx": "title menu: the campaign mode card names, 2026-12-02"
  }
 ]

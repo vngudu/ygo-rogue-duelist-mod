@@ -23,6 +23,6 @@ for name,rounds,loop,deck_round in (('Tier 1',(1,2),0,1),('Tier 2',(3,4,5),0,3),
     assert not missing,(name,'never offered:',missing);checks+=1
 late=met((6,7))
 assert 11 in late,'Yami Marik can be met in duels 7 and 8';checks+=1
-final=met((8,))
+final=met((8,),seeds=500)  # 65 Tier 3 duelists since Dec 15: a bigger sample
 assert final<=set(content.eligible_opponents(8)) and 11 in final,('the final boss is any Tier 3 opponent',sorted(final));checks+=1
 print(f'PASS tier opponents ({checks} checks): every opponent of Tiers 1-4 is offered at its tier, the final boss included')

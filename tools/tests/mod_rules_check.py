@@ -42,7 +42,14 @@ for _ in range(3):
     mod_hooks.duel_ended(run, True, True, 3, 1)
 out['after_bosses'] = dict(gold=run['gold'], counts=dict(run.get('mod_counts') or {}))
 p = storage.profile()
+# run_won / run_lost fire once per loop, when the run is over (mod_hooks.run_over): not while it is still going (every
+# won duel and every purchase update the profile), and not twice for the same loop (GitHub PR #8 review, 2026-12-14).
+live = dict(run, stage='shop', mod_counts=None)
+mod_hooks.run_ended(live, p, False)
+out['live_counters'] = {k: v for k, v in p.items() if k.startswith('mod:')}
+run['stage'] = 'complete'
 mod_hooks.run_ended(run, p, True)
+mod_hooks.run_ended(run, p, False)  # accepting the last reward updates the profile again
 out['profile_counters'] = {k: v for k, v in p.items() if k.startswith('mod:')}
 out['achievement'] = [r for r in achievement_model.entries(p) if r['id'].startswith('mod:')]
 out['level2'] = challenge_levels.DESCRIPTIONS[2]

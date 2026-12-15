@@ -26,7 +26,9 @@ print(json.dumps(dict(problems=mod_hooks.problems,desc=g.BY_ID[${ID}]['desc'],sc
 const out=JSON.parse(execFileSync(path.join(ROOT,'python/python.exe'),['-B','-c',PY,dir],{encoding:'utf8',maxBuffer:1<<26}).trim().split('\n').pop());
 fs.rmSync(dir,{recursive:true,force:true});
 assert.deepEqual(problems,[]);assert.deepEqual(out.problems,[]);
-assert.equal(out.desc,"This card's effects cannot be negated. When this card is Summoned: Draw until you have 20 cards in your hand.");
+// "You can": this summon trigger is optional in its Lua (randomizer.lua summon_trigger forced=p.mandatory), and since
+// 03d201ce the text says "You can" exactly when the timing is optional, as the real card text does.
+assert.equal(out.desc,"This card's effects cannot be negated. When this card is Summoned: You can draw until you have 20 cards in your hand.");
 const content=patchContent(readJson(path.join(WEB,'content.json')),[mod],problems,new Set([ID]));
 const data=patchEngineData(readJson(path.join(WEB,'engine-data.json')),[mod]);
 const scripts=patchScripts(readJson(path.join(WEB,'scripts.json')),[mod],Object.fromEntries(Object.entries(out.scripts).map(([i,s])=>[`c${i}.lua`,s])));

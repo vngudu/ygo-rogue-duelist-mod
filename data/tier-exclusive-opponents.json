@@ -550,9 +550,9 @@
     {
       "character": 60,
       "name": "Strings",
-      "tier": 3,
+      "tier": 4,
       "deck": "wct2004-strings",
-      "source": "https://yugioh.fandom.com/wiki/Yu-Gi-Oh!_World_Championship_Tournament_2004_Opponents",
+      "source": "https://yugioh.fandom.com/wiki/Yu-Gi-Oh!_World_Championship_Tournament_2004_Opponents; Tier 4 deck: MAGIKYLE's Discord cpu-decks forum list \"Strings Endless\" (54+0), deck sim 85.4% T1 / 81.4% T2 / 64.6% T3, placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none)",
       "original": "Yami Marik",
       "source_id": 26,
       "fixed": true,
@@ -561,7 +561,8 @@
       "background": "character-backgrounds/11.jpg",
       "tier_decks": {
         "2": "wct2004-strings-tier2",
-        "3": "wct2004-strings"
+        "3": "wct2004-strings",
+        "4": "opponent-60-tier-4"
       },
       "reward_themes": [
         "jar",
@@ -902,6 +903,8 @@
       "tier": 3,
       "deck": "opponent-89-tier-3",
       "tier_decks": {
+        "1": "opponent-89-tier-1",
+        "2": "opponent-89-tier-2",
         "3": "opponent-89-tier-3"
       },
       "sprite": "dm34.png",
@@ -915,7 +918,7 @@
         "draw",
         "effect"
       ],
-      "source": "Dragunfire's Discord deck suggestion (#Sid t3, 2026-11-12), placed as Duke Devlin by the user",
+      "source": "Dragunfire's Discord deck suggestion (#Sid t3, 2026-11-12), placed as Duke Devlin by the user; Tier 1 deck: Ago's Discord cpu-decks forum list \"Duke Devlin T1 | T2 | Endless\" (his T2 list), v2 of the CPU deck review, deck sim 54.5% T1 / 41.0% T2 / 16.0% T3, placed at Tier 1 (user, 2026-12-15: \"Yes, add all five\"); Tier 2 deck: Ago's Discord cpu-decks forum list \"Duke Devlin T1 | T2 | Endless (his Endless list)\" (40+0), deck sim 59.4% T1 / 43.4% T2 / 21.4% T3, placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none)",
       "fixed": true,
       "reward_pack": "WC4-24"
     },
@@ -1142,11 +1145,12 @@
     {
       "character": 134,
       "name": "The Vagabond",
-      "tier": 1,
+      "tier": 4,
       "deck": "opponent-134-tier-1",
       "tier_decks": {
         "1": "opponent-134-tier-1",
-        "2": "opponent-134-tier-2"
+        "2": "opponent-134-tier-2",
+        "4": "opponent-134-tier-4"
       },
       "sprite": "opponents/the-vagabond.png",
       "background": "character-backgrounds/44.jpg",
@@ -1159,7 +1163,7 @@
         "trap",
         "battle"
       ],
-      "source": "Player decklist (Nazz, Discord #The Vagabond (Tag Force/Konami Guy) T1, 2026-11-29; CPU deck review 2026-11-29), placed by the user as The Vagabond Tier 1, 2026-11-29; portrait: Nazz's picture with the bottom half cropped; Tier 2 list: Fish Force v2 (Nazz's Fish Force with stronger fish, the user's version, 2026-11-30; deck sim 73.0% T1 / 51.3% T2 / 20.2% T3), attached by the user as The Vagabond Tier 2, 2026-11-30",
+      "source": "Player decklist (Nazz, Discord #The Vagabond (Tag Force/Konami Guy) T1, 2026-11-29; CPU deck review 2026-11-29), placed by the user as The Vagabond Tier 1, 2026-11-29; portrait: Nazz's picture with the bottom half cropped; Tier 2 list: Fish Force v2 (Nazz's Fish Force with stronger fish, the user's version, 2026-11-30; deck sim 73.0% T1 / 51.3% T2 / 20.2% T3), attached by the user as The Vagabond Tier 2, 2026-11-30; Tier 4 deck: Nazz's Discord cpu-decks forum list \"The Vagabond T1 | T2 | new T3 | Endless (Champion 2003 list)\" (41+0), deck sim 93.8% T1 / 90.8% T2 / 74.5% T3, placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none)",
       "fixed": true,
       "reward_pack": "WC4-23"
     },
@@ -1482,6 +1486,613 @@
       "source": "Player decklist (AngelSad, Discord \"The Creator of Chaos\", 2026-12-07, no tier given; CPU deck review 2026-12-08; deck sim 2026-12-08: 93.3% T1 / 88.8% T2 / 70.5% T3, too strong for Tier 3), placed as The Creator Tier 4 (Endless), 2026-12-08; portrait: placeholder until the user's art",
       "fixed": true,
       "reward_pack": "WC4-23"
+    },
+    {
+      "character": 208,
+      "name": "Jafar Shin",
+      "tier": 1,
+      "deck": "opponent-208-tier-1",
+      "tier_decks": {
+        "1": "opponent-208-tier-1"
+      },
+      "sprite": "opponents/jafar-shin.png",
+      "background": "character-backgrounds/56.jpg",
+      "theme": "A curry stall deck: Mooyan Curry, Bean Soldier and Mystic Tomato hold the line while Final Flame, Just Desserts and Pineapple Blast wear the opponent down.",
+      "reward_themes": [
+        "Plant",
+        "Insect",
+        "heal",
+        "burn",
+        "stall",
+        "lowlevel"
+      ],
+      "source": "Player decklist (Araw, Discord cpu-decks forum \"Satyr Spirit Caller Curry deck\", 2026-12-14; CPU deck review 2026-12-14; user swaps 2026-12-14: 2 Mushroom Man, 1 Red Archery Girl and 1 Emergency Provisions out, Pot of Greed, Tribute to the Doomed, Compulsory Evacuation Device and Back to Square One in; deck sim 2026-12-14: 38.5% T1 / 23.4% T2 / 9.5% T3, placed at Tier 1 by the user), placed as Jafar Shin Tier 1, 2026-12-14; portrait: the user's cutout",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 209,
+      "name": "Para",
+      "tier": 2,
+      "deck": "opponent-209-tier-2",
+      "tier_decks": {
+        "2": "opponent-209-tier-2"
+      },
+      "sprite": "opponents/para.png",
+      "background": "character-backgrounds/57.jpg",
+      "theme": "Kazejin and Whirlwind Prodigy lead a WIND Tribute deck, while Brain Control steals monsters and Messenger of Peace and Widespread Ruin hold off attackers.",
+      "reward_themes": [
+        "WIND",
+        "Spellcaster",
+        "control",
+        "negation",
+        "summon",
+        "highlevel"
+      ],
+      "source": "Player decklist (Araw, Discord cpu-decks forum \"Para Yugioh Tag Force 1 Gate 4\", 2026-12-14, a Yu-Gi-Oh! Tag Force 1 recreation; CPU deck review 2026-12-14; deck sim 2026-12-14: 52.3% T1 / 48.0% T2 / 29.8% T3, rated Tier 2), placed as Para Tier 2 (user, 2026-12-14: \"the para gate 4 and dox gate 4 decks are for para and dox\"); portrait: the user's cutout",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 210,
+      "name": "Dox",
+      "tier": 2,
+      "deck": "opponent-210-tier-2",
+      "tier_decks": {
+        "2": "opponent-210-tier-2"
+      },
+      "sprite": "opponents/dox.png",
+      "background": "character-backgrounds/58.jpg",
+      "theme": "Suijin and Sanga of the Thunder arrive through Tribute Doll and Unshaven Angler, Soul Exchange feeds them the opponent's monsters, and Messenger of Peace and Widespread Ruin hold off attackers.",
+      "reward_themes": [
+        "WATER",
+        "Thunder",
+        "control",
+        "stall",
+        "summon",
+        "highlevel"
+      ],
+      "source": "Player decklist (Araw, Discord cpu-decks forum \"Yugioh Tag force 1 Dox Gate 4\", 2026-12-14, a Yu-Gi-Oh! Tag Force 1 recreation; CPU deck review 2026-12-14; deck sim 2026-12-14: 70.2% T1 / 59.5% T2 / 33.3% T3, rated Tier 2), placed as Dox Tier 2 (user, 2026-12-14: \"the para gate 4 and dox gate 4 decks are for para and dox\"); portrait: the user's cutout",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 211,
+      "name": "Miho Nosaka",
+      "tier": 1,
+      "deck": "opponent-211-tier-1",
+      "tier_decks": {
+        "1": "opponent-211-tier-1"
+      },
+      "sprite": "opponents/miho-nosaka.png",
+      "background": "character-backgrounds/59.jpg",
+      "theme": "Mermaid Knight, Cure Mermaid and Abyss Soldier rule A Legendary Ocean, while King of the Swamp and Fusion Gate call up her ocean Fusion Monsters.",
+      "reward_themes": [
+        "Aqua",
+        "Fish",
+        "WATER",
+        "fusion",
+        "field",
+        "heal"
+      ],
+      "source": "Player decklist (UberTrainer3000, Discord cpu-decks forum \"Miho Nosaka (T1)\", 2026-12-06; CPU deck review 2026-12-14; user changes 2026-12-14: third copies of Polymerization, Fusion Gate, Enchanting Mermaid and Amazon of the Seas -> Pot of Greed, Swords of Revealing Light, Trap Hole, Sakuretsu Armor, then Ice Water, Enchanting Mermaid, Amazon of the Seas, Supply and Red Archery Girl -> Mermaid Knight, 2 Cure Mermaid, 2 Abyss Soldier; deck sim 2026-12-14: 50.0% T1 / 35.6% T2 / 14.4% T3, rated Tier 1), placed as Miho Nosaka Tier 1 (user, 2026-12-14: \"Yes, add her\"); portrait: the user's cutout",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 212,
+      "name": "Blast Magician",
+      "tier": 2,
+      "deck": "opponent-212-tier-2",
+      "tier_decks": {
+        "2": "opponent-212-tier-2"
+      },
+      "sprite": "opponents/blast-magician.png",
+      "background": "character-backgrounds/60.jpg",
+      "theme": "Blast Magician gathers a Spell Counter for every Spell, while Messenger of Peace and Spell Absorption keep it safe and Giant Trunade sends the Spells back to be played again.",
+      "reward_themes": [
+        "Spellcaster",
+        "FIRE",
+        "spellcounter",
+        "continuous",
+        "stall",
+        "burn"
+      ],
+      "source": "Player decklist (Xaddgx, Discord cpu-decks forum \"Blast Magician\", 2026-12-11, with CPU notes; CPU deck review 2026-12-14, recheck and play check 2026-12-14; deck sim 2026-12-15 after the CPU fixes: 66.5% T1 / 50.3% T2 / 27.9% T3), placed as Blast Magician Tier 2 (user, 2026-12-14: \"move blast magician to T2\"); portrait: the user's cutout",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 213,
+      "name": "Ryou Bakura",
+      "tier": 1,
+      "deck": "opponent-213-tier-1",
+      "tier_decks": {
+        "1": "opponent-213-tier-1",
+        "3": "opponent-213-tier-3"
+      },
+      "sprite": "dsod15.png",
+      "background": "character-backgrounds/36.jpg",
+      "theme": "Change of Heart, Brain Control and Creature Swap take the opponent's monsters, while Morphing Jar, Man-Eater Bug and White Magical Hat work from face-down.",
+      "reward_themes": [
+        "control",
+        "flip",
+        "Spellcaster",
+        "Fiend",
+        "fusion",
+        "effect"
+      ],
+      "source": "Player decklist (MAGIKYLE, Discord cpu-decks forum \"Ryou Bakura (Opening | T1 | T2 | T3)\"; CPU deck review 2026-12-14) with the user's changes (Dec 14): Enemy Controller, Fissure and one Trap Hole -> Tribute to the Doomed and Acid Trap Hole, the 2nd copies of weak Normal Monsters out, 2 Vorse Raider and Shrink in, one Book of Taiyou and Dark Mirror Force out; deck sim 54.7% T1 / 42.5% T2 / 19.5% T3; placed at Tier 1 (user, 2026-12-15: \"Yes, add all five\"); portrait: the game's existing Ryou Bakura portrait; Tier 3 deck: MAGIKYLE's Discord cpu-decks forum list \"Ryou Bakura (Opening | T1 | T2 | T3)\" (40+0), deck sim 77.9% T1 / 73.1% T2 / 52.2% T3, placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); limit_exceptions keep the Tier 3 list as MAGIKYLE posted and as simmed (3 Change of Heart, 3 Snatch Steal, 3 Creature Swap, 2 Monster Reborn, 3 Witch of the Black Forest)",
+      "fixed": true,
+      "reward_pack": "WC4-24",
+      "limit_exceptions": {
+        "Change of Heart": 3,
+        "Snatch Steal": 3,
+        "Creature Swap": 3,
+        "Monster Reborn": 2,
+        "Witch of the Black Forest": 3
+      }
+    },
+    {
+      "character": 214,
+      "name": "Yako Tenma",
+      "tier": 1,
+      "deck": "opponent-214-tier-1",
+      "tier_decks": {
+        "1": "opponent-214-tier-1"
+      },
+      "sprite": "opponents/yako-tenma.png",
+      "background": "character-backgrounds/61.jpg",
+      "theme": "Summoner Monk, Cost Down and Fiend's Sanctuary race to the Wicked Gods, while Rogue Doll, Mystical Elf and Silent Doom hold the line.",
+      "reward_themes": [
+        "Fiend",
+        "highlevel",
+        "summon",
+        "DARK",
+        "stall",
+        "normal"
+      ],
+      "source": "Player decklist (DingoStarr, Discord cpu-decks forum \"Yako Tenma\"; CPU deck review 2026-12-14) with v2 (user, Dec 14: keep one copy of each removed card, cut weak monsters instead): 1 each of Owner's Seal, Trap of Darkness and Multiply kept, Hourglass of Life x1, Hourglass of Courage x2, 53 cards; deck sim 49.6% T1 / 29.0% T2 / 10.0% T3; placed at Tier 1 (user, 2026-12-15: \"Yes, add all five\"); portrait: the user's cutout",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 215,
+      "name": "Card Shop Manager",
+      "tier": 1,
+      "deck": "opponent-215-tier-1",
+      "tier_decks": {
+        "1": "opponent-215-tier-1"
+      },
+      "sprite": "opponents/card-shop-manager.png",
+      "background": "character-backgrounds/62.jpg",
+      "theme": "Normal Monsters grow stronger with Heart of the Underdog and Dark Factory of Mass Production, and Enchanting Fitting Room and Order to Charge put them to work.",
+      "reward_themes": [
+        "normal",
+        "lowlevel",
+        "equip",
+        "battle",
+        "draw",
+        "control"
+      ],
+      "source": "Player decklist (UberTrainer3000, Discord cpu-decks forum \"Card Shop Manager (T1-3)\"; CPU deck review 2026-12-14) with v3 of the review; deck sim 51.1% T1 / 38.0% T2 / 22.6% T3; placed at Tier 1 (user, 2026-12-15: \"Yes, add all five\"); portrait: the user's cutout",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 216,
+      "name": "Shadow Coliseum Manager",
+      "tier": 1,
+      "deck": "opponent-216-tier-1",
+      "tier_decks": {
+        "1": "opponent-216-tier-1"
+      },
+      "sprite": "opponents/shadow-coliseum-manager.png",
+      "background": "character-backgrounds/63.jpg",
+      "theme": "Kaiser Colosseum keeps the opponent's field no bigger than his own, while Gagagigo, Negate Attack and Attack and Receive hold off their attacks.",
+      "reward_themes": [
+        "Reptile",
+        "stall",
+        "continuous",
+        "battle",
+        "heal",
+        "negation"
+      ],
+      "source": "Player decklist (UberTrainer3000, Discord cpu-decks forum \"Shadow Coliseum manager (T1-3)\"; CPU deck review 2026-12-14) with v8 (the user's changes, Dec 14: one Terraforming, the Dian Ketos kept, Graceful Charity and Fissure out; then Drooling Lizard, Beaked Snake and Niwatori -> Swords of Revealing Light, a 2nd Sakuretsu Armor and Monster Reborn), 42 cards; deck sim 43.4% T1 / 24.4% T2 / 10.2% T3; placed at Tier 1 (user, 2026-12-15: \"Yes, add all five\"); portrait: the user's cutout",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 217,
+      "name": "Tytannial, Princess of Camellias",
+      "tier": 4,
+      "deck": "opponent-217-tier-4",
+      "tier_decks": {
+        "3": "opponent-217-tier-3",
+        "4": "opponent-217-tier-4"
+      },
+      "sprite": "opponents/tytannial-princess-of-camellias.png",
+      "background": "character-backgrounds/64.jpg",
+      "theme": "Gigaplant leads this deck, backed by Lord Poison and Dandylion.",
+      "reward_themes": [
+        "Plant",
+        "gemini",
+        "graveyard",
+        "summon",
+        "EARTH",
+        "highlevel"
+      ],
+      "source": "Player decklist (Eriko, Discord cpu-decks forum \"Gigaplant T2 / T3\"; CPU deck review 2026-12-14); Tier 3: gigaplant-t2 (40+0), deck sim 94.3% T1 / 86.9% T2 / 57.9% T3; Tier 4: gigaplant-t3 (42+0), deck sim 95.5% T1 / 93.1% T2 / 72.8% T3; placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); portrait: submitted/user cutout",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 218,
+      "name": "Infernal Flame Emperor",
+      "tier": 4,
+      "deck": "opponent-218-tier-4",
+      "tier_decks": {
+        "4": "opponent-218-tier-4"
+      },
+      "sprite": "opponents/infernal-flame-emperor.png",
+      "background": "character-backgrounds/65.jpg",
+      "theme": "Infernal Flame Emperor leads this deck, backed by Spirit of Flames and Molten Destruction.",
+      "reward_themes": [
+        "FIRE",
+        "Pyro",
+        "banish",
+        "summon",
+        "highlevel",
+        "field"
+      ],
+      "source": "Player decklist (Xaddgx, Discord cpu-decks forum \"Infernal Flame Emperor\"; CPU deck review 2026-12-14); Tier 4: infernal-flame-emperor (40+0), deck sim 92.3% T1 / 85.6% T2 / 64.4% T3; placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); portrait: submitted/user cutout",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 219,
+      "name": "Don Zaloog",
+      "tier": 3,
+      "deck": "opponent-219-tier-3",
+      "tier_decks": {
+        "3": "opponent-219-tier-3"
+      },
+      "sprite": "opponents/don-zaloog.png",
+      "background": "character-backgrounds/66.jpg",
+      "theme": "Don Zaloog leads this deck, backed by Dark Scorpion - Meanae the Thorn and The A. Forces.",
+      "reward_themes": [
+        "darkscorpion",
+        "Warrior",
+        "DARK",
+        "discard",
+        "search",
+        "lowlevel"
+      ],
+      "source": "Player decklist (Xaddgx, Discord cpu-decks forum \"Dark Scorpions\"; CPU deck review 2026-12-14); Tier 3: dark-scorpions (40+0), deck sim 94.0% T1 / 85.9% T2 / 59.5% T3; placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); portrait: submitted/user cutout",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 220,
+      "name": "Wattkid",
+      "tier": 3,
+      "deck": "opponent-220-tier-3",
+      "tier_decks": {
+        "3": "opponent-220-tier-3"
+      },
+      "sprite": "opponents/wattkid.png",
+      "background": "character-backgrounds/67.jpg",
+      "theme": "Twin-Headed Thunder Dragon leads this deck, backed by Electric Virus and Thunder Nyan Nyan.",
+      "reward_themes": [
+        "Thunder",
+        "LIGHT",
+        "fusion",
+        "control",
+        "destruction",
+        "highlevel"
+      ],
+      "source": "Player decklist (Xaddgx, Discord cpu-decks forum \"Wattkid\"; CPU deck review 2026-12-14); Tier 3: wattkid (40+3), deck sim 88.5% T1 / 78.6% T2 / 47.4% T3; placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); portrait: submitted/user cutout",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 221,
+      "name": "Black Luster Soldier",
+      "tier": 3,
+      "deck": "opponent-221-tier-3",
+      "tier_decks": {
+        "3": "opponent-221-tier-3"
+      },
+      "sprite": "opponents/black-luster-soldier.png",
+      "background": "character-backgrounds/68.jpg",
+      "theme": "Black Luster Soldier leads this deck, backed by Manju of the Ten Thousand Hands and Super Rejuvenation.",
+      "reward_themes": [
+        "ritual",
+        "Dragon",
+        "Warrior",
+        "fusion",
+        "draw",
+        "highlevel"
+      ],
+      "source": "Player decklist (Xaddgx, Discord cpu-decks forum \"Black Luster Soldier\"; CPU deck review 2026-12-14); Tier 3: black-luster-soldier-v1 (40+9), deck sim 86.6% T1 / 76.9% T2 / 46.1% T3; placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); portrait: submitted/user cutout",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 222,
+      "name": "Heishin",
+      "tier": 3,
+      "deck": "opponent-222-tier-3",
+      "tier_decks": {
+        "3": "opponent-222-tier-3"
+      },
+      "sprite": "opponents/heishin.png",
+      "background": "character-backgrounds/69.jpg",
+      "theme": "Mausoleum of the Emperor leads this deck, backed by Monster Gate and Reasoning.",
+      "reward_themes": [
+        "highlevel",
+        "summon",
+        "toplevel",
+        "graveyard",
+        "control",
+        "Spellcaster"
+      ],
+      "source": "Player decklist (UberTrainer3000, Discord cpu-decks forum \"Heishin's deck T3\"; CPU deck review 2026-12-14); Tier 3: heishin-t3 (40+0), deck sim 86.2% T1 / 71.7% T2 / 45.3% T3; placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); portrait: submitted/user cutout",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 223,
+      "name": "Jinzo",
+      "tier": 3,
+      "deck": "opponent-223-tier-3",
+      "tier_decks": {
+        "3": "opponent-223-tier-3"
+      },
+      "sprite": "dueling-engine-portrait.png",
+      "background": "character-backgrounds/70.jpg",
+      "theme": "Ectoplasmer leads this deck, backed by Card of Safe Return and Giant Germ.",
+      "reward_themes": [
+        "burn",
+        "Fiend",
+        "graveyard",
+        "draw",
+        "continuous",
+        "DARK"
+      ],
+      "source": "Player decklist (Xaddgx, Discord cpu-decks forum \"Jinzo Psycho Voltage\"; CPU deck review 2026-12-14); Tier 3: jinzo-psycho-voltage (40+0), deck sim 77.9% T1 / 68.0% T2 / 47.4% T3; placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); portrait: existing Dueling Engine portrait (user, Dec 14)",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 224,
+      "name": "Orichalcos Soldier",
+      "tier": 3,
+      "deck": "opponent-224-tier-3",
+      "tier_decks": {
+        "3": "opponent-224-tier-3"
+      },
+      "sprite": "opponents/orichalcos-soldier.png",
+      "background": "character-backgrounds/71.jpg",
+      "theme": "The Seal of Orichalcos leads this deck, backed by Dark Titan of Terror and Reaper on the Nightmare.",
+      "reward_themes": [
+        "fusion",
+        "field",
+        "Fiend",
+        "stall",
+        "DARK",
+        "highlevel"
+      ],
+      "source": "Player decklist (UberTrainer3000, Discord cpu-decks forum \"Orichalcos Soldier (T1-3)\"; CPU deck review 2026-12-14); Tier 3: orichalcos-soldier-v2 (40+12), deck sim 77.0% T1 / 68.5% T2 / 42.5% T3; placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); portrait: submitted/user cutout",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 225,
+      "name": "Ultimate Baseball Kid",
+      "tier": 2,
+      "deck": "opponent-225-tier-2",
+      "tier_decks": {
+        "2": "opponent-225-tier-2"
+      },
+      "sprite": "opponents/ultimate-baseball-kid.png",
+      "background": "character-backgrounds/72.jpg",
+      "theme": "Ultimate Baseball Kid leads this deck, backed by DNA Transplant and Gravity Bind.",
+      "reward_themes": [
+        "FIRE",
+        "Warrior",
+        "burn",
+        "stall",
+        "lowlevel",
+        "continuous"
+      ],
+      "source": "Player decklist (Xaddgx, Discord cpu-decks forum \"Ultimate Baseball Kid\"; CPU deck review 2026-12-14); Tier 2: ultimate-baseball-kid (40+0), deck sim 71.1% T1 / 59.0% T2 / 36.7% T3; placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); portrait: submitted/user cutout",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 226,
+      "name": "Big Koala",
+      "tier": 2,
+      "deck": "opponent-226-tier-2",
+      "tier_decks": {
+        "2": "opponent-226-tier-2"
+      },
+      "sprite": "opponents/big-koala.png",
+      "background": "character-backgrounds/73.jpg",
+      "theme": "Big Koala leads this deck, backed by Des Kangaroo and Ninjitsu Art of Transformation.",
+      "reward_themes": [
+        "Beast",
+        "fusion",
+        "Warrior",
+        "summon",
+        "battle",
+        "EARTH"
+      ],
+      "source": "Player decklist (Xaddgx, Discord cpu-decks forum \"Big Koala\"; CPU deck review 2026-12-14); Tier 2: big-koala-v3 (40+3), deck sim 79.1% T1 / 58.3% T2 / 25.6% T3; placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); portrait: submitted/user cutout",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 227,
+      "name": "Sorcerer of Dark Magic",
+      "tier": 2,
+      "deck": "opponent-227-tier-2",
+      "tier_decks": {
+        "2": "opponent-227-tier-2"
+      },
+      "sprite": "opponents/sorcerer-of-dark-magic.png",
+      "background": "character-backgrounds/74.jpg",
+      "theme": "Sorcerer of Dark Magic leads this deck, backed by Dark Magician and Magical Dimension.",
+      "reward_themes": [
+        "darkmagician",
+        "Spellcaster",
+        "DARK",
+        "quickplay",
+        "summon",
+        "highlevel"
+      ],
+      "source": "Player decklist (Xaddgx, Discord cpu-decks forum \"Sorcerer of Dark Magic\"; CPU deck review 2026-12-14); Tier 2: sorcerer-of-dark-magic (40+3), deck sim 65.5% T1 / 54.2% T2 / 34.7% T3; placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); portrait: submitted/user cutout",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 228,
+      "name": "Shane Jordan",
+      "tier": 2,
+      "deck": "opponent-228-tier-2",
+      "tier_decks": {
+        "2": "opponent-228-tier-2"
+      },
+      "sprite": "opponents/shane-jordan.png",
+      "background": "character-backgrounds/75.jpg",
+      "theme": "Barrel Dragon leads this deck, backed by Gambler of Legend and Warrior Lady of the Wasteland.",
+      "reward_themes": [
+        "gambling",
+        "Machine",
+        "Warrior",
+        "destruction",
+        "search",
+        "DARK"
+      ],
+      "source": "Player decklist (Kyky, Discord cpu-decks forum \"Shane Jordan T1\"; CPU deck review 2026-12-14); Tier 2: shane-jordan-t1 (40+0), deck sim 74.7% T1 / 53.1% T2 / 24.2% T3; placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); portrait: submitted/user cutout",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 229,
+      "name": "Bone Tower",
+      "tier": 2,
+      "deck": "opponent-229-tier-2",
+      "tier_decks": {
+        "2": "opponent-229-tier-2"
+      },
+      "sprite": "opponents/bone-tower.png",
+      "background": "character-backgrounds/76.jpg",
+      "theme": "Soul-Absorbing Bone Tower leads this deck, backed by Pyramid Turtle and Book of Life.",
+      "reward_themes": [
+        "Zombie",
+        "graveyard",
+        "stall",
+        "summon",
+        "DARK",
+        "lowlevel"
+      ],
+      "source": "Player decklist (Xaddgx, Discord cpu-decks forum \"Zombie Apocalypse\"; CPU deck review 2026-12-14); Tier 2: zombie-apocalypse (40+0), deck sim 59.4% T1 / 48.6% T2 / 32.3% T3; placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); portrait: submitted/user cutout",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 230,
+      "name": "Van'Dalgyon the Dark Dragon Lord",
+      "tier": 2,
+      "deck": "opponent-230-tier-2",
+      "tier_decks": {
+        "2": "opponent-230-tier-2"
+      },
+      "sprite": "opponents/van-dalgyon-the-dark-dragon-lord.png",
+      "background": "character-backgrounds/77.jpg",
+      "theme": "Van'Dalgyon the Dark Dragon Lord leads this deck, backed by Magic Jammer and Metal Reflect Slime.",
+      "reward_themes": [
+        "negation",
+        "Dragon",
+        "counter",
+        "stall",
+        "DARK",
+        "highlevel"
+      ],
+      "source": "Player decklist (Xaddgx, Discord cpu-decks forum \"Van'Dalgyon\"; CPU deck review 2026-12-14); Tier 2: van-dalgyon (40+0), deck sim 56.8% T1 / 46.8% T2 / 26.7% T3; placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); portrait: submitted/user cutout",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 231,
+      "name": "Mythic Dragon",
+      "tier": 1,
+      "deck": "opponent-231-tier-1",
+      "tier_decks": {
+        "1": "opponent-231-tier-1"
+      },
+      "sprite": "opponents/mythic-dragon.png",
+      "background": "character-backgrounds/78.jpg",
+      "theme": "Blue-Eyes White Dragon leads this deck, backed by King of the Swamp and Polymerization.",
+      "reward_themes": [
+        "Dragon",
+        "fusion",
+        "normal",
+        "highlevel",
+        "LIGHT",
+        "summon"
+      ],
+      "source": "Player decklist (UberTrainer3000, Discord cpu-decks forum \"Mythic Dragon (T1-3)\"; CPU deck review 2026-12-14); Tier 1: mythic-dragon (40+15), deck sim 57.0% T1 / 40.8% T2 / 17.5% T3; placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); portrait: submitted/user cutout",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 232,
+      "name": "The Bistro Butcher",
+      "tier": 1,
+      "deck": "opponent-232-tier-1",
+      "tier_decks": {
+        "1": "opponent-232-tier-1"
+      },
+      "sprite": "opponents/the-bistro-butcher.png",
+      "background": "character-backgrounds/79.jpg",
+      "theme": "The Bistro Butcher leads this deck, backed by Greed and Hiro's Shadow Scout.",
+      "reward_themes": [
+        "draw",
+        "burn",
+        "stall",
+        "Fiend",
+        "flip",
+        "lowlevel"
+      ],
+      "source": "Player decklist (Grandiloquent Goblin, Discord cpu-decks forum \"Butcher's Greed\"; CPU deck review 2026-12-14); Tier 1: butchers-greed (40+0), deck sim 40.6% T1 / 35.9% T2 / 22.4% T3; placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); portrait: placeholder from the card art of The Bistro Butcher",
+      "fixed": true,
+      "reward_pack": "WC4-24"
+    },
+    {
+      "character": 233,
+      "name": "Judge Man",
+      "tier": 1,
+      "deck": "opponent-233-tier-1",
+      "tier_decks": {
+        "1": "opponent-233-tier-1"
+      },
+      "sprite": "opponents/judge-man.png",
+      "background": "character-backgrounds/80.jpg",
+      "theme": "Judge Man leads this deck, backed by The Judgement Hand and Ms. Judge.",
+      "reward_themes": [
+        "gambling",
+        "Warrior",
+        "Fairy",
+        "field",
+        "heal",
+        "negation"
+      ],
+      "source": "Player decklist (Xaddgx, Discord cpu-decks forum \"Judge Man T1\"; CPU deck review 2026-12-14); Tier 1: judge-man-t1 (40+0), deck sim 41.9% T1 / 26.4% T2 / 9.8% T3; placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); portrait: submitted/user cutout",
+      "fixed": true,
+      "reward_pack": "WC4-24"
     }
   ]
 }

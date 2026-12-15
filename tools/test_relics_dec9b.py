@@ -54,7 +54,7 @@ for lang in ('de','es','fr','it','ja','ko','pt','zh','ar'):
  for key in [*RELICS,*SHADOW,*NEW]:
   name,_,text=ARTIFACTS[key]
   assert name in table,(lang,key,'name')
-  for part in d.CURSED_PARTS.get(key,(text,)):assert part in table,(lang,key,part)
+  for part in d.CURSED_PARTS.get(key,(' '.join(text.split()),)):assert part in table,(lang,key,part)  # line breaks read as spaces (i18n.js)
 mapped=set().union(*s.CATEGORY_RELICS.values())
 regular=set(RELICS)-{'resupply','structured_approach'}
 assert regular<=mapped,regular-mapped

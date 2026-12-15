@@ -29,6 +29,21 @@ export function yesMarksFirst(order,run,idOf){
  const yes=i=>cardMark(run,idOf(i))===1;
  return [...order.filter(yes),...order.filter(i=>!yes(i))];
 }
+// How many of a run's ★ cards a pack holds, counted once per pack until a mark changes.
+let packStarCache={key:'',packs:null,counts:new Map()};
+export function packStarCount(packs,run,pid){
+ const key=cardMarkVersion(run);if(!key)return 0;
+ if(packStarCache.key!==key||packStarCache.packs!==packs)packStarCache={key,packs,counts:new Map()};
+ let n=packStarCache.counts.get(pid);
+ if(n===undefined){const p=(packs||[]).find(x=>x.id===pid);n=0;for(const id of new Set([...(p?.common||[]),...(p?.rare||[])]))if(cardMark(run,id)===1)n++;packStarCache.counts.set(pid,n)}
+ return n;
+}
+// The opponent's guaranteed pack shows that count beside its name, with the pack window's own ★ mark (Colonelwheel,
+// Discord Dec 14: "so I can tell which battle I should take on at a glance"; user, Dec 15). Solo and Tag.
+export function packStarMark(packs,run,pid){
+ const n=packStarCount(packs,run,pid);
+ return n?`<span class="pack-star-count encounter-pack-stars" title="Your ★ cards in this pack" aria-label="★ ${n}"><b>★</b> <span>${n}</span></span>`:'';
+}
 // The mark sits inside the card's button: its taps are caught before the deck editors' own handlers see them.
 let onTap=null;
 export function onMarkTap(fn){onTap=fn}

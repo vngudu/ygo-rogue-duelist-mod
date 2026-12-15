@@ -64,6 +64,26 @@ test('both seats out of allowance is reported as both',async()=>{
  const {hub,join,reports}=setup();await join(0);await join(1);hub.meta.disconnectLeft=[-1,-1];await hub.alarm();assert.equal(reports[0].type,'both');
 });
 
+// Discord, Dec 6: "after an opponent is disconnected in the mid of draft - the screen is stuck with his reconnection
+// time left on 0". The duel's result report used to block every later forfeit until the next duel started.
+test('a player who drops between duels is still charged out and forfeits',async()=>{
+ const {hub,join,reports}=setup(),a=await join(0),b=await join(1);
+ await a.say({t:'result',game:1,n:0,winner:0});await b.say({t:'result',game:1,n:0,winner:0});assert.equal(reports.at(-1).type,'game');
+ await hub.apply(summary({phase:'siding',actor:null}));
+ await hub.webSocketClose(b.server,1006,'');b.server.readyState=3;
+ assert.notEqual(hub.deadline(),null,'an alarm is armed for the away seat');
+ hub.meta.disconnectLeft[1]=-1;await hub.alarm();
+ assert.deepEqual([reports.at(-1).type,reports.at(-1).seat,reports.at(-1).reason],['forfeit',1,'Disconnect allowance exhausted']);
+ const count=reports.length;await hub.alarm();assert.equal(reports.length,count,'reported once');
+});
+
+test('a room stored with the old flag after a duel result can still forfeit in siding',async()=>{
+ const {hub,join,reports}=setup();await join(0);const b=await join(1);
+ await hub.apply(summary({phase:'siding',actor:null}));hub.meta.reported=true;
+ await hub.webSocketClose(b.server,1006,'');b.server.readyState=3;hub.meta.disconnectLeft[1]=-1;await hub.alarm();
+ assert.equal(reports.at(-1).type,'forfeit');
+});
+
 test('matching result votes finish the game; a split asks both clients to rebuild',async()=>{
  const {hub,join,reports}=setup(),a=await join(0),b=await join(1);
  await a.say({t:'result',game:1,n:0,winner:0});await b.say({t:'result',game:1,n:0,winner:1});assert.equal(a.last('desync').t,'desync');assert.equal(reports.length,0);

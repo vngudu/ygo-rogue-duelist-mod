@@ -1,6 +1,62 @@
 import {OcgHintTiming as Timing,OcgMessageType as Message,OcgResponseType as Response} from './vendor/package/dist/index.js';
 import {toss3DMarkup} from './toss-3d.js';
 import {wheelMarkup} from './time-wizard-wheel.js';
+// The moments a mod card can ask in on Chain sometimes (cards/cards.json "chain_ask": ["summon", "attack", ...];
+// "chain_ask_turn": "mine" or "theirs" limits them to one player's turns). Timing bits are the core's hint timings
+// for the window; phases are OcgPhase values.
+const ANY_SUMMON=Timing.SUMMON|Timing.SPSUMMON|Timing.FLIPSUMMON;
+export const CHAIN_MOMENTS={
+ any:()=>true,
+ summon:t=>!!(t&ANY_SUMMON),
+ attack:t=>!!(t&Timing.ATTACK),
+ damage_step:t=>!!(t&(Timing.DAMAGE_STEP|Timing.DAMAGE_CAL)),
+ chain:(t,chain)=>chain.length>0,
+ battle_start:(t,chain,phase)=>!!(t&Timing.BATTLE_START)||phase===8,
+ before_battle:(t,chain,phase,mine)=>!mine&&phase===4&&!!(t&Timing.MAIN_END),
+ draw_phase:(t,chain,phase)=>!!(t&Timing.DRAW_PHASE)||phase===1,
+ standby:(t,chain,phase)=>!!(t&Timing.STANDBY_PHASE)||phase===2,
+ end_phase:(t,chain,phase)=>!!(t&Timing.END_PHASE)||phase===512,
+ set:t=>!!(t&(Timing.MSET|Timing.SSET)),
+ destroyed:t=>!!(t&Timing.DESTROY),
+ to_grave:t=>!!(t&Timing.TOGRAVE),
+ damage:t=>!!(t&Timing.DAMAGE),
+ recover:t=>!!(t&Timing.RECOVER),
+ draw:t=>!!(t&Timing.DRAW),
+ position:t=>!!(t&Timing.POS_CHANGE),
+};
+// A card a mod adds with no moments of its own (content.json "mod_card", mod-merge.js) asks whenever it can be activated
+// when a monster is Summoned, when an attack is declared and when an effect is activated (user, Dec 11: "a trap with no
+// chain settings (or any card for that matter) should ask whenever it is able to when: 1. a monster i summoned 2. an
+// attack is declared 3. an effect is activated"). The game's own cards keep the rules in chainWindowAllowed.
+export const MOD_CARD_MOMENTS=['summon','attack','chain'];
+// The window while a monster is being Summoned comes with no timing bits; a card that negates Summons is legal only there.
+const NEGATES_SUMMON=/negate the (?:normal |special |flip |tribute )?summon/i;
+const ownMoments=c=>Array.isArray(c?.chain_ask)&&c.chain_ask.length?c.chain_ask:c?.mod_card?MOD_CARD_MOMENTS:null;
+// A mod card without moments that answers one event (Hero Signal, "When a monster you control is destroyed by battle"):
+// the core lists it only right after that event, so it asks whenever it is listed (Discord, QueenHazel 2026-12-11: Hero
+// Signal from a mod never asked on Chain sometimes). Read from its script (an activation on an EVENT_ other than
+// EVENT_FREE_CHAIN) or from its text. Block cards' scripts hold no SetCode, so their text decides.
+const EVENT_TEXT=/(?:when|if)\b[^.;:]{0,180}?(?:destroyed|sent to the (?:gy|graveyard)|leaves the field|banished|takes? (?:battle |effect )?damage|inflicts? (?:battle )?damage|draws?\b|gains? (?:life points|lp)|returned to the hand)/i;
+const answersEvent=(c,script)=>/SetCode\(\s*EVENT_(?!FREE_CHAIN)/.test(script||'')||EVENT_TEXT.test(c?.desc||'');
+// true or false when every choice has its own moments (or one of them matches), null to use the game's rules; with
+// cards of both kinds, the game's rules decide for the others.
+function ownChainMoments(m,activeChain,context){
+ let own=0;const rest=[];
+ const timing=Number(m.hint_timing||0)|Number(m.hint_timing_other||0),phase=Number(context.phase||0);
+ const mine=context.turnPlayer===undefined?null:context.turnPlayer===m.player;
+ for(const choice of m.selects){
+  const c=context.card?.(choice.code),moments=ownMoments(c);
+  if(!moments){rest.push(choice);continue}
+  own++;
+  if(moments===MOD_CARD_MOMENTS&&NEGATES_SUMMON.test(c.desc||''))return true;
+  const turn=c.chain_ask_turn;
+  if(mine!==null&&(turn==='mine'&&!mine||turn==='theirs'&&mine))continue;
+  if(moments.some(k=>CHAIN_MOMENTS[k]?.(timing,activeChain,phase,mine)))return true;
+  if(moments===MOD_CARD_MOMENTS&&answersEvent(c,context.script?.(choice.code)))return true;
+ }
+ if(!own)return null;
+ return rest.length?chainWindowAllowed({...m,selects:rest},'sometimes',activeChain,context):false;
+}
 export function chainWindowAllowed(m,mode,activeChain=[],context={}){
  if(m?.forced||mode==='always')return true;
  if(mode==='never')return false;
@@ -9,14 +65,19 @@ export function chainWindowAllowed(m,mode,activeChain=[],context={}){
  // So they ask before any card's own Sometimes rule below (Discord 2026-11-25, Butterfly Dagger - Elma on Chain
  // sometimes: Blast with Chain's "if destroyed while equipped" trigger fell under its battle-only rule and was passed).
  if(m?.spe_count===0x7f&&m.selects?.length)return true;
+ // A mod card's own moments (Mod Maker, user 2026-12-10: "modify when the game asks to chain on chain sometimes to your
+ // custom cards ... Allow players to choose multiple"). Cards without "chain_ask" keep the rules below.
+ if(mode==='sometimes'&&m?.selects?.length){const own=ownChainMoments(m,activeChain,context);if(own!==null)return own}
  // These effects have important optional timing windows which the core's
  // Sometimes mask does not expose consistently across platforms. The core
  // still supplies only currently legal choices, so honoring these cards here
  // does not create an illegal activation window. Numinous Healer is only legal right after its owner takes
  // damage, so the player is offered it every time (user request 2026-11-03). Drop Off is only legal right after the
  // opponent's normal draw (Discord, 2026-11-23: it never asked on Chain sometimes). Attack and Receive is only legal
- // right after you take damage, battle or effect (Discord, 2026-11-24: not offered after Hinotama).
- const sometimesExceptions=new Set(['Pinch Hopper','Hannibal Necromancer','Dark Scorpion - Cliff','Hydrogeddon','Spell Shield Type-8','Michizure','Numinous Healer','Drop Off','Attack and Receive']);
+ // right after you take damage, battle or effect (Discord, 2026-11-24: not offered after Hinotama). Appropriate (a
+ // Continuous Trap) is only legal right after the opponent draws outside the Draw Phase; as a Continuous Trap it fell
+ // through every rule below, so Chain sometimes passed it (flag Dec 11, 5e2ca312: Card of Safe Return's draws).
+ const sometimesExceptions=new Set(['Pinch Hopper','Hannibal Necromancer','Dark Scorpion - Cliff','Hydrogeddon','Spell Shield Type-8','Michizure','Numinous Healer','Drop Off','Attack and Receive','Appropriate']);
  if(mode==='sometimes'&&(m?.selects||[]).some(choice=>sometimesExceptions.has(context.card?.(choice.code)?.name)))return true;
  // Kunai with Chain answers an attack, a summon or an activation; its text matches the timing words below in
  // every window, so it waits for those events (Discord 2026-10-29: "Chain sometimes" asked too often).
@@ -62,7 +123,7 @@ export function chainWindowAllowed(m,mode,activeChain=[],context={}){
  // Summon negation (The Selection, Horn of Heaven: "negate the Summon", no "when" in the text) is legal only in the
  // window while a monster is being summoned, which the core sends with no timing bits, so nothing below caught it and
  // Chain sometimes passed it silently (Discord, Lexi, 2026-11-22: The Selection never asked against Summoned Skull).
- if(mode==='sometimes'&&selects.some(choice=>/negate the (?:normal |special |flip |tribute )?summon/i.test(context.card?.(choice.code)?.desc||'')))return true;
+ if(mode==='sometimes'&&selects.some(choice=>NEGATES_SUMMON.test(context.card?.(choice.code)?.desc||'')))return true;
  // The core supplies only legal activations, including the final response window
  // before a phase closes. Continuous Traps retain the existing Sometimes policy:
  // their text often describes a later effect, not a restriction on setting up the Trap.
@@ -87,7 +148,11 @@ export function chainWindowAllowed(m,mode,activeChain=[],context={}){
   // flag Dec 7 (167750dc18, Tag): Jar of Greed ("Draw 1 card.") was never offered on the opponent's turn, so it could only
   // be used on your own. A Set card that just draws (Jar of Greed, Reckless Greed, Legacy of Yata-Garasu) asks in their End Phase.
   const draw=(type&4||type&2&&type&0x10000||setSpell)&&/(?:^|●\s*)draw \d+ cards?\b/i.test(text);
-  return continuousTrap||removal||draw;
+  // Spell Sanctuary (Discord, 2026-12-13: "Normal Spells don't work on the opponent's turn"): on Chain sometimes a Set
+  // Normal, Continuous, Equip or Field Spell was only offered after a summon, an attack or a chain, so Monster Reborn or
+  // Swords of Revealing Light never came up in a quiet turn. Every one now asks once more, at their End Phase.
+  const sanctuarySpell=setSpell&&!(type&0x10000);
+  return continuousTrap||removal||draw||sanctuarySpell;
  }))return true;
  return !!(timing&(Timing.SUMMON|Timing.SPSUMMON|Timing.FLIPSUMMON|Timing.ATTACK))||activeChain.length>0;
 }

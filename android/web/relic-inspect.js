@@ -29,10 +29,16 @@ export function fusionHint(content,id){
   const inner=`${art?`<img src="${relicImage(art)}" alt="" decoding="async">`:''}<span><small>Fusion Material for</small>${known?`<b>${esc(content.artifacts[f]?.[0]||f)}</b>`:'<b data-no-i18n>???</b>'}${line}</span>`;
   return known?`<button type="button" class="fusion-hint" data-do="fusion-info" data-relic="${esc(f)}">${inner}</button>`:`<div class="fusion-hint fusion-unknown">${inner}</div>`}).join('');
 }
+// Pure Chaos (pure_chaos.py): its rolled effect shows wherever the relic does (owned, on a shop shelf, in a relic choice),
+// so a player knows what it will do before buying it or the next Duel (user, 2026-12-14). The app sets the getter: the
+// run's rolled effect text, or ''.
+let pureChaosText=()=>'';
+export function setPureChaosText(get){pureChaosText=get}
+export function pureChaosMarkup(id){const now=id==='pure_chaos'&&pureChaosText();return now?`<div class="relic-card-text pure-chaos-now"><p><small>Current effect</small><br>${esc(now)}</p></div>`:''}
 // status: a short line under the name. price: markup for a price. extra: more markup under the text. action: a button.
 export function relicCard(content,id,{count=1,status='',price='',extra='',action='',negated=false}={}){
  const [name,,text='']=content.artifacts[id]||[id],info=content.artifactInfo?.[id]||{},kind=relicKind(content,id);
- return `<article class="relic-card ${kind}${negated?' negated':''}" data-relic-card="${esc(id)}"><div class="relic-card-art">${relicArtwork(relicImage(info.art))}${relicBadge(info,count)}</div><h3>${esc(name)}</h3>${status?`<b class="relic-card-status">${status}</b>`:''}${price?`<span class="relic-card-price">${price}</span>`:''}<div class="relic-card-text">${kind==='cursed'?cursedMarkup(id,text,info.parts):`<p>${esc(text)}</p>`}</div>${extra}${fusionHint(content,id)}${action}</article>`;
+ return `<article class="relic-card ${kind}${negated?' negated':''}" data-relic-card="${esc(id)}"><div class="relic-card-art">${relicArtwork(relicImage(info.art))}${relicBadge(info,count)}</div><h3>${esc(name)}</h3>${status?`<b class="relic-card-status">${status}</b>`:''}${price?`<span class="relic-card-price">${price}</span>`:''}<div class="relic-card-text">${kind==='cursed'?cursedMarkup(id,text,info.parts):`<p>${esc(text)}</p>`}</div>${pureChaosMarkup(id)}${extra}${fusionHint(content,id)}${action}</article>`;
 }
 // Challenge Level 6 curses stay for the whole run, so the Relics window lists them after the relics between duels
 // (user request, 2026-11-11), marked as curses so they are not taken for bought relics. In a duel the Curses window

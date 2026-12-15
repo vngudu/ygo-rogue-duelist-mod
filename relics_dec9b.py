@@ -14,9 +14,9 @@ ROWS=[
  ('substitution_jutsu','Substitution Jutsu',95,'Once per turn, when a card or effect your opponent activates targets a "Ninja" monster you control: You can return that monster to the hand, then Special Summon 1 "Ninja" monster with a different name from your hand or Deck in face-down Defense Position.','Ninjitsu Art of Decoy','','defense'),
  ('feral_instinct','Feral Instinct',90,'If a Beast, Beast-Warrior or Winged Beast monster you control attacks a Defense Position monster, inflict piercing battle damage to your opponent. Those monsters gain 300 ATK during your Battle Phase only.',"Wild Nature's Release",'','offense'),
  ('territory','Territory',90,'While you control 2 or more face-up Beast monsters, each monster your opponent Normal or Special Summons loses 500 ATK/DEF.','Sogen','Beast','defense'),
- ('court_audience','Court Audience',90,'During your Main Phase, you can Normal Summon 1 "Queen\'s Knight", "King\'s Knight" or "Jack\'s Knight" in addition to your Normal Summon or Set. (You can only gain this effect once per turn.) "Jack\'s Knight" can be Normal Summoned this way without Tributing.',"King's Knight",'','offense'),
+ ('court_audience','Court Audience',90,'During your Main Phase, you can Normal Summon 1 "Queen\'s Knight", "King\'s Knight" or "Jack\'s Knight" in addition to your Normal Summon or Set. (You can only gain this effect once per turn.) Once per turn, "Jack\'s Knight" can be Normal Summoned without Tributing.',"King's Knight",'','offense'),
  ('crump_card','Crump Card',120,"Each time a monster on the field is returned to its owner's hand, monsters you control gain 500 ATK/DEF.",'Compulsory Evacuation Device','','offense'),
- ('tainted_goddess_blessing','Tainted Goddess Blessing',120,'Once per turn, during your Main Phase: You can reveal 1 Fusion Monster in your Extra Deck, then target 2 monsters you control; until the end of this turn, they are treated as the Fusion Materials listed on the revealed monster.','Goddess with the Third Eye','','summon'),
+ ('tainted_goddess_blessing','Tainted Goddess Blessing',120,'Monsters you control gain this effect.\n● Once per turn, during your Main Phase: You can reveal 1 Fusion Monster in your Extra Deck, then target 2 monsters you control; until the end of this turn, they are treated as the Fusion Materials listed on the revealed monster.','Goddess with the Third Eye','','summon'),
  ('resupply','Resupply',110,"Your shop's boosted single-card category stays when you reroll the shop, instead of becoming general stock.",'Exchange','','economy'),
  ('structured_approach','Structured Approach',90,'Each shop has at least a 20% chance to offer a Starter or Structure Deck.','Card of Sanctity','','economy'),
  ('silent_rite','Silent Rite',100,'Once per turn, you can Ritual Summon 1 Ritual Monster from your hand without a Ritual Spell Card, by Tributing monsters from your hand or field whose total Levels equal or exceed its Level.','Paladin of White Dragon','','summon'),
@@ -40,7 +40,7 @@ CURSED_PARTS={
 FUSED=[
  ('apex_predator','Apex Predator','Beast and Beast-Warrior monsters you control gain 500 ATK. While you control a face-up Beast monster, each monster your opponent Normal or Special Summons loses 800 ATK/DEF. Once per turn, if a Beast monster you control destroys one of those monsters by battle: Gain LP equal to its original ATK.','Behemoth the King of All Animals',('fang','territory')),
  ('oblivion_fusion_destruction','Oblivion Fusion Destruction','Once per Duel, you can Fusion Summon 1 Fusion Monster from your Extra Deck by banishing its Fusion Materials from your Deck. Once per Duel, you can Fusion Summon 1 Fusion Monster from your Extra Deck by banishing its Fusion Materials from your GY. Each time a Fusion Monster you control leaves the field: Special Summon the Fusion Materials used for its Fusion Summon from your GY or banishment, if possible. Every shop and reroll offers one additional random card from this pool: Fusion support cards, and Fusion Monsters you own at least one Fusion Material for.','Re-Fusion',('soul_fusion','fusion_chamber','fusion_time')),
- ('unbound_rite','Unbound Rite','Once per turn, in place of your Normal Summon or Set, you can Special Summon 1 Ritual Monster from your hand by Tributing the monsters a Normal Summon of its Level would need. Ritual Spell Cards you activate can Ritual Summon any Ritual Monster from your hand or Deck.','Contract with the Abyss',('silent_rite','ritual_archive')),
+ ('unbound_rite','Unbound Rite','You can Ritual Summon 1 Ritual Monster from your hand or Extra Deck without a Ritual Spell Card, by Tributing monsters from your hand or field whose total Levels equal or exceed its Level. Ritual Spell Cards you activate can Ritual Summon any Ritual Monster from your hand, Deck or Extra Deck, without Tributing.','Contract with the Abyss',('silent_rite','ritual_archive')),
  ('overwhelming_power','Overwhelming Power',"Once per Duel, during your first Standby Phase: Special Summon 1 Level 7 or higher monster from your Deck. Once per turn, when your opponent activates a card or effect that targets 1 or more Level 7 or higher monsters you control: Negate that effect, and if you do, destroy that card, then the targeted monster(s) gain 500 ATK. Each time a Level 7 or higher monster you control destroys an opponent's monster by battle: Inflict damage to your opponent equal to the destroyed monster's original ATK, then Level 7 or higher monsters you control gain 500 ATK.",'Ultimate Obedient Fiend',('titans_charge','boss_monster','dragon_lords_decree')),
  ('lucky_loot','Lucky Loot',"After each victory, choose 1 card from your opponent's Deck; add 3 copies of it to your card pool. Does not apply to Copycat or Dueling Engine.",'Secret Pass to the Treasures',('satchel','cursed_collectors_burden','carbon_copy')),
  ('agents_of_heaven','Agents of Heaven','Once per turn, when you activate a Field Spell Card: You can Special Summon up to 3 "Agent" monsters from your Deck. Each time you Normal Summon an "Agent" monster: Add 1 "The Sanctuary in the Sky" from your Deck to your hand. While "The Sanctuary in the Sky" is face-up on the field, "Agent" monsters you control are unaffected by your opponent\'s Spell and Trap effects.','The Agent of Judgment - Saturn',('divine_knowledge','blessing_of_mars')),
@@ -116,13 +116,16 @@ def court_audience():
  from approved_relic_effects import each_card
  start,finish=each_card('c',f'Duel.GetMatchingGroup(Card.IsCode,0,LOCATION_HAND|LOCATION_DECK|LOCATION_GRAVE|LOCATION_REMOVED,0,nil,{JACK})')
  # The extra Normal Summon (EFFECT_EXTRA_SUMMON_COUNT is once per turn by its nature). Jack's Knight's no-Tribute procedure
- # only works once the turn's own Normal Summon or Set is spent, so it can only be this extra Summon.
- return f'''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_EXTRA_SUMMON_COUNT) e:SetTargetRange(LOCATION_HAND|LOCATION_MZONE,0)
+ # works once per turn, before or after the turn's own Normal Summon (Discord Dec 10, Rel: it needed the Normal Summon
+ # spent first, while Queen's and King's Knight could take the extra Summon at any time). Flag 0x7f34c1 marks it used.
+ # Description 91 ("Use your additional Normal Summon?") names the extra Summon when the core asks which Summon to use.
+ return f'''do local e=Effect.GlobalEffect() e:SetDescription(91) e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_EXTRA_SUMMON_COUNT) e:SetTargetRange(LOCATION_HAND|LOCATION_MZONE,0)
 e:SetTarget(function(e,c) return c:IsCode({','.join(map(str,KNIGHTS))}) end) Duel.RegisterEffect(e,0)
 {start}
  local p=Effect.CreateEffect(c) p:SetDescription(90) p:SetType(EFFECT_TYPE_SINGLE) p:SetCode(EFFECT_SUMMON_PROC) p:SetProperty(EFFECT_FLAG_UNCOPYABLE)
  p:SetCondition(function(e,c,minc) if c==nil then return true end local tp=c:GetControler()
-  return minc==0 and c:IsLevelAbove(5) and Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and Duel.GetActivityCount(tp,ACTIVITY_NORMALSUMMON)>0 end)
+  return minc==0 and c:IsLevelAbove(5) and Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and Duel.GetFlagEffect(tp,0x7f34c1)==0 end)
+ p:SetOperation(function(e,tp,eg,ep,ev,re,r,rp,c) --[[relic-hint]] Duel.RegisterFlagEffect(tp,0x7f34c1,RESET_PHASE|PHASE_END,0,1) end)
  c:RegisterEffect(p){finish} end'''
 
 def crump_card():
@@ -132,11 +135,13 @@ def crump_card():
 
 def tainted_goddess():
  """An Ignition Effect on each face-up monster you control (Maelstrom's way), so it is offered with your other actions.
- The first monster chosen becomes the first Fusion Material named on the revealed monster, the second the second."""
+ The first monster chosen becomes the first Fusion Material named on the revealed monster, the second the second.
+ Only Fusion Monsters that name exactly 2 materials can be revealed (flag 2e2289b1, Dec 14: XYZ-Dragon Cannon names 3, so
+ 2 targets could never make it)."""
  from approved_relic_effects import each_card
  start,finish=each_card('c','Duel.GetMatchingGroup(Card.IsMonster,0,LOCATION_HAND|LOCATION_DECK|LOCATION_EXTRA|LOCATION_GRAVE|LOCATION_REMOVED|LOCATION_MZONE,LOCATION_HAND|LOCATION_DECK|LOCATION_EXTRA|LOCATION_GRAVE|LOCATION_REMOVED|LOCATION_MZONE,nil)')
  return f'''do local used=-1
-local function fus(c) return c:IsType(TYPE_FUSION) and type(c.material)=='table' and #c.material>=2 end
+local function fus(c) return c:IsType(TYPE_FUSION) and type(c.material)=='table' and #c.material==2 end
 {start}
  local s=Effect.CreateEffect(c) s:SetDescription(1150) s:SetType(EFFECT_TYPE_IGNITION) s:SetProperty(EFFECT_FLAG_UNCOPYABLE|EFFECT_FLAG_CARD_TARGET) s:SetRange(LOCATION_MZONE)
  s:SetCondition(function(e,tp) local h=e:GetHandler() return tp==0 and used~=Duel.GetTurnCount() and h:IsControler(0) and h:IsFaceup() end)
@@ -152,11 +157,12 @@ local function fus(c) return c:IsType(TYPE_FUSION) and type(c.material)=='table'
    local n=Effect.CreateEffect(e:GetHandler()) n:SetType(EFFECT_TYPE_SINGLE) n:SetCode(EFFECT_ADD_CODE) n:SetValue(tc==a and x or y) n:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END) tc:RegisterEffect(n) end end end)
  c:RegisterEffect(s){finish} end'''
 
-def silent_rite():
- """A Ritual Summon procedure on each Ritual Monster in your hand (Fusion Time's method), once per turn."""
+def silent_rite(once=True):
+ """A Ritual Summon procedure on each Ritual Monster in your hand (Fusion Time's method), once per turn. Unbound Rite uses
+ it with no limit (once=False)."""
  from approved_relic_effects import each_card
  start,finish=each_card('c','Duel.GetMatchingGroup(function(x) return x:IsType(TYPE_RITUAL) and x:IsMonster() end,0,LOCATION_HAND|LOCATION_DECK|LOCATION_GRAVE|LOCATION_REMOVED,0,nil)')
- return f'''do local used=-1
+ out=f'''do local used=-1
 local function mats(tp,c) return Duel.GetRitualMaterial(tp):Filter(function(m) return m~=c and m:IsCanBeRitualMaterial(c) end,nil) end
 {start}
  local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_SPSUMMON_PROC) e:SetProperty(EFFECT_FLAG_UNCOPYABLE) e:SetRange(LOCATION_HAND) e:SetValue(SUMMON_TYPE_RITUAL)
@@ -169,6 +175,8 @@ local function mats(tp,c) return Duel.GetRitualMaterial(tp):Filter(function(m) r
  e:SetOperation(function(e,tp,eg,ep,ev,re,r,rp,c) local sg=e:GetLabelObject() if not sg then return end e:SetLabelObject(nil) used=Duel.GetTurnCount() --[[relic-hint]]
   c:SetMaterial(sg) Duel.ReleaseRitualMaterial(sg) sg:DeleteGroup() end)
  c:RegisterEffect(e){finish} end'''
+ if once:return out
+ return out.replace(' if used==Duel.GetTurnCount() then return false end','').replace(' used=Duel.GetTurnCount() --[[relic-hint]]',' --[[relic-hint]]')
 
 def ritual_archive(any_monster):
  """Ritual Spells look for their Ritual Monster in the Deck too (Unbound Rite: any Ritual Monster, whatever they list).
@@ -187,27 +195,50 @@ local ie,sm=G.IsExistingMatchingCard,G.SelectMatchingCard
 G.IsExistingMatchingCard=function(f,p,s,o,...) return ie(f,p,widen(f,p,s),o,...) end
 G.SelectMatchingCard=function(sp,f,p,s,o,...) return sm(sp,f,p,widen(f,p,s),o,...) end end'''
 
-def ritual_as_normal():
- """Unbound Rite's summon: the engine never lets a Ritual Monster be Normal Summoned (core rule), so this procedure takes
- the Normal Summon's place: only while the turn's Normal Summon or Set is unused, with a Normal Summon's Tributes for the
- monster's Level, and no Normal Summon or Set for the rest of the turn."""
- from approved_relic_effects import each_card
- start,finish=each_card('c','Duel.GetMatchingGroup(function(x) return x:IsType(TYPE_RITUAL) and x:IsMonster() end,0,LOCATION_HAND|LOCATION_DECK|LOCATION_GRAVE|LOCATION_REMOVED,0,nil)')
- return f'''do local used=-1
-local function need(c) local l=c:GetLevel() return l>=7 and 2 or l>=5 and 1 or 0 end
-local function fodder(tp) return Duel.GetMatchingGroup(Card.IsReleasable,tp,LOCATION_MZONE,0,nil) end
-{start}
- local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_SPSUMMON_PROC) e:SetProperty(EFFECT_FLAG_UNCOPYABLE) e:SetRange(LOCATION_HAND)
- e:SetCondition(function(e,c) if c==nil then return true end local tp=c:GetControler() if used==Duel.GetTurnCount() or Duel.GetActivityCount(tp,ACTIVITY_NORMALSUMMON)>0 then return false end
-  local n=need(c) if n==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0 end
-  return #fodder(tp)>=n and Duel.GetMZoneCount(tp,fodder(tp))>0 end)
- e:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk,c) local n=need(c) if n==0 then e:SetLabelObject(nil) return true end
-  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RELEASE) local sg=fodder(tp):Select(tp,n,n,true,nil) if not sg or #sg~=n or Duel.GetMZoneCount(tp,sg)<=0 then return false end
-  sg:KeepAlive() e:SetLabelObject(sg) return true end)
- e:SetOperation(function(e,tp,eg,ep,ev,re,r,rp,c) local sg=e:GetLabelObject() used=Duel.GetTurnCount() --[[relic-hint]]
-  if sg then e:SetLabelObject(nil) Duel.Release(sg,REASON_COST) sg:DeleteGroup() end
-  for _,code in ipairs({{EFFECT_CANNOT_SUMMON,EFFECT_CANNOT_MSET}}) do local x=Effect.GlobalEffect() x:SetType(EFFECT_TYPE_FIELD) x:SetCode(code) x:SetProperty(EFFECT_FLAG_PLAYER_TARGET) x:SetTargetRange(1,0) x:SetReset(RESET_PHASE|PHASE_END) Duel.RegisterEffect(x,tp) end end)
- c:RegisterEffect(e){finish} end'''
+def ritual_free():
+ """Unbound Rite (user 2026-12-15: "Any ritual spell can summon any ritual monster from your deck or extra deck without
+ tributing any cards"): the owner's Ritual Spells need no material. Laid over ritual_archive(True): Ritual.Filter only checks
+ the summon and a free zone, and while proc_ritual's operation picks the material (Ritual.SummoningLevel is set only then;
+ the owner's own Ritual.Filter no longer sets it) the pick comes back empty, so nothing is Tributed and the monster is still
+ Ritual Summoned. Every Ritual Spell in the game uses proc_ritual. Thousand-Hand Rite's Extra Deck cards are found by its
+ own wrappers. `rp==0` is the owner (passives.multiplayer_script flips it for the other seat)."""
+ return '''do local function mine(rp) return rp==0 end
+local inner=Ritual.Filter
+Ritual.Filter=function(c,filter,_type,e,tp,m,m2,forced,spec,lv,req,sumpos,...)
+ if not mine(tp) then return inner(c,filter,_type,e,tp,m,m2,forced,spec,lv,req,sumpos,...) end
+ return c:IsOriginalType(TYPE_RITUAL) and c:IsOriginalType(TYPE_MONSTER) and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_RITUAL,tp,false,true,sumpos or POS_FACEUP)
+  and (c:IsLocation(LOCATION_EXTRA) and Duel.GetLocationCountFromEx(tp,tp,nil,c)>0 or not c:IsLocation(LOCATION_EXTRA) and Duel.GetLocationCount(tp,LOCATION_MZONE)>0) end
+local function nothing(rp) return mine(rp) and Ritual.SummoningLevel~=nil end
+local sg,se,su=Group.SelectWithSumGreater,Group.SelectWithSumEqual,aux.SelectUnselectGroup
+Group.SelectWithSumGreater=function(g,rp,...) if nothing(rp) then return Group.CreateGroup() end return sg(g,rp,...) end
+Group.SelectWithSumEqual=function(g,rp,...) if nothing(rp) then return Group.CreateGroup() end return se(g,rp,...) end
+aux.SelectUnselectGroup=function(g,e,rp,...) if nothing(rp) then return Group.CreateGroup() end return su(g,e,rp,...) end end'''
+
+def rite_vault_summon():
+ """Unbound Rite's summon from the Extra Deck (user 2026-12-15: "make it work like contact fusions where you can click
+ special summon in the extra deck"). Ritual Monsters reach the Extra Deck only through Thousand-Hand Rite, which keeps them
+ outside the Duel (relics_dec10_c), and the core offers summoning procedures only to cards in a pile. So each of its waiting
+ cards gets an Ignition Effect registered to its owner, which the core lists with that card's code at location 0
+ (mobile.js puts it on the card in the Extra Deck pile as "Ritual Summon"): Tribute monsters from your hand or field whose
+ total Levels equal or exceed its Level (Thousand-Hand Rite banishes hand and GY material, as for its Ritual Spells), then
+ Ritual Summon it. RITE_VAULTS / RITE_ON_STORE are Thousand-Hand Rite's: its vault checks, and the calls it makes for each
+ card it puts aside. `rp==0` is the owner (the mirrored copy flips it), IsControler(0) too."""
+ return '''do
+local function waiting(c) for _,f in ipairs(RITE_VAULTS or {}) do if f(c) then return true end end return false end
+local function mats(tp,c) return Duel.GetRitualMaterial(tp):Filter(function(m) return m~=c and m:IsCanBeRitualMaterial(c) end,nil) end
+local function ready(e,tp,c) if not waiting(c) or not c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_RITUAL,tp,false,true) then return false end local mg=mats(tp,c)
+ return (Duel.GetLocationCount(tp,LOCATION_MZONE)>0 or mg:IsExists(Card.IsLocation,1,nil,LOCATION_MZONE)) and mg:CheckWithSumGreater(Card.GetRitualLevel,c:GetLevel(),c) end
+local function add(t) if not t:IsControler(0) then return end
+ local x=Effect.CreateEffect(t) x:SetDescription(1171) x:SetCategory(CATEGORY_SPECIAL_SUMMON) x:SetType(EFFECT_TYPE_IGNITION) x:SetProperty(EFFECT_FLAG_UNCOPYABLE)
+ x:SetCondition(function(e) return waiting(e:GetHandler()) end)
+ x:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk) local c=e:GetHandler() if chk==0 then return ready(e,tp,c) end Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,c,1,0,0) end)
+ x:SetOperation(function(e,tp) local c=e:GetHandler() if not ready(e,tp,c) then return end local mg=mats(tp,c)
+  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RELEASE) local sg=mg:SelectWithSumGreater(tp,Card.GetRitualLevel,c:GetLevel(),c)
+  if not sg or #sg==0 or (Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 and not sg:IsExists(Card.IsLocation,1,nil,LOCATION_MZONE)) then return end
+  --[[relic-hint]] c:SetMaterial(sg) Duel.ReleaseRitualMaterial(sg) Duel.BreakEffect()
+  if Duel.SpecialSummon(c,SUMMON_TYPE_RITUAL,tp,tp,false,true,POS_FACEUP)>0 then c:CompleteProcedure() end end)
+ Duel.RegisterEffect(x,0) end
+RITE_ON_STORE=RITE_ON_STORE or {} table.insert(RITE_ON_STORE,add) end'''
 
 def agent_search():
  from approved_relic_effects import event
@@ -287,7 +318,7 @@ e:SetOperation(function(e,tp,eg) local c=eg:Filter(prey,nil):GetFirst() used=Due
 Duel.RegisterEffect(e,0) end'''
   return '\n'.join((stat('EFFECT_UPDATE_ATTACK',500,'c:IsRace(RACE_BEAST|RACE_BEASTWARRIOR)'),territory(1,800),heal))
  if key=='oblivion_fusion_destruction':return '\n'.join((fusion_banish('LOCATION_DECK'),fusion_banish('LOCATION_GRAVE'),fusion_return()))
- if key=='unbound_rite':return '\n'.join((ritual_as_normal(),ritual_archive(True)))
+ if key=='unbound_rite':return '\n'.join((silent_rite(False),rite_vault_summon(),ritual_archive(True),ritual_free()))
  if key=='overwhelming_power':return overwhelming_power()
  if key=='lucky_loot':return ''  # After each victory: pending_choice / choose below.
  if key=='agents_of_heaven':

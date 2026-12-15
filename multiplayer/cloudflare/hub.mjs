@@ -101,6 +101,8 @@ export class TagHub extends Hub {
   const seat=Number(request.headers.get('X-Seat'));if(seat!==0&&seat!==1)return reply(403,{error:'Invalid seat.'});
   await this.ctx.storage.delete('emptySince');
   this.replace(seat);const {server,response}=this.accept(seat);
+  // The registry names the room (X-Room), so the host's socket can report leaving (webSocketClose, Discord Dec 10).
+  const room=request.headers.get('X-Room');if(seat===0&&/^[A-Z2-9]{5}$/.test(room||''))server.serializeAttachment({...server.deserializeAttachment(),room});
   const watching=this.watchers().length,spectatorLines=(this.chatLog||[]).filter(x=>x.watch!==undefined);
   // A player hears the partner's chat over the partner link; the hub adds only what spectators said (chatLog).
   server.send(JSON.stringify({hub:'welcome',seat,peer:this.online(1-seat),...(seat===0&&watching?{watchers:watching}:{}),chat:1,...(spectatorLines.length?{chatLog:spectatorLines}:{})}));
@@ -156,7 +158,13 @@ export class TagHub extends Hub {
   if(attachment?.over)return;
   if(attachment?.watch){this.tell(0,{hub:'watchers',count:this.watchers().filter(x=>x!==ws).length});return}
   if(attachment?.replaced)return;this.tell(1-attachment.seat,{hub:'peer',online:false});
-  if(attachment.seat===0&&!this.online(0))this.tellWatchers({hub:'host',online:false});
+  if(attachment.seat===0&&!this.online(0)){
+   this.tellWatchers({hub:'host',online:false});
+   // Discord Dec 10 (JP): finished Tag runs stayed in the room list and spectators only saw "Waiting for the host to
+   // connect". The registry hears when the host leaves (one request per host disconnect) and hides a started room
+   // whose host has been away HOST_AWAY_HIDE (registry.mjs); the host's next hub connect clears it.
+   if(attachment.room&&this.env?.ROOMS)return this.env.ROOMS.get(this.env.ROOMS.idFromName('rooms-v1')).fetch(new Request('https://rooms/host-away',{method:'POST',body:JSON.stringify({code:attachment.room,at:Date.now()})})).catch(()=>{});
+  }
  }
 }
 
@@ -289,8 +297,13 @@ export class MatchHub extends Hub {
   if(m.phase==='duel'&&m.actor!==null&&!waiting&&now>m.clockAt)m.turnLeft[m.actor]-=now-m.clockAt;
   m.clockAt=Math.max(m.clockAt,now);
  }
+ // A sent report waits for the registry only while the room is still where it was sent from. A duel result leaves
+ // the room in siding (or a Draft loop's next draft), where a player may still drop: before 2026-12-14 the old flag
+ // stayed set until the next duel, so nobody was ever charged out and the other player watched "Reconnect time
+ // remaining 0:00" for good (Discord, Dec 6). Rooms stored with the old `true` keep it only during a duel.
+ sent(){const m=this.meta,r=m?.reported;if(!r)return false;return r===true?m.phase==='duel':r.phase===m.phase&&r.game===m.game}
  async enforce(){
-  const m=this.meta;if(!m||m.players<this.size()||m.reported)return;
+  const m=this.meta;if(!m||m.players<this.size()||this.sent())return;
   const out=m.disconnectLeft.map(t=>t<=0);let report=null;
   if(out.every(Boolean))report={type:'both'};
   else if(out.some(Boolean))report={type:'forfeit',seat:out.indexOf(true),reason:'Disconnect allowance exhausted'};
@@ -299,14 +312,14 @@ export class MatchHub extends Hub {
   if(report)await this.report(report);
  }
  async report(data){
-  const m=this.meta;m.reported=true;await this.save();const kind=m.kind,name=kind==='draft'?'draft-v1':'collectors-v1',binding=kind==='draft'?this.env.DRAFT:this.env.COLLECTOR;
+  const m=this.meta;m.reported={phase:m.phase,game:m.game};await this.save();const kind=m.kind,name=kind==='draft'?'draft-v1':'collectors-v1',binding=kind==='draft'?this.env.DRAFT:this.env.COLLECTOR;
   try{const response=await binding.get(binding.idFromName(name)).fetch('https://internal/hub-report',{method:'POST',headers:{'X-Hub-Report':'1'},body:JSON.stringify({...data,code:m.code,game:m.game,turns:m.turn})});if(!response.ok)throw Error('Report refused.')}
   catch{if(this.meta){this.meta.reported=false;await this.save();await this.ctx.storage.setAlarm(Date.now()+5000);this.meta.alarmAt=Date.now()+5000}}
  }
  // Alarms write to storage, so one is set only when it would fire earlier than the one already waiting. A deadline
  // that moved later is re-armed when the older alarm fires.
  deadline(now=Date.now()){
-  const m=this.meta;if(!m||m.players<this.size()||m.reported)return null;const times=[];
+  const m=this.meta;if(!m||m.players<this.size()||this.sent())return null;const times=[];
   for(let seat=0;seat<this.size();seat++)if(m.offlineAt[seat]!==null)times.push(Math.max(now,m.offlineAt[seat]+DROP_GRACE,m.pause?.until||0)+Math.max(0,m.disconnectLeft[seat]));
   if(m.phase==='duel'&&m.actor!==null&&m.offlineAt.every(t=>t===null))times.push(m.clockAt+Math.max(0,m.turnLeft[m.actor]));
   return times.length?Math.min(...times)+50:null;
@@ -335,7 +348,11 @@ export class MatchHub extends Hub {
   }else return;
   await this.save();await this.arm();this.presence();
  }
- async drop(seat){const m=this.meta;if(!m||m.offlineAt[seat]!==null)return;this.settle();m.offlineAt[seat]=Date.now();await this.save();await this.arm();this.presence()}
+ async drop(seat){const m=this.meta;if(!m||m.offlineAt[seat]!==null)return;this.settle();m.offlineAt[seat]=Date.now();await this.save();await this.arm();this.presence();if(seatList(this.size()).every(x=>!this.online(x)))this.reportAway(m.offlineAt[seat])}
+ // Every seat has left (user, 2026-12-10: dead rooms leave the room list). One request to the registry per room that
+ // empties, not waited on and not retried: a lost one only keeps the room listed, as before. collector.mjs hubReport.
+ reportAway(at){const m=this.meta,binding=m?.kind==='draft'?this.env?.DRAFT:this.env?.COLLECTOR;if(!binding)return;
+  const sent=binding.get(binding.idFromName(m.kind==='draft'?'draft-v1':'collectors-v1')).fetch('https://internal/hub-report',{method:'POST',headers:{'X-Hub-Report':'1'},body:JSON.stringify({type:'away',code:m.code,at})}).catch(()=>{});this.ctx.waitUntil?.(sent)}
  async webSocketClose(ws){const attachment=ws.deserializeAttachment();try{ws.close(1000,'Connection closed')}catch{}if(attachment?.watch||attachment?.replaced||!this.meta||this.online(attachment.seat))return;await this.drop(attachment.seat)}
  async webSocketMessage(ws,message){
   const attachment=ws.deserializeAttachment();if(attachment?.replaced)return;const seat=attachment.seat;
@@ -420,7 +437,7 @@ export class MatchHub extends Hub {
  // Room tool (admin.mjs). A duel change joins the event list like an answer (seat -1, no response), so both clients
  // apply it at the same step; it leaves the actor, turn and clock alone. Text and emotes are only shown.
  async admin(action){
-  const m=this.meta,online=[this.online(0),this.online(1)];
+  const m=this.meta,online=seatList(this.size()).map(seat=>this.online(seat));
   if(!m)return reply(404,{error:'This match has no hub state yet.',online});
   if(action.kind==='text'||action.kind==='emote'){this.broadcast({t:'admin',action});return reply(200,{ok:true,online})}
   if(m.phase!=='duel')return reply(409,{error:'No duel is running in this match.',online});

@@ -43,9 +43,10 @@ def inspect_pack(pid,profile):
  def unique(ids):
   out={}
   for cid in ids:
-   if unlocks.card_allowed(g.BY_ID[cid],profile):out.setdefault(g.print_identity(cid),cid)
+   # A card the game does not have (a mod pack naming a removed card, Dec 14) is left out.
+   if cid in g.BY_ID and unlocks.card_allowed(g.BY_ID[cid],profile):out.setdefault(g.print_identity(cid),cid)
   return out
- common=unique(p['common']);rare=unique(p['rare']);basic=unique([cid for cid in (p['common'] if p.get('draft_only') else p['common']+p['rare']+p.get('starter_support',[])) if g.normal_starter(cid)])
+ common=unique(p['common']);rare=unique(p['rare']);basic=unique([cid for cid in (p['common'] if p.get('draft_only') else p['common']+p['rare']+p.get('starter_support',[])) if cid in g.BY_ID and g.normal_starter(cid)])
  all_cards={**basic,**rare,**common};buckets={}
  premium=rare or common
  def effective_weight(pool,identity,apply_override=False):
@@ -65,6 +66,7 @@ def inspect_pack(pid,profile):
  rows=[{'id':cid,'chance':odds[i]} for i,ids in enumerate(buckets.values()) for cid in ids]
  seen=set(all_cards)
  for cid in p['common']+p['rare']+p.get('starter_support',[]):
+  if cid not in g.BY_ID:continue
   identity=g.print_identity(cid)
   if identity not in seen:rows.append({'id':cid,'chance':0,'locked':True});seen.add(identity)
  return rows

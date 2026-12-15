@@ -119,7 +119,7 @@ def main():
     if not all(R._drawback_only({'k': k}) for k in ('lose_atk_permanent', 'lose_200_atk')):
         fails.append('losing ATK permanently is not counted as only a drawback')
     tidy = R._tidy('Once per turn: You can discard 1 Spell; Special Summon 1 Level 4 monster; it cannot attack this turn from your Deck.')
-    if tidy != 'Once per turn: You can discard 1 Spell; Special Summon 1 Level 4 monster from your Deck; it cannot attack this turn.':
+    if tidy != 'Once per turn: You can discard 1 Spell; Special Summon 1 Level 4 monster from your Deck. It cannot attack this turn.':
         fails.append('wording: ' + tidy)
     seeds = [int(x) for x in sys.argv[1].split(',')] if len(sys.argv) > 1 else [5, 17, 29]
     count = 0

@@ -23,6 +23,13 @@ export function dnaSurgeryRace(e,p,L,available){
    if(name==='Weapon Change'&&[OcgRace.WARRIOR,OcgRace.MACHINE].includes(r))value+=sign*own.reduce((n,t)=>n+Math.max(0,(t.defense??0)-power(t)),0);
    if(name==='The Regulation of Tribe'&&e.declaredRaces?.get(`${side}:${L.SZONE}:${c.sequence}`)===r)value+=board[1-p].reduce((n,t)=>n+power(t),0)-board[p].reduce((n,t)=>n+power(t),0);
   }
+  // cpu-decks forum review 2026-12-14 (elements group, Zombie Apocalypse, creator's note): our face-up Soul-Absorbing Bone
+  // Tower mills 2 of theirs each time a Zombie is Special Summoned (theirs too) and cannot be attacked beside another
+  // Zombie: declare Zombie.
+  if(r===OcgRace.ZOMBIE&&board[p].some(c=>e.name(c.code)==='Soul-Absorbing Bone Tower'))value+=5000;
+  // cpu-decks forum review 2026-12-14 (dark group, Xaddgx's Wattkid deck: "always declare Machine"): Electric Virus in our
+  // hand takes a Machine or Dragon of theirs; Machine makes every face-up monster of theirs a target.
+  if(r===OcgRace.MACHINE&&e.query(p,L.HAND).some(c=>e.name(c.code)==='Electric Virus'))value+=4000;
   return value;
  };
  return races.sort((a,b)=>score(b)-score(a)||(counts.get(b)||0)-(counts.get(a)||0))[0];

@@ -10,6 +10,11 @@ const REASON_DESTROY=0x1,REASON_RELEASE=0x2,REASON_SUMMON=0x10,REASON_BATTLE=0x2
 // The core reports some card fields (race on the field) as BigInt; bit tests need plain numbers.
 const bits=value=>Number(value||0);
 const onField=location=>location===L.MZONE||location===L.SZONE;
+// A monster's Type as it is now on the field (the core's query), not as printed: Genetic Override ("treated as having
+// every Type"), Faulty Printer misprints and Type-changing cards count (Princess on Discord, Dec 14: 3 monsters made
+// Divine-Beast by Genetic Override left "Control 3 Divine-Beast monsters" at 0/1). The printed Type only when the core
+// gave none.
+const raceOf=(duel,c)=>bits(c.race)||bits(duel.data[c.code]?.race);
 
 export function sleeveMetrics(duel){
  return duel.sleeveMetrics??={draws:0,effectDamage:0,bestHit:0,banished:0,lightBanished:0,darkBanished:0,graveSpecials:0,dragonsByBattle:0,
@@ -44,7 +49,7 @@ function readField(duel,s){
  const mine=duel.query(0,L.MZONE).filter(c=>c&&(c.position&5));const names=new Map();
  for(const c of mine){const n=duel.name(c.code);names.set(n,(names.get(n)||0)+1)}
  s.sameName=Math.max(s.sameName,...names.values(),0);
- s.divine=Math.max(s.divine,new Set(mine.filter(c=>bits(duel.data[c.code]?.race||c.race)&RACE_DIVINE).map(c=>duel.name(c.code))).size);
+ s.divine=Math.max(s.divine,new Set(mine.filter(c=>raceOf(duel,c)&RACE_DIVINE).map(c=>duel.name(c.code))).size);
  s.toons=Math.max(s.toons,mine.filter(c=>bits(duel.data[c.code]?.type)&TYPE_TOON).length);
  s.tokens=Math.max(s.tokens,duel.query(0,L.MZONE).filter(c=>c&&(bits(duel.data[c.code]?.type)&TYPE_TOKEN)).length);
 }
@@ -120,7 +125,7 @@ export function sleeveMetricsEvent(duel){
  const s=sleeveMetrics(duel),controlled=duel.query(0,L.MZONE).filter(c=>c&&c.code),faceUp=controlled.filter(c=>c.position&5),field=controlled.map(c=>duel.name(c.code));
  const {link,releases,coinStreak,turnMonsters,turnSpells,oppTurnLp,oppPeakLp,...rest}=s;
  // fieldRaces: every Type among the monsters you control at the end (the "win while you control a Warrior" sleeves).
- const fieldRaces=controlled.reduce((r,c)=>r|bits(duel.data[c.code]?.race||c.race),0);
+ const fieldRaces=controlled.reduce((r,c)=>r|raceOf(duel,c),0);
  return {kind:'sleeve_metrics',...rest,field:[...new Set(field)],fieldRaces,hand:count(duel,L.HAND),deck:count(duel,L.DECK),grave:count(duel,L.GRAVE),
   oppHand:count(duel,L.HAND,1),monsters:count(duel,L.MZONE),oppMonsters:count(duel,L.MZONE,1),zeroAtk:faceUp.some(c=>Number(c.attack)===0),
   turn:duel.turn,winReason:duel.finished?Number(duel.finished.reason):null}

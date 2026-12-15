@@ -76,10 +76,11 @@ def scan(cards):
                 bad.append((c, 'a die that does not say six-sided', s))
             if re.search(r'apply the result(?![:,.]\s*(?:●\s*)?1\b)', s):
                 bad.append((c, 'die results without their faces', s))
+            # (a cost that banishes from the GY takes nothing back, Dec 14)
             # the hand cost puts this card in the GY and the effect takes a card back from the GY: a free loop unless it
             # is once per turn ("You can discard this card, then target 1 monster in your GY; add it to your hand")
             if re.search(r'You can (?:discard this card|send this card from your hand to the GY)', s) \
-               and re.search(r'\b(?:in|from) (?:your |either |both |the )?(?:hand, Deck, or |Deck or |hand or )?GYs?\b', s) \
+               and re.search(r'\b(?:in|from) (?:your |either |both |the )?(?:hand, Deck, or |Deck or |hand or )?GYs?\b', re.sub(r'\bbanish [^;]*?from your GY', '', s)) \
                and re.search(r'\badd\b|\bto (?:the|your) hand\b|Special Summon\b', s.split('You can', 1)[-1]) and 'once per turn' not in line.lower():   # "Once per turn: You can ..." counts too (Nov 24); the timing's "Special Summons" is no action (Nov 25)
                 bad.append((c, 'a hand cost that can take itself back forever', s))
             # a coin that decides nothing

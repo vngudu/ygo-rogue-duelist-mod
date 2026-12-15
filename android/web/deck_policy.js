@@ -118,7 +118,8 @@ export function deckPolicy(x){
  const lethal=attacks.reduce((s,c)=>s+Math.max(0,atk(c)),0)>=e.lp[1-p]&&!enemy.length;
  const board=back.some(c=>face(c)&&name(c)==='Destiny Board');
  const boardPlan=board||has(hand,'Destiny Board')||has(back,'Destiny Board');
- const substitutes=new Set(['Beastking of the Swamps','King of the Swamp','Goddess with the Third Eye','Mystical Sheep #1','Versago the Destroyer','The Dark - Hex-Sealed Fusion']);
+ // cpu-decks forum review 2026-12-14 (misc group, Big Koala): The Earth and The Light - Hex-Sealed Fusion substitute too.
+ const substitutes=new Set(['Beastking of the Swamps','King of the Swamp','Goddess with the Third Eye','Mystical Sheep #1','Versago the Destroyer','The Dark - Hex-Sealed Fusion','The Earth - Hex-Sealed Fusion','The Light - Hex-Sealed Fusion']);
  const lowNormal=c=>!!(data(c).type&1)&&!!(data(c).type&16)&&lvl(c)<=3;
  // The First Sarcophagus still has its line: Spirit of the Pharaoh, and each Sarcophagus not yet placed, in the hand or Deck.
  const sarcPiecesLeft=()=>{const pool=[...hand,...q(p,L.DECK)],row=back.filter(face);
@@ -172,7 +173,15 @@ export function deckPolicy(x){
  function fusionPlan(f,includeGrave=false,borrowed=[]){
   const line=(e.cards.get(f.code)?.desc||'').split('\n')[0],materials=[];
   for(const m of line.matchAll(/(?:(\d+)\s+)?"([^"]+)"/g))for(let i=0;i<Number(m[1]||1);i++)materials.push(m[2]);
-  // Modern Fusions (simulate_modern_play.mjs, 2026-12-07): "1 "HERO" monster + 1 WATER monster" or "2 HERO monsters"
+  // cpu-decks forum review 2026-12-14 (Black Luster Soldier and Mythic Dragon decks): Five-Headed Dragon's "5 Dragon
+  // monsters" names no card, so it was never planned. N monsters of one Type: the weakest ones we hold (no substitute).
+  const generic=materials.length?null:/^(\d+) ([A-Z][\w-]*(?: [A-Z][\w-]*)?) monsters$/.exec(line.trim());
+  if(generic){
+   const pool=[...hand,...own,...borrowed].filter(c=>monster(c)&&!exodiaPieces.has(c.code)&&race(c)===generic[2]&&(c.location!==L.MZONE||face(c))).sort((a,b)=>Math.max(0,atk(a))-Math.max(0,atk(b))),used=pool.slice(0,Number(generic[1]));
+   if(used.length<Number(generic[1])||own.length>=5&&!used.some(c=>c.location===L.MZONE))return null;
+   return {used,score:atk(f)-used.filter(c=>c.location===L.MZONE).reduce((s,c)=>s+Math.max(0,atk(c)),0)};
+  }
+  // Other modern Fusions (simulate_modern_play.mjs, 2026-12-07): "1 "HERO" monster + 1 WATER monster" or "2 HERO monsters"
   // name no single card, so no plan was ever found and Polymerization stayed in hand (568 offers, 7 used). The core only
   // offers the Fusion Spell when a legal Fusion exists, so the plan counts the materials and uses our cheapest monsters:
   // the hand first, then the weakest on the field. Fusions that name their materials keep the exact check below.
@@ -195,16 +204,22 @@ export function deckPolicy(x){
  // Reaper on the Nightmare earns its place with direct attacks past their monsters and a random discard, not its ATK (2026-11-06).
  // A Fusion Weapon in hand adds 1500 to a Level 6 or lower Fusion (Johnny Steps deck review, 2026-11-23; smart_policy weaponBoost).
  const weaponBoost=f=>(data(f).type&0x40)&&lvl(f)<=6&&hand.some(h=>name(h)==='Fusion Weapon')?1500:0;
- const fusionChoices=(graveOK=false)=>q(p,L.EXTRA).map(c=>({c,plan:fusionPlan(c,graveOK&&race(c)==='Machine')})).filter(a=>a.plan&&a.plan.score>=0&&(atk(a.c)+weaponBoost(a.c)>threat||name(a.c)==='Gatling Dragon'&&enemy.length>=2||name(a.c)==='Reaper on the Nightmare'&&enemy.length>0&&effectsEnabled(p)));
+ // cpu-decks forum review 2026-12-14 (user: Black Luster Soldier's Mystical Sheep #1 is there for the Fusions): King Dragun
+ // is made even under a stronger monster, since it Special Summons a Dragon from the hand and shields our Dragons from
+ // their targeting (Polymerization with Mystical Sheep #1 and Divine Dragon Ragnarok waited under a 3000 ATK monster).
+ const fusionChoices=(graveOK=false)=>q(p,L.EXTRA).map(c=>({c,plan:fusionPlan(c,graveOK&&race(c)==='Machine')})).filter(a=>a.plan&&a.plan.score>=0&&(atk(a.c)+weaponBoost(a.c)>threat||name(a.c)==='Gatling Dragon'&&enemy.length>=2||name(a.c)==='Reaper on the Nightmare'&&enemy.length>0&&effectsEnabled(p)||name(a.c)==='King Dragun'&&effectsEnabled(p)));
  // Gatling Hex deck review, 2026-11-30 (Araw, Discord: "the AI never uses Hex's effect; it treats the card like a non-effect
  // monster"). The Dark - Hex-Sealed Fusion, face-up, Tributes itself and the other material(s) on our field to Special Summon
  // the DARK Fusion it stands in for. The generic guess refused its "Tribute" text: 0 uses in 19 offers. It is not a Fusion
  // Summon, so a Fusion that "Must be Fusion Summoned" (Dark Paladin) never comes this way (the engine agrees).
  const HEX='The Dark - Hex-Sealed Fusion';
+ // cpu-decks forum review 2026-12-14 (misc group, Big Koala): The Earth - Hex-Sealed Fusion (and The Light) do the same for
+ // EARTH (LIGHT) Fusions: Hex beside Big Koala or Des Kangaroo makes Master of Oz (0 uses in 3 offers). HEXES: name -> Attribute.
+ const HEXES={'The Dark - Hex-Sealed Fusion':'DARK','The Earth - Hex-Sealed Fusion':'EARTH','The Light - Hex-Sealed Fusion':'LIGHT'};
  const hexMaterials=f=>{const names=[];for(const m of (e.cards.get(f.code)?.desc||'').split('\n')[0].matchAll(/(?:(\d+)\s+)?"([^"]+)"/g))for(let i=0;i<Number(m[1]||1);i++)names.push(m[2]);return names};
  // Each DARK Fusion in our Extra Deck that Hex makes from `pool` (our monsters, Hex excluded), with the monsters it uses.
- const hexPlans=(pool=own.filter(x=>monster(x)&&name(x)!==HEX))=>q(p,L.EXTRA).flatMap(f=>{
-  if(!(data(f).type&0x40)||!hasAttribute(f,'DARK')||/Must be Fusion Summoned/i.test(e.cards.get(f.code)?.desc||''))return [];
+ const hexPlans=(pool=own.filter(x=>monster(x)&&!HEXES[name(x)]),attribute='DARK')=>q(p,L.EXTRA).flatMap(f=>{
+  if(!(data(f).type&0x40)||!hasAttribute(f,attribute)||/Must be Fusion Summoned/i.test(e.cards.get(f.code)?.desc||''))return [];
   const names=hexMaterials(f);if(names.length<2)return [];
   for(let skip=0;skip<names.length;skip++){const left=[...pool],used=[];
    if(names.every((m,i)=>{if(i===skip)return true;const k=left.findIndex(x=>name(x)===m);if(k<0)return false;used.push(left.splice(k,1)[0]);return true}))return [{fusion:f,used}];}
@@ -239,9 +254,13 @@ export function deckPolicy(x){
   // (Soul Hunter from Lord of the Lamp or Invader from Another Dimension, Dark Balter the Terrible) when it, Fusion Weapon in
   // hand included, beats their strongest monster that no material beats, as Polymerization's own rule asks (fusionChoices).
   const made=atk(f)+weaponBoost(f),top=Math.max(atk(hex),...plan.used.map(atk));
+  // cpu-decks forum review 2026-12-14 (misc group, Big Koala: "AI should always activate this card's effect"): also when
+  // a 3000+ ATK Fusion is 1000+ stronger than its best material and at least the ATK of everything it spends (Hex 1000 +
+  // Big Koala 2700 -> Master of Oz 4200), even if a material already beats their strongest monster.
+  if(made>=3000&&made>=top+1000&&made>=[hex,...plan.used].reduce((s,x)=>s+Math.max(0,atk(x)),0))return made-top;
   return made>threat&&top<=threat&&made>top?made-top:-1;
  }
- const hexBest=hex=>hex?hexPlans().map(plan=>({...plan,score:hexScore(plan,hex)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score)[0]||null:null;
+ const hexBest=hex=>hex?hexPlans(undefined,HEXES[name(hex)]||'DARK').map(plan=>({...plan,score:hexScore(plan,hex)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score)[0]||null:null;
  // A Hex would fuse with what is here: a material of a Hex plan face-up on our field or in hand, and no face-up Hex yet.
  // Mystic Tomato and Sangan fetch Hex for it (both cards' own rules otherwise pick by ATK).
  const hexWanted=()=>!own.some(x=>face(x)&&name(x)===HEX)&&!hand.some(x=>name(x)===HEX)&&hexPlans([...own,...hand].filter(x=>monster(x)&&name(x)!==HEX)).some(pl=>name(pl.fusion)==='Gatling Dragon');
@@ -287,7 +306,65 @@ export function deckPolicy(x){
   }
   return null;
  }
+ // cpu-decks forum review 2026-12-14 (Xaddgx's Van'Dalgyon deck): A Deal with Dark Ruler Special Summons Berserk Dragon
+ // (3500 ATK, attacks every monster) once a Level 8+ monster of ours went from the field to the GY this turn. It is ready
+ // in hand on our turn or Set, while a Berserk Dragon is left in the hand or Deck. A Level 8+ monster of ours is then the
+ // Tribute paid first (Monster Gate, a Tribute Summon: smart tributeAdj), and Monster Gate is worth it for that alone.
+ const dealReady=()=>(e.player===p&&has(hand,'A Deal with Dark Ruler')||back.some(x=>!face(x)&&name(x)==='A Deal with Dark Ruler'))&&[...hand,...q(p,L.DECK)].some(x=>name(x)==='Berserk Dragon');
+ // cpu-decks forum review 2026-12-14 (Van'Dalgyon deck, Xaddgx): Lighten the Load shuffles a Level 7+ monster from the hand
+ // into the Deck to draw 1. With no rule it shuffled back Van'Dalgyon, the deck's only Level 7+ card in hand (base run game
+ // 01, turn 2). Never a monster that Special Summons itself from the hand (Van'Dalgyon); first a monster only its own card
+ // brings out, when that card takes it from the Deck as well (Berserk Dragon); then one we cannot Tribute Summon this
+ // turn. -1 keeps the card.
+ const summonedFromDeckBy=c=>{const k=/Must be Special Summoned with "([^"]+)"/i.exec(cardText(c))?.[1];if(!k)return false;const src=[...hand,...back,...q(p,L.DECK),...grave].find(x=>name(x)===k);return !!src&&/from your (?:hand or )?Deck/i.test(cardText(src));};
+ const lightenScore=c=>{
+  if(!monster(c)||lvl(c)<7||c.location!==L.HAND)return -1;
+  const t=cardText(c);
+  if(/Special Summon this card from your hand/i.test(t))return -1;
+  if(summonedFromDeckBy(c))return 3000+atk(c)/10;
+  if(/Cannot be Normal Summoned/i.test(t))return -1;
+  const bodies=own.filter(x=>monster(x)&&name(x)!=='Sheep Token').length;
+  return bodies>=2&&e.normalSummonTurn?.[p]!==e.turn?-1:1000+atk(c)/10;
+ };
+ // cpu-decks forum review 2026-12-14 (Van'Dalgyon deck, Xaddgx): Metal Reflect Slime, a Trap Monster that cannot attack,
+ // stays Set until it is needed: in a Battle Phase while we control no monster (a 3000 DEF wall), or in our Main Phase 1
+ // as the last Tribute a monster in hand still needs (Normal Summon unused; a Level 8+ Tribute also readies A Deal with Dark
+ // Ruler). The shared Trap Monster rule flipped it in every Main Phase of ours.
+ const slimeValue=chain=>{
+  if(free<=0)return -1;
+  if(chain)return e.phase>=8&&e.phase<256&&!own.length?80:-1;
+  if(e.player!==p||e.phase!==4||e.normalSummonTurn?.[p]===e.turn)return -1;
+  const bodies=own.filter(x=>monster(x)&&name(x)!=='Sheep Token').length;
+  return hand.some(x=>monster(x)&&!(data(x).type&0x40c0)&&lvl(x)>=5&&!/cannot be Normal Summoned/i.test(cardText(x))&&(lvl(x)>=7?2:1)===bodies+1)?75:-1;
+ };
+ // cpu-decks forum review 2026-12-14 (Sorcerer of Dark Magic deck, Xaddgx): Magical Dimension's Tribute keeps Magical
+ // Scientist while a Level 6 or lower Fusion is left to call and we have more than 1000 LP.
+ const dimensionCost=x=>value(x)+(name(x)==='Magical Scientist'&&face(x)&&e.lp[p]>1000&&q(p,L.EXTRA).some(f=>(data(f).type&0x40)&&lvl(f)<=6)?2500:0);
+ // cpu-decks forum review 2026-12-14 (Black Luster Soldier deck): Burst Breath's best Tribute, a face-up Dragon of ours:
+ // what it destroys of theirs (face-up, DEF up to its ATK) less what it destroys of ours and the Dragon itself.
+ const burstBreathPick=()=>{let best=null;
+  for(const d of live(own).filter(x=>race(x)==='Dragon')){const hit=side=>live(side).filter(x=>!same(x,d)&&(x.defense??data(x).defense??0)<=atk(d)).reduce((s,x)=>s+value(x),0),net=hit(enemy)-hit(own)-value(d);if(!best||net>best.net)best={d,net};}
+  return best;};
  function activation(c,chain){const n=name(c),d=data(c),spent=c.location===L.GRAVE||c.location===L.REMOVED;
+  // cpu-decks forum review 2026-12-14 (Xaddgx's Van'Dalgyon deck): A Deal with Dark Ruler is only offered when it resolves;
+  // with no rule it passed all 41 chances. Van'Dalgyon's own Special Summon from the hand, after our Counter Trap negated
+  // their card, passed 12 of 12 (an optional trigger with no rule passes when offered in a chain).
+  if(n==='A Deal with Dark Ruler')return free>0&&!(e.inDamageStep||e.phase===32||e.phase===64)?95:-1;
+  if(n==="Van'Dalgyon the Dark Dragon Lord"&&c.location===L.HAND)return free>0?100:-1;
+  if(n==='Lighten the Load'&&c.location===L.SZONE&&face(c))return hand.some(x=>lightenScore(x)>0)?70:-1;
+  // Trap Jammer (Counter Trap: their Trap in the Battle Phase) had no rule: it passed all 4 chances. It is only offered then.
+  if(n==='Trap Jammer'){const link=(e.activeChain||[]).at(-1);return chain&&link&&!link.inactive&&link.player===1-p?100:-1;}
+  if(n==='Metal Reflect Slime'&&c.location===L.SZONE)return slimeValue(chain);
+  if(n==='Monster Gate'&&!chain&&e.player===p&&[4,256].includes(e.phase)&&free>0&&q(p,L.DECK).length>=10&&dealReady()&&own.some(x=>monster(x)&&lvl(x)>=8&&!(data(x).type&0x4000)))return 88;
+  // cpu-decks forum review 2026-12-14 (Xaddgx's Sorcerer of Dark Magic deck): Spell Economics (no LP paid for Spells) had
+  // no rule and was never activated (0 of 542). The deck pays LP for Dark Magic Curtain, Brain Control, Premature Burial and
+  // Diffusion-Wave Motion: activate it first, once. Sorcerer of Dark Magic negates every Trap activated, ours too: it
+  // negates each Trap of theirs (free, no limit) and never one of ours; with no rule it passed all 10 chances.
+  if(n==='Spell Economics')return !chain&&e.player===p&&[4,256].includes(e.phase)&&!back.some(x=>face(x)&&name(x)===n)?110:-1;
+  if(n==='Sorcerer of Dark Magic'&&c.location===L.MZONE){
+   const link=(e.activeChain||[]).at(-1);
+   return chain&&link&&!link.inactive&&link.player===1-p&&(data({code:link.code}).type&4)?100:-1;
+  }
   {const mush=mushroomPlanValue(c,chain,n);if(mush!==null)return mush;}
   if(n==='Blind Destruction')return blindDestructionValue();
   if(n==='Needle Wall')return needleWallValue();
@@ -299,6 +376,10 @@ export function deckPolicy(x){
   }
   if(n==='King of the Swamp'){
    const canSearch=c.location===L.HAND&&!has(hand,'Polymerization')&&q(p,L.DECK).some(x=>name(x)==='Polymerization');
+   // cpu-decks forum review 2026-12-14 (Wattkid deck, Xaddgx: "always activate this card's effect if Polymerization isn't in
+   // the hand or on the field"): also when no Fusion is ready yet (6 uses in 148 chances), below other plays. Not while a
+   // Set Polymerization is ours.
+   if(canSearch&&!fusionChoices(false).length)return back.some(x=>name(x)==='Polymerization')?-1:70;
    return canSearch&&fusionChoices(false).length?104:-1;
   }
   if(n==="The Dragon's Bead"){
@@ -352,7 +433,8 @@ export function deckPolicy(x){
    }
   }
   if(n==='Human-Wave Tactics')return chain&&e.phase===512&&free>0&&q(p,L.DECK).some(lowNormal)?95:-1;
-  if(n==='Enchanting Fitting Room'){const deck=q(p,L.DECK),top=e.deckReversed?deck.slice(-4):deck.slice(0,4);return e.lp[p]>800&&free>0&&top.some(lowNormal)?100:-1;}
+  // hidden info Dec 12: the Deck order is unknown, so not the real top 4 but the odds that 4 random cards hold a Normal Level 3 or lower (at least 1 in 2).
+  if(n==='Enchanting Fitting Room'){const deck=q(p,L.DECK),size=deck.length,hits=deck.filter(lowNormal).length;let miss=1;for(let i=0;i<Math.min(4,size);i++)miss*=Math.max(0,size-hits-i)/(size-i);return e.lp[p]>800&&free>0&&hits&&miss<=.5?100:-1;}
   // Pharaoh Aknamkanon deck (Badaaron's Discord suggestion, 2026-11-28). The First Sarcophagus has no effect on
   // activation, so the generic guess never flipped it (4222 offers, 0 uses): flip it as soon as it can be, while the
   // Second, Third and Spirit of the Pharaoh can still come from the hand or Deck. One face-up copy is enough.
@@ -393,7 +475,16 @@ export function deckPolicy(x){
    const live=back.find(x=>same(x,c))||c;
    return free>0&&unionInHand?c.location===L.HAND?100:c.location===L.SZONE&&face(live)?110:-1:-1;
   }
-  if(n==='Ninjitsu Art of Transformation')return transformations()&&free>=0?100:-1;
+  // cpu-decks forum review 2026-12-14 (misc group, Big Koala; Xaddgx: "If it is the End Phase of the opponent's turn, or it
+  // is the AI's turn, activate this card", or when the Ninja would be destroyed): in their turn it fired in their Draw Phase,
+  // leaving Big Koala open to their whole turn. In their turn only in the End Phase, or to save a Ninja that their attack or
+  // chain link is aimed at, or from a wipe (Raigeki, Dark Hole, Torrential Tribute...) on the chain.
+  if(n==='Ninjitsu Art of Transformation'){
+   if(!transformations()||free<0)return -1;
+   if(e.player===p||e.phase===512)return 100;
+   const wipe=(e.activeChain||[]).some(a=>a.player!==p&&/destroy all (?:face-up )?monsters|destroy all cards on the field|destroy as many monsters|destroy all monsters your opponent controls/i.test(e.cards.get(a.code)?.desc||''));
+   return ninjas.some(threatened)||wipe?100:-1;
+  }
   if(n==='Level Up!')return lvSources.some(source=>[...hand,...q(p,L.DECK)].some(x=>monster(x)&&levelUpFrom(source,x)))?100:-1;
   // Cocoon of Evolution - S (Moth LV line, 2026-11-23): Tribute a "Moth" monster for an Insect from the hand, ignoring its
   // Summoning conditions. Only when the hand's best Insect is a real step up from the weakest Moth it would replace.
@@ -440,7 +531,32 @@ export function deckPolicy(x){
    const bestTarget=Math.max(0,...enemy.filter(t=>removalAffects(c,t,n)).map(targetValue));
    return bestTarget>=1200?95+Math.min(18,bestTarget/300):-1;
   }
+  // cpu-decks forum review 2026-12-14 (Miho Nosaka deck): not while a face-up Fusion Gate does the same Fusion Summon for free
+  // (Polymerization was spent beside a Gate activated that turn).
+  if(n==='Polymerization'&&!chain&&e.player===p&&[...back,...theirBack].some(x=>face(x)&&name(x)==='Fusion Gate'&&!x.is_disabled))return -1;
   if(n==='Polymerization')return fusionChoices(!!e.fusionSupport?.[p]&&e.fusionSupport[p]===e.turn).length?95:-1;
+  // cpu-decks forum review 2026-12-14 (Mythic Dragon and Miho Nosaka decks): Fusion Gate (the Field Spell, not the relic)
+  // lets the turn player Fusion Summon by banishing the materials from hand or field, both players. With no rule it was
+  // never activated (0 of 967 offers). From the hand: when a Fusion is ready now (before Polymerization, which is kept), or
+  // with no Field Spell of ours up while their Extra Deck is empty (then it helps only us). Face-up (ours or theirs), its
+  // Fusion Summon: a Fusion 300+ ATK above its best material that beats their strongest monster or has 1500+ ATK (it costs
+  // no card, so Miho's 1300-1400 Normals become Man-Eating Black Shark or Marine Beast; not a 900 Fusionist out of a
+  // Petit Angel and Beastking on an empty field, Miho after2 game 26 turn 1).
+  if(n==='Fusion Gate'){
+   if(chain||e.player!==p)return -1;
+   const ready=q(p,L.EXTRA).some(f=>{const plan=fusionPlan(f);return !!plan&&plan.score>=0&&(atk(f)>threat||atk(f)>=1500)&&atk(f)>=Math.max(0,...plan.used.map(atk))+300;});
+   // A prompt card carries no position: a face-up Gate is read from the field (its Fusion Summon, not a card activation).
+   if(c.location!==L.HAND&&[...back,...theirBack].some(x=>same(x,c)&&face(x)))return ready?95:-1;
+   if([...back,...theirBack].some(x=>face(x)&&name(x)===n))return -1;
+   // Not as a spare Field Spell while another Field Spell waits in hand (Miho after3 game 03 turn 2: A Legendary Ocean
+   // replaced the Gate in the same turn).
+   const otherField=hand.some(x=>!same(x,c)&&name(x)!==n&&(data(x).type&0x80002)===0x80002);
+   return ready?96:!otherField&&!back.some(x=>face(x)&&x.sequence===5)&&!q(1-p,L.EXTRA).length&&q(p,L.EXTRA).length?55:-1;
+  }
+  // cpu-decks forum review 2026-12-14 (Mythic Dragon deck): Centrifugal Field (Field Spell) brings back a listed material
+  // when a Fusion Monster is destroyed by a card effect. 0 of 281 offers with no rule. Worth its zone while we control a
+  // face-up Fusion Monster and no Field Spell of ours is up.
+  if(n==='Centrifugal Field')return !chain&&e.player===p&&c.location===L.HAND&&!back.some(x=>face(x)&&x.sequence===5)&&live(own).some(x=>data(x).type&0x40)?60:-1;
   if(n==='Cybernetic Fusion Support')return e.lp[p]>3000&&has(hand,'Polymerization')&&fusionChoices(true).some(a=>race(a.c)==='Machine'&&!fusionPlan(a.c))?110:-1;
   if(n==='Fusion Weapon')return live(own).some(c=>data(c).type&64&&lvl(c)<=6)?70:-1;
   // Ritual Weapon: +1500 ATK/DEF on a Level 6 or lower Ritual Monster; Dokurorider with it is Ethan Shark's win condition
@@ -473,13 +589,55 @@ export function deckPolicy(x){
   if(n==='Blowback Dragon')return enemyCards.length&&best(enemyCards)>=900?95:-1;
   // The Dark - Hex-Sealed Fusion (Gatling Hex deck review, 2026-11-30): fuse when a Hex plan is worth it (hexScore above).
   // Never in a chain window: offered in response to Blowback Dragon's own activation, it Tributed that Blowback before its coins.
-  if(n===HEX&&c.location===L.MZONE){const hex=own.find(x=>same(x,c))||c;return !chain&&e.player===p&&face(hex)&&hexBest(hex)?90:-1}
+  if(HEXES[n]&&c.location===L.MZONE){/* cpu-decks forum review 2026-12-14 (misc group, Big Koala): every Hex-Sealed Fusion */const hex=own.find(x=>same(x,c))||c;return !chain&&e.player===p&&face(hex)&&hexBest(hex)?90:-1}
   if(n==='Roulette Barrel')return live(enemy).some(c=>lvl(c)>=1&&lvl(c)<=6)?85:-1;
   if(n==='Cybernetic Zone')return live(own).some(c=>data(c).type&64&&race(c)==='Machine'&&threatened(c))?100:-1;
   if(n==='Heavy Mech Support Platform')return c.location===L.SZONE?free>0&&(!live(own).some(c=>race(c)==='Machine'&&name(c)!==n))?50:-1:live(own).some(t=>!same(c,t)&&race(t)==='Machine'&&name(t)!=="Gradius' Option"&&atk(t)>=900)?75:-1; // 900, not 1400: Gradius (1200) is the Vagabond deck's main partner; its Option copies Gradius's ATK, so the equip goes on Gradius, never on an Option (Vagabond deck review, 2026-11-29).
   if(n==='Fiendish Engine Ω')return e.phase===512?85:attacks.some(t=>same(t,c))&&(atk(c)+1000>=e.lp[1-p]&&!enemy.length||enemy.some(t=>face(t)&&atk(t)>=atk(c)&&atk(t)<atk(c)+1000)&&danger)?85:-1;
   if(n==='The Wicked Eraser')return c.location===L.GRAVE?100:enemyCards.length>own.length+back.length?95:-1;
-  if(n==='Proton Blast')return spent?chain&&['Barrel Dragon','Blowback Dragon','Gatling Dragon'].includes(e.name(e.effect?.code))?110:-1:[...own,...hand].some(t=>['Barrel Dragon','Blowback Dragon','Gatling Dragon','Time Wizard'].includes(name(t)))?60:-1;
+  // cpu-decks forum review 2026-12-14 (dice group, Duke Devlin T2): Strike Ninja had no rule (503 offers, 0 uses). Its Quick
+  // Effect (2 DARK monsters from our GY or field banished as cost) banishes it until the End Phase: used to dodge, when an
+  // attack it loses comes at it or an opposing chain link targets it or destroys/banishes/returns all monsters.
+  // cpu-decks forum review 2026-12-14 (dice group, Duke Devlin T2): Pole Position had no rule (2,163 offers, 0 uses). The
+  // face-up monster with the highest ATK is unaffected by Spells, so it is flipped in answer to their Spell that would
+  // destroy, take or target our monster with the highest ATK on the field. Not earlier: our own Spells (Limiter Removal,
+  // Equips) could no longer reach that monster, and leaving the field it destroys the highest-ATK monster.
+  if(n==='Pole Position'){
+   const link=(e.activeChain||[]).filter(l=>!l.inactive).at(-1);
+   if(!chain||c.location!==L.SZONE||!link||link.player===p||!(data({code:link.code}).type&2))return -1;
+   const faceUp=[...own,...enemy].filter(face),top=Math.max(-1,...faceUp.map(atk)),mine=own.filter(t=>face(t)&&atk(t)===top);
+   if(!mine.length||enemy.some(t=>face(t)&&atk(t)===top))return -1;
+   const text=e.cards.get(link.code)?.desc||'';
+   const hits=(link.targets||[]).some(t=>mine.some(m=>same(m,t)))||/destroy all\b[^.]*monsters|all monsters on the field|monsters your opponent controls|take control/i.test(text);
+   return hits&&targetValue(mine[0])>=1200?100:-1;
+  }
+  // cpu-decks forum review 2026-12-14 (dice group, Xaddgx's Dark Scorpions notes). Mustering of the Dark Scorpions had no
+  // rule (437 offers, 0 uses): with a face-up Don Zaloog it Special Summons the Dark Scorpions in our hand, after the Normal
+  // Summon (still open in Main Phase 1: wait for it). Chick the Yellow bounces only while they control 2+ monsters or a
+  // Spell/Trap (it returned our own Torrential Tribute, and itself, on fields where they had neither). Marauding Captain's
+  // Special Summon is declined when the only Level 4 or lower monsters in hand are worth more kept there (Cyber Jar's FLIP,
+  // Juragedo's own Special Summon from the hand: it summoned Juragedo twice).
+  if(n==='Mustering of the Dark Scorpions'){
+   if(chain||!own.some(t=>face(t)&&name(t)==='Don Zaloog')||own.length>=5||!hand.some(t=>monster(t)&&/^Dark Scorpion - /.test(name(t))))return -1;
+   return e.phase===4&&(prompt?.summons||[]).length?-1:75;
+  }
+  if(n==='Dark Scorpion - Chick the Yellow'&&chain)return enemy.length>=2||theirBack.length?80:-1;
+  if(n==='Marauding Captain'&&chain)return hand.some(t=>monster(t)&&lvl(t)<=4&&!(data(t).type&0x200000)&&!/Special Summon this card from your hand/i.test(e.cards.get(t.code)?.desc||''))?80:-1;
+  if(n==='Strike Ninja'){
+   const me=own.find(t=>same(t,c)&&face(t));if(!me||!chain)return -1;
+   const attacker=incoming&&incomingTarget&&same(me,incomingTarget)?enemy.find(t=>same(t,e.attackCard)):null;
+   const loses=!!attacker&&atk(attacker)>((me.position&1)?atk(me):(me.defense??data(me).defense??0));
+   const aimed=(e.activeChain||[]).some(l=>!l.inactive&&l.player!==p&&((l.targets||[]).some(t=>same(t,me))||/(?:destroy|banish|return) all\b[^.]*monsters/i.test(e.cards.get(l.code)?.desc||'')));
+   return loses||aimed?95:-1;
+  }
+  // cpu-decks forum review 2026-12-14 (dice group, Kyky's Shane Jordan note "use Proton Blast when an important coin effect
+  // comes"): the GY banish (all heads) also answers our own Gambler of Legend, Sand Gambler (with a monster of theirs to
+  // sweep) and Twin-Barrel Dragon, never the opponent's toss; flipped face-up for any coin-tossing card we hold or control.
+  if(n==='Proton Blast'){
+   const link=(e.activeChain||[]).at(-1),src=e.name(e.effect?.code);
+   if(spent)return chain&&(!link||link.player===p)&&(['Barrel Dragon','Blowback Dragon','Gatling Dragon','Twin-Barrel Dragon'].includes(src)||['Gambler of Legend','Sand Gambler'].includes(src)&&enemy.length>0)?110:-1;
+   return [...own,...hand,...back].some(t=>!same(t,c)&&(face(t)||t.location===L.HAND||t.location===L.MZONE)&&name(t)!=='Second Coin Toss'&&name(t)!=='Lucky Chance'&&/\btoss(?:es)? a coin|coin toss/i.test(e.cards.get(t.code)?.desc||'')&&!/^(When|If) (?:a|an) coin toss/i.test(e.cards.get(t.code)?.desc||''))?60:-1;
+  }
   // Zorc deck review, 2026-11-30: discarded before a Ritual Spell in hand (95), so the Thunder Dragons it adds can pay the
   // Levels; the Ritual first paid the Thunder Dragon itself and lost the search.
   // Soul Hunter deck review, 2026-12-08 (Xaddgx): also before the draw Spells (95), so a draw or Graceful Charity's discard
@@ -505,6 +663,11 @@ export function deckPolicy(x){
   if(n==="Gravekeeper's Watcher")return 95;
   if(n==='Dark Jeroid'||n==='Otohime'||n==='Electromagnetic Bagworm')return live(enemy).length?85:-1;
   if(n==='Puppet Master')return e.lp[p]>3500&&free>=2&&grave.filter(t=>monster(t)&&race(t)==='Fiend').length>=2?90:-1;
+  // cpu-decks forum review 2026-12-14 (Orichalcos Soldier deck): Jowgen also fires when it costs us Special Summoned monsters
+  // (The Seal of Orichalcos decks Special Summon Gigantes/Reasoning picks), if theirs are worth 1500 more; before it needed
+  // none of ours on the field and was used 0 times in 28 chances.
+  if(n==='Jowgen the Spiritualist'){const ssValue=side=>live(side).filter(t=>!same(t,c)&&(t.summon_type&0x40000000)!==0).reduce((s,t)=>s+value(t),0),theirs=ssValue(enemy);
+   if(theirs>0&&!hand.some(t=>exodiaPieces.has(t.code))&&handCost(c,1)&&theirs-ssValue(own)>=1500)return 100;}
   if(n==='Jowgen the Spiritualist')return !hand.some(t=>exodiaPieces.has(t.code))&&handCost(c,1)&&enemy.some(t=>(t.summon_type&0x40000000)!==0)&&!own.some(t=>!same(t,c)&&(t.summon_type&0x40000000)!==0)?100:-1;
   if(n==='Super Roboyarou')return !enemy.length&&has(q(p,L.EXTRA),'Super Robolady')?80:-1;
   if(n==='Super Robolady')return enemy.length>0&&has(q(p,L.EXTRA),'Super Roboyarou')?80:-1;
@@ -536,7 +699,10 @@ export function deckPolicy(x){
   if(n==='Spiritual Energy Settle Machine')return handCost(c,1)&&live(own).some(t=>spirit(t)&&atk(t)>=1700)?55:-1;
   if(n==='Spring of Rebirth')return [...own,...hand].some(spirit)?80:-1;
   if(n==="Sebek's Blessing")return e.lp[p]<8000||has(own,'Fire Princess')?70:-1;
-  if(n==='The A. Forces')return live(own).some(t=>race(t)==='Warrior')&&live(own).filter(t=>['Warrior','Spellcaster'].includes(race(t))).length>=2?60:-1;
+  // cpu-decks forum review 2026-12-14 (dice group, Xaddgx's Dark Scorpions note "always activate it if it controls a Warrior
+  // or Spellcaster"): one face-up Warrior is enough (+200 now, more with each one that follows); it waited for two and was
+  // held in 438 of 461 offers.
+  if(n==='The A. Forces')return live(own).some(t=>race(t)==='Warrior')?60:-1;
   if(n==='Steel Shell')return live(own).some(water)?50:-1;
   if(n==='Power of Kaishin')return live(own).some(t=>race(t)==='Aqua')?50:-1;
   if(n==='Cyclon Laser')return own.some(x=>face(x)&&name(x)==='Gradius')?60:-1; // Face-up only: it equips to a face-up Gradius (Vagabond review, 2026-11-29).
@@ -546,7 +712,16 @@ export function deckPolicy(x){
   if(n==='Gamble')return q(1-p,L.HAND).length>=6&&hand.filter(t=>!same(t,c)).length<=1&&q(p,L.DECK).length>=5&&!lethal?55:-1;
   if(n==='Mind Control')return e.player===p&&(enemy.length===1&&attacks.reduce((v,t)=>v+atk(t),0)>=e.lp[1-p]||has(hand,'Polymerization')&&enemy.some(t=>face(t)&&q(p,L.EXTRA).some(f=>fusionPlan(f,false,[{...t,controller:p}]))))?95:-1;
   if(n==='Brain Control')return e.player===p&&e.lp[p]>1800&&live(enemy).some(t=>!attackBlocked(t,p,true)||hand.some(h=>monster(h)&&lvl(h)>4))?90:-1;
-  if(n==='Ectoplasmer')return has(own,'Malice Doll of Demise')||live(own).some(t=>Math.max(0,data(t).attack||0)/2>=e.lp[1-p])?75:-1;
+  // cpu-decks forum review 2026-12-14 (Xaddgx's Jinzo - Psycho Voltage deck: "always activate this card, unless there is
+  // already an Ectoplasmer on the field"): it only went up beside a Malice Doll already on our field (30 of 569 chances).
+  // Malice Doll of Demise comes back each Standby Phase after an effect sends it from the field, so one in hand is enough
+  // too. Not followed to the letter: up with only a Malice Doll somewhere in the Deck, it made us Tribute our only beater
+  // (Giant Orc, Slate Warrior, Jinzo) at our End Phases and the run fell from 28 to 25 wins (jinzo-psycho-voltage-after).
+  // Never a second Ectoplasmer on either field.
+  if(n==='Ectoplasmer'){
+   if([...back,...theirBack].some(x=>face(x)&&name(x)===n&&!same(x,c)))return -1;
+   return [...own,...hand].some(x=>name(x)==='Malice Doll of Demise')||live(own).some(t=>Math.max(0,data(t).attack||0)/2>=e.lp[1-p])?75:-1;
+  }
   if(n==='Abyssal Designator')return -1; // A blind declaration usually feeds the enemy graveyard for 1000 LP.
   if(n==='Chiron the Mage')return handCost(c,1,t=>!!(data(t).type&2))&&best(theirBack)>=1000?95:-1;
   // Also when clearing the face-up blockers opens lethal; the discard must not be the monster we summon.
@@ -563,6 +738,9 @@ export function deckPolicy(x){
     const forecast=Math.max(0,e.lp[p]-100),current=Math.max(0,atk(ra)),boosted=current+forecast,other=attacks.filter(t=>!same(t,ra)&&!t.attack_count).reduce((sum,t)=>sum+Math.max(0,atk(t)),0);
     if(!enemy.length&&!theirBack.some(t=>!face(t))&&battleDamage(boosted+other)>=e.lp[1-p])return 130;
     if(enemy.length===1&&face(enemy[0])&&(enemy[0].position&1)&&!resilient(enemy[0])&&boosted>atk(enemy[0])&&battleDamage(boosted-atk(enemy[0])+other)>=e.lp[1-p])return 130;
+    // flag Dec 13 (d8139945, watched duel): with two monsters of theirs out the boosted Ra still wins on its own by attacking
+    // the weaker Attack Position one (10100 ATK into a 1300 Bowganian with them at 8000); Ra stayed at 0 ATK instead.
+    if(enemy.length>1&&enemy.some(t=>face(t)&&(t.position&1)&&!resilient(t)&&boosted>atk(t)&&battleDamage(boosted-atk(t))>=e.lp[1-p]))return 130;
     if(current<=0&&raBoostSafe())return 110;
     // Ra's printed effect pays down to 100 LP. Outside a lethal line, only
     // take that risk when its boost creates real battle/damage value and the
@@ -678,6 +856,11 @@ export function deckPolicy(x){
   if(n==='Divine Wrath'){
    if(!chain||e.effect?.player!==1-p)return -1;
    const source=enemy.find(x=>face(x)&&x.code===e.effect.code);
+   // cpu-decks forum review 2026-12-14 (Xaddgx's Van'Dalgyon deck): with Van'Dalgyon in hand and a free zone, negating any
+   // monster effect of theirs also Special Summons it (and revives a monster from our GY): worth a discard other than
+   // Van'Dalgyon. It passed on Lady Ninja Yae, Mask of Darkness, Masked Dragon and Newdoria with it in hand.
+   const van="Van'Dalgyon the Dark Dragon Lord";
+   if(free>0&&has(hand,van)&&handCost(c,1,x=>name(x)!==van))return 96;
    return source&&value(source)>=1000?98:-1;
   }
   // Second Goblin, equipped: turn its Giant Orc back to Attack Position, which the Orc cannot do itself for two turns
@@ -721,7 +904,12 @@ export function deckPolicy(x){
    return live(own).some(x=>(e.attacksThisTurn?.get?.(`${x.controller}:${x.sequence}`)||0)>0&&(x.position&1)&&(!enemy.length||live(enemy).some(t=>atk(x)-600>power(t))))?85:-1;
   }
   // Spell Counter effects.
-  if(n==='Blast Magician'){const cap=Math.max(1,spellCounters(c))*700,target=live(enemy).filter(x=>monster(x)&&atk(x)<=cap).sort((a,b)=>value(b)-value(a))[0];return target&&value(target)>=900?90:-1;}
+  // cpu-decks forum review 2026-12-14 (stall group, Blast Magician; Xaddgx's note: "if a face-up monster on the opponent's
+  // side has ATK <= counters x 700, activate"): any face-up monster of theirs it can pay for, not only one worth 900+.
+  // Blast Magician recheck 2026-12-14 (user: "check the notes written by the maker once more"): only the face-up copy is
+  // asked here. For the copy in the hand this said -1 (no target yet), and duel.js reads -1 as "do not summon it first", so
+  // Graceful Charity, Molten Destruction and the rest resolved before it was summoned: 110 times in 60 duels vs T1.
+  if(n==='Blast Magician'&&c.location===L.MZONE){const cap=Math.max(1,spellCounters(c))*700,target=live(enemy).filter(x=>monster(x)&&face(x)&&atk(x)<=cap).sort((a,b)=>value(b)-value(a))[0];return target?90:-1;}
   if(n==='Magical Marionette')return best(enemy)>=1000?90:-1;
   if(n==='Hannibal Necromancer')return theirBack.some(x=>face(x)&&(data(x).type&4))?90:-1;
   if(n==='Mega Ton Magical Cannon')return enemyCards.reduce((sum,x)=>sum+value(x),0)>=2000?115:-1;
@@ -733,7 +921,9 @@ export function deckPolicy(x){
   }
   if(n==='Magical Dimension'){
    // A face-down monster can be the Tribute too; the Quick-Play removal is worth it whenever there is a target.
-   const caster=hand.filter(x=>monster(x)&&race(x)==='Spellcaster').sort((a,b)=>projectedAttack(b)-projectedAttack(a))[0],cheapest=own.slice().sort((a,b)=>value(a)-value(b))[0];
+   // cpu-decks forum review 2026-12-14 (Sorcerer of Dark Magic deck): not a Spellcaster it cannot Special Summon (Sorcerer of
+   // Dark Magic); the Tribute by dimensionCost (Magical Scientist kept while it has a Fusion to call).
+   const caster=hand.filter(x=>monster(x)&&race(x)==='Spellcaster'&&!/cannot be Special Summoned by other ways/i.test(cardText(x))).sort((a,b)=>projectedAttack(b)-projectedAttack(a))[0],cheapest=own.slice().sort((a,b)=>dimensionCost(a)-dimensionCost(b))[0];
    if(!caster||!cheapest)return -1;
    // The trade must not lose: a 2800 Dark Magician of Chaos (banished when it leaves) was Tributed for a 2000
    // Dark Magician Girl with nothing worth destroying (deck trace, 2026-11-06). Breaking even is enough, so the
@@ -779,6 +969,14 @@ export function deckPolicy(x){
   }
   return existingDeckCardValue(c,chain,n,text,mainPhase);
  }
+ // Shadow Spell before their attacks (flag Dec 11, 7211fe57): a chain window on their turn with no attack declared and no
+ // chain open, at the end of their Main Phase 1 (TIMING_MAIN_END) or the start of their Battle Phase (TIMING_BATTLE_START).
+ function shadowSpellPreAttack(){
+  const timing=Number(prompt?.hint_timing||0)|Number(prompt?.hint_timing_other||0);
+  if(e.player===p||e.attackCard||(e.activeChain||[]).length||!(e.phase===4||e.phase===8)||!(timing&(4|8)))return false;
+  const guard=Math.max(0,...live(own).filter(monster).map(x=>(x.position&1)?atk(x):(x.defense??data(x).defense??0)));
+  return live(enemy).some(t=>monster(t)&&(t.position&1)&&!t.attack_disabled&&!attackBlocked(t,1-p)&&atk(t)>=1400&&atk(t)>guard&&!reservedForRemoval(t));
+ }
  // Cards from the existing game decks that the CPU also never used in those simulations.
  function existingDeckCardValue(c,chain,n,text,mainPhase){
   const defense=x=>x.defense??data(x).defense??0,attacker=enemy.find(x=>same(x,e.attackCard)),ourTurn=e.player===p;
@@ -798,6 +996,11 @@ export function deckPolicy(x){
   if(n==='Shadow Spell'){
    // flag Dec 1 (7e553dacf0): never on a monster our own chain link is already removing (our Fissure on their only monster).
    if(chain&&incoming&&attacker&&face(attacker)&&atk(attacker)>=1400&&!reservedForRemoval(attacker))return 90;
+   // flag Dec 11 (7211fe57): "cannot attack" stops an attack only before it is declared (the declared attack still
+   // happens, user 2026-11-25), so on their turn it goes at the end of their Main Phase 1 or the start of their Battle
+   // Phase, on an attacker that would beat our best monster or attack directly. It waited for the Damage Step and only
+   // took 700 off a direct attack.
+   if(shadowSpellPreAttack())return 88;
    return mainPhase&&live(enemy).some(x=>monster(x)&&atk(x)>=1900&&!reservedForRemoval(x))?80:-1;
   }
   if(n==='Micro Ray')return ourTurn&&(e.phase===4||e.phase===8)&&live(own).filter(battleReady).some(a=>live(enemy).some(t=>!(t.position&1)&&defense(t)>=atk(a)&&atk(a)>0))?80:-1;
@@ -823,12 +1026,15 @@ export function deckPolicy(x){
    return dm.some(threatened)||wipe||e.player===p&&(e.phase===4||e.phase===256)?95:-1;
   }
   if(n==='Amazoness Village')return [...own,...hand].some(x=>/Amazoness/.test(name(x)))?70:-1;
-  if(n==="Harpies' Hunting Ground"){const winged=a=>live(a).filter(x=>race(x)==='Winged Beast').length;return winged(own)>winged(enemy)||hand.some(x=>/Harpie Lady/.test(name(x)))?70:-1;}
-  if(n==='Burst Breath'){
-   const dragon=live(own).filter(x=>race(x)==='Dragon').sort((a,b)=>value(a)-value(b))[0];if(!dragon)return -1;
-   const hit=side=>live(side).filter(x=>!same(x,dragon)&&defense(x)<=atk(dragon)).reduce((s,x)=>s+value(x),0);
-   return hit(enemy)-hit(own)-value(dragon)>=1500?85:-1;
-  }
+  if(n==="Harpies' Hunting Ground"){const winged=a=>live(a).filter(x=>race(x)==='Winged Beast').length;
+   // flag Dec 11 (c00c2501): its "destroy 1 Spell/Trap" when a Harpie Lady is summoned is not optional. Activated before the
+   // Normal Summon of a Cyber Harpie Lady with no Spell/Trap on their side, it had to destroy itself: summon first then.
+   if(e.player===p&&!theirBack.length&&(prompt?.summons||[]).some(x=>/Harpie Lady/.test(name(x))))return -1;
+   return winged(own)>winged(enemy)||hand.some(x=>/Harpie Lady/.test(name(x)))?70:-1;}
+  // cpu-decks forum review 2026-12-14 (Black Luster Soldier deck, Xaddgx: "tribute the Dragon whose ATK beats the DEF of
+  // their strongest monster, not our strongest if it is not needed"): every face-up Dragon of ours is weighed as the
+  // Tribute (burstBreathPick; targetScore pays the same one), not only the cheapest, which often reached nothing.
+  if(n==='Burst Breath'){const pick=burstBreathPick();return pick&&pick.net>=1500?85:-1;}
   if(n==='Soul Resurrection')return free>0&&grave.some(x=>monster(x)&&(data(x).type&0x10)&&Math.max(atk(x),defense(x))>=1500)?75:-1;
   if(n==='The Warrior Returning Alive')return grave.some(x=>monster(x)&&race(x)==='Warrior')?85:-1;
   if(n==='Adhesion Trap Hole')return chain&&e.player===1-p&&live(enemy).some(x=>monster(x)&&atk(x)>=1600)?85:-1;
@@ -883,7 +1089,9 @@ export function deckPolicy(x){
    const loss=[...others(own),...back].reduce((s,x)=>s+value(x),0),gain=enemyCards.reduce((s,x)=>s+value(x),0);
    return enemyCards.length>=2&&gain>=loss+2000?90:-1;
   }
-  if(n==='Electric Virus')return mainPhase&&free>0&&live(enemy).some(t=>['Machine','Dragon'].includes(race(t))&&value(t)>=1200)?95:-1;
+  // cpu-decks forum review 2026-12-14 (Wattkid deck): a face-up monster's live Type (bits 0x20 Machine, 0x2000 Dragon) counts,
+  // so a monster DNA Surgery made a Machine is a target.
+  if(n==='Electric Virus')return mainPhase&&free>0&&live(enemy).some(t=>(['Machine','Dragon'].includes(race(t))||(Number(t.race||0)&0x2020))&&value(t)>=1200)?95:-1;
   if(n==='Deck Devastation Virus'){
    const tribute=own.filter(x=>face(x)&&hasAttribute(x,'DARK')&&atk(x)>=2000).sort((a,b)=>value(a)-value(b))[0];if(!tribute)return -1;
    const gain=live(enemy).filter(t=>monster(t)&&atk(t)<=1500).reduce((s,t)=>s+value(t),0)+q(1-p,L.HAND).length*300;
@@ -898,7 +1106,17 @@ export function deckPolicy(x){
   if(n==='Pyramid of Light')return mainPhase&&free>0&&e.lp[p]>500&&!back.some(x=>face(x)&&name(x)===n)&&hand.some(x=>name(x)==='Andro Sphinx'||name(x)==='Sphinx Teleia')?80:-1;
   if(n==='Dark Renewal'){
    const caster=own.filter(x=>face(x)&&race(x)==='Spellcaster').sort((a,b)=>value(a)-value(b))[0];
-   return chain&&caster&&grave.some(x=>monster(x)&&race(x)==='Spellcaster')&&best(live(enemy))>=value(caster)+600?90:-1;
+   // cpu-decks forum review 2026-12-14 (Xaddgx's Van'Dalgyon and Sorcerer of Dark Magic decks): the DARK Spellcaster comes
+   // from the Deck or the GY (only the GY was checked, so it waited: 4 uses in 29 chances), the target is one of the
+   // monsters just Summoned, and with a recruit to come back an even trade is worth it. Our Dark Magician or Sorcerer of
+   // Dark Magic (2500+ ATK) only goes for a stronger monster.
+   if(!chain||!caster)return -1;
+   const summoned=(e.lastSummoned||[]).map(t=>enemy.find(x=>same(x,t))).filter(Boolean),foe=(summoned.length?summoned:live(enemy)).sort((a,b)=>value(b)-value(a))[0];
+   if(!foe)return -1;
+   const recruit=[...q(p,L.DECK),...grave].some(x=>monster(x)&&race(x)==='Spellcaster'&&hasAttribute(x,'DARK')&&!/Cannot be Normal Summoned|Must be Special Summoned/i.test(cardText(x)));
+   const v=value(foe);
+   if(atk(caster)>=2500&&v<=value(caster))return -1;
+   return v>=1000&&v+(recruit?600:0)>=value(caster)+600?90:-1;
   }
   if(n==='Damage Condenser')return chain&&handCost(c,1)&&free>0&&deck.some(monster)?80:-1;
   if(n==='Release Restraint')return mainPhase&&own.some(x=>face(x)&&name(x)==='Gearfried the Iron Knight')&&[...hand,...deck].some(x=>name(x)==='Gearfried the Swordmaster')?90:-1;
@@ -994,8 +1212,35 @@ export function deckPolicy(x){
   return null;
  }
  function targetScore(n,c,info){const ownCard=c.controller===p;
+  // cpu-decks forum review 2026-12-14 (Black Luster Soldier deck): Burst Breath's Tribute is the Dragon its rule weighed.
+  if(n==='Burst Breath'&&ownCard&&c.location===L.MZONE){const pick=burstBreathPick();return pick&&same(c,pick.d)?100000:-100000+Math.max(0,atk(c));}
+  // cpu-decks forum review 2026-12-14 (Van'Dalgyon deck): Lighten the Load's pick (lightenScore).
+  if(n==='Lighten the Load'&&ownCard&&c.location===L.HAND)return lightenScore(c);
+  // cpu-decks forum review 2026-12-14 (Xaddgx's Jinzo - Psycho Voltage deck): Gold Sarcophagus, and Magician of Faith from
+  // the GY, first take the missing half of Ectoplasmer + Malice Doll of Demise, then Card of Safe Return beside both, then
+  // Crush Card Virus while a DARK monster with 1000 or less ATK in hand can be its Tribute. Gold Sarcophagus's other picks
+  // fall through to the Pharaoh rule and the power order further down; Magician of Faith keeps its own order.
+  if(((n==='Gold Sarcophagus'&&c.location===L.DECK)||(n==='Magician of Faith'&&c.location===L.GRAVE))&&ownCard){
+   const pool=[...hand,...own,...back].filter(x=>!same(x,c)),held=k=>pool.some(x=>name(x)===k),nm=name(c);
+   if(nm==='Malice Doll of Demise'&&held('Ectoplasmer')&&!held(nm))return 200000;
+   if(nm==='Ectoplasmer'&&held('Malice Doll of Demise')&&!held(nm))return 199000;
+   if(nm==='Card of Safe Return'&&held('Ectoplasmer')&&held('Malice Doll of Demise')&&!held(nm))return 198000;
+   if(nm==='Crush Card Virus'&&!held(nm)&&hand.some(x=>monster(x)&&hasAttribute(x,'DARK')&&(data(x).attack??0)<=1000))return 197000;
+   if(n==='Gold Sarcophagus'){
+    // cpu-decks forum review 2026-12-14 (plants group, Xaddgx's Infernal Flame Emperor: "Giant Rex, Pot of Greed, Graceful
+    // Charity, Infernal Flame Emperor..."): a monster that comes back by itself when banished (Giant Rex) first, two cards from one.
+    if(monster(c)&&/If this card is banished[^.]*Special Summon/i.test(e.cards.get(c.code)?.desc||'')&&!held(nm))return 109500;
+   }
+  }
   // Legion takes Dark Magician from the Deck: GY copies keep Dark Magician Girl's ATK and stay revival targets (2026-11-06).
+  // cpu-decks forum review 2026-12-14 (Sorcerer of Dark Magic deck, Xaddgx): with a Dark Magician already face-up on our field,
+  // or Dark Magic Curtain (it Special Summons one from the Deck) in hand or Set, Legion takes another Spellcaster (Neo Aqua
+  // Madoor, the second Level 6+ Tribute for Sorcerer of Dark Magic) and leaves Dark Magician in the Deck.
+  if(n==='Legion the Fiend Jester'&&ownCard&&c.location===L.DECK&&name(c)==='Dark Magician'&&(own.some(x=>face(x)&&name(x)==='Dark Magician')||[...hand,...back].some(x=>name(x)==='Dark Magic Curtain'&&!face(x))))return 30000+atk(c)-3000;
   if(n==='Legion the Fiend Jester'&&[L.DECK,L.GRAVE].includes(c.location)&&monster(c))return ownCard?30000+(c.location===L.DECK?1000:0)+atk(c):-100000;
+  // cpu-decks forum review 2026-12-14 (Sorcerer of Dark Magic deck, base game 02 turn 8): Dark Renewal sends our cheapest
+  // Spellcaster (it sent Dark Magician beside a Neo Aqua Madoor); their monster: the most valuable one just Summoned.
+  if(n==='Dark Renewal'&&c.location===L.MZONE)return ownCard?20000-value(c):30000+value(c);
   if(n==='Dark Magician of Chaos'&&c.location===L.GRAVE)return ownCard&&(data(c).type&2)?30000+chaosSpell(c):-100000;
   // Revival: Dark Magician opens Dark Magic Attack and Dedication. An equal 2500 Summoned Skull was revived beside a Dark
   // Magic Attack facing three set cards (deck trace, 2026-11-06). Same scale as duel.js's default revival score (ATK).
@@ -1050,6 +1295,53 @@ export function deckPolicy(x){
   if(n==='Mystic Tomato'&&ownCard&&c.location===L.DECK&&name(c)==='Mystic Tomato'&&e.player!==p&&e.phase>=8&&e.phase<0x100&&enemy.some(x=>face(x)&&(x.position&1)&&atk(x)>1500&&!same(x,e.attackCard)&&!attackBlocked(x,1-p)&&!((e.attacksThisTurn?.get?.(`${x.controller}:${x.sequence}`)||0)>0)))return 32000;
   if(n==='Mystic Tomato'&&ownCard&&c.location===L.DECK&&monster(c))return 30000+atk(c)+(name(c)==='Legion the Fiend Jester'&&legionSearch()?1000:0)-(name(c)==='Cyber Jar'?2000:0);
   // A search takes the card that starts a line with what is already in hand.
+  // cpu-decks forum review 2026-12-14 (dice group, Xaddgx's Dark Scorpions notes): searches and picks of the Warrior toolbox.
+  // handKept: a monster worth more unsummoned (a FLIP effect such as Cyber Jar, or a Quick Effect that Special Summons it from
+  // the hand, Juragedo), never fetched as a Marauding Captain extender. virusBody: a face-up DARK monster with 1000 or less
+  // ATK of ours already carries a Crush Card Virus we hold.
+  {const nm=name(c),pool=[...hand,...own],kept=x=>!!(data(x).type&0x200000)||/Special Summon this card from your hand/i.test(e.cards.get(x.code)?.desc||'');
+   const scorpion=x=>monster(x)&&/^Dark Scorpion - /.test(name(x)),virus=has([...hand,...back],'Crush Card Virus'),virusBody=own.some(x=>face(x)&&hasAttribute(x,'DARK')&&atk(x)<=1000);
+   const extender=x=>monster(x)&&lvl(x)<=4&&!kept(x)&&name(x)!=='Marauding Captain';
+   // Reinforcement of the Army: Exiled Force with Last Will (a Tribute that pays for the Special Summon), Marauding Captain
+   // with a Level 4 or lower extender (or another Captain: two lock attacks), a 1000 ATK DARK Scorpion for Crush Card Virus,
+   // Don Zaloog when an Equip in hand would go on it, Cliff for their back row when we hold the strongest monster, Meanae
+   // with no Level 4 or lower monster, then Command Knight.
+   if(n==='Reinforcement of the Army'&&ownCard&&c.location===L.DECK){
+    if(nm==='Exiled Force'&&has([...hand,...back],'Last Will')&&enemy.length)return 70000;
+    if(nm==='Marauding Captain')return hand.some(x=>!same(x,c)&&extender(x))||has(pool,'Marauding Captain')?69000:1000;
+    if(virus&&!virusBody&&(nm==='Dark Scorpion - Meanae the Thorn'||nm==='Dark Scorpion - Chick the Yellow'))return nm==='Dark Scorpion - Meanae the Thorn'?68100:68000;
+    if(nm==='Don Zaloog'&&!has(pool,'Don Zaloog')&&hand.some(x=>(data(x).type&0x40002)===0x40002))return 67000;
+    if(nm==='Dark Scorpion - Cliff the Trap Remover'&&theirBack.length&&own.length>=2&&Math.max(0,...own.filter(face).map(atk))>Math.max(0,...enemy.map(x=>face(x)?atk(x):0)))return 66000;
+    if(nm==='Dark Scorpion - Meanae the Thorn'&&!pool.some(x=>monster(x)&&lvl(x)<=4))return 65000;
+    if(nm==='Command Knight')return 64000;
+   }
+   // Meanae the Thorn's search (or Graveyard pick): Mustering with Don Zaloog ready and 2+ Dark Scorpions in hand, Chick for
+   // Crush Card Virus, Cliff for their back row, Gorg, then Meanae.
+   if(n==='Dark Scorpion - Meanae the Thorn'&&ownCard&&(c.location===L.DECK||c.location===L.GRAVE)){
+    if(nm==='Mustering of the Dark Scorpions')return has(pool,'Don Zaloog')&&hand.filter(scorpion).length>=2?70000:1000;
+    if(nm==='Dark Scorpion - Chick the Yellow'&&virus&&!virusBody)return 69000;
+    if(nm==='Dark Scorpion - Cliff the Trap Remover'&&theirBack.length)return 68000;
+    return {'Dark Scorpion - Gorg the Strong':67000,'Dark Scorpion - Meanae the Thorn':66000,'Dark Scorpion - Cliff the Trap Remover':65000,'Dark Scorpion - Chick the Yellow':64000}[nm]??1000;
+   }
+   // Marauding Captain's Special Summon from the hand: another Captain (two lock attacks), Don Zaloog with Mustering and a
+   // Dark Scorpion in hand, a Scorpion for Crush Card Virus, Exiled Force with Last Will and a monster of theirs; never a
+   // handKept monster, never Exiled Force with no monster of theirs.
+   if(n==='Marauding Captain'&&ownCard&&c.location===L.HAND&&monster(c)){
+    if(kept(c)||nm==='Exiled Force'&&!enemy.length)return -100000;
+    if(nm==='Marauding Captain')return 70000;
+    if(nm==='Don Zaloog'&&has(hand,'Mustering of the Dark Scorpions')&&hand.some(scorpion))return 69000;
+    if(scorpion(c)&&virus&&!virusBody&&atk(c)<=1000)return 68000;
+    if(nm==='Exiled Force'&&has([...hand,...back],'Last Will'))return 67000;
+    return 30000+(data(c).attack||0);
+   }
+   // Chick the Yellow's bounce: their strongest monster while it beats all our other monsters, else (we hold the strongest)
+   // their Spells/Traps first; never a card of ours.
+   if(n==='Dark Scorpion - Chick the Yellow'&&(c.location===L.MZONE||c.location===L.SZONE)){
+    if(ownCard)return -100000;
+    const ours=Math.max(0,...own.filter(x=>face(x)&&name(x)!==n).map(atk)),theirs=Math.max(0,...enemy.map(x=>face(x)?atk(x):0));
+    return c.location===L.MZONE?(theirs>=ours?20000:5000)+targetValue(c):(theirs>=ours?10000:15000)+backValue(c);
+   }
+  }
   if(n==='Reinforcement of the Army'&&ownCard&&c.location===L.DECK&&name(c)==='Marauding Captain'&&hand.some(x=>monster(x)&&lvl(x)<=4&&!same(x,c)))return 60000;
   if(n==='Pitch-Black Power Stone')return ownCard&&spellCounterUsers.has(name(c))?50000:-100000;
   // Union support: boost or re-arm our strongest monster; Formation Union picks a Union, then its partner.
@@ -1062,7 +1354,7 @@ export function deckPolicy(x){
    // Hand cards are face-down, so targetValue rates every one 1000: compare ATK instead (flag, 2026-11-05).
    if(cands.length&&cands.every(x=>x.controller===p&&x.location===L.HAND))return 30000+atk(c);
    const tribute=cands.every(x=>x.controller===p);
-   return tribute?(ownCard?20000-value(c):-100000):(ownCard?-100000:30000+value(c));
+   return tribute?(ownCard?20000-dimensionCost(c):-100000):(ownCard?-100000:30000+value(c));
   }
   if(n==='The Agent of Creation - Venus')return ownCard&&name(c)==='Mystical Shine Ball'&&[L.HAND,L.DECK].includes(c.location)?50000+atk(c):-100000;
   // Milus Radiant counts with the 500 ATK its aura gives itself, the other pick and our face-up EARTH monsters, less
@@ -1080,6 +1372,11 @@ export function deckPolicy(x){
    if(k==='The First Sarcophagus')return held?20000:60000;
    if(k==='Great Dezard')return held?15000:50000;
    if(['The Second Sarcophagus','The Third Sarcophagus','Spirit of the Pharaoh','Fushioh Richie'].includes(k))return -50000;
+   // cpu-decks forum review 2026-12-14 (Xaddgx's Jinzo - Psycho Voltage deck): otherwise the strongest card: the power
+   // Spells and Jinzo, else a monster by the ATK it is summoned with (a Level 7+ at half: it took Fusilier Dragon 32 of 60
+   // times). Below the deck lines above (Pharaoh, Giant Rex, the Ectoplasmer combo), which score 50000 and up.
+   const power={'Pot of Greed':9000,Jinzo:8500,"Harpie's Feather Duster":8000,Raigeki:8000,'Graceful Charity':7500,'Monster Reborn':7000,'Crush Card Virus':6500,'Change of Heart':6500,'Heavy Storm':6000}[k];
+   return 10000+(power??(monster(c)?(lvl(c)>=7?atk(c)/2:atk(c)):spellValue(c)/2));
   }
   // Any Field Spell from the Deck, Pandemonium first (T4 review, 2026-11-24: Terraforming was never used outside Archfiends).
   if(n==='Terraforming')return ownCard&&c.location===L.DECK&&(data(c).type&0x80000)?(name(c)==='Pandemonium'?50000:30000):-100000;
@@ -1089,7 +1386,15 @@ export function deckPolicy(x){
   if(n==='Last Will'&&ownCard&&c.location===L.DECK&&name(c)==='Second Goblin'&&own.some(x=>face(x)&&name(x)==='Giant Orc'&&!back.some(t=>name(t)==='Second Goblin'&&same(t.equipCard||t.equip_card,x))))return 50000;
   // Coach Goblin's cost: the weakest Normal Monster goes back (Tiger Axe before Battle Steer; revised Sergei list, 2026-11-29).
   if(n==='Coach Goblin'&&ownCard&&c.location===L.HAND)return 10000-Math.max(0,atk(c));
-  if(n==='Ninjitsu Art of Transformation')return ownCard&&[L.HAND,L.DECK].includes(c.location)&&monster(c)&&['Beast','Winged Beast','Insect'].includes(race(c))?30000+projectedAttack(c):-100000;
+  // cpu-decks forum review 2026-12-14 (misc group, Big Koala; Xaddgx: "select Big Koala if possible ... summon Des Kangaroo
+  // if the AI has Big Koala"): at equal ATK a Fusion Material of our Extra Deck goes first (Big Koala over Behemoth, both
+  // 2700), and the one that completes a Fusion with Polymerization in hand and our hand and field first of all.
+  if(n==='Ninjitsu Art of Transformation'){
+   if(!(ownCard&&[L.HAND,L.DECK].includes(c.location)&&monster(c)&&['Beast','Winged Beast','Insect'].includes(race(c))))return -100000;
+   const body={...c,controller:p,location:L.MZONE,position:1,sequence:9},fusions=q(p,L.EXTRA).filter(f=>hexMaterials(f).includes(name(c)));
+   const completes=has(hand,'Polymerization')&&fusions.some(f=>{const plan=fusionPlan(f,false,[body]);return !!plan&&plan.used.includes(body)&&atk(f)>projectedAttack(c)});
+   return 30000+projectedAttack(c)+(fusions.length?300:0)+(completes?1500:0);
+  }
   // Level Up! sends the LV monster with the most to gain from a higher level, then summons the best higher level its text names.
   if(n==='Level Up!'){
    if(!ownCard||!monster(c))return -100000;
@@ -1116,7 +1421,8 @@ export function deckPolicy(x){
    return -100000;
   }
   if(n==='Cestus of Dagla')return ownCard&&race(c)==='Fairy'&&battleReady(own.find(x=>same(x,c))||c)?20000+atk(c):-100000;
-  if(['Polymerization','Cybernetic Fusion Support'].includes(n)){
+  // cpu-decks forum review 2026-12-14: Fusion Gate's Fusion Summon picks like Polymerization's (it banishes the materials).
+  if(['Polymerization','Cybernetic Fusion Support','Fusion Gate'].includes(n)){
    if(c.location===L.EXTRA){const plan=fusionPlan(c,n==='Cybernetic Fusion Support'||e.fusionSupport?.[p]===e.turn);return plan?20000+plan.score:-100000;}
    // Soul Hunter deck review, 2026-12-08: while our Crush Card Virus is unused, its Tribute (a DARK monster with 1000 or less
    // ATK, no Flip monster) goes last (game 45: Invader and Hex were fused, Lord of the Lamp kept, three 1500+ monsters left).
@@ -1146,8 +1452,8 @@ export function deckPolicy(x){
   // Blowback Dragon), Gatling Dragon itself last; all ours tied at -100000 before (Gatling Hex deck review, 2026-11-30).
   if(n==='Gatling Dragon'&&ownCard&&c.location===L.MZONE)return -100000-(name(c)==='Gatling Dragon'?50000:Math.max(0,atk(c),c.defense??0)+(c.owner!==undefined&&c.owner!==p?-1000:0));
   // Hex (Gatling Hex deck review, 2026-11-30): the Fusion its plan picked; for materials, the one that already attacked.
-  if(n===HEX&&c.location===L.EXTRA){const pick=hexBest(own.find(x=>face(x)&&name(x)===HEX));return pick&&same(pick.fusion,c)||pick&&name(pick.fusion)===name(c)?50000:20000+Math.max(0,atk(c))}
-  if(n===HEX&&ownCard&&c.location===L.MZONE&&name(c)!==HEX)return 10000-Math.max(0,atk(c))+(c.attack_count>0?3000:0);
+  if(HEXES[n]&&c.location===L.EXTRA){const pick=hexBest(own.find(x=>face(x)&&name(x)===n));/* cpu-decks forum review 2026-12-14 (misc group): every Hex */return pick&&same(pick.fusion,c)||pick&&name(pick.fusion)===name(c)?50000:20000+Math.max(0,atk(c))}
+  if(HEXES[n]&&ownCard&&c.location===L.MZONE&&!HEXES[name(c)])return 10000-Math.max(0,atk(c))+(c.attack_count>0?3000:0);
   if(['Gatling Dragon','Blowback Dragon','Roulette Barrel','Fish and Kicks','Lightning Vortex','Chiron the Mage','The Winged Dragon of Ra','Proton Blast','Phoenix Wing Wind Blast','Xing Zhen Hu','Attack Guidance Armor'].includes(n)&&[L.MZONE,L.SZONE].includes(c.location))return ownCard?-100000:20000+value(c);
   if(['Mind Control','Brain Control','Rafflesia Seduction','Electric Virus'].includes(n)&&c.location===L.MZONE)return ownCard?-100000:20000+(face(c)?atk(c):900);
   if(n==='Fish Depth Charge'&&ownCard&&c.location===L.MZONE)return (threatened(c)?50000:0)-atk(c);
@@ -1186,6 +1492,9 @@ export function deckPolicy(x){
  function specialOk(c){return !['The Winged Dragon of Ra','The Wicked Eraser','Doomcaliber Knight'].includes(name(c));}
  function setAllowed(c){
   if(board&&name(c)!=='Destiny Board')return false;
+  // cpu-decks forum review 2026-12-14 (Van'Dalgyon deck, Xaddgx): A Deal with Dark Ruler stays in hand in Main Phase 1 before
+  // a Battle Phase: a Level 8+ monster lost in our battle readies it, and a Quick-Play Spell Set this turn cannot be used.
+  if(name(c)==='A Deal with Dark Ruler'&&e.player===p&&e.phase===4&&prompt?.to_bp===true)return false;
   // Pharaoh deck (Badaaron, 2026-11-28): a second First Sarcophagus or Human-Wave Tactics does nothing but fill a zone.
   // Beside a First Sarcophagus, keep a zone for each Sarcophagus still to be placed, or Spirit of the Pharaoh never comes.
   const n=name(c),row=back.filter(x=>x.location===L.SZONE&&(x.sequence??0)<5),zones=e.aiModifiers?.spellTrapZones??5;
@@ -1197,6 +1506,9 @@ export function deckPolicy(x){
   // a zone and survive Heavy Storm. Solemn Judgment, Compulsory Evacuation Device and Book of Moon can each answer a
   // different card in one turn, so their copies are still Set, after the other cards (setScore).
   if(['Level Limit - Area B','Gravity Bind','Wall of Revealing Light','Threatening Roar'].includes(n)&&row.some(x=>name(x)===n))return false;
+  // cpu-decks forum review 2026-12-14 (plants group, Ultimate Baseball Kid): "AI should never set more than one DNA
+  // Transplant on the field": a second one only repeats the first's Attribute.
+  if(n==='DNA Transplant'&&row.some(x=>name(x)===n))return false;
   // Mushroom Man deck review, 2026-11-30: the same for Mask of Restrict and Kaiser Colosseum (game 39: a Set second Mask
   // beside a face-up one kept Swords of Revealing Light out of the last zone while we were attacked to 0).
   if(['Mask of Restrict','Kaiser Colosseum'].includes(n)&&row.some(x=>name(x)===n))return false;
@@ -1206,5 +1518,5 @@ export function deckPolicy(x){
   }
   return true;
  }
- return {activation,targetScore,fusionChoices,fusionPlan,setAllowed,setScore,specialOk,contactFusionUseful,contactMaterials,hexPlans,hexScore,hexWanted};
+ return {activation,targetScore,fusionChoices,fusionPlan,setAllowed,setScore,specialOk,contactFusionUseful,contactMaterials,hexPlans,hexScore,hexWanted,shadowSpellPreAttack,dealReady};
 }

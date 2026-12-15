@@ -1,17 +1,25 @@
 // What each mod file holds, as forms (form.js), and how the pages are grouped. The names and rules follow
 // docs/modding/MODDING.md in the game. Pictures, sounds and code sit on the thing they belong to.
-import {project} from './store.js';
+import {project,followKey,renameDeck,deckUsers,saveSoon} from './store.js';
 import {el} from './form.js';
-import {assetURL,moveAsset} from './assets.js';
+import {peekable} from './card-peek.js';
+import {folderField} from './folders.js';
+import {assetURL,moveAsset,removeAsset} from './assets.js';
 import {cardPicker} from './card-picker.js';
+import {cardPacksField,pickPacks,packPicture,RARITIES,rarityOption} from './pack-pick.js';
+import {duelistsField} from './duelist-grid.js';
+import {SHOP_PAGE,setShopChange} from './pages/shop.js';
 import {icon} from './icons.js';
 import {relicChips,duelistOptions,loadoutOptions,namePicker,relicList,relicOptions,relicKind} from './pickers.js';
 import {ask,toast as say} from './ui.js';
+import {allArchetypes,archetypeCode,cardArchetypes,knownArchetype,ownArchetypes,parseArchetypeCode,archetypeCodeProblem} from './archetypes.js';
 import {weightsSections,setWeightsChange,categoryOptions} from './weights-editor.js';
 import {cosmeticEditors,COSMETIC_PAGES} from './pages/cosmetics.js';
 import {RANDOMIZER_PAGES,setRandomizerChange} from './randomizer-editor.js';
 import {eventsPlus} from './pages/events-plus.js';
 import {modesEditor,modeOptions} from './pages/modes.js';
+import {timelineEditor,timelineOptions} from './pages/timeline.js';
+import {starterDeckFields} from './pages/starter-decks.js';
 import {updateFields} from './pages/mod-updates.js';
 import {deckRulesEditor,packShopFields,relicShopFields,unlockField,achievementUnlocksField,setDeckShopChange} from './deck-shop-editor.js';
 
@@ -27,10 +35,9 @@ export const testDuelFor=subject=>duelTestFn(subject);
 // ---- Lists to choose from (the game's own plus what this mod adds) --------------------------------------------------
 export const MONSTER_TYPES=['Normal Monster','Effect Monster','Flip Effect Monster','Fusion Monster','Ritual Monster','Ritual Effect Monster','Spirit Monster','Toon Monster','Union Effect Monster','Gemini Monster','Token'];
 export const CARD_TYPES=[...MONSTER_TYPES,'Spell Card','Trap Card'];
-export const RACES=['Warrior','Spellcaster','Fairy','Fiend','Zombie','Machine','Aqua','Pyro','Rock','Winged Beast','Plant','Insect','Thunder','Dragon','Beast','Beast-Warrior','Dinosaur','Fish','Sea Serpent','Reptile','Psychic','Divine-Beast'];
+export const RACES=['Warrior','Spellcaster','Fairy','Fiend','Zombie','Machine','Aqua','Pyro','Rock','Winged Beast','Plant','Insect','Thunder','Dragon','Beast','Beast-Warrior','Dinosaur','Fish','Sea Serpent','Reptile','Psychic','Divine-Beast','Creator God','Wyrm','Cyberse','Illusion'];
 export const ATTRIBUTES=['DARK','LIGHT','EARTH','WATER','FIRE','WIND','DIVINE'];
 const SPELL_KINDS=['Normal','Quick-Play','Continuous','Equip','Field','Ritual'],TRAP_KINDS=['Normal','Continuous','Counter'];
-const RARITIES=['Common','Rare','Super Rare','Ultra Rare','Secret Rare'];
 const TAGS=['offense','healing','draw','economy','other'];
 const SCREENS=['title','characters','draft','routes','shop','duel','ending','collection','achievements','settings','gallery','stats','relics','cosmetics','tutorial'];
 const mine=path=>project.files[path]||{};
@@ -38,6 +45,12 @@ const packs=()=>[...game.packs.map(p=>[p.id,`${p.name} (${p.id})`]),...(mine('pa
 const characters=()=>[...game.characters.map(c=>[String(c.id),`${c.name} (${c.id})`]),...(mine('characters.json').add||[]).filter(c=>c.key).map(c=>[c.key,`${c.name||c.key} (this mod)`])];
 const opponents=()=>[...game.opponents.map(c=>[String(c.id),`${c.name} (${c.id})`]),...(mine('characters.json').add||[]).filter(c=>c.key&&c.opponent).map(c=>[c.key,`${c.name||c.key} (this mod)`])];
 const relics=()=>relicOptions();
+// The shop boost categories an opponent can give (the game's, then the mod's own from weights.json).
+const shopCategoryOptions=()=>{const own=Object.entries(mine('weights.json').shop_categories||{}).filter(([k])=>!(game.shop?.categories||[]).some(c=>c.key===k));return [...(game.shop?.categories||[]).map(c=>[c.key,c.name]),...own.map(([k,c])=>[k,`${c?.name||k} (this mod)`])]};
+// run.json duels "fill": false offers only the opponents named; left out, random ones fill the screen.
+const fillField={key:'fill',label:'Other opponents',type:'custom',narrow:true,render:obj=>{const s=el('select',{},el('option',{value:'',text:'Random ones fill up'}),el('option',{value:'false',text:'Only the named ones'}));s.value=obj.fill===false?'false':'';s.onchange=()=>{if(s.value)obj.fill=false;else delete obj.fill;changed()};return el('div',{class:'field'},el('label',{text:'Other opponents'}),s)}};
+// The mod's own menus (Menus page), to pick instead of typing a menu ID (UX pass, Dec 10).
+const menuIds=()=>Object.entries(project.files['menus.json']?.menus||{}).map(([k,m])=>[k,m?.title?`${m.title} (${k})`:k]);
 // Opponent decks by name (data/decks/index.json keys): "Tea Gardner · Tier 1", grouped by tier; tutorial-N are the
 // Opening Duel decks (main deck only).
 // Decks the game reads by file name (Tier 4, WCT 2004...) are named from game.gameDecks: "Aknadin · Tier 2".
@@ -82,29 +95,96 @@ const range=(key,label,hint)=>({key,label,type:'custom',narrow:true,render:obj=>
 }});
 const checkbox=(key,label,on,off)=>({key,label,type:'custom',narrow:true,render:o=>{const b=el('input',{type:'checkbox'});b.checked=on(o);b.onchange=()=>{off(o,b.checked);changed()};return el('div',{class:'field field-inline'},b,el('label',{text:label}))}});
 let changed=()=>{};
-export function onSchemaChange(fn){changed=fn;setWeightsChange(fn);setRandomizerChange(fn);setDeckShopChange(fn)}
+// The archetypes a card is in besides those picked: what its name says, and which of them do not fit (EDOPro keeps 4).
+function archetypeNote(c){
+ const all=cardArchetypes(c),named=all.filter(x=>x.how==='name'&&!x.dropped),dropped=all.filter(x=>x.dropped);
+ const q=list=>list.map(x=>`"${x.name}"`).join(', ');
+ return [named.length?`By its name, also in ${q(named)}.`:'',dropped.length?`Left out (4 at most): ${q(dropped)}.`:''].filter(Boolean).join(' ');
+}
+// "New archetype…": a name EDOPro does not have becomes the mod's own archetype, saved by name. Every card of the mod
+// whose name holds it joins it, and relics and card effects can name it. Its set code is made from its name unless the
+// box below gives one (user, Dec 14: made codes "could become an issue with multiple mods loaded"): saved in
+// cards/cards.json "archetypes" as {name, code}. The same dialog with an archetype the mod already has changes its code.
+async function newArchetype(){
+ const input=el('input',{type:'text',placeholder:'Shadow Knight','aria-label':'Archetype name',spellcheck:'false'});
+ const codeInput=el('input',{type:'text',placeholder:'0xa42','aria-label':'Set code (optional)',spellcheck:'false'});
+ const made=el('p',{class:'hint'});
+ const own=()=>ownArchetypes().find(([,n])=>n.toLowerCase()===input.value.trim().replace(/^"|"$/g,'').toLowerCase());
+ const describe=()=>{const name=input.value.trim().replace(/^"|"$/g,'');made.textContent=!name?'':knownArchetype(name)?`EDOPro's archetype, set code 0x${archetypeCode(name).toString(16)}.`:own()?`This mod's archetype, set code 0x${own()[0].toString(16)} now.`:`Made from its name: 0x${archetypeCode(name).toString(16)}.`};
+ input.oninput=describe;
+ queueMicrotask(()=>input.focus());
+ for(const box of [input,codeInput])box.onkeydown=e=>{if(e.key==='Enter')box.closest('.modal')?.querySelector('.primary')?.click()};
+ const ok=await ask({title:'New archetype',text:['Its name, as cards write it in quotes: cards whose name holds it are in it (Shadow Knight: "Shadow Knight Captain").',input,
+  'Set code (optional): leave it empty and the game makes one from the name, the same in every mod. Give your own (0xa00 to 0xfff is free of EDOPro\'s) when your Lua scripts use it, or when the Mod Manager says two archetypes share one.',codeInput,made],
+  buttons:[{label:'Cancel',value:false},{label:'Make it',value:true,kind:'primary'}]});
+ const name=input.value.trim().replace(/^"|"$/g,'');if(!ok||!name)return null;
+ if(knownArchetype(name)){if(codeInput.value.trim())say(`"${name}" is an EDOPro archetype: its set code stays 0x${archetypeCode(name).toString(16)}.`);return archetypeCode(name)}   // EDOPro has it already: that one
+ if(codeInput.value.trim()){
+  const code=parseArchetypeCode(codeInput.value),why=code===null?'is not a set code from 0x1 to 0xffff':archetypeCodeProblem(code);
+  if(why){say(`"${codeInput.value.trim()}" ${why}: the archetype was not made.`);return null}
+  const other=ownArchetypes().find(([c,n])=>c===code&&n.toLowerCase()!==name.toLowerCase());
+  if(other)say(`"${other[1]}" has the set code 0x${code.toString(16)} too: the duel would count them as one archetype.`);
+  const cards=project.files['cards/cards.json']??={},list=Array.isArray(cards.archetypes)?cards.archetypes:(cards.archetypes=[]);
+  const at=list.findIndex(x=>String(typeof x==='string'?x:x?.name??'').trim().toLowerCase()===name.toLowerCase());
+  const before=own()?.[0];
+  const entry={name,code:`0x${code.toString(16)}`};if(at>=0)list[at]=entry;else list.push(entry);
+  // Card effect blocks save an archetype as its set code ("setcode"): move this mod's to the new one. Relic blocks
+  // ("set:<name>") and Fusion materials keep the name, so they follow by themselves; Lua scripts are the writer's.
+  if(before!==undefined&&before!==code){
+   let moved=0;const walk=v=>{if(Array.isArray(v))v.forEach(walk);else if(v&&typeof v==='object')for(const k of Object.keys(v)){if(k==='setcode'&&Number(v[k])===before){v[k]=code;moved++}else walk(v[k])}};
+   for(const [path,value] of Object.entries(project.files))if(path.endsWith('.json'))walk(value);
+   say(`"${name}" is 0x${code.toString(16)} now${moved?`; ${moved} card effect setting${moved>1?'s':''} moved with it`:''}. Lua scripts that check 0x${before.toString(16)} need 0x${code.toString(16)}.`);
+  }
+  saveSoon();
+ }
+ return own()?.[1]??name;
+}
+// After a rename followed into other settings, say so once.
+const followed=n=>{if(n)say(`Also changed it in ${n} other place${n>1?'s':''}.`)};
+export function onSchemaChange(fn){changed=fn;setWeightsChange(fn);setRandomizerChange(fn);setDeckShopChange(fn);setShopChange(fn)}
 
 // Rewards, more moments, in-duel events, more conditions, options, feats, boss intros and curses (pages/events-plus.js).
-const PLUS=eventsPlus({el,range,amount,picture,sound,changed:()=>changed(),project,game:()=>game,packs,group:(...a)=>group(...a)});
+const PLUS=eventsPlus({el,range,amount,picture,sound,changed:()=>changed(),project,game:()=>game,packs,relics:()=>relics(),group:(...a)=>group(...a)});
 const CONDITIONS=[
- {key:'character',label:'Character',type:'select',options:characters},
+ {key:'character',label:'Character',type:'select',options:characters,rerender:true},
  {key:'opponent',label:'Opponent',type:'select',options:opponents},
- {key:'loadout',label:'Loadout',type:'select',numeric:true,options:[[0,'1 (main)'],[1,'2'],[2,'3'],[3,'4']]},
+ // The picked duelist's own loadout names, as the weights rules show them (UX pass, Dec 10).
+ {key:'loadout',label:'Loadout',type:'select',numeric:true,options:o=>loadoutOptions(o.character)},
  range('challenge_level','Challenge Level','Same number twice for one level.'),
- range('duel','Duel number (1-9)'),
+ range('duel','Duel number (1-9, more with a run timeline)'),
  {key:'boss',label:'Boss duel',type:'custom',narrow:true,render:obj=>{const s=el('select',{},el('option',{value:'',text:'—'}),el('option',{value:'true',text:'Only boss duels'}),el('option',{value:'false',text:'Never boss duels'}));s.value=obj.boss===undefined?'':String(obj.boss);s.onchange=()=>{if(s.value==='')delete obj.boss;else obj.boss=s.value==='true';changed()};return el('div',{class:'field'},el('label',{text:'Boss duel'}),s)}},
  {key:'relic',label:'Only if the player owns this relic',type:'select',options:relics},
  ...PLUS.conditions,
  {key:'mode',label:'Mode',type:'select',options:modeOptions},
+ // The run timeline the run plays (timeline.json, pages/timeline.js).
+ {key:'timeline',label:'Run timeline',type:'select',options:timelineOptions},
  {key:'chance',label:'Chance (0-1)',type:'number',min:0,max:1,step:0.05},
 ];
 let formOf=null;
 export function setForm(f){formOf=f}
 const group=(title,make,iconName)=>(obj,rerender,key)=>{const box=el('fieldset',{class:'list group'},el('div',{class:'list-head'},el('strong',{text:title})));obj[key]??={};box.append(formOf(make(obj),obj[key],rerender));return box};
-const ifFields={key:'if',label:'Only when',type:'custom',render:(obj,rerender)=>group('Only when (empty: always)',()=>CONDITIONS)(obj,rerender,'if')};
+// The card that dealt the final blow of the duel won (duel_won / boss_won; user, Dec 12: "if a player used blue eyes to
+// deal the final blow, the next opponent is kisara").
+const pickBool=(key,label,blank,yes,no)=>({key,label,type:'custom',narrow:true,render:obj=>{const s=el('select',{},el('option',{value:'',text:blank}),el('option',{value:'true',text:yes}),el('option',{value:'false',text:no}));s.value=obj[key]===undefined?'':String(obj[key]);s.onchange=()=>{if(s.value==='')delete obj[key];else obj[key]=s.value==='true';changed()};return el('div',{class:'field'},el('label',{text:label}),s)}});
+const FINAL_BLOW={key:'final_blow',type:'custom',render:(obj,rerender)=>group('The final blow was dealt by',()=>[
+ {key:'card',label:'This card',type:'text',list:'dl-cards',numeric:true},
+ {key:'race',label:'or a monster of this Type',type:'select',empty:'Any',options:RACES},
+ {key:'attribute',label:'and Attribute',type:'select',empty:'Any',options:ATTRIBUTES},
+ {key:'archetype',label:'and archetype',type:'text',placeholder:'Blue-Eyes'},
+ pickBool('battle','How','By battle or an effect','By battle','By an effect')])(obj,rerender,'final_blow')};
+const ifFields={key:'if',label:'Only when',type:'custom',render:(obj,rerender)=>group('Only when (empty: always)',()=>['duel_won','boss_won'].includes(obj.when)?[...CONDITIONS,FINAL_BLOW]:CONDITIONS)(obj,rerender,'if')};
 
 const WHEN=[['run_start','A run starts'],['duel_start','A duel starts'],['duel_won','A duel is won'],['duel_lost','A duel is lost'],['boss_won','A boss is beaten'],['run_won','A run is won'],['run_lost','A run is lost'],...PLUS.moments];
 const RULE_LUA=()=>'-- Runs at the start of the duels this rule applies to.\n-- Player 0 is the player, 1 the opponent.\nDuel.Recover(0,500,REASON_EFFECT)\n';
+// A removed relic or curse takes its Lua, Python and picture with it (Dragunfire's mod, Dec 14: a removed relic's Lua
+// stayed, so players were asked to trust code that does nothing). Returns an undo.
+function dropOwnFiles(dir,x){
+ if(!x?.key)return null;
+ const texts=[`${dir}/${x.key}.lua`,`${dir}/${x.key}.py`].filter(p=>project.text[p]!=null).map(p=>[p,project.text[p]]);
+ const pics=(dir==='relics'&&x.art&&/\.(png|jpe?g|webp|gif)$/i.test(x.art)?[`assets/relics/${x.art}`]:[]).filter(p=>project.assets[p]).map(p=>[p,project.assets[p]]);
+ for(const [p] of texts)delete project.text[p];for(const [p] of pics)removeAsset(p);
+ return ()=>{for(const [p,t] of texts)project.text[p]=t;for(const [p,a] of pics)project.assets[p]=a};
+}
 const ruleLuaPath=()=>{let n=1;while(project.text[`rules/rule-${n}.lua`]!=null)n++;return `rules/rule-${n}.lua`};
 // A rule's own Python (do.python): apply(run, info) runs at the rule's trigger in the game (mod_hooks.py _code).
 const RULE_INFO={run_start:"info: {'when': 'run_start'}",duel_start:"info: 'duel', 'boss', 'opponent', and 'lp', 'enemy_lp', 'hand', 'enemy_hand' (change these)",
@@ -130,10 +210,35 @@ export function diffGroup(label,short,base,get,set){
 }
 const packZone=(p,zone,base,label,short)=>Array.isArray(p[zone])||!base?listGroup(label,short,()=>p[zone],v=>{if(v)p[zone]=v;else delete p[zone]}):
  diffGroup(label,short,base[zone],()=>({plus:p[zone]?.['+'],minus:p[zone]?.['-']}),d=>{const v={};if(d.plus.length)v['+']=d.plus;if(d.minus.length)v['-']=d.minus;if(Object.keys(v).length)p[zone]=v;else delete p[zone]});
+// A pack's cards come from two places: the pack's own lists and each mod card's "In packs" (mod-merge.js addToPack:
+// Common goes to common, every other rarity to rare). The pack's picker shows both, so both screens agree (UX pass,
+// Dec 10); taking out a card placed from its own screen removes that placement.
+const placedIn=(packId,zone)=>(project.files['cards/cards.json']?.add||[]).filter(c=>(c.packs||[]).some(x=>(x?.pack??x)===packId&&((x?.rarity||'Common')==='Common')===(zone==='common'))).map(c=>Number(c.id));
+// packId: a changed game pack's entry has no id of its own (its key is the id), so cards placed in a game pack from
+// their own screen did not show on its page (player report, Dec 10).
+const withPlacements=(g,p,zone,packId=p.id)=>({...g,
+ ids:()=>[...new Set([...g.ids().map(Number),...(packId?placedIn(packId,zone):[])])],
+ remove:id=>{if(packId&&placedIn(packId,zone).includes(id)){const c=project.files['cards/cards.json'].add.find(x=>Number(x.id)===id);c.packs=c.packs.filter(x=>(x?.pack??x)!==packId);if(!c.packs.length)delete c.packs}g.remove(id)}});
+// The rarity of each card the mod puts in a pack's Rare slot: Rare, Super, Ultra or Secret Rare (player report, Dec 10:
+// the pack page only offered Common and Rare). Pack-list cards keep it in the pack's "rarities" (mod-merge.js), cards
+// placed from their own screen on the card. The game's own cards keep the game's rarities.
+function rareRarities(p,base,packId,rerender){
+ const mine=Array.isArray(p.rare)?p.rare.map(Number):(p.rare?.['+']||[]).map(Number);
+ const placed=(project.files['cards/cards.json']?.add||[]).filter(c=>(c.packs||[]).some(x=>(x?.pack??x)===packId&&(x?.rarity||'Common')!=='Common'));
+ if(!mine.length&&!placed.length)return el('span');
+ const names=allCardNames();
+ const pick=(value,set)=>{const s=el('select',{'aria-label':'Rarity'},...RARITIES.slice(1).map(rarityOption));s.value=value||'Rare';s.onchange=()=>{set(s.value);changed()};return s};
+ const rows=[...mine.map(id=>[id,pick(p.rarities?.[String(id)]?.[0],r=>{p.rarities??={};if(r==='Rare')delete p.rarities[String(id)];else p.rarities[String(id)]=[r];if(!Object.keys(p.rarities).length)delete p.rarities})]),
+  ...placed.map(c=>{const e=c.packs.find(x=>(x?.pack??x)===packId);return [Number(c.id),pick(e.rarity,r=>{e.rarity=r})]})];
+ return el('div',{class:'field wide pack-rarities'},el('label',{text:'Rarity of the Rare cards this mod adds'}),
+  ...rows.map(([id,s])=>el('div',{class:'row'},el('span',{text:names.get(id)||`Card ${id}`}),s)),
+  el('small',{class:'hint',text:'Every rarity above Common comes from the pack\'s rare slot. The rarity is the card\'s label when the pack opens, sets its shine (Super, Ultra or Secret) and how often it is pulled: the % is its chance against a Rare card of the pack. Common cards go in the Common list above.'}));
+}
+const allCardNames=()=>new Map([...game.cards.map(c=>[c[0],c[1]]),...(project.files['cards/cards.json']?.add||[]).map(c=>[Number(c.id),c.name||'New card'])]);
 function packCards(p,base){
  const box=el('div',{class:'field'},el('label',{text:'Cards in the pack'}),
   el('small',{class:'hint',text:base?'The game\'s cards are already in. Tap a card on the left to take it out; add others from All cards.':'At least nine different cards, with Level 1-4 monsters a Duelist can Normal Summon. Rare cards come less often.'}));
- box.append(cardPicker({groups:[packZone(p,'common',base,'Common','C'),packZone(p,'rare',base,'Rare','R')],onChange:()=>changed()}));
+ box.append(cardPicker({groups:[withPlacements(packZone(p,'common',base,'Common','C'),p,'common',base?.id??p.id),withPlacements(packZone(p,'rare',base,'Rare','R'),p,'rare',base?.id??p.id)],onChange:()=>changed()}));
  return box;
 }
 // ---- The game's shop categories (weights.json shop_categories, shop_category_boost; game: shop_rewards.py) --------------
@@ -184,12 +289,15 @@ function ruleTitle(r){
  return `${what}${who} · ×${r.multiplier??1}`;
 }
 const doFields=when=>[
- ...(when==='run_start'?[amount('lp','Life points'),amount('coins','Coins'),{key:'relics',label:'Relics to start with',type:'strings',list:'dl-relics'},{key:'cards',label:'Cards added to the card pool',type:'ids',list:'dl-cards'}]:[]),
+ ...(when==='run_start'?[amount('lp','Life points'),amount('coins','Coins'),{key:'relics',label:'Relics to start with',type:'chips',options:relics,addLabel:'Add a relic…'},{key:'cards',label:'Cards added to the card pool',type:'ids',list:'dl-cards'}]:[]),
  ...(when==='duel_start'?[amount('lp','Your LP this duel'),amount('enemy_lp','Opponent LP'),amount('hand','Your opening hand'),amount('enemy_hand','Opponent opening hand'),
    {key:'atk',label:'Your monsters gain ATK',type:'number'},{key:'def',label:'Your monsters gain DEF',type:'number'},{key:'enemy_atk',label:'Opponent monsters gain ATK',type:'number'},{key:'enemy_def',label:'Opponent monsters gain DEF',type:'number'},
    {key:'master_rule',label:'Master Rule',type:'select',numeric:true,options:[[1,'Master Rule 1 (the game\'s)'],[2,'Master Rule 2']]},
    {key:'lua',label:'Lua for this rule (code)',type:'code',pathKey:'lua',newPath:ruleLuaPath,template:RULE_LUA,placeholder:'rules/storm.lua',hint:'Runs at the start of each duel this rule applies to. Paste an EDOPro Lua snippet.'}]:[]),
- ...(['duel_won','duel_lost','boss_won'].includes(when)?[amount('coins','Coins'),{key:'heal',label:'Heal LP',type:'number'},amount('lp','Life points')]:[]),
+ ...(['duel_won','duel_lost','boss_won'].includes(when)?[amount('coins','Coins'),{key:'heal',label:'Heal LP',type:'number'},amount('lp','Life points'),
+   {key:'next_opponent',type:'custom',render:(obj,rerender)=>group('Put on the next opponent screen',()=>[
+    {key:'opponents',label:'These opponents',type:'chips',options:opponents,addLabel:'Add an opponent…'},
+    {key:'only',label:'Only them (no other opponents)',type:'bool',hint:'On a boss duel they replace the boss.'}])(obj,rerender,'next_opponent')}]:[]),
  ...PLUS.ruleRewards(when),
  {key:'count',label:'Add 1 to the counter',type:'text',placeholder:'bosses_beaten',hint:'Achievements and unlocks read it as mod:<name>.'},
  {key:'python',label:when==='duel_start'?'Python for this rule, before the duel (code)':'Python for this rule (code)',type:'code',pathKey:'python',ext:'.py',newPath:rulePyPath,template:rulePy(when),placeholder:'rules/my-rule.py',
@@ -216,53 +324,82 @@ const cardArt=id=>id!=null?({key:'_art',label:'Card picture (the whole card)',ty
  suggest:(o,f,ext)=>o.id?`cards/art-source/${o.id}.${ext==='png'?'png':'jpg'}`:null,need:'Give the card an ID first.',
  uploaded:(o,path)=>{for(const p of ART_SOURCE(o.id))if(p!==path)delete project.assets[p]},
  hint:'Only the illustration: the card is drawn around it with the game\'s own frames, like its randomized cards. Until then the art box stays empty.'});
-export const CARD_FIELDS=({renamed})=>({
+export const CARD_FIELDS=({renamed,retitled=()=>{}})=>({
  basics:[
-  {key:'name',label:'Name',type:'text',placeholder:'Skybound Dragon'},
+  // The Archetypes note follows the name ("Red-Eyes ..." is a "Red-Eyes" card): its chips redraw (form.js box.redraw).
+  {key:'name',label:'Name',type:'text',placeholder:'Skybound Dragon',after:(c,old)=>{if(old&&old!==c.name)retitled(old);document.querySelectorAll('.relic-chips').forEach(b=>b.redraw?.())}},
   {key:'id',label:'Card ID',type:'number',hint:'Your own range: 201,000,000 to 299,999,999.',after:(c,old)=>{if(old&&old!==c.id)renamed(old)}},
   {key:'type',label:'Card type',type:'select',options:CARD_TYPES,rerender:true,after:c=>{
    // A Spell or Trap has no Attribute, Level or stats, and its "race" is its kind; a monster's is its Type.
    if(isMonster(c)){if(!RACES.includes(c.race))c.race='Warrior';c.attribute??='DARK'}
-   else{for(const k of ['attribute','level','atk','defense'])delete c[k];if(!(c.type==='Spell Card'?SPELL_KINDS:TRAP_KINDS).includes(c.race))c.race='Normal'}}},
+   else{for(const k of ['attribute','level','atk','defense'])delete c[k];if(!(c.type==='Spell Card'?SPELL_KINDS:TRAP_KINDS).includes(c.race))c.race='Normal'}
+   // Summon settings that only fit the old type go with it (card-studio.js summonBox).
+   if(!/Fusion/.test(c.type))delete c.materials;if(c.type!=='Spell Card'||c.race!=='Ritual')delete c.ritual_for}},
   {key:'race',label:'Type',type:'select',options:RACES,show:isMonster},
-  {key:'race',label:'Spell kind',type:'select',options:SPELL_KINDS,show:c=>c.type==='Spell Card'},
+  {key:'race',label:'Spell kind',type:'select',options:SPELL_KINDS,show:c=>c.type==='Spell Card',rerender:true,after:c=>{if(c.race!=='Ritual')delete c.ritual_for}},
   {key:'race',label:'Trap kind',type:'select',options:TRAP_KINDS,show:c=>c.type==='Trap Card'},
   {key:'attribute',label:'Attribute',type:'select',options:ATTRIBUTES,show:isMonster},
   {key:'level',label:'Level',type:'number',min:0,max:12,show:isMonster},
   {key:'atk',label:'ATK',type:'number',step:50,show:isMonster},
   {key:'defense',label:'DEF',type:'number',step:50,show:isMonster},
   cardArt(),
-  {key:'desc',label:'Card text',type:'textarea',hint:'Leave it empty when the effect is made of blocks: the game writes the text, in every language.'}],
+  {key:'desc',label:'Card text',type:'textarea',hint:'Leave it empty when the effect is made of blocks: the game writes the text, in every language.'},
+  // OCTO on Discord, Dec 11: "when you create a "Red-Eyes" Fusion card ... easily assign it to the "Red-Eyes" archetype".
+  // Saved as set codes, or as names for the mod's own new archetypes (mod-merge.js normalizeCard). User, Dec 11:
+  // "archetypes should work with names only ... it should also work with new archetypes": the name counts too (archetypes.js).
+  {key:'archetypes',label:'Archetypes',type:'chips',options:()=>allArchetypes().map(([code,name])=>[code,name]),addLabel:'Add an archetype…',empty:'None picked',
+   create:{label:'New archetype…',run:newArchetype},note:archetypeNote,
+   hint:'Its name counts already ("Red-Eyes Inferno Dragon" is a "Red-Eyes" card): pick only what the name does not say.'},
+  {...checkbox('archetypes_by_name','Not in the archetypes its name says',c=>c.archetypes_by_name===false,(c,v)=>{if(v)c.archetypes_by_name=false;else delete c.archetypes_by_name}),
+   show:c=>c.archetypes_by_name===false||cardArchetypes({...c,archetypes:[],archetypes_by_name:true}).some(x=>x.how==='name')}],
  where:[
   {key:'_token',type:'custom',show:c=>c.type==='Token',render:c=>el('p',{class:'hint wide',text:`A token is in no pack or deck: card effects make it, e.g. Duel.CreateToken(tp,${c.id||'<its ID>'}) in a card's Lua script. Give it the name, Type, Attribute, Level, ATK and DEF the token should have.`})},
-  {key:'packs',show:c=>c.type!=='Token',label:'In packs',icon:'pack',type:'list',itemLabel:'Pack',addLabel:'Put it in a pack',fields:[{key:'pack',label:'Pack',type:'select',options:packs},{key:'rarity',label:'Rarity',type:'select',options:RARITIES}],title:p=>p.pack?`${p.pack} · ${p.rarity||'Common'}`:'Pack',copy:false},
+  {key:'_packLists',type:'custom',show:c=>c.type!=='Token',render:c=>{const id=Number(c.id),inPacks=(project.files['packs.json']?.add||[]).filter(p=>[...(Array.isArray(p.common)?p.common:[]),...(Array.isArray(p.rare)?p.rare:[])].map(Number).includes(id));
+   return inPacks.length?el('p',{class:'hint wide',text:`Also in ${inPacks.map(p=>`${p.name||p.id} (${(p.rare||[]).map(Number).includes(id)?'Rare':'Common'})`).join(', ')}: set on the Packs page.`}):el('span')}},
+  // Several packs at once, picked by their pictures, each with its rarity (user, Dec 10; pack-pick.js).
+  {key:'packs',show:c=>c.type!=='Token',type:'custom',render:(c,rerender)=>cardPacksField(c,rerender,changed)},
   {key:'decks',show:c=>c.type!=='Token',label:'In opponent decks',icon:'deck',type:'list',itemLabel:'Deck',addLabel:'Put it in a deck',fields:[{key:'deck',label:'Deck',type:'select',options:decks},{key:'copies',label:'Copies',type:'number',min:1,max:3},{key:'section',label:'Section',type:'select',empty:'Main Deck',options:[['extra','Extra Deck (Fusion Monsters only)']]}],title:d=>d.deck?`${deckLabel(d.deck)} × ${d.copies||1}${d.section==='extra'?' (Extra Deck)':''}`:'Deck',copy:false},openingField],
 });
-export const CHANGE_FIELDS=(base,id)=>[
+// A changed game card's "Only the artwork" (Discord, Dec 10: an uploaded picture replaced the whole card; "will add an
+// option for just changing the card artwork"): the art is kept in the Maker (cards/art-source/<id>), and the card's
+// picture, cards/art/<id>.jpg, is its own picture with that art in the art box (card-studio.js storeChangedArt, through
+// onArt). A changed card uses one or the other: each field hides while the other one holds a picture.
+const artOnly=id=>project.assets[`cards/art/${id}.jpg`]?.artOnly;
+const cardArtOnly=(id,onArt)=>({key:'_artonly',label:'Only the artwork',type:'asset',kind:'image',own:true,fixed:()=>artSourcePath(id)||ART_SOURCE(id)[0],
+ show:()=>!!artSourcePath(id)||!['jpg','png'].some(x=>project.assets[`cards/art/${id}.${x}`]),
+ suggest:(o,f,ext)=>`cards/art-source/${id}.${ext==='png'?'png':'jpg'}`,uploaded:(o,path)=>{for(const p of ART_SOURCE(id))if(p!==path)delete project.assets[p];onArt?.()},removed:()=>onArt?.(true),
+ hint:'Art for the art box: the card keeps its own name, frame, stars and text, and only its artwork changes.'});
+export const CHANGE_FIELDS=(base,id,{onArt}={})=>[
  {key:'name',label:'Name',type:'text',placeholder:base.name||''},
  {key:'atk',label:'ATK (text)',type:'number',placeholder:base.atk??'',show:()=>MONSTER_TYPES.includes(base.type)},
  {key:'defense',label:'DEF (text)',type:'number',placeholder:base.defense??'',show:()=>MONSTER_TYPES.includes(base.type)},
- cardArt(id),
- {key:'desc',label:'Text',type:'textarea',rows:4,placeholder:base.desc||''},
+ {...cardArt(id),show:()=>!artSourcePath(id)&&!artOnly(id)},
+ cardArtOnly(id,onArt),
+ {key:'desc',label:'Card text',type:'textarea',rows:6,base:base.desc||'',placeholder:base.desc||'',hint:'Starts as the game\'s text: edit it here. Empty it to go back to the game\'s text.'},
  {key:'data',label:'What duels use (EDOPro data)',type:'json',hint:'Change it with the text and stats, e.g. {"attack": 500, "defense": 400, "level": 4}.'}];
 export function nextCardId(){const used=new Set((mine('cards/cards.json').add||[]).map(c=>Number(c.id)));let id=201000001;while(used.has(id))id++;return id}
 
 // ---- Relics -----------------------------------------------------------------------------------------------------------
 const signatures=(key='cards',label='Signature cards')=>({key,label,type:'custom',render:o=>el('div',{class:'field wide'},el('label',{text:label}),
  namePicker(()=>o[key],v=>{if(v.length)o[key]=v;else delete o[key];changed()},{label}))});
-const RELIC_LUA=key=>`-- Runs in every duel while the player owns the relic ${key} (the player is 0).\n-- Example: the player gains 300 LP at the start of the duel.\nDuel.Recover(0,300,REASON_EFFECT)\n`;
+// A new relic's Lua starts with a working "at the start of the duel, add a card" (Discord, Dec 12: a player's relic
+// added its card with no animation, and ChatGPT's tries at a start-of-duel trigger failed). Relic.Show / Relic.Flash:
+// the game's mod_hooks.relic_block; the guide's "Writing Lua relic scripts" has more.
+const RELIC_LUA=key=>`-- Runs in every duel while the player owns the relic ${key} (the player is 0).\n-- Relic.Show(): this relic's picture appears over the field. Relic.Flash(): its icon flashes.\n-- Call one when the relic acts. Guide: "Writing Lua relic scripts".\n-- A boost you give a monster when it is Summoned: also tell the hand's "On the field" stats with\n-- Relic.Forecast(function(c, how) return atk, def end). ATK/DEF effects need nothing: the game shows them.\n-- Example: at the start of the duel, add 1 "Dark Magician" (card ID 46986414) from your Deck to your hand.\nlocal e=Effect.GlobalEffect()\ne:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS)\ne:SetCode(EVENT_STARTUP)\ne:SetOperation(function(e)\n\te:Reset()\n\tlocal g=Duel.GetMatchingGroup(function(c) return c:IsCode(46986414) and c:IsAbleToHand() end,0,LOCATION_DECK,0,nil)\n\tif #g==0 then return end\n\tRelic.Show()\n\tDuel.SendtoHand(g:RandomSelect(0,1),nil,REASON_EFFECT)\n\tDuel.ShuffleDeck(0)\nend)\nDuel.RegisterEffect(e,0)\n`;
 const relicArt={key:'art',label:'Picture (square)',type:'asset',kind:'image',own:true,square:true,toPath:v=>/\.(png|jpe?g|webp|gif)$/i.test(v)?`assets/relics/${v}`:null,toValue:p=>p.replace(/^assets\/relics\//,''),
  suggest:(r,f,ext)=>r.key?`assets/relics/${r.key}.${ext}`:null,need:'Give the relic a key first.',placeholder:'storm-charm.png, or a card\'s name',list:'dl-card-names',
- hint:'Upload a picture (assets/relics/), or write a card\'s name to use that card\'s art.'};
+ hint:'Upload a picture (assets/relics/), make one from any card\'s art (From a card…), or write a card\'s name. With none, the game shows Time Wizard\'s art.',
+ make:async r=>(await import('./pack-art.js')).makeRelicPicture(r),makeLabel:'From a card…',makeTitle:'Use the art of any card (the game\'s or this mod\'s) as the relic\'s picture'};
 // Relic kinds (user, 2026-12-07): a shadow relic's key starts with "cursed_" (the game knows them by it); a fused relic
 // lists the relics it is made of in "fused_from".
 const kindOf=r=>r.shadow||String(r.key||'').startsWith('cursed_')?'shadow':Array.isArray(r.fused_from)?'fused':'normal';
 const KIND_HINT={normal:'Sold in shops and offered as rewards.',
  fused:'The player never buys it: once they own its pieces, the pieces fuse into it, like the game\'s fused relics.',
  shadow:'Offered after boss duels beside the game\'s shadow relics, never sold in shops. Its key starts with cursed_.'};
-// A relic's picture and code files follow its key.
+// A relic's picture and code files follow its key, and so does every use of the key (store.js followKey).
 function moveRelicFiles(r,old){
  if(!old||old===r.key)return;
+ followed(followKey(old,r.key,{skip:r}));
  for(const x of ['png','jpg','jpeg','webp','gif'])if(r.art===`${old}.${x}`){moveAsset(`assets/relics/${old}.${x}`,`assets/relics/${r.key}.${x}`);r.art=`${r.key}.${x}`}
  for(const x of ['lua','py'])if(project.text[`relics/${old}.${x}`]!=null){project.text[`relics/${r.key}.${x}`]=project.text[`relics/${old}.${x}`];delete project.text[`relics/${old}.${x}`]}
 }
@@ -306,6 +443,7 @@ const relicPyField=(path,name,base,hint)=>({key:'_py',label:'Python outside duel
 const relicFields=[
  {key:'name',label:'Name',type:'text',placeholder:'Storm Charm'},
  relicKindField,
+ folderField(()=>project.files['relics.json']?.add||[]),
  {key:'key',label:'Key',type:'text',placeholder:r=>kindOf(r)==='shadow'?'cursed_storm_charm':'storm_charm',hint:r=>kindOf(r)==='shadow'?'Starts with cursed_, then lowercase letters, digits or _.':'2-40 lowercase letters, digits or _.',after:(r,old)=>{if(!old||old===r.key)return;
   if(kindOf(r)!=='shadow'&&r.key.startsWith('cursed_'))r.shadow=true;moveRelicFiles(r,old);changed()}},
  ...fusedFields,
@@ -373,19 +511,68 @@ function gameRelicCode(k,relic,rerender){
 }
 
 // ---- Duelists ---------------------------------------------------------------------------------------------------------
-function LOADOUT(){return [{key:'name',label:'Name',type:'text'},{key:'starting_relic',label:'Starting relic',type:'select',options:relics},{key:'supporting_packs',label:'Supporting packs (2)',type:'strings',list:'dl-packs'},signatures(),{key:'unlock_level',label:'Unlocks at Challenge Level (0 = open)',type:'number',min:0,max:6,show:l=>!l.unlock},unlockField('Or locked until an achievement / condition (instead of a level)'),
+// The packs a loadout starts a run with, in order (user 2026-12-09: "you can only edit which packs characters start with
+// in the duelist screen"). "character" is the duelist's own character pack (mod_hooks._own_pack), so the list follows
+// it when it changes. base: the list the game would use; the mod keeps a list only when it differs.
+const OWN_PACK='character';
+const packLabel=id=>id===OWN_PACK?'The duelist\'s character pack':(packs().find(([p])=>p===id)?.[1]||id);
+export function packList(get,set,base){
+ const list=()=>get()||base(),write=l=>{set(JSON.stringify(l)===JSON.stringify(base())?undefined:l)};
+ const options=()=>[[OWN_PACK,'The duelist\'s character pack'],...packs()];
+ const box=el('div',{class:'pack-list'});
+ const draw=()=>{
+  const l=list();
+  box.replaceChildren(
+   el('ol',{class:'pack-order'},...l.map((id,i)=>{
+    const s=el('select',{'aria-label':`Starting pack ${i+1}`},...options().map(([v,t])=>el('option',{value:v,text:t})));
+    if(!options().some(([v])=>v===id))s.append(el('option',{value:id,text:id}));s.value=id;
+    s.onchange=()=>{const n=[...list()];n[i]=s.value;write(n);draw()};
+    return el('li',{class:'row'},s,el('button',{type:'button',class:'icon-button',title:'Take this pack out','aria-label':`Take out starting pack ${i+1}`,disabled:l.length<=1,onclick:()=>{const n=[...list()];n.splice(i,1);write(n);draw()}},icon('trash')))})),
+   el('div',{class:'row wrap'},
+    el('button',{type:'button',class:'add',disabled:l.length>=8,onclick:()=>{write([...list(),OWN_PACK]);draw()}},icon('plus'),el('span',{text:'Add a pack'})),
+    get()?el('button',{type:'button',onclick:()=>{set(undefined);draw()}},icon('undo'),el('span',{text:'Back to the usual packs'})):null),
+   el('small',{class:'hint',text:'Opened in this order at the start of a run (the game\'s loadouts have 4: the character pack twice, then two supporting packs).'}));
+ };
+ draw();return box;
+}
+// A loadout's own list, from its old "supporting_packs" (the 2 after the character pack) when it has one.
+const loadoutPacks=row=>row.supporting_packs?.length?[OWN_PACK,OWN_PACK,...row.supporting_packs]:[OWN_PACK,OWN_PACK,OWN_PACK,OWN_PACK];
+// Mods made before 2026-12-09 gave packs to duelists from the pack ("starting": [{character, loadout, copies}] in
+// packs.json). Opening one moves that to the duelist's starting packs, where the Maker now edits them.
+export function migrateStartingPacks(){
+ const packsFile=project.files['packs.json'];let moved=0;
+ for(const pk of packsFile?.add||[]){
+  for(const st of pk.starting||[]){
+   const key=String(st.character),info=game.characters.find(x=>String(x.id)===key);if(!info||!pk.id)continue;
+   const v=Number(st.loadout)||0,chars=project.files['characters.json']??={},row=((chars.change??={})[key]??={}),lo=((row.loadouts??={})[v]??={});
+   const base=(info.loadoutInfo?.[v]?.starting_packs||[]).map(id=>id===info.pack?OWN_PACK:id);
+   lo.starting_packs=[...(lo.starting_packs||base),...Array(Math.max(1,Math.min(4,Number(st.copies)||1))).fill(pk.id)];moved++;
+  }
+  delete pk.starting;
+ }
+ return moved;
+}
+const startingPacksField=(base,label='Starting packs')=>({key:'_starting_packs',label,type:'custom',render:row=>el('div',{class:'field wide'},el('label',{text:label}),
+ packList(()=>row.starting_packs,v=>{if(v)row.starting_packs=v;else delete row.starting_packs;delete row.supporting_packs;changed()},()=>row.supporting_packs?loadoutPacks(row):base(row)))});
+// More starting relics (Dennis on Discord, Dec 11; user: "fair point will do"): the run starts with them too
+// (game: mod_hooks._starting_relics, campaign_expansion.start).
+const MORE_RELICS='More starting relics';
+const moreRelicsField=()=>({key:'more_starting_relics',label:MORE_RELICS,type:'custom',render:row=>el('div',{class:'field wide'},el('label',{text:MORE_RELICS}),
+ relicChips(()=>row.more_starting_relics,v=>{if(v?.length)row.more_starting_relics=v;else delete row.more_starting_relics;changed()},{empty:'Only the starting relic'}))});
+function LOADOUT(){return [{key:'name',label:'Name',type:'text'},{key:'starting_relic',label:'Starting relic',type:'select',options:relics},moreRelicsField(),startingPacksField(row=>loadoutPacks(row)),signatures(),{key:'unlock_level',label:'Unlocks at Challenge Level (0 = open)',type:'number',min:0,max:6,show:l=>!l.unlock},unlockField('Or locked until an achievement / condition (instead of a level)'),
  {key:'background',label:'Background',type:'asset',kind:'image',...underAssets,placeholder:'backgrounds/storm.jpg',suggest:(o,f)=>`assets/backgrounds/${f.name}`}]}
 const duelistFields=[
- {key:'name',label:'Name',type:'text'},{key:'key',label:'Key (how mods name it)',type:'text',placeholder:'aria'},
+ {key:'name',label:'Name',type:'text'},{key:'key',label:'Key (how mods name it)',type:'text',placeholder:'aria',after:(c,old)=>{if(old&&old!==c.key){followed(followKey(old,c.key,{skip:c}));changed()}}},
  {key:'sprite',label:'Portrait',type:'asset',kind:'image',own:true,...underAssets,placeholder:'characters/aria.png',suggest:(c,f,ext)=>c.key?`assets/characters/${c.key}.${ext}`:null,need:'Give the duelist a key first.'},
  {key:'background',label:'Background',type:'asset',kind:'image',own:true,...underAssets,placeholder:'characters/aria-background.jpg',suggest:(c,f,ext)=>c.key?`assets/characters/${c.key}-background.${ext}`:null,need:'Give the duelist a key first.'},
  {key:'race',label:'Type',type:'select',options:RACES},{key:'attribute',label:'Attribute',type:'select',options:ATTRIBUTES},
  {key:'theme',label:'Theme',type:'text'},{key:'bonus',label:'Description',type:'text'},
  {type:'section',label:'Main loadout',icon:'pack'},
  {key:'loadout_name',label:'Name',type:'text'},
- {key:'pack',label:'Character pack',type:'select',options:packs},
- {key:'starting_packs',label:'Starting packs (4 IDs)',type:'strings',list:'dl-packs'},
+ {key:'pack',label:'Character pack',type:'select',options:packs,hint:'The duelist\'s own pack: their shop offers it, and "The duelist\'s character pack" in the starting packs below opens it. Left empty, the first pack the starting packs name is the character pack.'},
+ startingPacksField(()=>[OWN_PACK,OWN_PACK,OWN_PACK,OWN_PACK]),
  {key:'starting_relic',label:'Starting relic',type:'select',options:()=>[['random','A random relic'],['none','No relic'],...relics()]},
+ moreRelicsField(),
  signatures(),
  {key:'loadouts',label:'Loadouts 2 and 3',icon:'pack',type:'list',itemLabel:'Loadout',addLabel:'Add a loadout',fields:LOADOUT(),title:l=>l.name||'Loadout',thumb:l=>l.background?thumbOf('assets/'+l.background):null},
  {type:'section',label:'Unlock',icon:'level'},
@@ -404,12 +591,18 @@ function changedLoadouts(c,key,rerender){
  const relic=el('select',{},el('option',{value:'',text:`Game's: ${relicList().find(r=>r.key===base.starting_relic)?.name||base.starting_relic||'—'}`}),
   el('option',{value:'random',text:'A random relic'}),el('option',{value:'none',text:'No relic'}),...relicList().map(r=>el('option',{value:r.key,text:r.name})));
  relic.value=row.starting_relic||'';relic.onchange=()=>set('starting_relic',relic.value||undefined);
- const packSelect=i=>{const s=el('select',{},el('option',{value:'',text:`Game's: ${(base.starting_packs||[])[i+2]||'—'}`}),...packs().map(([id,l])=>el('option',{value:id,text:l})));s.value=row.supporting_packs?.[i]||'';
-  s.onchange=()=>{const cur=[...(row.supporting_packs||(base.starting_packs||[]).slice(2,4))];cur[i]=s.value||(base.starting_packs||[])[i+2];set('supporting_packs',cur.every((p,j)=>p===(base.starting_packs||[])[j+2])?undefined:cur)};return s};
+ const more=relicChips(()=>c.loadouts?.[v]?.more_starting_relics,v=>set('more_starting_relics',v),{empty:'Only the starting relic'});
+ // The game's list with its character pack written as "character", so it follows a new character pack.
+ const own=game.characters.find(x=>String(x.id)===key)?.pack;
+ const basePacks=()=>(base.starting_packs||[]).map(p=>p===own?OWN_PACK:p);
+ // Read live: a loadout with no change yet gets its row on the first pick (X0dia on Discord, Dec 10: a game duelist's
+ // starting packs "reverts back to the default upon choosing a new option").
+ const live=()=>c.loadouts?.[v]||{};
+ const startPacks=packList(()=>live().starting_packs||(live().supporting_packs?[OWN_PACK,OWN_PACK,...live().supporting_packs]:undefined),v=>{delete ensure().supporting_packs;set('starting_packs',v)},basePacks);
  const cards=row.cards||base.cards||[];
  return el('fieldset',{class:'list group'},el('div',{class:'list-head'},el('strong',{text:'Loadout'}),which),
-  el('div',{class:'form'},el('div',{class:'field'},el('label',{text:'Name'}),name),el('div',{class:'field'},el('label',{text:'Starting relic'}),relic),
-   el('div',{class:'field'},el('label',{text:'Supporting pack 1'}),packSelect(0)),el('div',{class:'field'},el('label',{text:'Supporting pack 2'}),packSelect(1)),
+  el('div',{class:'form'},el('div',{class:'field'},el('label',{text:'Name'}),name),el('div',{class:'field'},el('label',{text:'Starting relic'}),relic),el('div',{class:'field wide'},el('label',{text:MORE_RELICS}),more),
+   el('div',{class:'field wide'},el('label',{text:'Starting packs'}),startPacks),
    el('div',{class:'field wide'},el('label',{text:'Signature cards'}),el('small',{class:'hint',text:row.cards?'Changed from the game\'s.':'The game\'s signature cards: change them to make the list this mod\'s.'}),
     namePicker(()=>cards,list=>{set('cards',JSON.stringify(list)===JSON.stringify(base.cards||[])?undefined:list);rerender()})),
    c.loadouts?.[v]?el('div',{class:'row wide'},el('button',{type:'button',onclick:()=>{delete c.loadouts[v];tidy();rerender()}},icon('undo'),el('span',{text:'Back to the game\'s loadout'}))):null));
@@ -447,7 +640,7 @@ const tierDecks={key:'opponent',label:'Decks',type:'custom',render:c=>{
   s.onchange=()=>{const d=sels.map(x=>x.value);if(d.every(x=>!x))delete c.opponent;else c.opponent={...(c.opponent||{}),decks:d};changed()};return s});
  box.append(el('div',{class:'row wrap'},...sels),el('small',{class:'hint',text:'Make decks of your own below, or pick a game deck.'}));return box}};
 const opponentFields=[
- {key:'name',label:'Name',type:'text'},{key:'key',label:'Key (how mods name it)',type:'text',placeholder:'storm_mage'},
+ {key:'name',label:'Name',type:'text'},{key:'key',label:'Key (how mods name it)',type:'text',placeholder:'storm_mage',after:(c,old)=>{if(old&&old!==c.key){followed(followKey(old,c.key,{skip:c}));changed()}}},
  {key:'sprite',label:'Portrait',type:'asset',kind:'image',own:true,...underAssets,placeholder:'characters/storm-mage.png',suggest:(c,f,ext)=>c.key?`assets/characters/${c.key}.${ext}`:null,need:'Give the opponent a key first.'},
  {key:'race',label:'Type',type:'select',options:RACES},{key:'attribute',label:'Attribute',type:'select',options:ATTRIBUTES},
  // The game needs a pack for every new character, opponents too (mod_hooks._add_character), and so does the check.
@@ -484,7 +677,7 @@ function deckEditor(name,rerender,base=null){
    const card=el('input',{type:'text',list:'dl-cards',value:cardLabel(id),'aria-label':'Card'}),copies=el('input',{type:'number',min:1,max:3,value:n,'aria-label':'Copies'});
    card.onchange=()=>{const next=cardId(card.value);if(!next){card.value=cardLabel(id);return}deck[key]=deck[key].map(x=>x===id?next:x);save();rerender()};
    copies.onchange=()=>{const k=Math.max(1,Math.min(3,Number(copies.value)||1));deck[key]=deck[key].filter(x=>x!==id);const at=deck[key].length;deck[key].push(...Array(k).fill(id));save();rerender()};
-   box.append(el('div',{class:'deck-row'},card,copies,el('button',{type:'button',class:'danger',title:'Take it out',onclick:()=>{deck[key]=deck[key].filter(x=>x!==id);save();rerender()}},'✕')));
+   box.append(peekable(el('div',{class:'deck-row'},card,copies,el('button',{type:'button',class:'danger',title:'Take it out',onclick:()=>{deck[key]=deck[key].filter(x=>x!==id);save();rerender()}},'✕')),id));
   }
   const pick=el('input',{type:'text',list:'dl-cards',placeholder:'Add a card: name or ID','aria-label':'Add a card'});
   const add=()=>{const id=cardId(pick.value);if(!id)return;deck[key].push(id);save();rerender()};pick.onkeydown=e=>{if(e.key==='Enter')add()};pick.onchange=add;
@@ -492,12 +685,11 @@ function deckEditor(name,rerender,base=null){
  if(base)return changedDeck(name,base,deck,part,path,rerender);
  const nameInput=el('input',{type:'text',value:name,'aria-label':'Deck name'});
  nameInput.onchange=()=>{const next=nameInput.value.trim().replace(/[^\w .-]/g,'');if(!next||next===name||project.text[`decks/${next}.ydk`]!=null||gameDeckByFile().has(next)){nameInput.value=name;return}
-  project.text[`decks/${next}.ydk`]=project.text[path];delete project.text[path];
-  for(const c of project.files['characters.json']?.add||[])if(c.opponent?.decks)c.opponent.decks=c.opponent.decks.map(d=>d===name?next:d);changed();rerender()};
- const users=(project.files['characters.json']?.add||[]).filter(c=>c.opponent?.decks?.includes(name)).map(c=>c.name||c.key);
+  renameDeck(name,next);changed();rerender()};
+ const users=deckUsers(name);
  const main=deck.main.length,ok=main>=40&&main<=60;
  return el('details',{class:'item',open:true},el('summary',{},el('span',{class:'item-title',text:`${name} · main ${main}${deck.extra.length?' · extra '+deck.extra.length:''}`}),el('span',{class:ok?'chip chip-on':'chip chip-code',text:ok?'40-60 cards':'needs 40-60 main cards'}),
-  el('span',{class:'item-tools'},el('button',{type:'button',class:'icon-button danger',title:'Delete the deck',onclick:e=>{e.preventDefault();const old=project.text[path];delete project.text[path];changed();rerender();toast?.(`Deleted ${name}.`,{action:{label:'Undo',run:()=>{project.text[path]=old;changed();rerender()}}})}},'✕'))),
+  el('span',{class:'item-tools'},el('button',{type:'button',class:'icon-button danger',title:'Delete the deck',onclick:e=>{e.preventDefault();const old=project.text[path];delete project.text[path];changed();rerender();toast?.(users.length?`Deleted ${name}. Pick another deck for: ${users.join(', ')}.`:`Deleted ${name}.`,{level:users.length?'warning':'',seconds:users.length?8:3.5,action:{label:'Undo',run:()=>{project.text[path]=old;changed();rerender()}}})}},'✕'))),
   el('div',{class:'form'},el('div',{class:'field'},el('label',{text:'Deck name'}),nameInput,el('small',{class:'hint',text:users.length?'Used by: '+users.join(', '):'Not used by an opponent yet.'})),
    el('div',{class:'wide deck-parts'},part('main','Main deck'),part('extra','Extra deck'))));
 }
@@ -571,7 +763,7 @@ const playableAsOpponents={key:'_asOpp',type:'custom',render:(obj,rerender)=>{
  return box}};
 
 // ---- Mod code ---------------------------------------------------------------------------------------------------------
-export const TEMPLATES={'code/main.js':"export default function start(api) {\n  api.on('ready', () => api.showText(`${api.mod.name} is on`, 3));\n}\n",'code/python/hooks.py':'def on_content_loaded(content):\n    pass\n','ui/style.css':'/* Styles added to every screen */\n.title-version { color: #bcdff6; }\n','code/lua/global.lua':'-- Runs in every duel.\n'};
+export const TEMPLATES={'code/main.js':"export default function start(api) {\n  api.on('ready', () => api.showText(`${api.mod.name} is on`, 3));\n}\n",'code/python/hooks.py':'def on_content_loaded(content):\n    pass\n','ui/style.css':'/* Styles added to every screen */\n.title-version { color: #bcdff6; }\n','code/lua/global.lua':'-- Runs in every duel.\n','code/opponent-select.js':"// The \"choose your next opponent\" screen. This file gets only screen: its look and what picking does (Guide > Code).\nexport default function opponentSelect(screen) {\n  // A line on each opponent's card. A hidden opponent's name is given too: show it only when revealed is true.\n  screen.decorate({\n    id: 'pack-line',\n    card: (el, opponent) => {\n      const line = document.createElement('small');\n      line.textContent = opponent.revealed ? `${opponent.name} · ${opponent.reward.packName}` : 'Unknown opponent';\n      el.append(line);\n    },\n  });\n\n  // A panel above the opponents ('top') or below them ('bottom').\n  screen.addSection({\n    id: 'scout', title: 'Scout report', where: 'top',\n    render: (root, ctx) => {\n      const list = ctx.opponents();\n      root.textContent = `Duel ${ctx.run.duel}: ${list.filter(o => o.revealed).length} of ${list.length} opponents known.`;\n    },\n  });\n\n  // A button under the opponents: duel a random one.\n  screen.addButton({\n    id: 'random', label: 'Random opponent',\n    onClick: ctx => {\n      const list = ctx.opponents();\n      ctx.choose(list[Math.floor(Math.random() * list.length)].id);\n    },\n  });\n\n  // Runs when the player picks an opponent; return false to stay on the screen.\n  screen.onChoose({ id: 'good-luck', choose: (opponent, ctx) => { ctx.toast(`Good luck against ${opponent.name}!`); return true; } });\n\n  // Draw the whole screen yourself (take out the two slashes):\n  // screen.replace({ id: 'list', render: (root, ctx) => {\n  //   for (const o of ctx.opponents()) {\n  //     const b = document.createElement('button');\n  //     b.textContent = o.revealed ? o.name : '???';\n  //     b.onclick = () => ctx.choose(o.id);\n  //     root.append(b);\n  //   }\n  // } });\n}\n",'code/deck-builder.js':"// The deck builder screen (\"Build your deck\"). This file gets only db: buttons, sorts, tabs and sections there.\nexport default function deckBuilder(db) {\n  // A Sort option. a and b are cards (Guide > Code); below 0 puts a first.\n  db.addSort({ id: 'atk-low', label: 'ATK (lowest)', compare: (a, b) => a.atk - b.atk });\n\n  // A tab beside All, Monster, Spell, Trap and Extra Deck: the cards filter() keeps.\n  db.addTab({ id: 'level-4', label: 'Level 4 or lower', filter: card => card.kind === 'Monster' && !card.extra && card.level <= 4 });\n\n  // A button in the filter row.\n  db.addButton({\n    id: 'add-dragons', label: '+ Dragons', title: 'Put every Dragon in the deck',\n    onClick: async ctx => {\n      if (ctx.readOnly) return ctx.toast('This deck is read-only.');\n      for (const card of ctx.cards()) if (card.race === 'Dragon' && !card.inDeck) await ctx.add(card.index);\n    },\n  });\n\n  // A section above the filters ('top') or below the cards ('bottom'), drawn again after every change to the deck.\n  db.addSection({\n    id: 'curve', title: 'Level curve', where: 'top',\n    render: (root, ctx) => {\n      const count = {};\n      for (const card of ctx.deck()) if (card.kind === 'Monster' && !card.extra) count[card.level] = (count[card.level] || 0) + 1;\n      root.textContent = Object.keys(count).sort((a, b) => a - b).map(level => `Level ${level}: ${count[level]}`).join(' \u00b7 ') || 'No monsters yet.';\n    },\n  });\n}\n"};
 const fixedCode=(path,label,hint)=>({key:'_'+path,label,type:'code',path:()=>path,template:()=>TEMPLATES[path]||'',hint});
 
 // ---- The pages, in groups -----------------------------------------------------------------------------------------------
@@ -584,63 +776,86 @@ export const EDITORS=[
   ...PLUS.optionFields,
   ...updateFields({changed:()=>changed()}),
   {type:'section',label:'Saves and other mods',icon:'save'},
-  {key:'separateSave',label:'Use its own save (the normal save is not touched while it is on)',type:'bool',wide:true},
-  {key:'requires',label:'Needs these mods on (IDs)',type:'strings'},{key:'loadAfter',label:'Loads after these mods (IDs)',type:'strings'},
+  {key:'separateSave',label:'Suggest a separate save (players choose when they turn the mod on)',type:'bool',wide:true},
+  {key:'requires',label:'Required mods (IDs)',type:'strings',hint:'Mods this mod needs. Players who turn this mod on get them turned on too, and they load before it. A required mod\'s ID is on its Mod info page.'},{key:'loadAfter',label:'Loads after these mods (IDs)',type:'strings'},
   {type:'section',label:'Code for the whole mod (optional)',icon:'code'},
-  fixedCode('code/main.js','JavaScript: runs when the game starts','Can show texts, play sounds and react to events (MODDING.md, "Code").'),
+  fixedCode('code/main.js','JavaScript: runs when the game starts','Can show texts, play sounds and react to events (Guide › Code).'),
+  fixedCode('code/deck-builder.js','JavaScript: the deck builder screen','Adds buttons, Sort options, tabs and sections to "Build your deck" (Guide › Code).'),
+  fixedCode('code/opponent-select.js','JavaScript: the next-opponent screen','Changes how "choose your next opponent" looks and what picking does: lines on the opponents, panels, buttons, a screen of your own (Guide › Code).'),
   fixedCode('code/python/hooks.py','Python: changes the run data','Hooks into the campaign (cards, relics, rewards).'),
   fixedCode('code/lua/global.lua','Lua: runs in every duel','EDOPro Lua, loaded at the start of every duel.')]},
  {id:'cards',title:'Cards',icon:'card',file:'cards/cards.json',studio:true},
  {id:'packs',title:'Packs',icon:'pack',file:'packs.json',fields:[
+  // Whole packs from .ydk files (Discord, Dec 12; edopro.js openYdkPacks).
+  {key:'_ydk',label:'Make packs from .ydk files',type:'custom',render:(obj,rerender)=>el('div',{class:'field wide'},
+   el('div',{class:'row wrap'},el('button',{type:'button',class:'add',onclick:async()=>{const {openYdkPacks}=await import('./edopro.js');await openYdkPacks(rerender,changed)}},icon('open'),el('span',{text:'Make packs from .ydk files…'}))),
+   el('small',{class:'hint',text:'Each .ydk becomes a pack, or fills one of your packs. Cards the game does not have come from EDOPro with their picture and script.'}))},
   {key:'add',label:'New packs',icon:'pack',type:'list',itemLabel:'Pack',addLabel:'Add a pack',thumb:p=>p.id?thumbOf(`assets/packs/${p.id}.jpg`):null,itemIcon:'pack',fields:[
-   {key:'name',label:'Name',type:'text'},{key:'id',label:'Pack ID',type:'text',placeholder:'MOD-SKY',after:(p,old)=>{if(old&&old!==p.id){moveAsset(`assets/packs/${old}.jpg`,`assets/packs/${p.id}.jpg`);changed()}}},
-   {key:'_pic',label:'Pack picture',type:'asset',kind:'image',own:true,fixed:p=>`assets/packs/${p.id||'?'}.jpg`,suggest:p=>p.id?`assets/packs/${p.id}.jpg`:null,need:'Give the pack an ID first.'},
-   {key:'shop_chance',label:'Shop chance (0-1)',type:'number',min:0,max:1,step:0.05},
+   {key:'name',label:'Name',type:'text'},{key:'id',label:'Pack ID',type:'text',placeholder:'MOD-SKY',after:(p,old)=>{if(old&&old!==p.id){moveAsset(`assets/packs/${old}.jpg`,`assets/packs/${p.id}.jpg`);followed(followKey(old,p.id,{skip:p}));changed()}}},
+   {key:'_pic',label:'Pack picture',type:'asset',kind:'image',own:true,fixed:p=>`assets/packs/${p.id||'?'}.jpg`,suggest:p=>p.id?`assets/packs/${p.id}.jpg`:null,need:'Give the pack an ID first.',
+    make:async p=>(await import('./pack-art.js')).makePackPicture(p),makeLabel:'Make one…',makeTitle:'Make a character pack picture like the game\'s: a duelist, a card\'s art and a colour'},
+   {key:'shop_chance',label:'Chance to be in each shop (0 to 1)',type:'number',min:0,max:1,step:0.05,placeholder:'Like the game\'s packs',hint:'1: every shop stocks it, in one of its random pack slots; 0.25: one shop in four; empty: it is just one of the ~90 packs a shop picks from at random. Not the same as card rarities (Super, Ultra, Secret…), which say how often a card comes out of the pack.'},
    {key:'_cards',label:'Cards',type:'custom',render:p=>packCards(p,null)},
-   {key:'draft_only',label:'Character pack only (not in the shop)',type:'bool',rerender:true},
+   {key:'_rarities',type:'custom',render:(p,rerender)=>rareRarities(p,null,p.id,rerender)},
+   // Which duelist has the pack, and which packs a run starts with, are set on the duelist pages only (KooriJoufu on
+   // Discord, Dec 10: giving a game duelist a pack was spread over two screens).
+   {key:'draft_only',label:'Character pack only (not in the shop)',type:'bool',rerender:true,hint:'Only keeps the pack out of the shop. To give it to a duelist, or to make a run start with it, open the duelist on "Playable duelists" (Character pack, Loadouts).'},
    {key:'reward_pack',label:'Pack the shop gives instead',type:'select',options:packs,show:p=>p.draft_only},
-   {key:'starting',label:'Duelists who start with it',type:'list',itemLabel:'Duelist',copy:false,fields:[{key:'character',label:'Duelist',type:'select',numeric:true,options:()=>game.characters.map(c=>[c.id,c.name])},{key:'loadout',label:'Loadout',type:'select',numeric:true,options:[[0,'1 (main)'],[1,'2']]},{key:'copies',label:'Copies',type:'number',min:1,max:4}]},
    ...packShopFields],
    title:p=>`${p.name||'New pack'} · ${p.id||'no ID'}`},
-  {key:'change',label:'Changed game packs',icon:'rule',type:'map',keyLabel:'Pack',keyOptions:()=>game.packs.map(p=>[p.id,`${p.name} (${p.id})`]),addLabel:'Change a game pack',title:()=>'',fields:k=>[
-   {key:'name',label:'Name',type:'text',placeholder:game.packs.find(p=>p.id===k)?.name||''},{key:'shop_chance',label:'Shop chance',type:'number',step:0.05},
+  {key:'change',label:'Changed game packs',icon:'rule',type:'map',keyLabel:'Pack',keyOptions:()=>game.packs.map(p=>[p.id,`${p.name} (${p.id})`]),addLabel:'Change a game pack',title:()=>'',
+   thumb:({key})=>packPicture(key),pickKey:taken=>pickPacks({title:'Change a game pack',confirm:'Change this pack',exclude:[...taken,...(project.files['packs.json']?.add||[]).map(p=>p.id)]}),fields:k=>[
+   {key:'name',label:'Name',type:'text',placeholder:game.packs.find(p=>p.id===k)?.name||''},{key:'shop_chance',label:'Chance to be in each shop (0 to 1)',type:'number',min:0,max:1,step:0.05,placeholder:'As in the game',hint:'1: every shop stocks it, in one of its random pack slots; 0.25: one shop in four; empty: it is just one of the ~90 packs a shop picks from at random. Not the same as card rarities (Super, Ultra, Secret…), which say how often a card comes out of the pack.'},
    {key:'_cards',label:'Cards',type:'custom',render:p=>packCards(p,game.packs.find(x=>x.id===k))},
+   {key:'_rarities',type:'custom',render:(p,rerender)=>rareRarities(p,game.packs.find(x=>x.id===k),k,rerender)},
    ...packShopFields]}]},
+ // Starter and Structure Decks (starter-decks.json; pages/starter-decks.js), 2026-12-09.
+ SHOP_PAGE,
+ {id:'starters',title:'Starter decks',icon:'deck',file:'starter-decks.json',fields:starterDeckFields({gameStarterDecks:()=>game?.starterDecks||[],changed:()=>changed()})},
  {id:'duelists',title:'Playable duelists',icon:'duelist',file:'characters.json',fields:[
   {key:'add',label:'New playable duelists',icon:'duelist',type:'list',itemLabel:'Duelist',addLabel:'Add a playable duelist',itemIcon:'duelist',filter:c=>c.playable!==false,empty:'No playable duelists yet. Opponents are on "Opponents & decks".',thumb:c=>c.sprite?thumbOf('assets/'+c.sprite):null,fields:duelistFields,title:c=>`${c.name||'New duelist'} · ${c.key||'no key'}`},
   {key:'change',label:'Changed game duelists',icon:'rule',type:'map',keyLabel:'Duelist',keyOptions:()=>game.characters.map(c=>[String(c.id),c.name]),addLabel:'Change a game duelist',title:()=>'',fields:key=>[
    {key:'name',label:'Name',type:'text',placeholder:game.characters.find(c=>String(c.id)===key)?.name||''},
    {key:'sprite',label:'Portrait',type:'asset',kind:'image',own:true,...underAssets,suggest:(c,f,ext)=>`assets/characters/duelist-${key}.${ext}`},
-   {key:'_loadouts',label:'Loadouts',type:'custom',render:(c,rerender)=>changedLoadouts(c,key,rerender)}]},
+   {key:'_pack',label:'Character pack',type:'custom',render:(c,rerender)=>{
+    const own=game.characters.find(x=>String(x.id)===key)?.pack;
+    const s=el('select',{'aria-label':'Character pack'},el('option',{value:'',text:`Game's: ${packLabel(own)}`}),...packs().map(([id,l])=>el('option',{value:id,text:l})));
+    s.value=c.pack&&c.pack!==own?c.pack:'';s.onchange=()=>{if(s.value)c.pack=s.value;else delete c.pack;changed();rerender()};
+    return el('div',{class:'field'},el('label',{text:'Character pack'}),s,el('small',{class:'hint',text:'Their shop offers it, and it takes the old pack\'s places in every loadout\'s starting packs.'}))}},
+   {key:'_loadouts',label:'Loadouts',type:'custom',render:(c,rerender)=>changedLoadouts(c,key,rerender)},
+   // X0dia on Discord, Dec 10: "make it so that characters ... have only one loadout" (mod_hooks._hide_loadouts).
+   {key:'hide_loadouts',label:'Loadouts taken away',type:'chips',options:()=>loadoutOptions(key).filter(([v])=>v!==0),addLabel:'Take away a loadout…',hint:'Players can no longer pick them. The main loadout always stays.'}]},
   {key:'loadouts',label:'Loadouts 3 and 4 for game duelists',type:'custom',render:(obj,rerender)=>{
    obj.loadouts??={};const box=el('fieldset',{class:'list'},el('div',{class:'list-head'},el('strong',{text:'Loadouts 3 and 4 for game duelists'})));
    for(const key of Object.keys(obj.loadouts).filter(k=>!k.startsWith('_')))box.append(formOf([{key,label:`${game.characters.find(c=>String(c.id)===key)?.name||'Duelist '+key}`,type:'list',itemLabel:'Loadout',addLabel:'Add a loadout',fields:LOADOUT(),title:l=>l.name||'Loadout'}],obj.loadouts,rerender));
    const who=el('select',{'aria-label':'Duelist'},...characters().map(([v,l])=>el('option',{value:v,text:l})));
    box.append(el('div',{class:'row'},who,el('button',{type:'button',class:'add',text:'+ Add loadouts for this duelist',onclick:()=>{obj.loadouts[who.value]??=[{name:'New loadout',unlock_level:2}];changed();rerender()}})));
    return box}},
-  {key:'roster',label:'Roster',type:'custom',render:(obj,rerender)=>group('Character screen',()=>[{key:'order',label:'Show first (IDs or keys)',type:'strings'},{key:'hide',label:'Hide (IDs)',type:'ids'}])(obj,rerender,'roster')}]},
+  {key:'roster',label:'Roster',type:'custom',render:(obj,rerender)=>group('Character screen',()=>[{key:'order',label:'Show first',type:'chips',options:duelistOptions,addLabel:'Add a duelist…'},{key:'one_loadout',label:'Every duelist has only its main loadout',type:'bool'},duelistsField({key:'hide',label:'Hidden from the roster',empty:'Nobody hidden',filter:t=>t.ref!=='0'&&t.ref!=='1',changed:()=>changed(),hint:'Takes the whole duelist off the character screen. Yami Yugi and Seto Kaiba always stay.'})])(obj,rerender,'roster')}]},
  {id:'opponents',title:'Opponents & decks',icon:'boss',file:'characters.json',fields:[
   {key:'add',label:'New opponents',icon:'boss',type:'list',itemLabel:'Opponent',addLabel:'Add an opponent',itemIcon:'boss',filter:c=>c.playable===false,make:()=>({playable:false}),empty:'No opponents yet.',thumb:c=>c.sprite?thumbOf('assets/'+c.sprite):null,fields:opponentFields,title:c=>`${c.name||'New opponent'} · ${c.key||'no key'}`},
   decksField,changedDecksField,playableAsOpponents]},
  {id:'relics',title:'Relics',icon:'relic',file:'relics.json',fields:[
-  {key:'add',label:'New relics',icon:'relic',type:'list',itemLabel:'Relic',addLabel:'Add a relic',itemIcon:'relic',thumb:r=>r.art?thumbOf(`assets/relics/${r.art}`):null,fields:relicFields,title:r=>`${r.name||'New relic'} · ${r.key||'no key'}`,rowClass:r=>'kind-'+kindOf(r),badge:r=>({shadow:['Shadow','kind-shadow'],fused:['Fused','kind-fused']})[kindOf(r)]||null,
+  {key:'add',label:'New relics',icon:'relic',type:'list',folders:true,itemLabel:'Relic',addLabel:'Add a relic',removed:r=>dropOwnFiles('relics',r),itemIcon:'relic',thumb:r=>r.art?thumbOf(`assets/relics/${r.art}`):null,fields:relicFields,title:r=>`${r.name||'New relic'} · ${r.key||'no key'}`,rowClass:r=>'kind-'+kindOf(r),badge:r=>({shadow:['Shadow','kind-shadow'],fused:['Fused','kind-fused']})[kindOf(r)]||null,
    copy:r=>{const c=structuredClone(r);c.key=(r.key||'relic')+'_copy';c.name=(r.name||'Relic')+' (copy)';delete c.art;return c}},
   {key:'change',label:'Changed game relics',icon:'rule',type:'map',keyLabel:'Relic',keyOptions:()=>relicOptions(relicList().filter(r=>!r.mod)),addLabel:'Change a game relic',title:()=>'',rowClass:k=>'kind-'+relicKind(game.relics.find(r=>r.key===k)),badge:k=>{const g=game.relics.find(r=>r.key===k);return g?.shadow?['Shadow','kind-shadow']:g?.fused?['Fused','kind-fused']:null},fields:k=>[
    {key:'name',label:'Name',type:'text',placeholder:game.relics.find(r=>r.key===k)?.name||''},{key:'price',label:'Price',type:'number',placeholder:String(game.relics.find(r=>r.key===k)?.price??'')},
    {key:'amount',label:'Amount',type:'number'},{key:'description',label:'Text',type:'textarea',placeholder:game.relics.find(r=>r.key===k)?.description||''},
+   // Dennis on Discord, Dec 11: "I cant also see an option in the mod maker for a relic picture" (game: mod_hooks.relic_ui).
+   {...relicArt,suggest:(r,f,ext)=>`assets/relics/${k}.${ext}`,need:undefined,placeholder:'The game\'s picture',hint:'Empty: the game\'s picture. Upload one (assets/relics/), or write a card\'s name to use that card\'s art.'},
    {type:'section',label:'Code',icon:'code'},
    {key:'_blocks',type:'custom',render:(relic,rerender)=>el('div',{class:'field'},
     el('p',{class:'effect-preview'+(relic.blocks?.length?'':' empty'),text:relic.blocks?.length?relicBlockText(relic.blocks):'No added blocks. Blocks run in duels while the player owns the relic, beside its own effect.'}),
     el('div',{class:'row wrap'},el('button',{type:'button',class:'primary',text:relic.blocks?.length?'Edit the blocks…':'Add an effect from blocks…',onclick:()=>openBlocks('relic',relic,blocks=>{if(blocks.length)relic.blocks=blocks;else delete relic.blocks;changed();rerender()})}),el('button',{type:'button',title:'Opens the game in a duel set up for this test',onclick:()=>testDuelFor({relic:k})},icon('play'),el('span',{text:'Test in a duel…'}))))},
    {key:'_game',type:'custom',render:(relic,rerender)=>gameRelicCode(k,relic,rerender)},
-   {key:'_lua',label:'Lua script (code)',type:'code',path:()=>`relics/${k}.lua`,template:()=>`-- Runs in every duel while the player owns ${game.relics.find(r=>r.key===k)?.name||k} (the player is 0),\n-- beside the relic's own effect (or instead of it, with the box below).\n`,hint:'Players are asked to trust the mod.'},
+   {key:'_lua',label:'Lua script (code)',type:'code',path:()=>`relics/${k}.lua`,template:()=>`-- Runs in every duel while the player owns ${game.relics.find(r=>r.key===k)?.name||k} (the player is 0),\n-- beside the relic's own effect (or instead of it, with the box below).\n-- Relic.Show() shows the relic's picture over the field, Relic.Flash() flashes its icon: call one when it acts.\n`,hint:'Players are asked to trust the mod.'},
    relicPyField(()=>`relics/${k}.py`,()=>game.relics.find(r=>r.key===k)?.name||k,game.relics.find(r=>r.key===k),game.relics.find(r=>r.key===k)?.outside?'This relic works outside duels: write what it does there. With the box below on, the game\'s own effect stops and only this runs.':'Coins, Life Points and shop amounts outside duels. Players are asked to trust the mod.'),
    {key:'replace',label:'The code and blocks replace the relic\'s own effect',type:'bool',wide:true,hint:'On: the game\'s effect stops, in duels and outside them, and only yours runs. Off: yours runs beside it.'},
    ...relicShopFields]},
   {key:'remove',label:'Never offered',type:'custom',render:o=>el('div',{class:'field wide'},el('label',{text:'Never offered'}),relicChips(()=>o.remove||[],l=>{if(l.length)o.remove=l;else delete o.remove;changed()},{label:'Never offer a relic…'}))}]},
  {id:'curses',title:'Curses',icon:'curse',file:'curses.json',fields:[
   {key:'_about',type:'custom',render:()=>el('p',{class:'hint wide',text:'Curses come with boss duels, like the game\'s own: new curses join the same pool. An effect lasts the duel it is on, so curses take duel blocks only (no shop or after-duel blocks).'})},
-  {key:'add',label:'New curses',icon:'curse',type:'list',itemLabel:'Curse',addLabel:'Add a curse',itemIcon:'curse',rowClass:()=>'kind-curse',fields:curseFields,title:c=>`${c.name||'New curse'} · ${c.key||'no key'}`,
+  {key:'add',label:'New curses',icon:'curse',type:'list',itemLabel:'Curse',addLabel:'Add a curse',removed:c=>dropOwnFiles('curses',c),itemIcon:'curse',rowClass:()=>'kind-curse',fields:curseFields,title:c=>`${c.name||'New curse'} · ${c.key||'no key'}`,
    copy:c=>{const x=structuredClone(c);x.key=(c.key||'curse')+'_copy';x.name=(c.name||'Curse')+' (copy)';return x}},
   {key:'change',label:'Changed game curses',icon:'rule',type:'map',keyLabel:'Curse',keyOptions:()=>game.curses.map(c=>[c.key,c.name]),addLabel:'Change a game curse',title:()=>'',rowClass:()=>'kind-curse',fields:k=>{const base=game.curses.find(c=>c.key===k);return [
    {key:'name',label:'Name',type:'text',placeholder:base?.name||''},
@@ -683,10 +898,18 @@ export const EDITORS=[
  deckRulesEditor,
  {id:'run',title:'Run rules',icon:'rule',file:'run.json',fields:[
   {key:'rules',label:'Rules',type:'list',itemLabel:'Rule',addLabel:'Add a rule',make:()=>({when:'duel_start',if:{},do:{}}),fields:RULE,title:r=>WHEN.find(w=>w[0]===r.when)?.[1]||'Rule',itemIcon:'rule'},
-  {key:'duels',label:'Who comes in which duel',type:'map',keyLabel:'Duel (1-9 or boss)',newKey:'1',fields:[
-   {key:'opponents',label:'Only these opponents',type:'strings'},{key:'add',label:'Add',type:'strings'},{key:'remove',label:'Remove',type:'strings'},
-   {key:'decks',label:'Decks ({"opponent id": "deck name"})',type:'json'}]}]},
- {id:'bosses',title:'Boss rules',icon:'boss',file:'bosses.json',rootMap:{keyLabel:'Opponent ID or key',newKey:'1',title:k=>game.opponents.find(o=>String(o.id)===k)?.name||'',fields:[
+  {key:'duels',label:'Who comes in which duel',type:'map',keyLabel:'Duel',keyOptions:()=>[['all','Every duel'],...[1,2,3,4,5,6,7,8,9].map(n=>[String(n),`Duel ${n}`]),['boss','Boss duel']],addLabel:'Pick a duel',fields:[
+   {key:'opponents',label:'Only these opponents',type:'chips',options:opponents,addLabel:'Add an opponent…',empty:'Any'},{key:'add',label:'Add',type:'chips',options:opponents,addLabel:'Add an opponent…'},{key:'remove',label:'Remove',type:'chips',options:opponents,addLabel:'Take out an opponent…'},
+   // The next-opponent screen (user, Dec 12): how many, always revealed, only the named ones, fixed rewards.
+   {key:'count',label:'Opponents on the screen (1-8)',type:'number',min:1,max:8,hint:'The game shows 5. A boss duel keeps its one boss.'},
+   {key:'reveal',label:'Always revealed',type:'bool',hint:'Every opponent is shown without paying to reveal them.'},
+   fillField,
+   {key:'rewards',label:'Fixed rewards',type:'map',keyLabel:'Opponent',keyOptions:opponents,addLabel:'Fix an opponent\'s rewards',fields:[
+    {key:'category',label:'Shop boost (category)',type:'select',empty:'Random',options:shopCategoryOptions},
+    {key:'pack',label:'Guaranteed pack',type:'select',empty:'Random',options:packs},
+    {key:'relic',label:'Guaranteed relic',type:'select',empty:'Random',options:()=>[['none','No relic'],...relics()]}]},
+   {key:'decks',label:'Decks in this duel',type:'map',keyLabel:'Opponent',keyOptions:opponents,addLabel:'Give an opponent another deck',value:{label:'Deck',type:'select',options:()=>deckOptions()}}]}]},
+ {id:'bosses',title:'Boss rules',icon:'boss',file:'bosses.json',rootMap:{keyLabel:'Opponent',keyOptions:opponents,addLabel:'Change a boss',title:()=>'',fields:[
   {key:'only_boss',label:'Only when they are the boss',type:'bool',wide:true},
   ...['duel_start','duel_won','duel_lost','boss_won'].map(when=>({key:when,label:WHEN.find(w=>w[0]===when)[1],type:'custom',render:(obj,rerender)=>group(WHEN.find(w=>w[0]===when)[1],()=>doFields(when))(obj,rerender,when)})),
   ...PLUS.bossFields]}},
@@ -699,9 +922,11 @@ export const EDITORS=[
    {key:'rules',label:'Rules from this level up',type:'list',itemLabel:'Rule',addLabel:'Add a rule',make:()=>({when:'duel_start',if:{},do:{}}),fields:RULE,title:r=>WHEN.find(w=>w[0]===r.when)?.[1]||'Rule'}]}]},
  // Easy / Endless tuning and new modes (modes.json; pages/modes.js), 2026-12-09.
  modesEditor({RULE,WHEN,levelBlocks,changed:()=>changed()}),
+ // Run timelines (timeline.json; pages/timeline.js), 2026-12-13: the run's duels, bosses, opponents, decks and stops.
+ timelineEditor({group,doFields,WHEN,opponents,packs,relics,shopCategoryOptions,deckOptions,fillField,ACTION,actionTitle,actionIcon,changed:()=>changed()}),
  {id:'achievements',title:'Achievements',icon:'trophy',file:'achievements.json',fields:[
   {key:'add',label:'New achievements',icon:'trophy',type:'list',itemLabel:'Achievement',addLabel:'Add an achievement',itemIcon:'trophy',thumb:a=>a.image?thumbOf('assets/'+a.image):null,fields:[
-   {key:'name',label:'Name',type:'text'},{key:'id',label:'ID',type:'text'},{key:'description',label:'Description',type:'text',wide:true},
+   {key:'name',label:'Name',type:'text'},{key:'id',label:'ID',type:'text',after:(a,old)=>{if(a.id){followed(followKey(old||a.name,a.id,{skip:a}));changed()}}},{key:'description',label:'Description',type:'text',wide:true},
    {key:'metric',label:'Counts',type:'text',list:'dl-metrics',hint:'mod:<your counter>, won_as:<duelist>, or a game number (wins, runs...).'},
    {key:'target',label:'Target',type:'number'},{key:'reward',label:'Reward text',type:'text'},
    {key:'image',label:'Picture',type:'asset',kind:'image',...underAssets,placeholder:'achievements/storm.png',suggest:(a,f,ext)=>`assets/achievements/${a.id?slug(a.id)+'.'+ext:f.name}`},
@@ -714,16 +939,17 @@ export const EDITORS=[
    {key:'screen',label:'Only on this screen',type:'select',options:SCREENS},
    {key:'once',label:'How often',type:'select',empty:'Every time',options:[['run','Once per run'],['ever','Once ever']]},
    ifFields,
-   {key:'do',label:'Do',type:'list',itemLabel:'Action',addLabel:'Add an action',fields:ACTION(),title:actionTitle,itemIcon:actionIcon}],title:e=>EVENT_NAMES[e.on]||'Event'},
+   // The actions shown depend on the moment: duel effects for in-duel moments only (pages/events-plus.js actionFields).
+   {key:'do',label:'Do',type:'custom',render:(e,rerender)=>formOf([{key:'do',label:'Do',type:'list',itemLabel:'Action',addLabel:'Add an action',fields:ACTION(PLUS.isDuelOn(e.on)?'duel':'event'),title:actionTitle,itemIcon:actionIcon}],e,rerender)}],title:e=>EVENT_NAMES[e.on]||'Event'},
   {key:'emotes',label:'Emotes (duel emote picker)',icon:'emote',type:'list',itemLabel:'Emote',addLabel:'Add an emote',itemIcon:'emote',thumb:e=>e.image?thumbOf(e.image):null,title:e=>e.text||(e.image?'Picture emote':'Emote'),fields:[{key:'text',label:'Text',type:'text'},picture('image','Or a picture','assets/emotes/'),sound('sound','Sound')]}]},
  {id:'menus',title:'Menus',icon:'menu',file:'menus.json',fields:[
   {key:'menus',label:'Menus',icon:'menu',type:'map',keyLabel:'Menu ID',newKey:'menu',title:(k,m)=>m?.title||'',fields:k=>[{key:'title',label:'Title',type:'text',wide:true},{key:'items',label:'Items',type:'list',itemLabel:'Item',addLabel:'Add an item',title:menuItemTitle,itemIcon:i=>i.image?'image':i.button?'play':i.title?'text':'menu',fields:[
    {key:'title',label:'Heading',type:'text'},{key:'button',label:'Button label',type:'text'},{key:'text',label:'Text',type:'textarea'},picture('image','Picture','assets/menu/'),
    checkbox('close','The button keeps the window open',o=>o.close===false,(o,on)=>{if(on)o.close=false;else delete o.close}),
-   {key:'do',label:'Button actions',type:'list',itemLabel:'Action',addLabel:'Add an action',fields:ACTION(),title:actionTitle,itemIcon:actionIcon}]},
+   {key:'do',label:'Button actions',type:'list',itemLabel:'Action',addLabel:'Add an action',fields:ACTION('menu'),title:actionTitle,itemIcon:actionIcon}]},
    {key:'code',label:'Code for this menu (JavaScript)',type:'code',pathKey:'code',ext:'.js',newPath:()=>`menus/${String(k).replace(/[^\w-]/g,'-')||'menu'}.js`,template:MENU_JS,placeholder:'menus/my-menu.js',
     hint:'Runs each time the menu opens, after its items. It can add its own buttons, texts and pictures, so a menu can be made entirely in code (leave Items empty). Players are asked to trust the mod.'}]},
-  {key:'main',label:'Main menu cards',icon:'card',type:'list',itemLabel:'Card',addLabel:'Add a main menu card',thumb:c=>c.art?thumbOf(`assets/menu/${c.art}.jpg`):null,title:c=>c.label||'Card',fields:[{key:'label',label:'Title',type:'text'},{key:'subtitle',label:'Subtitle',type:'text'},{key:'menu',label:'Opens menu',type:'text'},
+  {key:'main',label:'Main menu cards',icon:'card',type:'list',itemLabel:'Card',addLabel:'Add a main menu card',thumb:c=>c.art?thumbOf(`assets/menu/${c.art}.jpg`):null,title:c=>c.label||'Card',fields:[{key:'label',label:'Title',type:'text'},{key:'subtitle',label:'Subtitle',type:'text'},{key:'menu',label:'Opens menu',type:'select',options:menuIds},
    {key:'art',label:'Picture',type:'asset',kind:'image',own:true,toPath:v=>`assets/menu/${v}.jpg`,toValue:p=>p.replace(/^assets\/menu\//,'').replace(/\.jpg$/,''),suggest:c=>`assets/menu/${slug(c.label||c.menu||'card')}.jpg`,placeholder:'storm-tips',hint:'Saved as assets/menu/<name>.jpg.'}]}]},
  {id:'layout',title:'Screen edits & style',icon:'screen',file:'ui/layout.json',rootList:{itemLabel:'Edit',addLabel:'Add a screen edit',title:e=>`${e.screen||'Every screen'} · ${e.selector||'?'}${e.hide?' · hidden':''}`,itemIcon:'screen',fields:[
   {key:'screen',label:'Screen',type:'select',empty:'Every screen',options:SCREENS},{key:'selector',label:'Elements (CSS selector)',type:'text',placeholder:'.title-version'},
@@ -735,10 +961,10 @@ export const EDITORS=[
  ...RANDOMIZER_PAGES,
 ];
 const EVENT_NAMES={title:'The game has started',screen:'A screen opens',run_start:'A run starts',duel_start:'A duel starts',duel_won:'A duel is won',duel_lost:'A duel is lost',boss_won:'A boss is beaten',shop:'The shop opens',run_won:'A run is won',run_lost:'A run is lost',...PLUS.eventNames};
-function ACTION(){return [{key:'text',label:'Banner text',type:'text'},{key:'toast',label:'Small message',type:'text'},{key:'bubble',label:'Speech bubble',type:'text'},{key:'side',label:'Bubble side',type:'select',options:[['own','Your portrait'],['opponent','Opponent portrait']]},
+function ACTION(where){return [{key:'text',label:'Banner text',type:'text'},{key:'toast',label:'Small message',type:'text'},{key:'bubble',label:'Speech bubble',type:'text'},{key:'side',label:'Bubble side',type:'select',options:[['own','Your portrait'],['opponent','Opponent portrait']]},
  sound('sound','Sound'),picture('image','Picture','assets/events/'),
- {key:'menu',label:'Open menu (ID)',type:'text'},{key:'go',label:'Go to screen',type:'select',options:['title','characters','collection','achievements','settings','gallery','stats']},{key:'seconds',label:'Seconds',type:'number',min:1,max:15},{key:'delay',label:'Wait first (ms)',type:'number',min:0},
- ...PLUS.actionFields()]}
+ {key:'menu',label:'Open menu',type:'select',options:menuIds},{key:'go',label:'Go to screen',type:'select',options:['title','characters','collection','achievements','settings','gallery','stats']},{key:'seconds',label:'Seconds',type:'number',min:1,max:15},{key:'delay',label:'Wait first (ms)',type:'number',min:0},
+ ...PLUS.actionFields(where)]}
 function actionTitle(a){return PLUS.actionTitle(a)||(a.text?`Banner: ${a.text}`:a.toast?`Message: ${a.toast}`:a.bubble?`Bubble: ${a.bubble}`:a.menu?`Open menu ${a.menu}`:a.go?`Go to ${a.go}`:a.image?`Picture ${a.image}`:a.sound?`Sound ${a.sound}`:'Action')}
 function actionIcon(a){return a.bubble?'emote':a.image?'image':a.sound?'sound':a.menu?'menu':a.go?'play':'text'}
 function menuItemTitle(i){return i.title?`Heading: ${i.title}`:i.button?`Button: ${i.button}`:i.image?`Picture ${i.image}`:i.text?`Text: ${String(i.text).slice(0,40)}`:'Item'}
@@ -746,10 +972,10 @@ function menuItemTitle(i){return i.title?`Heading: ${i.title}`:i.button?`Button:
 // The sidebar: groups of pages. "home", "assets", "texts", "code" and "check" are drawn by app.js.
 export const CATEGORIES=[
  {title:'Start',pages:[{id:'home',title:'Overview',icon:'home'},'mod']},
- {title:'Cards & packs',pages:['cards','packs','deckrules']},
+ {title:'Cards & packs',pages:['cards','packs','shop','starters','deckrules']},
  {title:'Duelists',pages:['duelists','opponents',{id:'decks',title:'Deck builder',icon:'deck'}]},
  {title:'Relics',pages:['relics','curses','weights']},
- {title:'Runs & rules',pages:['run','modes','bosses','levels','achievements','feats']},
+ {title:'Runs & rules',pages:['run','timeline','modes','bosses','levels','achievements','feats']},
  {title:'Randomizer',pages:RANDOMIZER_PAGES.map(p=>p.id)},
  {title:'Screens & events',pages:['events','menus','layout']},
  {title:'Looks & sound',pages:COSMETIC_PAGES},

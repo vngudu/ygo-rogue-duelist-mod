@@ -10,7 +10,7 @@ import storage,content,campaign as game
 (ROOT/'temp').mkdir(exist_ok=True)
 storage.ROOT=Path(tempfile.mkdtemp(dir=ROOT/'temp',prefix='tag-char-packs-'));game.SAVE=storage.ROOT/'run.json'
 from tag_campaign import TagCampaign
-NAMES={c['name']:i for i,c in enumerate(content.CHARACTERS)}
+NAMES={c['name']:i for i,c in reversed(list(enumerate(content.CHARACTERS)))}  # the first (playable) one of a name
 p=storage.profile();p['unlocked']=list(range(len(content.CHARACTERS)))
 def first_shop(chars,seed):
  s=TagCampaign(list(chars),[p,p],level=0,seed=seed)

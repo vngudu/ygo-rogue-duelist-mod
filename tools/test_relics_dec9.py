@@ -12,7 +12,7 @@ RELICS={'infernal_tithe':90,'infernal_recruiter':70,'vanguard_call':100,'inherit
 NEW={'dark_rulers_court':('horn','infernal_tithe','infernal_recruiter'),'banner_of_the_vanguard':('blade','vanguard_call'),
  'legacy_of_the_sword':('armory_aid','ultimate_armory','inherited_blade'),'heavenly_court':('halo','sanctuary_hymn','herald_of_heaven'),
  'dimensional_sovereign':('exile_standard','omni_banishment','ghost_destruction'),'inferno_crown':('ember','funeral_pyre'),
- 'maelstrom':('tide','riptide'),'cyclone_crown':('gale','tailwind'),'gaias_bulwark':('earth','bedrock'),'wildfire':('storm_core','ember')}
+ 'maelstrom':('tide','riptide'),'cyclone_crown':('gale','tailwind'),'gaias_bulwark':('earth','bedrock','cursed_barbarians_rage'),'wildfire':('storm_core','ember')}
 
 # 1. Relics, prices and recipes.
 for key,price in RELICS.items():
@@ -34,7 +34,7 @@ def card(art):
  return name_to_id.get(art[:-4],art) if art.endswith('.png') else art
 mine={k:str(web['artifactInfo'][k]['art']) for k in [*RELICS,*NEW]}
 for key,art in mine.items():
- assert (ROOT/'android/web/assets/relics'/(art+'.jpg')).is_file(),(key,art)
+ assert (ROOT/'android/web/assets/relics'/(art if art.endswith('.png') else art+'.jpg')).is_file(),(key,art)  # Deds' cutouts (Dec 10) are .png
 assert len(set(mine.values()))==len(mine),'each new relic has its own art'
 others={card(v['art']):k for k,v in web['artifactInfo'].items() if k not in mine}
 clash={k:others[a] for k,a in mine.items() if a in others}
@@ -45,7 +45,7 @@ for lang in ('de','es','fr','it','ja','ko','pt','zh','ar'):
  table=json.loads((ROOT/f'data/i18n/ui/{lang}.json').read_text(encoding='utf-8-sig'))
  for key in mine:
   name,_,text=ARTIFACTS[key]
-  assert name in table and text in table,(lang,key)
+  assert name in table and ' '.join(text.split()) in table,(lang,key)  # the screen reads line breaks as spaces (i18n.js)
 mapped=set().union(*s.CATEGORY_RELICS.values())
 assert set(RELICS)<=mapped,set(RELICS)-mapped
 assert not set(NEW)&mapped,'fused relics are never shop offers'

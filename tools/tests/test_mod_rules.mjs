@@ -84,6 +84,7 @@ assert.deepEqual(out.duel3_joey_deck,out.joey_t3,'Joey uses his Tier 3 deck in D
 assert.deepEqual(out.after_bosses.counts,{bosses_beaten:3});
 assert.equal(out.after_bosses.gold,100+3*25+3*50,'boss rewards: 25 each, Kaiba 50 more');
 assert.deepEqual(out.profile_counters,{'mod:bosses_beaten':3,'mod:runs_won':1});
+assert.deepEqual(out.live_counters,{},'no run_won / run_lost while the run is still going');
 assert.equal(out.achievement.length,1);
 assert.ok(out.achievement[0].done&&out.achievement[0].value===3&&out.achievement[0].name==='Boss Hunter');
 assert.equal(out.level2,'Amplified Boss Curses; bosses gain 300 ATK');

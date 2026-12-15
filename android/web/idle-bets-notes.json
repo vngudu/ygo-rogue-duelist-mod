@@ -2,6 +2,249 @@
  "_comment": "Shadow Betting update notes (user, 2026-11-29): newest first, one entry per update, the same lines in all 9 languages. The standalone app/site pops the newest entry up once; the full game shows them only under Shadow Betting's bell and adds them to the next release's patch notes as a Shadow Betting section (tools/shadow_betting_notes.py prints it). version: the public Shadow Betting version this entry ships in (1.0, 1.1...; tools/shadow_betting_version.py); tools/publish_shadow_betting.py refuses to publish a version without its entry.",
  "entries": [
   {
+   "version": "1.13",
+   "date": "2026-12-15",
+   "notes": {
+    "en": [
+     "Played Destiny Duels start right away, without waiting for a CPU recording first.",
+     "Updated to YGO Rogue Duelist 0.2.62: 26 new opponents from the community's cpu-decks forum, the new relic Pure Chaos, 23 relic cutouts by Nori and Deds, and CPU fixes."
+    ],
+    "de": [
+     "Selbst gespielte Schicksalsduelle starten sofort, ohne vorher auf eine CPU-Aufzeichnung zu warten.",
+     "Aktualisiert auf YGO Rogue Duelist 0.2.62: 26 neue Gegner aus dem cpu-decks-Forum der Community, das neue Relikt Reines Chaos, 23 Relikt-Bilder von Nori und Deds und CPU-Verbesserungen."
+    ],
+    "es": [
+     "Los Duelos del Destino que juegas empiezan al instante, sin esperar antes a una grabación de la CPU.",
+     "Actualizado a YGO Rogue Duelist 0.2.62: 26 nuevos rivales del foro cpu-decks de la comunidad, la nueva reliquia Caos Puro, 23 recortes de reliquias de Nori y Deds, y correcciones de la CPU."
+    ],
+    "fr": [
+     "Les Duels du Destin que vous jouez commencent tout de suite, sans attendre d'abord un enregistrement du CPU.",
+     "Mis à jour vers YGO Rogue Duelist 0.2.62 : 26 nouveaux adversaires venus du forum cpu-decks de la communauté, la nouvelle relique Chaos Pur, 23 découpes de reliques par Nori et Deds, et des corrections du CPU."
+    ],
+    "it": [
+     "I Duelli del Destino giocati partono subito, senza aspettare prima una registrazione della CPU.",
+     "Aggiornato a YGO Rogue Duelist 0.2.62: 26 nuovi avversari dal forum cpu-decks della community, la nuova reliquia Caos Puro, 23 ritagli di reliquie di Nori e Deds e correzioni della CPU."
+    ],
+    "ja": [
+     "自分でプレイする運命のデュエルは、CPUの記録を待たずにすぐ始まります。",
+     "YGO Rogue Duelist 0.2.62 に更新：コミュニティの cpu-decks フォーラムから26人の新しい対戦相手、新レリック「ピュアカオス」、Nori と Deds による23個のレリック切り抜きアート、CPU の修正。"
+    ],
+    "ko": [
+     "직접 플레이하는 운명의 듀얼이 CPU 기록을 기다리지 않고 바로 시작됩니다.",
+     "YGO Rogue Duelist 0.2.62로 업데이트: 커뮤니티 cpu-decks 포럼의 새 상대 26명, 새 유물 퓨어 카오스, Nori와 Deds의 유물 컷아웃 23개, CPU 수정."
+    ],
+    "pt": [
+     "Os Duelos do Destino jogados por você começam na hora, sem esperar antes por uma gravação da CPU.",
+     "Atualizado para YGO Rogue Duelist 0.2.62: 26 novos oponentes do fórum cpu-decks da comunidade, a nova relíquia Caos Puro, 23 recortes de relíquias de Nori e Deds e correções da CPU."
+    ],
+    "zh": [
+     "亲自进行的命运决斗会立即开始，不再先等待CPU录制。",
+     "更新至 YGO Rogue Duelist 0.2.62：来自社区 cpu-decks 论坛的26位新对手、新遗物“纯粹混沌”、Nori 和 Deds 绘制的23个遗物抠图，以及 CPU 修正。"
+    ]
+   }
+  },
+  {
+   "version": "1.12",
+   "date": "2026-12-13",
+   "notes": {
+    "en": [
+     "No more endless \"Shuffling decks...\": duels wait until the game is ready, and a real failure shows a Retry button.",
+     "Updated to YGO Rogue Duelist 0.2.61: reworked packs and loadouts for Bandit Keith, Mokuba, Rebecca and more, the new fused relic Grandmaster's Scroll, Nori's relic cutouts and CPU fixes."
+    ],
+    "de": [
+     "Kein endloses „Decks werden gemischt ...“ mehr: Duelle warten, bis das Spiel bereit ist, und ein echter Fehler zeigt eine Schaltfläche zum Wiederholen.",
+     "Aktualisiert auf YGO Rogue Duelist 0.2.61: überarbeitete Packs und Loadouts für Bandit Keith, Mokuba, Rebecca und andere, das neue Fusionsrelikt Schriftrolle des Großmeisters, Noris Relikt-Bilder und CPU-Verbesserungen."
+    ],
+    "es": [
+     "Se acabó el «Barajando mazos...» infinito: los duelos esperan a que el juego esté listo, y un fallo real muestra un botón para reintentar.",
+     "Actualizado a YGO Rogue Duelist 0.2.61: sobres y loadouts renovados para Bandit Keith, Mokuba, Rebecca y más, la nueva reliquia fusionada Pergamino del Gran Maestro, recortes de reliquias de Nori y correcciones de la CPU."
+    ],
+    "fr": [
+     "Fini le « Mélange des decks... » sans fin : les duels attendent que le jeu soit prêt, et une vraie erreur affiche un bouton Réessayer.",
+     "Mis à jour vers YGO Rogue Duelist 0.2.61 : paquets et loadouts revus pour Bandit Keith, Mokuba, Rebecca et d'autres, la nouvelle relique fusionnée Parchemin du Grand Maître, les découpes de reliques de Nori et des corrections du CPU."
+    ],
+    "it": [
+     "Niente più «Mescolo i mazzi...» infinito: i duelli aspettano che il gioco sia pronto, e un vero errore mostra un pulsante Riprova.",
+     "Aggiornato a YGO Rogue Duelist 0.2.61: buste e loadout rivisti per Bandit Keith, Mokuba, Rebecca e altri, la nuova reliquia fusa Pergamena del Gran Maestro, i ritagli delle reliquie di Nori e correzioni della CPU."
+    ],
+    "ja": [
+     "「デッキをシャッフル中...」が終わらない問題を修正：ゲームの準備ができるまでデュエルが待ち、本当にエラーが起きたときは再試行ボタンが表示されます。",
+     "YGO Rogue Duelist 0.2.61 に更新：Bandit Keith、Mokuba、Rebecca などのパックとロードアウトを刷新、新しい融合レリック、Nori によるレリックの切り抜きアート、CPU の修正。"
+    ],
+    "ko": [
+     "\"덱 섞는 중...\"이 끝나지 않던 문제 수정: 게임이 준비될 때까지 듀얼이 기다리고, 실제 오류가 나면 다시 시도 버튼이 나옵니다.",
+     "YGO Rogue Duelist 0.2.61로 업데이트: Bandit Keith, Mokuba, Rebecca 등의 팩과 로드아웃 개편, 새 융합 유물, Nori의 유물 컷아웃 그림, CPU 수정."
+    ],
+    "pt": [
+     "Chega de \"Embaralhando decks...\" sem fim: os duelos esperam o jogo ficar pronto, e uma falha real mostra um botão Tentar de novo.",
+     "Atualizado para YGO Rogue Duelist 0.2.61: pacotes e loadouts renovados para Bandit Keith, Mokuba, Rebecca e outros, a nova relíquia fundida Pergaminho do Grão-Mestre, recortes de relíquias de Nori e correções da CPU."
+    ],
+    "zh": [
+     "不再无限显示“正在洗牌……”：对决会等待游戏准备就绪，真正出错时会显示重试按钮。",
+     "更新至 YGO Rogue Duelist 0.2.61：Bandit Keith、Mokuba、Rebecca 等角色的卡包和套组调整，新的融合遗物，Nori 绘制的遗物抠图，以及 CPU 修正。"
+    ]
+   }
+  },
+  {
+   "version": "1.11",
+   "date": "2026-12-13",
+   "notes": {
+    "en": [
+     "Updated to YGO Rogue Duelist 0.2.60: new relic art by Nori, every relic shows its picture when it acts, new starting relics for Arkana and the Dueling Engine, and CPU fixes."
+    ],
+    "de": [
+     "Aktualisiert auf YGO Rogue Duelist 0.2.60: neue Relikt-Bilder von Nori, jedes Relikt zeigt sein Bild, wenn es wirkt, neue Start-Relikte für Arkana und die Dueling Engine und CPU-Verbesserungen."
+    ],
+    "es": [
+     "Actualizado a YGO Rogue Duelist 0.2.60: nuevo arte de reliquias de Nori, cada reliquia muestra su imagen cuando actúa, nuevas reliquias iniciales para Arkana y la Dueling Engine, y correcciones de la CPU."
+    ],
+    "fr": [
+     "Mis à jour vers YGO Rogue Duelist 0.2.60 : nouvelles images de reliques par Nori, chaque relique montre son image quand elle agit, nouvelles reliques de départ pour Arkana et la Dueling Engine, et corrections du CPU."
+    ],
+    "it": [
+     "Aggiornato a YGO Rogue Duelist 0.2.60: nuove immagini delle reliquie di Nori, ogni reliquia mostra la sua immagine quando si attiva, nuove reliquie iniziali per Arkana e la Dueling Engine e correzioni della CPU."
+    ],
+    "ja": [
+     "YGO Rogue Duelist 0.2.60 に更新：Nori による新しいレリックアート、発動するたびにレリックの画像を表示、Arkana とDueling Engineの新しい初期レリック、CPU の修正。"
+    ],
+    "ko": [
+     "YGO Rogue Duelist 0.2.60으로 업데이트: Nori의 새 유물 그림, 유물이 발동할 때마다 그림 표시, Arkana와 Dueling Engine의 새 시작 유물, CPU 수정."
+    ],
+    "pt": [
+     "Atualizado para YGO Rogue Duelist 0.2.60: nova arte de relíquias de Nori, cada relíquia mostra sua imagem quando age, novas relíquias iniciais para Arkana e a Dueling Engine e correções da CPU."
+    ],
+    "zh": [
+     "更新至 YGO Rogue Duelist 0.2.60：Nori 绘制的新遗物图，每个遗物发动时都会显示图片，Arkana 和Dueling Engine的新初始遗物，以及 CPU 修复。"
+    ]
+   }
+  },
+  {
+   "version": "1.10",
+   "date": "2026-12-12",
+   "notes": {
+    "en": [
+     "Updated to YGO Rogue Duelist 0.2.59: New Run works again and the main menu answers clicks again."
+    ],
+    "de": [
+     "Aktualisiert auf YGO Rogue Duelist 0.2.59: Neuer Lauf funktioniert wieder und das Hauptmenü reagiert wieder auf Klicks."
+    ],
+    "es": [
+     "Actualizado a YGO Rogue Duelist 0.2.59: Nueva partida vuelve a funcionar y el menú principal responde de nuevo a los clics."
+    ],
+    "fr": [
+     "Mis à jour vers YGO Rogue Duelist 0.2.59 : Nouvelle partie fonctionne à nouveau et le menu principal répond de nouveau aux clics."
+    ],
+    "it": [
+     "Aggiornato a YGO Rogue Duelist 0.2.59: Nuova run funziona di nuovo e il menu principale risponde di nuovo ai clic."
+    ],
+    "ja": [
+     "YGO Rogue Duelist 0.2.59 に更新：ニューランが再び使え、メインメニューがクリックに反応するようになりました。"
+    ],
+    "ko": [
+     "YGO Rogue Duelist 0.2.59로 업데이트: 새 런이 다시 되고 메인 메뉴가 다시 클릭에 반응합니다."
+    ],
+    "pt": [
+     "Atualizado para YGO Rogue Duelist 0.2.59: Nova run funciona de novo e o menu principal volta a responder aos cliques."
+    ],
+    "zh": [
+     "更新至 YGO Rogue Duelist 0.2.59：新的一局恢复正常，主菜单也重新响应点击。"
+    ]
+   }
+  },
+  {
+   "version": "1.9",
+   "date": "2026-12-12",
+   "notes": {
+    "en": [
+     "Updated to YGO Rogue Duelist 0.2.58: hands show the right cards again, Traditional Chinese, new relic art by Nori and Deds, and many fixes."
+    ],
+    "de": [
+     "Aktualisiert auf YGO Rogue Duelist 0.2.58: Hände zeigen wieder die richtigen Karten, Traditionelles Chinesisch, neue Relikt-Bilder von Nori und Deds und viele Fehlerbehebungen."
+    ],
+    "es": [
+     "Actualizado a YGO Rogue Duelist 0.2.58: las manos vuelven a mostrar las cartas correctas, chino tradicional, nuevo arte de reliquias de Nori y Deds y muchas correcciones."
+    ],
+    "fr": [
+     "Mis à jour vers YGO Rogue Duelist 0.2.58 : les mains montrent à nouveau les bonnes cartes, chinois traditionnel, nouvelles images de reliques par Nori et Deds et beaucoup de corrections."
+    ],
+    "it": [
+     "Aggiornato a YGO Rogue Duelist 0.2.58: le mani mostrano di nuovo le carte giuste, cinese tradizionale, nuove immagini delle reliquie di Nori e Deds e tante correzioni."
+    ],
+    "ja": [
+     "YGO Rogue Duelist 0.2.58に更新：手札が正しく表示されるようになり、繁体字中国語、NoriさんとDedsさんの新しいレリックアート、多数の修正。"
+    ],
+    "ko": [
+     "YGO Rogue Duelist 0.2.58로 업데이트: 손패가 다시 올바르게 보이고, 번체 중국어, Nori와 Deds의 새 유물 그림, 많은 수정 사항."
+    ],
+    "pt": [
+     "Atualizado para YGO Rogue Duelist 0.2.58: as mãos mostram as cartas certas de novo, chinês tradicional, nova arte de relíquias por Nori e Deds e muitas correções."
+    ],
+    "zh": [
+     "更新至 YGO Rogue Duelist 0.2.58：手牌重新显示正确的卡、繁体中文、Nori 与 Deds 的新遗物图，以及大量修复。"
+    ]
+   }
+  },
+  {
+   "version": "1.8",
+   "date": "2026-12-11",
+   "notes": {
+    "en": [
+     "The 85 Ultimate Collectors are now one duelist: shorter pick lists, and each pick plays a random Ultimate Collector deck.",
+     "Fixed boards that stayed on \"Shuffling decks…\" forever and blank Destiny Duels.",
+     "Turning Cheer music off also silences the applause.",
+     "Updated to YGO Rogue Duelist 0.2.57: 8 new fused relics, Deds' new relic art and many fixes."
+    ],
+    "de": [
+     "Die 85 Ultimativen Sammler sind jetzt ein Duellant: kürzere Auswahllisten, und jede Wahl spielt ein zufälliges Deck eines Ultimativen Sammlers.",
+     "Tische, die für immer bei „Decks werden gemischt…“ hingen, und leere Schicksalsduelle sind behoben.",
+     "Wenn die Jubelmusik aus ist, verstummt auch der Applaus.",
+     "Aktualisiert auf YGO Rogue Duelist 0.2.57: 8 neue verschmolzene Relikte, neue Relikt-Bilder von Deds und viele Fehlerbehebungen."
+    ],
+    "es": [
+     "Los 85 Coleccionistas Definitivos ahora son un solo duelista: listas más cortas, y cada elección juega un deck de Coleccionista Definitivo al azar.",
+     "Corregidas las mesas que se quedaban para siempre en «Barajando decks…» y los Duelos del Destino en blanco.",
+     "Al apagar la música de ánimo también se silencian los aplausos.",
+     "Actualizado a YGO Rogue Duelist 0.2.57: 8 reliquias fusionadas nuevas, nuevo arte de reliquias de Deds y muchas correcciones."
+    ],
+    "fr": [
+     "Les 85 Collectionneurs Ultimes ne sont plus qu'un seul duelliste : listes plus courtes, et chaque choix joue un deck de Collectionneur Ultime au hasard.",
+     "Corrigé : les tables bloquées pour toujours sur « Mélange des decks… » et les Duels du Destin vides.",
+     "Couper la musique d'encouragement coupe aussi les applaudissements.",
+     "Mis à jour vers YGO Rogue Duelist 0.2.57 : 8 nouvelles reliques fusionnées, nouvelles illustrations de reliques par Deds et beaucoup de corrections."
+    ],
+    "it": [
+     "Gli 85 Collezionisti Supremi ora sono un solo duellante: liste più corte, e ogni scelta gioca un deck casuale di un Collezionista Supremo.",
+     "Risolti i tavoli fermi per sempre su «Mescolo i deck…» e i Duelli del Destino vuoti.",
+     "Spegnendo la musica del tifo si spengono anche gli applausi.",
+     "Aggiornato a YGO Rogue Duelist 0.2.57: 8 nuove reliquie fuse, nuove illustrazioni delle reliquie di Deds e tante correzioni."
+    ],
+    "ja": [
+     "85人のアルティメットコレクターが1人のデュエリストになりました。選択リストが短くなり、選ぶたびにランダムなアルティメットコレクターのデッキを使います。",
+     "「デッキをシャッフル中…」のまま止まる台と、空の運命のデュエルを修正しました。",
+     "応援BGMをオフにすると拍手も消えます。",
+     "YGO Rogue Duelist 0.2.57に更新：新しい融合レリック8種、Dedsさんによる新しいレリックのイラスト、多数の修正。"
+    ],
+    "ko": [
+     "85명의 얼티밋 컬렉터가 이제 한 명의 듀얼리스트입니다. 선택 목록이 짧아지고, 고를 때마다 무작위 얼티밋 컬렉터 덱을 사용합니다.",
+     "\"덱 셔플 중…\"에서 영원히 멈추던 보드와 빈 운명의 듀얼을 고쳤습니다.",
+     "응원 음악을 끄면 박수 소리도 꺼집니다.",
+     "YGO Rogue Duelist 0.2.57로 업데이트: 새 융합 유물 8종, Deds의 새 유물 그림, 많은 수정."
+    ],
+    "pt": [
+     "Os 85 Colecionadores Supremos agora são um só duelista: listas mais curtas, e cada escolha joga um deck aleatório de Colecionador Supremo.",
+     "Corrigidas as mesas presas para sempre em \"Embaralhando decks…\" e os Duelos do Destino em branco.",
+     "Desligar a música de torcida também silencia os aplausos.",
+     "Atualizado para YGO Rogue Duelist 0.2.57: 8 novas relíquias fundidas, nova arte de relíquias de Deds e muitas correções."
+    ],
+    "zh": [
+     "85位终极收藏家现在合为一名决斗者：选择列表更短，每次选择会随机使用一位终极收藏家的卡组。",
+     "修复了一直停在“正在洗牌…”的桌面和空白的命运决斗。",
+     "关闭助威音乐后，掌声也会一起关闭。",
+     "更新至YGO Rogue Duelist 0.2.57：8个新的融合遗物、Deds绘制的新遗物插图以及大量修复。"
+    ]
+   }
+  },
+  {
    "version": "1.7",
    "date": "2026-12-09",
    "notes": {

@@ -173,7 +173,10 @@ for(const p of [0,1]){
  {
   const swap=setCard('Beast Soul Swap',0),bazoo=mon('Bazoo the Soul-Eater',p,0);
   const attacked=(attacker)=>({player:o,phase:8,attackCard:attacker,attackTarget:bazoo});
-  ok(smartContext(duel(p,{mzone:[bazoo],szone:[swap]},{mzone:[mon('Blue-Eyes White Dragon',o,0)]},attacked(mon('Blue-Eyes White Dragon',o,0))),p,L).activation(swap,true)>=80,'Beast Soul Swap saves Bazoo from Blue-Eyes');
+  // cpu-decks forum review 2026-12-14 (misc group, Big Koala game 23): Bazoo comes back to face the replayed Blue-Eyes
+  // attack and dies anyway; a Berserk Gorilla of its Level in hand beats a 1900 attacker, so that swap saves it.
+  ok(smartContext(duel(p,{mzone:[bazoo],szone:[swap]},{mzone:[mon('Blue-Eyes White Dragon',o,0)]},attacked(mon('Blue-Eyes White Dragon',o,0))),p,L).activation(swap,true)<0,'Beast Soul Swap does not "save" Bazoo into a replayed Blue-Eyes attack');
+  ok(smartContext(duel(p,{mzone:[bazoo],szone:[swap],hand:[card('Berserk Gorilla',L.HAND,p,0)]},{mzone:[mon('Gemini Elf',o,0)]},attacked(mon('Gemini Elf',o,0))),p,L).activation(swap,true)>=80,'Beast Soul Swap saves Bazoo from Gemini Elf with Berserk Gorilla in hand');
   ok(smartContext(duel(p,{mzone:[bazoo],szone:[swap]},{mzone:[mon('Kuriboh',o,0)]},attacked(mon('Kuriboh',o,0))),p,L).activation(swap,true)<0,'not when Bazoo wins');
   const pds=mon('Possessed Dark Soul',p,0);
   ok(smartContext(duel(p,{mzone:[pds]},{mzone:[mon('Sangan',o,0),mon('Kuriboh',o,1)]}),p,L,idle()).activation(pds,false)>=80,'Possessed Dark Soul takes Sangan and Kuriboh');

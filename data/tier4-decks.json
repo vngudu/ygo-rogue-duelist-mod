@@ -1563,5 +1563,33 @@
     "tier": 4,
     "deck": "opponent-165-tier-4",
     "source": "Player decklist (AngelSad, Discord \"The Creator of Chaos\", 2026-12-07), placed as The Creator Tier 4 (Endless), 2026-12-08"
+  },
+  "217": {
+    "character": 217,
+    "title": "Tytannial, Princess of Camellias",
+    "tier": 4,
+    "deck": "opponent-217-tier-4",
+    "source": "Player decklist (Eriko, Discord cpu-decks forum \"Gigaplant T2 / T3\"; CPU deck review 2026-12-14); Tier 3: gigaplant-t2 (40+0), deck sim 94.3% T1 / 86.9% T2 / 57.9% T3; Tier 4: gigaplant-t3 (42+0), deck sim 95.5% T1 / 93.1% T2 / 72.8% T3; placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); portrait: submitted/user cutout"
+  },
+  "218": {
+    "character": 218,
+    "title": "Infernal Flame Emperor",
+    "tier": 4,
+    "deck": "opponent-218-tier-4",
+    "source": "Player decklist (Xaddgx, Discord cpu-decks forum \"Infernal Flame Emperor\"; CPU deck review 2026-12-14); Tier 4: infernal-flame-emperor (40+0), deck sim 92.3% T1 / 85.6% T2 / 64.4% T3; placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); portrait: submitted/user cutout"
+  },
+  "134": {
+    "character": 134,
+    "title": "The Vagabond",
+    "tier": 4,
+    "deck": "opponent-134-tier-4",
+    "source": "Player decklist (Nazz, Discord cpu-decks forum \"The Vagabond T1 | T2 | new T3 | Endless (Champion 2003 list)\"; CPU deck review 2026-12-14; deck sim 93.8% T1 / 90.8% T2 / 74.5% T3), placed as The Vagabond Tier 4 (Endless) (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none)"
+  },
+  "60": {
+    "character": 60,
+    "title": "Strings",
+    "tier": 4,
+    "deck": "opponent-60-tier-4",
+    "source": "Player decklist (MAGIKYLE, Discord cpu-decks forum \"Strings Endless\"; CPU deck review 2026-12-14; deck sim 85.4% T1 / 81.4% T2 / 64.6% T3), placed as Strings Tier 4 (Endless) (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none)"
   }
 }

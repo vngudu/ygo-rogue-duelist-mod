@@ -277,7 +277,7 @@
   "text": "shuffle all face-down monsters in your Main Monster Zones, then Set them again in face-down Defense Position"
  },
  "sixth_sense": {
-  "text": "declare 2 different numbers from 1 to 6, then your opponent rolls a six-sided die; if the result is one of your numbers, draw that many cards, otherwise send that many cards from your Deck to the GY"
+  "text": "declare 2 different numbers from 1 to 6, then your opponent rolls a six-sided die. If the result is one of your numbers, draw that many cards, otherwise send that many cards from your Deck to the GY"
  },
  "sorcerer_dark_magic": {
   "text": "Cannot be Special Summoned except from your hand by Tributing 2 Level 6 or higher Spellcaster monsters; during either player's turn, negate the activation of Trap Cards and destroy them"
@@ -331,7 +331,7 @@
   "text": "If a Counter Trap negates your opponent's Spell, Trap, or monster effect, Special Summon this card from your hand. Then apply the effect for each type of card negated. Spell: Inflict 1500 damage to your opponent. Trap: Target 1 card on the field and destroy it. Monster: Special Summon 1 monster from your GY."
  },
  "witch_search_lock": {
-  "text": "add 1 monster with 1500 or less DEF from your Deck to your hand; cards and effects with that name cannot be activated for the rest of this turn"
+  "text": "add 1 monster with 1500 or less DEF from your Deck to your hand. Cards and effects with that name cannot be activated for the rest of this turn"
  },
  "yu_jo_friendship": {
   "text": "offer your opponent a handshake; if they accept, each player's LP becomes half of both players' combined LP; if you reveal \"Unity\" from your hand, your opponent must accept"
@@ -566,7 +566,7 @@
   "text": "excavate cards from the top of your Deck until you excavate a Spell/Trap; add it to your hand, and send the other excavated cards to the GY"
  },
  "maharaghi_next_draw": {
-  "text": "during your next Draw Phase, look at the top card of your Deck before you draw; you can place it on the bottom of your Deck"
+  "text": "during your next Draw Phase, look at the top card of your Deck before you draw. You can place it on the bottom of your Deck"
  },
  "mind_crush": {
   "text": "declare 1 Main Deck monster name; your opponent discards all cards with that name from their hand, or if they have none, you discard 1 random card"
@@ -962,7 +962,7 @@
   "text": "when a monster effect that tosses exactly 1 coin is activated, call Heads or Tails, and if you call it right, draw 1 card after the toss"
  },
  "magic_drain": {
-  "text": "your opponent can discard 1 Spell Card to negate this card's effect; otherwise, negate the activation and destroy that Spell Card"
+  "text": "your opponent can discard 1 Spell Card to negate this card's effect. Otherwise, negate the activation and destroy that Spell Card"
  },
  "maiden_of_aqua_environment": {
   "text": "While this card is face-up on the field, the field is treated as Umi."

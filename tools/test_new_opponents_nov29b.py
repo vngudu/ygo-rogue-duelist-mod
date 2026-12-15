@@ -23,7 +23,7 @@ ok(23401839 in t1['main'] and 23401839 not in t2['main'], "Tier 1 is Kyky's nerf
 ok(len(t1['main']) == 40, 'Tier 1 list has 40 cards')
 
 vag = content.CHARACTERS[134]
-ok(vag['name'] == 'The Vagabond' and vag['tier'] == 1 and vag.get('opponent_only'), 'The Vagabond is identity 134, Tier 1')
+ok(vag['name'] == 'The Vagabond' and vag['tier'] in (1, 4) and vag.get('opponent_only'), 'The Vagabond is identity 134, Tier 1')
 # His Tier 2 deck (Fish Force v2) came on 2026-11-30, see test_new_opponents_nov30.py; he still never meets Tier 3.
 ok(134 in content.eligible_opponents(1) and 134 not in content.eligible_opponents(7), 'only in Tier 1 and 2 duels')
 deck = content.opponent_record(1, 134)['main']

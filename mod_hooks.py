@@ -53,6 +53,60 @@ def run(point, **context):
             problems.append(f"{mod['name']}: on_{point} failed.\n{traceback.format_exc(limit=3)}")
 
 
+# ---- Commands (code/python/commands.py of a trusted mod; user, 2026-12-11) -------------------------------------------
+# A mod with screens of its own (a new game mode, like nguyendu's TCG Expansion modes) needs Python of its own and a save
+# of its own. The page sends command('mod:<mod id>:<name>', value); this calls dispatch(name, value, save) in the mod's
+# commands.py. save.read(default) and save.write(data) keep one JSON file, saves/mod-<mod id>.json, beside the game's
+# save files (so it goes wherever the mods' save goes: the normal save, or the mods' own save). Nothing else of the
+# game's save is handed over. A failing command is reported and answered with {"error": ...}; the game carries on.
+MOD_SAVE_LIMIT = 2_000_000
+_command_modules = {}
+
+
+class ModSave:
+    def __init__(self, mod_id):
+        import storage
+        self._storage = storage
+        self.path = storage.ROOT / f'mod-{mod_id}.json'
+        self.written = False
+
+    def read(self, default=None):
+        value = self._storage.read(self.path, None) if self.path.exists() else None
+        return default if value is None else value
+
+    def write(self, data):
+        text = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
+        if len(text) > MOD_SAVE_LIMIT:
+            raise ValueError(f'a mod save holds at most {MOD_SAVE_LIMIT // 1_000_000} MB')
+        self._storage.write(self.path, json.loads(text))
+        self.written = True
+
+
+def command(action, value):
+    """'<mod id>:<name>' -> {'result': what dispatch returned, 'saved': whether the mod save was written}."""
+    mod_id, _, name = str(action).partition(':')
+    mod = next((m for m in enabled() if m.get('id') == mod_id), None)
+    if not mod or not mod.get('trusted'):
+        return {'result': {'error': f'no trusted mod "{mod_id}" is on'}, 'saved': False}
+    module = _command_modules.get(mod_id)
+    if module is None:
+        if not (ROOT / 'mods' / mod['package'] / 'commands.py').exists():
+            return {'result': {'error': f'{mod["name"]} has no code/python/commands.py'}, 'saved': False}
+        try:
+            module = _command_modules[mod_id] = importlib.import_module('mods.' + mod['package'] + '.commands')
+        except Exception:
+            problems.append(f"{mod['name']}: commands.py failed to load.\n{traceback.format_exc(limit=3)}")
+            return {'result': {'error': f'{mod["name"]}: commands.py failed to load'}, 'saved': False}
+    save = ModSave(mod_id)
+    try:
+        result = module.dispatch(name, value, save)
+        json.dumps(result)
+    except Exception as error:
+        problems.append(f"{mod['name']}: the command {name} failed.\n{traceback.format_exc(limit=3)}")
+        result = {'error': f'{mod["name"]}: {name} failed ({error})'}
+    return {'result': result, 'saved': save.written}
+
+
 # ---- Characters (characters.json in a mod) --------------------------------------------------------------------------
 # mod-merge.js writes mods/characters.json: [{"mod": name, "data": {add, change, loadouts, roster}}] in load order. New
 # characters come after every character and opponent of the game (ids follow CHARACTERS, as content.py requires), so
@@ -61,8 +115,8 @@ ALWAYS_UNLOCKED = set()
 CHARACTER_KEYS = {}
 roster_order = None
 SPECIAL_RELICS = ('random', 'random_archetype', 'random_pack_archetype', 'none')
-NOT_STORED = ('key', 'unlock', 'playable', 'loadouts')
-LOADOUT_FIELDS = ('name', 'cards', 'starting_relic', 'supporting_packs', 'starting_packs', 'background_card')
+NOT_STORED = ('key', 'unlock', 'playable', 'loadouts', 'hide_loadouts')
+LOADOUT_FIELDS = ('name', 'cards', 'starter_core', 'starting_relic', 'more_starting_relics', 'supporting_packs', 'starting_packs', 'background_card')
 
 
 def _character_ref(content, ref):
@@ -81,26 +135,64 @@ def _check_packs(content, packs, where):
         raise ValueError(f'{where} names packs that do not exist: {", ".join(missing)}')
 
 
+def _own_pack(packs, pack):
+    """Starting packs may say "character" for the duelist's own character pack (the Mod Maker writes it, 2026-12-09), so
+    a list stays right when the character pack changes."""
+    return [pack if p == 'character' else p for p in packs]
+
+
 def _check_relic(content, relic, where):
-    if relic not in SPECIAL_RELICS and relic not in content.ART_INFO:
-        raise ValueError(f'{where} starts with the relic "{relic}", which does not exist')
+    """Whether the relic exists. A missing one (mostly from a mod that is off) is a Mods-window problem, not a reason to
+    leave the duelist out: a duelist left out moved every later mod duelist to another number, and saves keep duelists
+    by number (Discord, Dec 12: a needed mod was off, every duelist of the Era mods "starts with the relic rder_gx_09,
+    which does not exist", and progress showed on other duelists)."""
+    if relic in SPECIAL_RELICS or relic in content.ART_INFO:
+        return True
+    problems.append(f'{where} starts with the relic "{relic}", which does not exist (is the mod that adds it on?)')
+    return False
+
+
+def _starting_relics(content, row, where):
+    """More than one starting relic (Dennis on Discord, Dec 11; user: "fair point will do"): "more_starting_relics" is a
+    list of relics the run also starts with, and "starting_relic" may be a list too (its first is the starting relic).
+    campaign_expansion.start gives them; random ones roll like the starting relic."""
+    if isinstance(row.get('starting_relic'), list):
+        relics = [str(r) for r in row['starting_relic']]
+        row['starting_relic'] = relics[0] if relics else 'none'
+        row['more_starting_relics'] = relics[1:] + list(row.get('more_starting_relics') or [])
+    if 'more_starting_relics' in row:
+        if not isinstance(row['more_starting_relics'], list):
+            raise ValueError(f'{where}: "more_starting_relics" must be a list of relics')
+        row['more_starting_relics'] = [str(r) for r in row['more_starting_relics'] if r and r != 'none']
+        row['more_starting_relics'] = [r for r in row['more_starting_relics'] if _check_relic(content, r, where)]
+    # A missing starting relic: a random one instead.
+    if 'starting_relic' in row and not _check_relic(content, row['starting_relic'], where):
+        row['starting_relic'] = 'random'
 
 
 def _add_character(content, raw):
     key = str(raw.get('key') or '')
     if not key or key in CHARACTER_KEYS:
         raise ValueError(f'a new character needs a "key" no other character uses (got "{key}")')
-    for field in ('name', 'sprite', 'pack'):
+    for field in ('name', 'sprite'):
         if not raw.get(field):
             raise ValueError(f'the character "{key}" needs a "{field}"')
-    pack = raw['pack']
+    # No character pack (Discord, Dec 11: "an alternate Grandpa" left it blank and the game looked for a pack named
+    # "character"): the first pack its starting packs name is its character pack. Starting packs that only say "the
+    # duelist's character pack" need one picked.
+    pack = raw.get('pack') or next((p for p in raw.get('starting_packs') or [] if p and p != 'character'), None)
+    if not pack:
+        raise ValueError(f'{raw.get("name") or key} needs a Character pack: its starting packs open "the duelist\'s '
+                         f'character pack". Pick one in the Mod Maker (Duelists, Character pack)')
+    raw = dict(raw, pack=pack)
     c = dict(name=raw['name'], pack=pack, sprite=raw['sprite'], race='', attribute='', cards=[], type=2, bonus='',
              color='#bcdff6', starting_packs=[pack] * 4, starting_relic='random', theme='', loadout_name='Standard')
     c.update({k: v for k, v in raw.items() if k not in NOT_STORED})
     c.setdefault('background', 'character-select-background.png')
     c['mod_key'] = key
+    c['starting_packs'] = _own_pack(c['starting_packs'], pack)
     _check_packs(content, [c['pack'], *c['starting_packs']], c['name'])
-    _check_relic(content, c['starting_relic'], c['name'])
+    _starting_relics(content, c, c['name'])
     content.normalize_pack_references(c)
     cid = len(content.CHARACTERS)
     content.CHARACTERS.append(c)
@@ -147,11 +239,11 @@ def _add_loadouts(content, cid, rows):
             raise ValueError(f'a loadout of {c["name"]} needs a "name"')
         row = dict(raw)
         row.setdefault('starting_packs', [c['pack']] * 2 + list(row.get('supporting_packs', [])))
+        row['starting_packs'] = _own_pack(row['starting_packs'], c['pack'])
         if len(row['starting_packs']) < 4:
             row['starting_packs'] = (row['starting_packs'] + [c['pack']] * 4)[:4]
         _check_packs(content, row['starting_packs'], f'{c["name"]}\'s loadout {row["name"]}')
-        if 'starting_relic' in row:
-            _check_relic(content, row['starting_relic'], f'{c["name"]}\'s loadout {row["name"]}')
+        _starting_relics(content, row, f'{c["name"]}\'s loadout {row["name"]}')
         content.normalize_pack_references(row)
         extra.append(row)
 
@@ -173,7 +265,11 @@ def _check_cards(names, where):
         return
     missing = [n for n in names if n not in known]
     if missing:
-        raise ValueError(f'{where} has signature cards that do not exist: {", ".join(missing)}')
+        # Left out, and the rest of the change still applies (Spyroking on Discord, Dec 11: a mod could not be used
+        # because of "unknown signature cards Speed Magician Girl"); a card renamed after it was picked is the usual cause.
+        names[:] = [n for n in names if n in known]
+        problems.append(f'{where}: unknown signature cards {", ".join(missing)} (left out: no card has that name; '
+                        'pick them again in the Mod Maker)')
 
 
 def _change_loadout(content, c, variant, row):
@@ -201,11 +297,23 @@ def _change_loadout(content, c, variant, row):
     if 'supporting_packs' in row and 'starting_packs' not in row:
         row['starting_packs'] = [c['pack']] * 2 + list(row['supporting_packs'])[:2]
     if 'starting_packs' in row:
+        row['starting_packs'] = _own_pack(row['starting_packs'], c['pack'])
         _check_packs(content, row['starting_packs'], where)
-    if 'starting_relic' in row:
-        _check_relic(content, row['starting_relic'], where)
+    _starting_relics(content, row, where)
     target.update(row)
     content.normalize_pack_references(target)
+
+
+def _hide_loadouts(c, variants):
+    """Loadouts a mod takes away (X0dia on Discord, Dec 10: "make it so that characters have only one loadout"): 1 is the
+    alternate, 2 and 3 the extra loadouts; the main loadout (0) always stays. Variant numbers keep their meaning."""
+    hide = {int(v) for v in variants}
+    if 0 in hide:
+        raise ValueError(f'{c["name"]}: the main loadout cannot be hidden')
+    if 1 in hide:
+        c.pop('alternate', None)
+    if c.get('extra_loadouts'):
+        c['extra_loadouts'] = [row for i, row in enumerate(c['extra_loadouts']) if i + 2 not in hide]
 
 
 def apply_characters(content):
@@ -228,15 +336,26 @@ def apply_characters(content):
                 cid = _character_ref(content, ref)
                 c = content.CHARACTERS[cid]
                 fields = {k: v for k, v in change.items() if k not in NOT_STORED}
+                if 'starting_packs' in fields:
+                    fields['starting_packs'] = _own_pack(fields['starting_packs'], fields.get('pack', c['pack']))
                 if 'starting_packs' in fields or 'pack' in fields:
                     _check_packs(content, [fields.get('pack', c['pack']), *fields.get('starting_packs', [])], c['name'])
-                if 'starting_relic' in fields:
-                    _check_relic(content, fields['starting_relic'], c['name'])
+                _starting_relics(content, fields, c['name'])
                 if 'cards' in fields:
                     _check_cards(fields['cards'], c['name'])
+                # A new character pack (user, 2026-12-09: "edit character packs of existing characters and loadouts")
+                # takes the old one's places in every loadout's starting packs (2 of the 4 in the game's loadouts);
+                # starting_packs given here or in "loadouts" below still win.
+                old_pack, new_pack = c.get('pack'), fields.get('pack')
+                if new_pack and new_pack != old_pack:
+                    for row in [c, c.get('alternate') or {}, *(c.get('extra_loadouts') or [])]:
+                        if row.get('starting_packs'):
+                            row['starting_packs'] = [new_pack if p == old_pack else p for p in row['starting_packs']]
                 c.update(fields)
                 for variant, row in (change.get('loadouts') or {}).items():
                     _change_loadout(content, c, int(variant), dict(row))
+                if change.get('hide_loadouts'):
+                    _hide_loadouts(c, change['hide_loadouts'])
                 if change.get('unlock'):
                     import mod_unlocks
                     content.PROGRESSION['unlocks'][str(cid)] = mod_unlocks.character_rule(change['unlock'], mod)
@@ -246,6 +365,10 @@ def apply_characters(content):
         for ref, rows in (data.get('loadouts') or {}).items():
             attempt(lambda ref=ref, rows=rows: _add_loadouts(content, _character_ref(content, ref), rows))
         roster = data.get('roster') or {}
+        if roster.get('one_loadout'):
+            # Every duelist plays its main loadout only (the game's and the mods' added before this one).
+            for c in content.CHARACTERS:
+                attempt(_hide_loadouts, c, [1, 2, 3])
         for ref in roster.get('hide', []):
             def hide(ref=ref):
                 cid = _character_ref(content, ref)
@@ -276,6 +399,12 @@ def content_loaded(content):
         apply_characters(content)
     except Exception:
         problems.append('The characters of a mod could not be added.\n' + traceback.format_exc(limit=3))
+    # Mod duelists' progress follows them to this start's numbers (mod_saves.py).
+    try:
+        import mod_saves
+        mod_saves.remap(content)
+    except Exception:
+        problems.append('The progress of mod duelists could not be moved to their numbers.\n' + traceback.format_exc(limit=3))
     try:
         curses_loaded(content)
     except Exception:
@@ -325,8 +454,11 @@ def profile_loaded(profile):
 RELIC_KEY = re.compile(r'^[a-z0-9_]{2,40}$')
 MOD_RELICS = {}
 CHANGED_RELICS = set()
+# Changed game relics whose picture the mod sets; the others keep the game's (relic_ui).
+ART_CHANGED = set()
 REMOVED_RELICS = set()
 RELIC_LUA = {}
+MOD_RELIC_NO_ART = set()   # added relics that name no picture (relic_ui artAuto)
 # Code a mod adds to a game relic ("change" with relics/<key>.lua or "blocks"): it runs beside the relic's own effect, or
 # instead of it with "replace": true (the relic's effect kind becomes mod_lua).
 EXTRA_RELIC_LUA = {}
@@ -435,7 +567,12 @@ def relics_reloaded(content):
                     _relic_python(mod, key, python[key])
                 # Fused relics with no price take their pieces' (install_fusions); others default to 80.
                 price = int(raw.get('price', 0 if pieces else 80))
-                info = dict(art=raw.get('art', 'Pot of Greed'), effect=effect, amount=raw.get('amount', 0),
+                if not raw.get('art'):
+                    MOD_RELIC_NO_ART.add(key)
+                else:
+                    MOD_RELIC_NO_ART.discard(key)
+                # No picture: Time Wizard's art as the placeholder (user, Dec 14), unless the mod has assets/relics/<key>.png.
+                info = dict(art=raw.get('art') or 'Time Wizard', effect=effect, amount=raw.get('amount', 0),
                             tag=str(raw.get('tag', 'other')), filter=str(raw.get('filter', '')))
                 content.artifact(key, str(raw.get('name') or key), max(0, price), '', **info)
                 content.ART_INFO[key]['parameters'] = dict(raw.get('parameters') or {})
@@ -468,6 +605,8 @@ def relics_reloaded(content):
             for field in ('art', 'amount', 'tag', 'filter'):
                 if field in change:
                     info[field] = change[field]
+            if change.get('art'):
+                ART_CHANGED.add(key)
             if 'parameters' in change:
                 info['parameters'] = {**info.get('parameters', {}), **change['parameters']}
             if 'effect' in change and change['effect'] in effects:
@@ -506,6 +645,47 @@ def relics_reloaded(content):
 
 def relic_lua(key):
     return RELIC_LUA.get(key, '')
+
+
+def relic_block(owner, code):
+    """A mod relic's Lua (its own, or code a mod adds to a game relic) inside its own do ... end, with `Relic` for that
+    relic (Discord, Dec 12: a Lua relic "just happens", no trigger animation; its writer hard-coded another relic's hint):
+      Relic.Flash()  its icon in the relic bar flashes, as a game relic's does when it acts (the first time, a relic whose
+                     text says "once per duel" also shows its picture and is marked used)
+      Relic.Show()   its picture appears over the field for half a second, as when a game relic asks something
+      Relic.key      its key
+      Relic.Forecast(function(c, how) return atk, def end)  what the relic will give c once it is Summoned (a boost its
+                     code gives at Summon time), so a card in the hand shows it in its "On the field" stats
+    The relic hints (passives.feedback) carry the relic's place in content.ART_INFO, which a mod relic's writer cannot
+    know. Its Draw, Recover, Damage, SendtoHand... still flash it by themselves (passives.feedback)."""
+    if not code or not code.strip():
+        return ''
+    import content
+    i = list(content.ART_INFO).index(owner)
+    return (f'{STAT_TAGS}do local Effect=ShadowRelicEffect("{owner}") '
+            f'local Relic={{key="{owner}",Flash=function() Duel.Hint(HINT_MESSAGE,0,{1800000000 + i}) end,'
+            f'Show=function() Duel.Hint(HINT_MESSAGE,0,{1850000000 + i}) end,Forecast=ShadowForecast("{owner}")}}\n{code}\nend')
+
+
+# Stat sources of mod relics and curses (a modder's request, 2026-12-14: Atium, "Crew Member monsters gain 400 ATK", a
+# Lua field effect, changed the stats but the monster's inspection window did not credit it). Every effect a mod relic's
+# or curse's Lua (or blocks) creates is tagged with its key: the block's own `Effect` is this tagging copy, and Clone keeps
+# the tag. When the player inspects a monster, engine.js relicStats asks the core which tagged EFFECT_UPDATE_ATTACK /
+# EFFECT_UPDATE_DEFENSE effects apply to it (Card.IsHasEffect: target range, target function, condition, immunity) and
+# what each value is, so the window shows the relic's icon and its exact amount with no code from the mod. Nothing runs
+# per frame or in a duel without mod Lua; the tags are a weak table, so a reset effect is forgotten. One line, so script
+# error line numbers in the relic's code stay as they were.
+STAT_TAGS = ('if not ShadowRelicFx then ShadowRelicFx=setmetatable({},{__mode="k"}) local E,clone=Effect,Effect.Clone '
+             'function ShadowRelicEffect(key) local function tag(e) if e then ShadowRelicFx[e]=key end return e end '
+             'return setmetatable({GlobalEffect=function(...) return tag(E.GlobalEffect(...)) end,'
+             'CreateEffect=function(...) return tag(E.CreateEffect(...)) end},{__index=E}) end '
+             'E.Clone=function(e,...) local n=clone(e,...) if n and ShadowRelicFx[e] then ShadowRelicFx[n]=ShadowRelicFx[e] end '
+             'return n end '
+             # Relic.Forecast(f): f(c, how) -> ATK, DEF the relic will give c once it is Summoned ("how": normal, tribute,
+             # special, fusion, ritual or flip), for the "On the field" stats of a card not on the field yet (engine.js
+             # relicForecast). For boosts the relic's code gives at Summon time, which the core cannot be asked about.
+             'ShadowRelicForecasts={} function ShadowForecast(key) return function(f) if type(f)=="function" then '
+             'ShadowRelicForecasts[#ShadowRelicForecasts+1]={key=key,f=f} end end end end ')
 
 
 # ---- Curses (curses.json in a mod, user 2026-12-07) -----------------------------------------------------------------
@@ -599,8 +779,10 @@ def curses_loaded(content):
 
 
 def curse_lua(run):
-    """Lua of the run's curses from mods (passives.script)."""
-    return [CURSE_LUA[c] for c in run.get('curses', []) if c in CURSE_LUA] if CURSE_LUA else []
+    """Lua of the run's curses from mods (passives.script). Each in its own block whose effects carry "curse:<key>", so
+    the inspection window credits the curse's ATK/DEF changes too (STAT_TAGS)."""
+    return [f'{STAT_TAGS}do local Effect=ShadowRelicEffect("curse:{c}") local Curse={{key="{c}",Forecast=ShadowForecast("curse:{c}")}}\n{CURSE_LUA[c]}\nend'
+            for c in run.get('curses', []) if c in CURSE_LUA] if CURSE_LUA else []
 
 
 def _keep_blocks(key, blocks):
@@ -691,8 +873,16 @@ def item_bought(run, item, rng=None):
         kind = {'artifact': 'relic_bought', 'pack': 'pack_bought', 'single': 'single_bought'}.get(item.get('kind'))
         if kind:
             relic_moment(run, kind, rng, item=item)
-        if kind == 'pack':
-            relic_moment(run, 'pack_opened', rng, item=item)
+        # A bought pack is opened at once (kind is 'pack_bought': this compared it with 'pack' and never fired; code
+        # review, Dec 12). Like a reward pack (mod_events.apply_rewards), the packs its own rules give run their rules
+        # one level deep, not on and on.
+        if kind == 'pack_bought':
+            import mod_events
+            mod_events._depth += 1
+            try:
+                relic_moment(run, 'pack_opened', rng, item=item)
+            finally:
+                mod_events._depth -= 1
 
 
 def relic_ui():
@@ -703,10 +893,26 @@ def relic_ui():
         if key not in content.ARTIFACTS:
             continue
         info = dict(content.ART_INFO[key])
-        art = info.get('art')
-        if isinstance(art, str) and not re.search(r'\.(png|svg|jpg)$', art, re.I):
-            art = g.BY_NAME.get(art, g.BY_NAME['Pot of Greed'])['id'] if not art.isdigit() else int(art)
-        info['art'] = art
+        # A changed game relic keeps the picture content.json gives it (most are drawn pictures, not the card named in
+        # ART_INFO) unless the mod sets one (Dennis on Discord, Dec 11: after changing a relic's ATK value "the picture
+        # dissapeared"); mod-loader.js merges the rest into the game's entry.
+        if key not in MOD_RELICS and key not in ART_CHANGED:
+            info.pop('art', None)
+        else:
+            art = info.get('art')
+            # A picture written with its folder ("assets/relics/storm.png", "./relics/storm.png") is the same file
+            # (user, Dec 12: added relics' pictures sometimes did not show).
+            if isinstance(art, str):
+                art = re.sub(r'^(?:\./)?(?:assets/)?(?:relics/)?', '', art.strip().replace('\\', '/'))
+            if isinstance(art, str) and not re.search(r'\.(png|svg|jpe?g|webp|gif)$', art, re.I):
+                art = g.BY_NAME.get(art, g.BY_NAME['Time Wizard'])['id'] if not art.isdigit() else int(art)
+            info['art'] = art
+        # mod: a relic a mod added (mobile.js shows its picture each time it acts). artAuto: it names no picture, so a
+        # picture the mod has at assets/relics/<key>.png (any image type) is used (mod-loader.js modRelicArt).
+        if key in MOD_RELICS:
+            info['mod'] = True
+            if key in MOD_RELIC_NO_ART:
+                info['artAuto'] = True
         out_a[key], out_i[key] = list(content.ARTIFACTS[key]), info
     return out_a, out_i
 
@@ -913,6 +1119,9 @@ def _rule_files():
     # Modes (modes.json, mod_modes.py): each mode's rules ("if": {"mode": id}) and achievements join these.
     import mod_modes
     mod_modes.add_rules(_rules)
+    # Run timelines (timeline.json, run_timeline.py): a duel stop's "start", "won" and "lost" are rules of that duel.
+    import run_timeline
+    _rules['rules'].extend(run_timeline.rules())
     return _rules
 
 
@@ -948,6 +1157,21 @@ def _holds(rule, run, ctx, rng):
         return False
     if 'relic' in cond and cond['relic'] not in run.get('artifacts', []):
         return False
+    # The card that dealt the final blow of the duel just won (duel_won / boss_won; duel.js "final_blow").
+    # The Mod Maker leaves an empty {} when nothing is filled in: no condition then.
+    spec = cond.get('final_blow')
+    if isinstance(spec, dict):
+        spec = {k: v for k, v in spec.items() if v not in (None, '', [])}
+    if spec not in (None, '', [], {}):
+        blow = ctx.get('final_blow') or {}
+        if 'battle' in (spec if isinstance(spec, dict) else {}) and bool(spec['battle']) != bool(blow.get('battle')):
+            return False
+        if not _card_matches(spec, blow.get('card')):
+            return False
+    if 'timeline' in cond:  # the run timeline the run plays (run_timeline.py)
+        import run_timeline
+        if not run_timeline.matches(cond['timeline'], run):
+            return False
     if 'mode' in cond:  # "normal", "easy" or a mod mode's id (mod_modes.py)
         import mod_modes
         if not mod_modes.matches(cond['mode'], run):
@@ -955,7 +1179,7 @@ def _holds(rule, run, ctx, rng):
     if 'chance' in cond and rng.random() >= float(cond['chance']):
         return False
     # card, deck_card, coins, lp, deck_size, easy, counter, achievement, option (mod_events.holds, user 2026-12-09).
-    if cond.keys() & {'card', 'deck_card', 'coins', 'lp', 'deck_size', 'easy', 'counter', 'achievement', 'option'}:
+    if cond.keys() & {'card', 'deck_card', 'coins', 'lp', 'deck_size', 'easy', 'counter', 'achievement', 'option', 'var'}:
         import mod_events
         return mod_events.holds(cond, run, rule.get('mod'))
     return True
@@ -1012,7 +1236,7 @@ def run_started(run, rng=None):
             if key in content.ARTIFACTS and key not in run['artifacts']:
                 run['artifacts'].append(key)
         run['pool'].extend(int(c) for c in do.get('cards', []))
-        if do.keys() & {'relic', 'relic_choice', 'pack', 'curse', 'remove_relic', 'remove_card'}:
+        if do.keys() & {'relic', 'relic_choice', 'pack', 'curse', 'remove_relic', 'remove_card', 'random_cards', 'var'}:
             import mod_events
             mod_events.apply_rewards(run, do, rng, skip=('coins', 'heal', 'relics', 'cards'), mod=rule.get('mod', ''))
         _code(rule, run, {'when': 'run_start'})
@@ -1024,7 +1248,8 @@ def duel_setup(run, lp, enemy_lp, hand0, hand1, rng=None):
     rng = rng or random
     duel_number = int(run.get('round', 0)) + 1
     import content
-    ctx = dict(duel=duel_number, boss=duel_number % content.BOSS_EVERY == 0, opponent=run.get('opponent'))
+    import run_timeline
+    ctx = dict(duel=duel_number, boss=run_timeline.is_boss(run), opponent=run.get('opponent'))
     chosen = []
     for rule in _matching('duel_start', run, ctx, rng):
         do = rule.get('do') or {}
@@ -1096,9 +1321,10 @@ def master_rule(run):
     return chosen
 
 
-def duel_ended(run, won, boss, duel_number, opponent, rng=None):
-    """finish_duel: coins, healing, LP and counters of duel_won / duel_lost / boss_won rules."""
-    ctx = dict(duel=duel_number, boss=boss, opponent=opponent)
+def duel_ended(run, won, boss, duel_number, opponent, rng=None, final_blow=None):
+    """finish_duel: coins, healing, LP and counters of duel_won / duel_lost / boss_won rules. final_blow: the card that
+    dealt the last damage ({"card": id, "battle": bool}), for the "final_blow" condition."""
+    ctx = dict(duel=duel_number, boss=boss, opponent=opponent, final_blow=final_blow)
     whens = ['duel_won'] + (['boss_won'] if boss else []) if won else ['duel_lost']
     for when in whens:
         relic_moment(run, when, rng)
@@ -1115,21 +1341,37 @@ def duel_ended(run, won, boss, duel_number, opponent, rng=None):
             if do.get('count'):
                 counts = run.setdefault('mod_counts', {})
                 counts[str(do['count'])] = counts.get(str(do['count']), 0) + 1
-            if do.keys() & {'relic', 'relics', 'relic_choice', 'cards', 'pack', 'curse', 'remove_relic', 'remove_card'}:
+            if do.get('next_opponent'):
+                set_next_opponents(run, do['next_opponent'], rule.get('mod', ''))
+            if do.keys() & {'relic', 'relics', 'relic_choice', 'cards', 'pack', 'curse', 'remove_relic', 'remove_card', 'random_cards', 'var'}:
                 import mod_events  # rewards (user 2026-12-09): a relic, cards, a pack, a curse for the next boss...
                 mod_events.apply_rewards(run, do, rng, skip=('coins', 'heal'), mod=rule.get('mod', ''))
             _code(rule, run, dict(ctx, when=when, won=won))
 
 
+def run_over(run):
+    """The run_won / run_lost moment: the run is complete or lost, and this loop has not had its moment yet.
+    update_profile runs after every won duel and every purchase, so without this run_won fired after each duel win and
+    run_lost after each purchase (GitHub PR #8 review, 2026-12-14; the once-per-loop guard follows gonferzika's PR #8).
+    An Endless run has one moment per loop: the first of complete / game over in that loop."""
+    return run.get('stage') in ('complete', 'gameover') and run.get('mod_run_over_loop') != run.get('loop', 0)
+
+
 def run_ended(run, profile, won):
-    """update_profile: run_won / run_lost counters, and the run's own counters, go into the profile ("mod:<name>")."""
-    import mod_modes
-    mod_modes.count_run(run, won)  # mode_<id>_runs / mode_<id>_wins of a mod mode
-    for rule in _matching('run_won' if won else 'run_lost', run):
-        if (rule.get('do') or {}).get('count'):
-            counts = run.setdefault('mod_counts', {})
-            counts[str(rule['do']['count'])] = counts.get(str(rule['do']['count']), 0) + 1
-        _code(rule, run, {'when': 'run_won' if won else 'run_lost', 'won': won, 'profile': profile})
+    """update_profile: run_won / run_lost counters, and the run's own counters, go into the profile ("mod:<name>").
+    The counters of duel rules (duel_won, boss_won...) are written on every call; mode runs and wins and the run_won /
+    run_lost rules only once per loop, when the run is over (run_over). won is the run's stage then, not the caller's
+    flag: accepting the last reward updates the profile without it."""
+    if run_over(run):
+        run['mod_run_over_loop'] = run.get('loop', 0)
+        won = run.get('stage') == 'complete'
+        import mod_modes
+        mod_modes.count_run(run, won)  # mode_<id>_runs / mode_<id>_wins of a mod mode
+        for rule in _matching('run_won' if won else 'run_lost', run):
+            if (rule.get('do') or {}).get('count'):
+                counts = run.setdefault('mod_counts', {})
+                counts[str(rule['do']['count'])] = counts.get(str(rule['do']['count']), 0) + 1
+            _code(rule, run, {'when': 'run_won' if won else 'run_lost', 'won': won, 'profile': profile})
     for name, n in (run.pop('mod_counts', None) or {}).items():
         profile['mod:' + name] = int(profile.get('mod:' + name, 0)) + int(n)
 
@@ -1140,12 +1382,15 @@ def route_override(run, choices, boss):
     if not enabled():
         return choices
     duels = _rule_files()['duels']
+    for spec in duels.get('all', []):
+        choices = _route_spec(spec, choices)
     for spec in duels.get('boss', []) if boss else []:
         choices = _route_spec(spec, choices)
     for spec in duels.get(str(int(run.get('round', 0)) + 1), []):
         choices = _route_spec(spec, choices)
-    import mod_modes  # the run's mod mode: its "duels" and fixed "order" (modes.json)
-    return mod_modes.route_override(run, choices, boss)
+    import mod_modes, run_timeline  # the run's mod mode: its "duels" and fixed "order" (modes.json)
+    choices = mod_modes.route_override(run, choices, boss)
+    return run_timeline.route_override(run, choices)  # the run timeline's duel stop (timeline.json)
 
 
 def _route_spec(spec, choices):
@@ -1156,13 +1401,143 @@ def _route_spec(spec, choices):
     return [i for i in choices if i not in gone]
 
 
+# ---- The "choose your next opponent" screen (user, Dec 12: "always revealing, changing the number of opponents that can
+# show up in it but also deciding exactly who can show during which duel and giving an option to tie that to an event
+# as well. For example if a player used blue eyes to deal the final blow, the next opponent is kisara guaranteed", and
+# "the card categories packs and relics that are guaranteed with each opponent ... allow players to hardcode it").
+# run.json "duels" ("1"-"9", "boss", "all" for every duel) also take:
+#   "count": how many opponents the screen offers (1-8; ordinary duels, a boss duel keeps its one boss)
+#   "reveal": true, every opponent is shown without paying to reveal them
+#   "fill": false, only the opponents the mod names: no random ones are added up to the screen's count
+#   "rewards": {"<opponent>": {"category": key or name, "pack": id, "relic": key or "none"}} for that opponent
+# A rule's do "next_opponent" (ref, list, or {"opponents": [...], "only": true}) puts them on the next screen.
+# code/python/hooks.py on_routes(run, rng) runs after the screen is made: change run["routes"], "route_rewards",
+# "revealed_opponents" and "route_curses" as you like.
+ROUTE_COUNT_MAX = 8
+
+
+def route_screen(run, boss):
+    """This duel's screen settings from the mods' run.json duels ("all", then "boss", then the duel's own)."""
+    out = {}
+    if not enabled():
+        return out
+    duels = _rule_files()['duels']
+    import run_timeline
+    boss = boss or run_timeline.is_boss(run) if run_timeline.journey(run) else boss
+    for key in ['all'] + (['boss'] if boss else []) + [str(int(run.get('round', 0)) + 1)]:
+        for spec in duels.get(key, []):
+            if 'count' in spec:
+                try:
+                    out['count'] = max(1, min(ROUTE_COUNT_MAX, int(spec['count'])))
+                except (TypeError, ValueError):
+                    problems.append(f'{spec.get("mod")}: duels "{key}" count must be a number from 1 to {ROUTE_COUNT_MAX}')
+            for flag in ('reveal', 'fill'):
+                if flag in spec:
+                    out[flag] = bool(spec[flag])
+            if isinstance(spec.get('rewards'), dict):
+                for ref, reward in spec['rewards'].items():
+                    if isinstance(reward, dict) and _ref_id(ref) is not None:
+                        out.setdefault('rewards', {})[_ref_id(ref)] = dict(out.get('rewards', {}).get(_ref_id(ref), {}), **reward, mod=spec.get('mod'))
+    import run_timeline  # the run timeline's duel stop goes over run.json (timeline.json)
+    return run_timeline.route_screen(run, out)
+
+
+def next_opponents(run):
+    """The opponents a rule put on the next screen (do "next_opponent"): {"opponents": [ids], "only": bool} or None."""
+    forced = run.get('mod_next_opponents')
+    if not isinstance(forced, dict) or not forced.get('opponents'):
+        return None
+    return forced
+
+
+def set_next_opponents(run, value, mod=''):
+    """A rule's do "next_opponent": an opponent (id or key), a list, or {"opponents": [...], "only": true}."""
+    spec = value if isinstance(value, dict) else {'opponents': value}
+    refs = spec.get('opponents', [])
+    ids = []
+    for ref in refs if isinstance(refs, list) else [refs]:
+        i = _ref_id(ref)
+        if i is None:
+            problems.append(f'{mod}: next_opponent names "{ref}", which is no duelist')
+        elif i not in ids:
+            ids.append(i)
+    if ids:
+        old = next_opponents(run) or {'opponents': []}
+        run['mod_next_opponents'] = {'opponents': old['opponents'] + [i for i in ids if i not in old['opponents']],
+                                     'only': bool(spec.get('only') or old.get('only'))}
+
+
+def apply_route_rewards(run, screen):
+    """The rewards a mod fixes for an opponent on this screen: its shop category, guaranteed pack and relic."""
+    fixed = screen.get('rewards') or {}
+    if not fixed:
+        return
+    import content
+    import shop_rewards
+    labels = {v.lower(): k for k, v in shop_rewards.LABELS.items()}
+    packs = {p['id'] for p in content.PACKS}
+    for opponent in run.get('routes') or []:
+        spec = fixed.get(opponent)
+        if not spec:
+            continue
+        mod, reward = spec.get('mod') or '', dict((run.get('route_rewards') or {}).get(str(opponent)) or {})
+        if spec.get('category'):
+            key = spec['category'] if spec['category'] in shop_rewards.LABELS else labels.get(str(spec['category']).lower())
+            if key:
+                reward.update(key=key, label=shop_rewards.LABELS[key])
+            else:
+                problems.append(f'{mod}: the shop category "{spec["category"]}" does not exist')
+        if spec.get('pack'):
+            if spec['pack'] in packs:
+                reward['pack'] = spec['pack']
+            else:
+                problems.append(f'{mod}: the pack "{spec["pack"]}" does not exist')
+        if 'relic' in spec:
+            if spec['relic'] in (None, '', 'none'):
+                reward.pop('relic', None)
+            elif spec['relic'] in content.ARTIFACTS:
+                reward['relic'] = spec['relic']
+            else:
+                problems.append(f'{mod}: the relic "{spec["relic"]}" does not exist')
+        run.setdefault('route_rewards', {})[str(opponent)] = reward
+
+
+def _card_matches(spec, code):
+    """A final_blow condition: a card (id or exact name), a list of them, or {"card", "race", "attribute",
+    "archetype", "battle"} (all given must hold; battle true: by battle damage, false: by an effect)."""
+    if code is None:
+        return False
+    import campaign as g
+    card = g.BY_ID.get(int(code)) or {}
+    if not isinstance(spec, dict):
+        spec = {'card': spec}
+    if spec.get('card') not in (None, '', []):
+        import mod_events
+        if int(code) not in mod_events._card_ids(spec['card'], '', 'the final blow card'):
+            return False
+    for key in ('race', 'attribute'):
+        wanted = spec.get(key)
+        if wanted and str(card.get(key) or '').lower() not in [str(w).lower() for w in (wanted if isinstance(wanted, list) else [wanted])]:
+            return False
+    if spec.get('archetype'):
+        import mod_relic_blocks
+        names, codes = mod_relic_blocks.archetypes(), (card.get('data') or {}).get('setcodes') or []
+        wanted = [names.get(str(a), a) for a in (spec['archetype'] if isinstance(spec['archetype'], list) else [spec['archetype']])]
+
+        def in_set(s, w):
+            return isinstance(w, int) and (s & 0xfff) == (w & 0xfff) and (s & w) == w
+        if not any(in_set(int(s), w) for s in codes for w in wanted):
+            return False
+    return True
+
+
 def deck_override(round_index, opponent):
     """content.opponent_record: the deck a mod gives this opponent in this duel (duels.<n>.decks.<opponent>)."""
     if not enabled():
         return None
     decks = _rule_files()['decks']
     for ref in (str(opponent),) + tuple(k for k, v in CHARACTER_KEYS.items() if v == opponent):
-        deck = decks.get((str(round_index + 1), ref))
+        deck = decks.get((str(round_index + 1), ref)) or decks.get(('all', ref))
         if deck:
             return deck
     return None
@@ -1339,6 +1714,120 @@ def split_always_on(effects, randomizer):
     return out
 
 
+def card_frame(card):
+    """The frame a built mod card gets (randomizer.lua R.Build): a Fusion Monster with Fusion Materials gets its Fusion
+    procedure, a Ritual Monster can only come back from the GY once properly Ritual Summoned (official rules)."""
+    kind = card.get('type') or ''
+    if card.get('frame'):
+        return card['frame']
+    if 'Fusion' in kind and card.get('materials'):
+        return 'fusion'
+    if 'Ritual' in kind and kind != 'Spell Card':
+        return 'ritual'
+    return ''
+
+
+def summon_spec(card, spec, game, randomizer):
+    """Fusion Materials and a Ritual Spell's monster, as the Mod Maker sets them (user, Dec 10: "allow players to choose
+    which materials or ritual spells have to be used to summon them"). Materials use words in the mod ({"k": "race", "v":
+    "Dragon"}) and engine numbers in the script; each gets its card text, as randomized Fusions. Returns a problem or None."""
+    if spec['frame'] == 'fusion':
+        mats = []
+        for m in card.get('materials') or []:
+            k, v = m.get('k'), m.get('v')
+            if k == 'code':
+                found = game.BY_ID.get(int(v)) if str(v or '').isdigit() else None
+                if not found:
+                    return f'its Fusion Material {v!r} is not a card'
+                mats.append({'k': 'code', 'v': int(found['id']), 'text': f'"{found["name"]}"'})
+            elif k == 'race' and (v in randomizer.RACES or isinstance(v, int)):
+                name = v if isinstance(v, str) else next((n for n, b in randomizer.RACES.items() if b == v), str(v))
+                mats.append({'k': 'race', 'v': randomizer.RACES.get(v, v), 'text': f'1 {name} monster'})
+            elif k == 'attr' and (v in randomizer.ATTRIBUTES or isinstance(v, int)):
+                name = v if isinstance(v, str) else next((n for n, b in randomizer.ATTRIBUTES.items() if b == v), str(v))
+                mats.append({'k': 'attr', 'v': randomizer.ATTRIBUTES.get(v, v), 'text': f'1 {name} monster'})
+            elif k in ('normal', 'low', 'high', 'effect'):
+                mats.append({'k': k, 'text': {'normal': '1 Normal Monster', 'low': '1 Level 4 or lower monster',
+                                              'high': '1 Level 5 or higher monster', 'effect': '1 Effect Monster'}[k]})
+            # An archetype and "a card, or a Fusion Monster that mentions it" (itch.io, Dec 11: "Elemental HERO Nova
+            # Master" and the Neos Fusions). mod-merge.js normalizeCard gave the archetype its set code ("set").
+            elif k == 'arch' and str(v or '').strip() and isinstance(m.get('set'), int):
+                mats.append({'k': 'arch', 'v': m['set'], 'text': f'1 "{str(v).strip()}" monster'})
+            elif k == 'mentions':
+                found = game.BY_ID.get(int(v)) if str(v or '').isdigit() else None
+                if not found:
+                    return f'its Fusion Material {v!r} is not a card'
+                mats.append({'k': 'mentions', 'v': int(found['id']),
+                             'text': f'"{found["name"]}" (or 1 Fusion Monster that mentions it)'})
+            else:
+                return f'its Fusion Material {m!r} is not one the game knows'
+        if len(mats) < 2:
+            return 'a Fusion Monster needs at least 2 Fusion Materials'
+        spec['materials'] = mats
+    if card.get('type') == 'Spell Card' and card.get('ritual_for'):
+        monster = game.BY_ID.get(int(card['ritual_for'])) if str(card['ritual_for']).isdigit() else None
+        if not monster or 'Ritual' not in (monster.get('type') or ''):
+            return f'the Ritual Monster it summons ({card["ritual_for"]}) is not a Ritual Monster'
+        spec['ritual_for'], spec['ritual_level'], spec['ritual_monster'] = int(monster['id']), int(monster.get('level') or 0), monster
+    return None
+
+
+def resolve_boards(spec, game):
+    """"Must be Special Summoned by "<card>"" (the "summon_by" limit) reads its card as "board" (a code) and "board_name".
+    Mod Makers before Dec 11 saved the name typed in the box as "board", so the text read "" and nothing could Summon the
+    card (Leeeeecher on Discord, Dec 11). A name or ID becomes the card's code and name; None, or why it cannot."""
+    lower = None
+
+    def find(ref):
+        nonlocal lower
+        if isinstance(ref, bool):
+            return None
+        if isinstance(ref, int) or isinstance(ref, str) and ref.strip().isdigit():
+            return game.BY_ID.get(int(ref))
+        name = str(ref).strip().strip('"')
+        if name in game.BY_NAME:
+            return game.BY_NAME[name]
+        if lower is None:
+            lower = {k.lower(): v for k, v in game.BY_NAME.items()}
+        return lower.get(name.lower())
+
+    def walk(pieces):
+        for piece in pieces or []:
+            if not isinstance(piece, dict):
+                continue
+            if 'board' in piece:
+                card = find(piece['board'])
+                if not card:
+                    return f'no card is named "{piece["board"]}" (its "Special Summoned by" card)'
+                piece['board'], piece['board_name'] = card['id'], card['name']
+            problem = walk(piece.get('tails_acts')) or next((x for band in piece.get('bands') or [] if isinstance(band, dict) for x in [walk(band.get('acts'))] if x), None)
+            if problem:
+                return problem
+        return None
+    for effect in spec['effects']:
+        for key in EFFECT_KEYS:
+            problem = walk(effect.get(key))
+            if problem:
+                return problem
+    return None
+
+
+def block_card_text(card, spec, randomizer):
+    """The card's text when the mod leaves it empty: its Fusion Materials or Ritual line first, as the game's own cards."""
+    lines = []
+    if spec.get('materials'):
+        lines.append(randomizer._materials_text(spec['materials']))
+    if spec.get('ritual_for'):
+        first = spec['effects'][0] if spec['effects'] else {}
+        parts = {c: first.get(c, []) for c in randomizer.CATEGORIES}
+        lines.append(randomizer.ritual_text({'parts': parts, 'name': card['name'], 'slot': spec['slot']}, spec['ritual_monster']))
+        if len(spec['effects']) > 1:
+            lines.append(randomizer._deal_text({**spec, 'effects': spec['effects'][1:]}))
+    elif spec['effects']:
+        lines.append(randomizer._deal_text(spec))
+    return '\n'.join(x for x in lines if x)
+
+
 def build_block_cards(game):
     path = ROOT / 'mods/block-cards.json'
     ids = json.loads(path.read_text(encoding='utf8')) if path.exists() else []
@@ -1349,22 +1838,22 @@ def build_block_cards(game):
         card = game.BY_ID.get(int(cid))
         if not card:
             continue
-        spec = dict(name=card['name'], slot=card.get('slot') or card_slot(card), frame=card.get('frame', ''),
+        spec = dict(name=card['name'], slot=card.get('slot') or card_slot(card), frame=card_frame(card),
                     # An empty block ({} or no "k") is left out: an effect without conditions can always be activated (or
             # is always on), as the user asked on 2026-12-07; it is not a broken card.
             effects=[{'kind': e.get('kind', 'activated'), **{k: [b for b in e.get(k, []) if not (isinstance(b, dict) and not b.get('k'))] for k in EFFECT_KEYS}}
-                             for e in card['effects']])
+                             for e in card.get('effects') or []])
         spec['effects'] = [band_acts(e) for e in split_always_on(spec['effects'], randomizer)]
-        for key in ('materials', 'monster_kind', 'union'):
+        for key in ('monster_kind', 'union'):
             if card.get(key):
                 spec[key] = card[key]
-        problem = block_problem(spec, randomizer)
+        problem = block_problem(spec, randomizer) or resolve_boards(spec, game) or summon_spec(card, spec, game, randomizer)
         if problem:
             problems.append(f"{card['name']} ({cid}): {problem}. The card has no effect.")
             continue
         try:
-            script = randomizer._deal_script(spec)
-            text = card['desc'] or randomizer._deal_text(spec)
+            script = randomizer._deal_script({k: v for k, v in spec.items() if k != 'ritual_monster'})
+            text = card['desc'] or block_card_text(card, spec, randomizer)
         except Exception:
             problems.append(f"{card['name']} ({cid}): its effect blocks could not be built.\n{traceback.format_exc(limit=3)}")
             continue
@@ -1383,14 +1872,28 @@ def cards_installed(game):
     # Signature cards of characters and loadouts a mod added must exist (new_run looks them up by name).
     import content
     for c in content.CHARACTERS:
-        if not c.get('mod_key') and not c.get('extra_loadouts'):
-            continue
-        rows = [c] + list(c.get('extra_loadouts') or [])
+        # Every duelist: a mod can also change a game duelist's loadouts (main and alternate) and their cards.
+        rows = [c] + ([c['alternate']] if isinstance(c.get('alternate'), dict) else []) + list(c.get('extra_loadouts') or [])
         for row in rows:
             missing = [n for n in row.get('cards', []) if n not in game.BY_NAME]
             if missing:
-                problems.append(f"{c['name']}: unknown signature cards {', '.join(missing)}")
+                # The duelist still plays, without them (Spyroking on Discord, Dec 11: a mod could not be used because of
+                # "unknown signature cards Speed Magician Girl"); a card renamed after it was picked is the usual cause.
                 row['cards'] = [n for n in row.get('cards', []) if n in game.BY_NAME]
+                problems.append(f"{c['name']}: unknown signature cards {', '.join(missing)} (left out: no card has that name; "
+                                "pick them again in the Mod Maker)")
+            # starter_core (gonferzika, GitHub PR #7): more guaranteed starting cards after the signature cards.
+            if 'starter_core' not in row:
+                continue
+            core = row['starter_core']
+            if not isinstance(core, list) or not all(isinstance(name, str) for name in core):
+                problems.append(f"{c['name']}: starter_core must be a list of card names")
+                row['starter_core'] = []
+                continue
+            missing = [name for name in core if name not in game.BY_NAME]
+            if missing:
+                problems.append(f"{c['name']}: unknown starter_core cards {', '.join(missing)}")
+                row['starter_core'] = [name for name in core if name in game.BY_NAME]
     run('cards_installed', game=game)
 
 

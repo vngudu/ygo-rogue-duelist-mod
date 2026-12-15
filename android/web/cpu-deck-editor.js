@@ -12,6 +12,18 @@ export function loadSavedCPUDecks(){const saved={},raw=JSON.parse(localStorage.g
 // Discord Dec 1 (Araw: how to delete decks from My decks in Free Duels): removes one saved draft. Throws when storage fails.
 export function deleteSavedCPUDeck(key){const raw=JSON.parse(localStorage.getItem(KEY)||'{}');if(!Object.hasOwn(raw,key))return false;delete raw[key];localStorage.setItem(KEY,JSON.stringify(raw));return true}
 const NAME_LIMIT=40;
+// A run's final deck saved from the run end screen (user, Dec 14: "add an 'add to saved decks' button to the end screen
+// of a run"). It joins My decks as a custom deck. A modded run's deck is marked with its set of mods (scope) and only
+// listed while that set is on, so mod cards never reach vanilla play; decks with no scope show everywhere, as before.
+let deckScope='';
+export function setSavedDeckScope(scope){deckScope=String(scope||'')}
+export const savedDeckVisible=v=>!v?.scope||v.scope===deckScope;
+// Adds one custom deck and returns its key. run marks the run it came from (savedRunDeck). Throws when storage fails.
+export function addSavedCPUDeck(title,deck,run=null){const raw=JSON.parse(localStorage.getItem(KEY)||'{}');let key='custom:'+Date.now();while(Object.hasOwn(raw,key))key+='_';
+ raw[key]={title:String(title).replace(/\s+/g,' ').trim().slice(0,NAME_LIMIT)||'Custom deck',deck:cloneDeck(deck),...(run?{run}:{}),...(deckScope?{scope:deckScope}:{})};localStorage.setItem(KEY,JSON.stringify(raw));return key}
+// The saved deck holding this exact run deck, if the player already saved it (so the button shows "Saved").
+export function savedRunDeck(run,deck){let saved={};try{saved=loadSavedCPUDecks()}catch{return null}const print=fingerprint(deck);for(const [key,v] of Object.entries(saved))if(v.run===run&&savedDeckVisible(v)&&fingerprint(v.deck)===print)return key;return null}
+
 export class CPUDeckEditor{
  constructor({root,content,inspect,onBack,onExit,onTestDeck,testLabel}){
  // CPU decks use real cards only (Discord, 2026-11-17). Keep this comment on its own line: in v0.2.37 it shared the line
@@ -19,7 +31,7 @@ export class CPUDeckEditor{
  Object.assign(this,{root,content,inspect,onBack,onExit,onTestDeck,testLabel});this.cards=content.cards.filter(c=>!isRandomId(c.id));this.by=new Map(this.cards.map(c=>[c.id,c]));this.rows=[];
  for(const [id,decks] of Object.entries(content.cpuDecks))for(const d of decks)this.rows.push({character:id,key:id+':'+d.label,title:content.characters[id].name,label:d.label,portrait:content.characters[id].sprite,original:cloneDeck(d)});
  this.saved={};try{this.saved=loadSavedCPUDecks()}catch{this.notice='Saved drafts could not be read. Export your work before leaving.';this.storageFailed=true}
- for(const [key,v] of Object.entries(this.saved))if(key.startsWith('custom:'))this.rows.push({key,title:v.title,label:'Custom deck',original:{main:[],extra:[]}});
+ for(const [key,v] of Object.entries(this.saved))if(key.startsWith('custom:')&&savedDeckVisible(v))this.rows.push({key,title:v.title,label:'Custom deck',original:{main:[],extra:[]}});
  this.click=e=>{const b=e.target.closest('[data-edit]');if(!b)return;e.stopImmediatePropagation();if(b===this.suppressDeckClick){e.preventDefault();this.suppressDeckClick=null;return}this.action(b.dataset.edit,b).catch(err=>{this.notice=err.message;this.render()})};root.addEventListener('click',this.click,true);
  this.cancelHold=()=>{clearTimeout(this.hold?.timer);this.hold=null};
  this.deckDown=e=>{this.cancelHold();this.suppressDeckClick=null;const button=e.target.closest('.cde-deck-copy button');if(!button||e.button!==0||this.busy)return;const hold=this.hold={button,pointer:e.pointerId,x:e.clientX,y:e.clientY};hold.timer=setTimeout(()=>{if(this.hold!==hold||!button.isConnected||this.dead)return;this.suppressDeckClick=button;this.inspect(+button.dataset.id);this.cancelHold()},500)};
@@ -30,7 +42,7 @@ export class CPUDeckEditor{
  this.unload=e=>{if(this.storageFailed){e.preventDefault();e.returnValue=''}};window.addEventListener('beforeunload',this.unload);this.sort='frame';this.direction=1;this.select(this.rows[0].key);
  }
  select(key){this.row=this.rows.find(r=>r.key===key);this.deck=cloneDeck(this.saved[key]?.deck||this.row.original);this.undo=[];this.page=0;this.q='';this.kind=0;this.pane='deck';this.render()}
- save(){this.saved[this.row.key]={title:this.row.title,source:this.saved[this.row.key]?.source||fingerprint(this.row.original),deck:cloneDeck(this.deck)};try{localStorage.setItem(KEY,JSON.stringify(this.saved));this.storageFailed=false}catch{this.storageFailed=true;this.notice='Storage is full or unavailable. Export before leaving.'}}
+ save(){this.saved[this.row.key]={...this.saved[this.row.key],title:this.row.title,source:this.saved[this.row.key]?.source||fingerprint(this.row.original),deck:cloneDeck(this.deck)};try{localStorage.setItem(KEY,JSON.stringify(this.saved));this.storageFailed=false}catch{this.storageFailed=true;this.notice='Storage is full or unavailable. Export before leaving.'}}
  count(id){const name=this.by.get(id)?.name;return [...this.deck.main,...this.deck.extra].filter(i=>this.by.get(i)?.name===name).length}
  change(id,delta){const c=this.by.get(id);if(!c)return;const zone=c.data.type&64?'extra':'main';if(delta>0&&this.count(id)>=3){this.notice='Maximum three copies of the same card.';this.render();return}const i=this.deck[zone].indexOf(id);if(delta<0&&i<0)return;this.notice='';this.undo.push(cloneDeck(this.deck));if(this.undo.length>20)this.undo.shift();if(delta>0)this.deck[zone].push(id);else this.deck[zone].splice(i,1);playUISound('deck-select');this.save();this.justSaved=false;this.render()}
  tile(id,pool=false,copies=1){const c=this.by.get(id);if(!c)return '';const n=this.count(id),actual=[...this.deck.main,...this.deck.extra].filter(i=>i===id).length;if(!pool)return `<article class="cde-card cde-deck-copy"><button data-edit="minus" data-id="${id}" title="Tap to remove; hold for details: ${esc(c.name)}" aria-label="Remove ${esc(c.name)}"><img draggable="false" loading="lazy" src="assets/cards/${id}.jpg" alt="${esc(c.name)}"></button>${copies>1?`<b class="cde-copies">×${copies}</b>`:''}</article>`;return `<article class="cde-card"><button data-edit="inspect" data-id="${id}" title="Inspect ${esc(c.name)}"><img draggable="false" loading="lazy" src="assets/cards/${id}.jpg" alt="${esc(c.name)}"></button><div><button data-edit="minus" data-id="${id}" aria-label="Remove ${esc(c.name)}" ${!actual?'disabled':''}>−</button><b>${n}/3</b><button data-edit="plus" data-id="${id}" aria-label="Add ${esc(c.name)}" ${n>=3?'disabled':''}>+</button></div></article>`}

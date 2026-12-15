@@ -1199,7 +1199,7 @@
   },
   {
    "id": "thousand-dragon",
-   "art": "Thousand Dragon",
+   "art": "Hundred Dragon",
    "text": "Win a duel that lasts 20 turns or more.",
    "rule": {
     "kind": "lifetime",

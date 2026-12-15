@@ -53,6 +53,9 @@ def player_rule(code,value):
 STRONGHOLD=13955608 # Stronghold the Moving Fortress
 HARPIE_LADY=76812113 # Harpie Lady (Harpie's Call, Harpie Lady Sisters' Nest)
 HARPIES_PET_DRAGON=52040216 # Harpie's Pet Dragon (Harpie Lady Sisters' Nest)
+# The relics' own Clone Token (data/custom-tokens.json): a Machine with the Engine Token's art. The official Clone Token
+# 86871615 prints [Warrior] and stays Cloning's (user, Dec 12).
+CLONE_TOKEN=190000059
 
 def effect(kind):
  if not kind.startswith('approved_'):return None
@@ -113,11 +116,14 @@ def effect(kind):
   # True Draco's rule (EFFECT_ADD_EXTRA_TRIBUTE): the effect sits on the monster being summoned and names where extra
   # Tributes may come from. Every monster you own gets it at the start of the Duel, and any that reach your hand later.
   # It switches off for good once a Tribute Summon or Set has used a Spell or Trap.
+  # Tag (mexicanmagikarp on Discord, Dec 13: "doesn't let me and my friend tribute our backrow"): EVENT_STARTUP runs with
+  # the team's first duelist active, so the partner's Deck and opening hand are given the effect too (Duel.TagSwap, as
+  # artifact_effects.each_team_member); a 1-duelist side has GetPlayersCount 1 and swaps nothing.
   used='not used and eg:IsExists(function(c) return c:IsControler(0) and c:GetMaterial() and c:GetMaterial():IsExists(function(m) return m:IsPreviousLocation(LOCATION_SZONE) end,1,nil) end,1,nil)'
   out.append('''do local used=false
 local function give(c) if not c:IsMonster() or c:GetFlagEffect(93720111)>0 then return end c:RegisterFlagEffect(93720111,0,0,1)
  local x=Effect.CreateEffect(c) x:SetType(EFFECT_TYPE_SINGLE) x:SetProperty(EFFECT_FLAG_CANNOT_DISABLE|EFFECT_FLAG_UNCOPYABLE) x:SetCode(EFFECT_ADD_EXTRA_TRIBUTE) x:SetTargetRange(LOCATION_SZONE,0) x:SetCondition(function() return not used end) x:SetValue(POS_FACEUP_ATTACK|POS_FACEDOWN_DEFENSE) c:RegisterEffect(x,true) end
-'''+event('EVENT_STARTUP','for c in Duel.GetMatchingGroup(Card.IsMonster,0,LOCATION_HAND|LOCATION_DECK,0,nil):Iter() do give(c) end')
+'''+event('EVENT_STARTUP','local n=Duel.GetPlayersCount(0) for i=1,n do for c in Duel.GetMatchingGroup(Card.IsMonster,0,LOCATION_HAND|LOCATION_DECK,0,nil):Iter() do give(c) end if n>1 then Duel.TagSwap(0) end end')
    +' '+event('EVENT_TO_HAND','for c in eg:Filter(function(c) return c:IsControler(0) end,nil):Iter() do give(c) end')
    +' '+event('EVENT_SUMMON_SUCCESS','used=true --[[relic-hint]]',used)+' '+event('EVENT_MSET','used=true --[[relic-hint]]',used)+' end')
  elif key=='overkill_bounty':pass # Coins only: approved_relics.rewards.
@@ -215,7 +221,7 @@ Duel.RegisterEffect(e,0) end''')
  elif key=='machine_duplication':
   machine='function(c) return c:IsFaceup() and c:IsRace(RACE_MACHINE) end'
   out.append(phase('END',f'''local p=Duel.GetTurnPlayer() local g=Duel.GetMatchingGroup({machine},0,LOCATION_MZONE,0,nil) --[[relic-ask]] Duel.Hint(HINT_SELECTMSG,0,HINTMSG_TARGET) local c=g:Select(0,0,1,nil):GetFirst() if not c then return end
-local t=Duel.CreateToken(0,86871615) local reset=RESET_EVENT|(RESETS_STANDARD&~RESET_TOFIELD)
+local t=Duel.CreateToken(0,{CLONE_TOKEN}) local reset=RESET_EVENT|(RESETS_STANDARD&~RESET_TOFIELD)
 local function give(code,value) local x=Effect.CreateEffect(t) x:SetType(EFFECT_TYPE_SINGLE) x:SetProperty(EFFECT_FLAG_CANNOT_DISABLE) x:SetCode(code) x:SetValue(value) x:SetReset(reset) t:RegisterEffect(x,true) end
 give(EFFECT_SET_BASE_ATTACK,math.floor(math.max(0,c:GetAttack())/2)) give(EFFECT_SET_BASE_DEFENSE,math.floor(math.max(0,c:GetDefense())/2)) give(EFFECT_CHANGE_RACE,RACE_MACHINE) give(EFFECT_CHANGE_ATTRIBUTE,c:GetAttribute()) if c:GetLevel()>0 then give(EFFECT_CHANGE_LEVEL,c:GetLevel()) end
 --[[relic-hint]] Duel.SpecialSummonStep(t,0,p,p,false,false,POS_FACEUP_ATTACK) Duel.SpecialSummonComplete()''',
@@ -226,7 +232,9 @@ give(EFFECT_SET_BASE_ATTACK,math.floor(math.max(0,c:GetAttack())/2)) give(EFFECT
   out.append(event('EVENT_BATTLE_DAMAGE',f'local g=Duel.GetMatchingGroup({ghost},0,LOCATION_GRAVE,LOCATION_GRAVE,nil) --[[relic-ask]] Duel.Hint(HINT_SELECTMSG,0,HINTMSG_REMOVE) local s=g:Select(0,0,1,nil) if #s>0 then --[[relic-hint]] Duel.Remove(s,POS_FACEUP,REASON_EFFECT) end',
    f'ep==1 and Duel.IsExistingMatchingCard({ghost},0,LOCATION_GRAVE,LOCATION_GRAVE,1,nil)'))
  elif key=='omni_banishment':
-  out.append(phase('STANDBY','local g=Duel.GetMatchingGroup(Card.IsAbleToRemove,0,LOCATION_DECK,0,nil) --[[relic-ask]] Duel.Hint(HINT_SELECTMSG,0,HINTMSG_REMOVE) local s=g:Select(0,0,1,nil) if #s>0 then --[[relic-hint]] Duel.Remove(s,POS_FACEUP,REASON_EFFECT) end Duel.ShuffleDeck(0)',
+  # "you can" (Discord, 2026-12-13: the banish felt forced): a Yes/No first, as the other optional relics ask, so declining
+  # never depends on finding Cancel under a whole Deck's card list. After Yes, 1 card is banished.
+  out.append(phase('STANDBY','local g=Duel.GetMatchingGroup(Card.IsAbleToRemove,0,LOCATION_DECK,0,nil) --[[relic-ask]] if not Duel.SelectYesNo(0,94) then return end Duel.Hint(HINT_SELECTMSG,0,HINTMSG_REMOVE) local s=g:Select(0,1,1,nil) if #s>0 then --[[relic-hint]] Duel.Remove(s,POS_FACEUP,REASON_EFFECT) end Duel.ShuffleDeck(0)',
    'Duel.IsExistingMatchingCard(Card.IsAbleToRemove,0,LOCATION_DECK,0,1,nil)'))
  elif key=='dimensional_rift':
   # Macro Cosmos's rule for both players, from the start of the Duel, with its flags: without SET_AVAILABLE a Set card
@@ -833,15 +841,18 @@ s:SetOperation(function() for _,te in ipairs({Duel.GetPlayerEffect(Duel.GetTurnP
 OJAMA_TOKEN=29843092 # Ojama Trio's "Ojama Token" (Beast/LIGHT/Level 2/ATK 0/DEF 1000)
 def ojamagic(scale,copies=1):
  """Ojamagic: at the start of each of your Standby Phases, Ojama Trio's Tokens are Special Summoned to your field in
- Defense Position, 1 per copy (amplified 3), as many as your free Main Monster Zones hold. Like Ojama Trio's they cannot be
- Tributed for a Tribute Summon; the user's change: each time one leaves the field (not only when destroyed) its controller
- takes 500 damage (amplified 1000). Nothing happens while you cannot Special Summon it (No Specials Allowed; amplified
- Shield Breaker's Defense Position ban), so those never roll with it (feedback_update.CLASHES)."""
- count=(3 if scale>=2 else 1)*max(1,int(copies));damage=1000 if scale>=2 else 500
+ Defense Position, 1 per copy, as many as your free Main Monster Zones hold. Like Ojama Trio's they cannot be Tributed
+ for a Tribute Summon; the user's change: each time one leaves the field (not only when destroyed) its controller takes
+ 500 damage. Amplified (user, Dec 10): 2 Tokens per copy once (3 until the user's nerf, Dec 12), at the start of the Duel (EVENT_STARTUP, as the other "at
+ the start of the Duel" relics), and none in the Standby Phases after that; 1000 damage each. Nothing happens while you
+ cannot Special Summon it (No Specials Allowed; amplified Shield Breaker's Defense Position ban), so those never roll with
+ it (feedback_update.CLASHES)."""
+ count=(2 if scale>=2 else 1)*max(1,int(copies));damage=1000 if scale>=2 else 500
+ when=('e:SetCode(EVENT_STARTUP)' if scale>=2 else
+  'e:SetCode(EVENT_PHASE_START|PHASE_STANDBY) e:SetCountLimit(1)\ne:SetCondition(function() return Duel.GetTurnPlayer()==0 end)')
  return f'''do local T={OJAMA_TOKEN}
-local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_STANDBY) e:SetCountLimit(1)
-e:SetCondition(function() return Duel.GetTurnPlayer()==0 end)
-e:SetOperation(function()
+local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) {when}
+e:SetOperation(function(e){' e:Reset()' if scale>=2 else ''}
  local n=math.min({count},Duel.GetLocationCount(0,LOCATION_MZONE))
  if n<=0 or not Duel.IsPlayerCanSpecialSummonMonster(0,T,0,TYPES_TOKEN,0,1000,2,RACE_BEAST,ATTRIBUTE_LIGHT,POS_FACEUP_DEFENSE) then return end
  for i=1,n do local c=Duel.CreateToken(0,T)
@@ -863,7 +874,7 @@ def battle_damage_scale(run,scale=1):
  # x1.5 (behaviour flag 061a3450, 2026-11-24: 1400 damage became 2100 and Nutrient Z was never offered).
  from approved_relics import copies
  shield=.5**copies(run,'cursed_defense_proficiency')
- taken=1.5**copies(run,'cursed_duelists_wager')*shield*1.5**copies(run,'cursed_hollow_chalice')
+ taken=1.5**copies(run,'cursed_duelists_wager')*shield*1.5**copies(run,'cursed_hollow_chalice')*.5**copies(run,'retribution_ward')  # fused relic (2026-12-11): halves only the battle damage you take
  dealt=1.5**(copies(run,'cursed_duelists_wager')+copies(run,'battle_proficiency'))*shield
  curses=run.get('curses',[])
  taken*=(2 if scale>=2 else 1.5)**curses.count('exposed')
@@ -882,7 +893,10 @@ def battle_rules(run,relic_hint=lambda key:''):
  # never apply to it; effects on effect damage (Burn Proficiency, Damage Echo, ...) do. Only its own halving applies,
  # whatever order the relics were bought in.
  if copies(run,'cursed_scorching_strikes'):out=1
- inc=1.5**copies(run,'cursed_duelists_wager')*shield
+ inc=1.5**copies(run,'cursed_duelists_wager')*shield*.5**copies(run,'retribution_ward')
  if out==1 and inc==1:return ''
- def shown(*keys):return ''.join(relic_hint(key) for key in keys if copies(run,key))
- return event('EVENT_PRE_BATTLE_DAMAGE',f"if Duel.GetBattleDamage(ep)>0 then if ep==0 then {shown('cursed_duelists_wager','cursed_defense_proficiency')}else {'' if out==1 else shown('cursed_duelists_wager','battle_proficiency','cursed_defense_proficiency')}end end Duel.ChangeBattleDamage(ep,math.floor(Duel.GetBattleDamage(ep)*(ep==0 and {inc} or {out})))")
+ # Defense Proficiency halves every hit, so its icon popping up each time got annoying (the user, 2026-12-13): it is
+ # treated as an always-active relic and never shows its icon here. Its damage halving is unchanged.
+ quiet={'cursed_defense_proficiency'}
+ def shown(*keys):return ''.join(relic_hint(key) for key in keys if copies(run,key) and key not in quiet)
+ return event('EVENT_PRE_BATTLE_DAMAGE',f"if Duel.GetBattleDamage(ep)>0 then if ep==0 then {shown('cursed_duelists_wager','cursed_defense_proficiency','retribution_ward')}else {'' if out==1 else shown('cursed_duelists_wager','battle_proficiency','cursed_defense_proficiency')}end end Duel.ChangeBattleDamage(ep,math.floor(Duel.GetBattleDamage(ep)*(ep==0 and {inc} or {out})))")

@@ -139,8 +139,11 @@ export function comboPlanner(x){
  // Gatling Hex deck review, 2026-11-30 (Araw's deck): The Dark - Hex-Sealed Fusion fuses with its own effect, face-up only,
  // from the field (deck_policy hexScore judges the Fusion). It was Set 33 times in 50 duels, where it cannot fuse: beside
  // its partner, Normal Summon it face-up or flip a Set one. Not while a partner Blowback Dragon still has its coins to fire.
- function hexLine(){
-  const HEX='The Dark - Hex-Sealed Fusion';if(!x.hexPlans||!x.hexScore)return [];
+ // cpu-decks forum review 2026-12-14 (misc group, Big Koala): each Hex-Sealed Fusion for its own Attribute (The Earth beside
+ // Big Koala or Des Kangaroo makes Master of Oz).
+ function hexLine(){return [['The Dark - Hex-Sealed Fusion','DARK'],['The Earth - Hex-Sealed Fusion','EARTH'],['The Light - Hex-Sealed Fusion','LIGHT']].flatMap(([n,a])=>hexLineFor(n,a));}
+ function hexLineFor(HEX,attr){
+  if(!x.hexPlans||!x.hexScore)return [];
   // Soul Hunter deck review, 2026-12-08 (Xaddgx: "Normal Summon fusion material face-up instead of setting"): beside a
   // face-up Hex, the missing material from the hand is Normal Summoned face-up (Invader from Another Dimension was Set 37
   // times), and Hex fuses next.
@@ -148,13 +151,13 @@ export function comboPlanner(x){
   if(hexUp){
    if(free<1)return [];
    const pool=[...own,...hand.filter(c=>normalSummonable(c)&&!tributes(c))].filter(c=>monster(c)&&name(c)!==HEX);
-   const plan=x.hexPlans(pool).filter(pl=>pl.used.filter(c=>c.location===L.HAND).length===1).map(pl=>({...pl,score:x.hexScore(pl,hexUp)})).filter(pl=>pl.score>0).sort((a,b)=>b.score-a.score)[0];
+   const plan=x.hexPlans(pool,attr).filter(pl=>pl.used.filter(c=>c.location===L.HAND).length===1).map(pl=>({...pl,score:x.hexScore(pl,hexUp)})).filter(pl=>pl.score>0).sort((a,b)=>b.score-a.score)[0];
    const start=plan&&summonStep(name(plan.used.find(c=>c.location===L.HAND)));
    return start?[{id:'hex',start,payoff:[plan.fusion],normal:true,lost:[hexUp,...plan.used.filter(c=>c.location===L.MZONE)],bonus:Math.round(plan.score)}]:[];
   }
   const down=set(HEX),body=down||hand.find(c=>name(c)===HEX);if(!body||!down&&free<1)return [];
   const fake={...body,controller:p,location:L.MZONE,position:1};
-  const plan=x.hexPlans().map(pl=>({...pl,score:x.hexScore(pl,fake)})).filter(pl=>pl.score>0).sort((a,b)=>b.score-a.score)[0];
+  const plan=x.hexPlans(undefined,attr).map(pl=>({...pl,score:x.hexScore(pl,fake)})).filter(pl=>pl.score>0).sort((a,b)=>b.score-a.score)[0];
   const start=plan&&reveal(HEX);
   return start?[{id:'hex',start,payoff:[plan.fusion],normal:start.kind==='summon',lost:plan.used,bonus:Math.round(plan.score)}]:[];
  }
@@ -429,7 +432,11 @@ export function comboPlanner(x){
   if(useStep('Thunder Dragon')&&deck().some(c=>name(c)==='Thunder Dragon'))return [];
   // Once Soul Exchange has resolved this turn, its Tribute is paid for: the summon it was for is justified by itself
   // (the useful-attacker check still saw their 1700 Neo beside a 1600 Thunder Dragon about to Tribute it away).
-  const paid=list('summons').map((c,index)=>({c,index})).filter(({c})=>tributes(live(c))>own.length&&tributes(live(c))<=own.length+1);
+  // cpu-decks forum review 2026-12-14 (misc group, Big Koala, game 46 turn 5): Behemoth the King of All Animals offered with
+  // one monster out is its own 1-Tribute summon (a 2000 ATK body), not a Soul Exchange Tribute: this line Tributed the Des
+  // Kangaroo that Polymerization was about to fuse into Master of Oz. Monsters whose text lowers their own Tribute are left out.
+  const selfLowered=c=>/Normal Summon(?:\/Set)? this card (?:with 1 Tribute|without Tributing)/i.test(e.cards.get(c.code)?.desc||'');
+  const paid=list('summons').map((c,index)=>({c,index})).filter(({c})=>tributes(live(c))>own.length&&tributes(live(c))<=own.length+1&&!(selfLowered(c)&&!exchanged()));
   if(paid.length){const {c,index}=bestOf(paid.map(x=>x.c)).map(y=>paid.find(x=>x.c===y))[0];return [{id:'soul-exchange',start:{kind:'summon',index,code:name(c)},payoff:[c],normal:true,tribute:true,lost:[],justified:!!exchanged()}]}
   // Only their monsters it can affect (Silent Magician LV8 is unaffected by Spells: both copies were wasted on it, 2026-11-21).
   const start=spellsOk&&useStep('Soul Exchange'),takers=start?enemy.filter(t=>removalAffects(list('activates')[start.index],t,'Soul Exchange',{destroy:false,targeting:true})):[];
@@ -466,6 +473,32 @@ export function comboPlanner(x){
    if(!best||gain>best.gain)best={taker:t,fusion,gain,bonus:targetValue(t)+weaponUp(fusion)+(name(fusion)==='Thousand-Eyes Restrict'?Math.max(0,...enemy.filter(face).map(atk)):0)};
   }
   return best;
+ }
+ // cpu-decks forum review 2026-12-14 (elements group, Zombie Apocalypse): Decayed Commander Normal Summoned (face-up)
+ // Special Summons Zombie Tiger from the hand, two bodies for the Normal Summon. It was only ever Set (18 times in 50
+ // duels), so the Tiger never came out that way.
+ function decayedCommanderLine(){
+  const tiger=hand.find(c=>name(c)==='Zombie Tiger'&&specialOk(c)),start=summonStep('Decayed Commander');
+  if(!tiger||!start||free<2)return [];
+  return [{id:'decayed-commander',start,payoff:[list('summons')[start.index],tiger],normal:true,lost:[]}];
+ }
+ // cpu-decks forum review 2026-12-14 (elements group, Heishin T3): with nothing of ours on the field, Monster Gate has no
+ // Tribute, so Hand of Nephthys (kept in hand for its own effect) and Monster Gate both sat there while their 1900
+ // attacker hit an empty field (sim game 14). Normal Summon the cheapest monster and Monster Gate Tributes it for the
+ // Deck's average Normal-Summonable monster (smart_policy's Monster Gate rule takes that second step).
+ function monsterGateLine(){
+  if(!spellsOk||own.length||!has(hand,'Monster Gate')||deck().length<10)return [];
+  // Not while Mausoleum of the Emperor (ours in hand or either face-up one) can Normal Summon a Level 5+ of ours instead:
+  // the line took the Normal Summon right after the Mausoleum was laid (sim game 02).
+  if([...hand,...back,...theirBack].some(c=>name(c)==='Mausoleum of the Emperor'&&(c.location===L.HAND||face(c)))&&hand.some(c=>normalSummonable(c)&&lvl(c)>=5))return [];
+  // Nor while a Spell in hand can put a monster on our field first (Hand of Nephthys was summoned before Reasoning,
+  // sim game 16): Monster Gate then has its Tribute without spending the Normal Summon.
+  if(hand.some(c=>['Reasoning','Monster Reborn','Premature Burial','Enchanting Fitting Room'].includes(name(c))))return [];
+  const pool=deck().filter(c=>normalSummonable(c)&&!(data(c).type&0x4000));if(!pool.length)return [];
+  const avg=pool.reduce((s,c)=>s+Math.max(0,atk(c)),0)/pool.length;
+  const fodder=list('summons').map((c,index)=>({c,index})).filter(({c})=>tributes(c)===0).sort((a,b)=>power(a.c)-power(b.c))[0];
+  if(!fodder||Math.max(600,power(fodder.c))+800>avg||Math.max(0,...list('summons').filter(c=>tributes(c)===0).map(power))>=avg)return [];
+  return [{id:'monster-gate',start:{kind:'summon',index:fodder.index,code:name(fodder.c)},payoff:[],strikers:[Math.round(avg)],normal:true,lost:[fodder.c],justified:true}];
  }
  // Kaiser Sea Horse pays both Tributes of a LIGHT monster alone.
  function kaiserLine(){
@@ -591,7 +624,10 @@ export function comboPlanner(x){
   // The Last Warrior from Another Planet destroys every other monster we control when it arrives: only as our last
   // monster (Creator of Chaos deck review, 2026-12-08).
   const lonely=(f,body)=>name(f)!=='The Last Warrior from Another Planet'||!own.some(x=>!same(x,body));
-  for(const body of bodies)for(const f of extra())if(lvl(f)===lvl(body)&&specialOk(f)&&lonely(f,body)&&!(name(f)==='Thousand-Eyes Restrict'&&terUp(body))){
+  // flag Dec 10 (7c3c3431): our Thousand-Eyes Restrict that can still take a monster itself (its effect is offered now, or
+  // outside the idle prompt it holds none) uses that first; Metamorphosis on it made a new TER that took the same one.
+  const terReady=c=>c.controller===p&&name(c)==='Thousand-Eyes Restrict'&&face(c)&&!c.is_disabled&&(prompt?.activates?list('activates').some(y=>same(y,c)):!(c.equip_cards?.length||[...back,...theirBack].some(y=>same(y.equipCard||y.equip_card,c))));
+  for(const body of bodies)if(!terReady(body))for(const f of extra())if(lvl(f)===lvl(body)&&specialOk(f)&&lonely(f,body)&&!(name(f)==='Thousand-Eyes Restrict'&&terUp(body))){
    const removal=taken?targetValue(body):0,gain=metaWorth(f)+removal-(taken||lent(body)?0:Math.max(0,atk(body)))-terLock(f,body);
    // On a tie a Token goes first: a 0/0 Relinquished was paid beside Sheep Tokens (Relinquished deck review, 2026-11-30).
    if(!best||gain>best.gain||gain===best.gain&&(data(body).type&0x4000)&&!(data(best.body).type&0x4000))best={body,fusion:f,gain,bonus:(name(f)==='Thousand-Eyes Restrict'?enemyBest():0)+weaponUp(f)+removal};
@@ -607,9 +643,11 @@ export function comboPlanner(x){
   // Face-up in front of a bigger attacker is only right when the burn pays for it now.
   return safe||burn>=e.lp[1-p]||heals>=2?[{id:'fire-princess',start,payoff:[],kept:[],normal:start.kind==='summon',lost:[],burn}]:[];
  }
+ // Royal Guard (fused relic) or Loyalty on their side: their monsters cannot change control, so no Creature Swap line (CPU sees the new relics, Dec 12).
+ function guarded(){const r=e.aiModifiers?.activeRelics?.[1-p]||[];return r.includes('royal_guard')||r.includes('loyalty')}
  // A Spirit handed over with Creature Swap goes home at the End Phase, so the swap costs nothing.
  function spiritSwapLine(){
-  if(!spellsOk||!has(hand,'Creature Swap')||enemy.length!==1)return [];
+  if(!spellsOk||!has(hand,'Creature Swap')||enemy.length!==1||guarded())return [];
   const prize=enemy[0],wanted=face(prize)?Math.max(0,atk(prize)):0;if(!wanted)return [];
   const spirits=hand.filter(c=>monster(c)&&(data(c).type&0x200)&&lvl(c)<=4&&wanted>=power(c)+500&&own.every(y=>atk(y)>=power(c))).sort((a,b)=>power(a)-power(b));
   const start=spirits.length?summonStep(name(spirits[0])):null;
@@ -619,7 +657,7 @@ export function comboPlanner(x){
  // monster stays ours for 1000 LP and the Swap. They choose what they give, so their weakest monster is the prize
  // (World Championship deck, 2026-11-22). smart_policy's scientistFusionScore then calls the weakest Fusion.
  function scientistSwapLine(){
-  if(!spellsOk||!has(hand,'Creature Swap')||!enemy.length||e.lp[p]<=2500||own.some(c=>e.returnsAtEnd?.(c)))return [];
+  if(!spellsOk||!has(hand,'Creature Swap')||guarded()||!enemy.length||e.lp[p]<=2500||own.some(c=>e.returnsAtEnd?.(c)))return [];
   const prize=[...enemy].sort((a,b)=>(face(a)?atk(a):0)-(face(b)?atk(b):0))[0];
   if(!face(prize)||prize.is_immune||atk(prize)<1200)return [];
   const start=up('Magical Scientist')?useStep('Magical Scientist'):free>=2&&reveal('Magical Scientist');
@@ -662,9 +700,24 @@ export function comboPlanner(x){
      if(!best||power(f)>power(best.f))best={f,lost:[g,...plan.used.filter(u=>u!==body&&u.location===L.MZONE)]};
     }
    }
+   // cpu-decks forum review 2026-12-14 (misc group, Big Koala, game 46): not when that Fusion itself is in the pool to
+   // revive (Master of Oz lay in the GY; Monster Reborn took Des Kangaroo for it).
+   if(best&&pool.some(g=>name(g)===name(best.f)))continue;
    if(best)return [{id:'revive-fusion',start,payoff:[best.f],normal:false,lost:best.lost}];
   }
   return [];
+ }
+ // cpu-decks forum review 2026-12-14 (misc group, Champion of 2003 Vagabond, game 10 turns 13-25): Gemini Elf and Mystic
+ // Tomato stood six turns before a Set Spirit Reaper with the opponent at 1350 LP, Dark Hole and Gemini Elf in hand, until
+ // burn won it for them. A wipe (Dark Hole, or Raigeki that spares ours), then a Normal Summon whose attack with what is
+ // left wins the Duel. Only taken when lethal.
+ function wipeLethalLine(){
+  if(!spellsOk||!enemy.length||!normalLeft()||e.phase!==4||prompt?.to_bp===false)return [];
+  // A full Monster Zone (Ojama Tokens in game 10) offers no Normal Summon until Dark Hole empties it, so the hand counts.
+  const ready=a=>bestOf(a.filter(c=>normalSummonable(c)&&!tributes(c)&&!/cannot attack the turn/i.test(e.cards.get(c.code)?.desc||'')))[0];
+  const lines=[];
+  for(const n of ['Raigeki','Dark Hole']){const start=useStep(n),pick=ready(n==='Dark Hole'&&own.length>=5?hand:list('summons'));if(start&&pick)lines.push({id:'wipe-lethal',start,payoff:[pick],normal:true,lost:n==='Dark Hole'?[...own]:[],removed:[...enemy],onlyLethal:true});}
+  return lines;
  }
  // Lava Golem takes two of their monsters and burns its new owner, with a lock to stop it swinging back.
  function lavaGolemLine(){
@@ -778,8 +831,8 @@ export function comboPlanner(x){
  function lines(){
   if(cached)return cached;cached=[];
   if(!prompt||!Array.isArray(prompt.summons)||e.player!==p||!(e.phase===4||e.phase===256))return cached;
-  const main=e.phase===4,spells=[waveMotionLine,metamorphosisLine,metamorphosisSummonLine,fluteLine,levelUpLine,egotistLine,arcanaLine,fusionLine,dimensionLine,burstLine,mirrorLine,mummyLine,oceanLine,soulExchangeLine,reviveTributeLine,reviveFusionLine];
-  const monsters=effectsEnabled(p)?[kaibamanLine,creatorIncarnateLine,ancientLampLine,gradiusLine,contactLine,hexLine,fodderLine,captainLine,kaiserLine,firePrincessLine,lavaGolemLine,gadgetLine,valkyrionLine,saturnLine,burnLine,legionLine,boarWillLine,goblinEquipLine,monkLine,rescueCatLine,phoenixCatLine,ritualSearchLine,zorcFodderLine,...(main?[snipeLine,scientistSwapLine]:[])]:[contactLine,gradiusLine];
+  const main=e.phase===4,spells=[waveMotionLine,metamorphosisLine,metamorphosisSummonLine,fluteLine,levelUpLine,egotistLine,arcanaLine,fusionLine,dimensionLine,burstLine,mirrorLine,mummyLine,oceanLine,soulExchangeLine,reviveTributeLine,reviveFusionLine,wipeLethalLine];
+  const monsters=effectsEnabled(p)?[kaibamanLine,creatorIncarnateLine,ancientLampLine,gradiusLine,contactLine,hexLine,fodderLine,captainLine,kaiserLine,decayedCommanderLine,monsterGateLine,firePrincessLine,lavaGolemLine,gadgetLine,valkyrionLine,saturnLine,burnLine,legionLine,boarWillLine,goblinEquipLine,monkLine,rescueCatLine,phoenixCatLine,ritualSearchLine,zorcFodderLine,...(main?[snipeLine,scientistSwapLine]:[])]:[contactLine,gradiusLine];
   for(const build of [...spells,...monsters,...(main?[spiritSwapLine]:[])])cached.push(...build());
   for(const line of cached){line.kept??=[];line.lost??=[];line.strikers??=[...line.payoff.map(power),...line.kept.map(power)].filter(v=>v>0);line.gain=line.strikers.reduce((a,b)=>a+b,0)-line.lost.reduce((a,c)=>a+Math.max(0,atk(c)),0)+(line.bonus||0)+(line.burn||0)}
   return cached;

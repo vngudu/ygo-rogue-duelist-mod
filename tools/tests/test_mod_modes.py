@@ -77,7 +77,10 @@ except ValueError as error:
     out['endless_off'] = str(error)
 
 # Counters and the mode's own achievement, though the mode earns no unlocks.
+mod_modes.counters_only(dict(run, stage='shop'), True)  # a run still going counts nothing (mod_hooks.run_over)
+run['stage'] = 'complete'
 mod_modes.counters_only(run, True)
+mod_modes.counters_only(run, False)  # once per loop
 p = storage.profile()
 out['counters'] = {k: v for k, v in p.items() if k.startswith('mod:mode_')}
 out['achievement'] = [dict(id=r['id'], done=r['done']) for r in achievement_model.entries(p) if r['id'].startswith('mod:')]

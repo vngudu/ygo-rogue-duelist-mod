@@ -15,7 +15,9 @@ def generate():
     for key,v in content.ART_INFO.items():
         if v['art'] not in campaign.BY_NAME:
             assert key in custom and (ROOT/'assets/relics'/custom[key]).is_file(), f'Missing custom artwork: {key}'
-    relics={campaign.BY_NAME[v['art']]['id'] for v in content.ART_INFO.values() if v['art'] in campaign.BY_NAME}
+    # Only relics shown with their card's art get a crop: one with custom art never shows its card (user, 2026-12-10:
+    # unused relic pictures are removed from the game files to avoid confusion).
+    relics={campaign.BY_NAME[v['art']]['id'] for k,v in content.ART_INFO.items() if v['art'] in campaign.BY_NAME and k not in custom}
     # Menu cards the planner chose for the extra modes (data/mode-overrides.json "menu", 2026-11-29).
     over=json.loads((ROOT/'data/mode-overrides.json').read_text(encoding='utf8')).get('menu',{}) if (ROOT/'data/mode-overrides.json').exists() else {}
     menu=list(dict.fromkeys(MENU+[int(v) for v in over.values() if str(v).isdigit()]))
@@ -37,10 +39,35 @@ def generate():
     # 50 (user, 2026-12-01): A Legendary Ocean for the Daedalus duelist.
     # 52-55 (new opponents 2026-12-08): The World Tree for Dandylion, Sacred Phoenix of Nephthys for Cats Chasing a Bird,
     # Dimension Fusion for D.D. Warrior Lady, The Creator Incarnate for The Creator. 51 is free (Soul Hunter, unplaced).
+    # 56 (new opponent 2026-12-14): Mooyan Curry for Jafar Shin (Araw's curry deck).
+    # 57-58 (new opponents 2026-12-14): Kazejin for Para and Suijin for Dox (Araw's Tag Force Gate 4 decks).
+    # 59 (new opponent 2026-12-14): Mermaid Knight for Miho Nosaka (UberTrainer3000's Mermaid deck).
+    # 60 (new opponent 2026-12-15): Molten Destruction for Blast Magician (Xaddgx's Spell Counter deck).
+    # 61 (new opponent 2026-12-15): The Wicked Avatar for Yako Tenma (DingoStarr's deck).
+    # 62 (new opponent 2026-12-15): Heart of the Underdog for Card Shop Manager (UberTrainer3000's deck).
+    # 63 (new opponent 2026-12-15): Kaiser Colosseum for Shadow Coliseum Manager (UberTrainer3000's deck).
+    # 64 (new opponent 2026-12-15): Gigaplant for Tytannial, Princess of Camellias (Eriko's deck).
+    # 65 (new opponent 2026-12-15): Infernal Flame Emperor for Infernal Flame Emperor (Xaddgx's deck).
+    # 66 (new opponent 2026-12-15): Mustering of the Dark Scorpions for Don Zaloog (Xaddgx's deck).
+    # 67 (new opponent 2026-12-15): Twin-Headed Thunder Dragon for Wattkid (Xaddgx's deck).
+    # 68 (new opponent 2026-12-15): Black Luster Ritual for Black Luster Soldier (Xaddgx's deck).
+    # 69 (new opponent 2026-12-15): Mausoleum of the Emperor for Heishin (UberTrainer3000's deck).
+    # 70 (new opponent 2026-12-15): Jinzo for Jinzo (Xaddgx's deck).
+    # 71 (new opponent 2026-12-15): The Seal of Orichalcos for Orichalcos Soldier (UberTrainer3000's deck).
+    # 72 (new opponent 2026-12-15): Ultimate Baseball Kid for Ultimate Baseball Kid (Xaddgx's deck).
+    # 73 (new opponent 2026-12-15): Big Koala for Big Koala (Xaddgx's deck).
+    # 74 (new opponent 2026-12-15): Magical Dimension for Sorcerer of Dark Magic (Xaddgx's deck).
+    # 75 (new opponent 2026-12-15): Twin-Barrel Dragon for Shane Jordan (Kyky's deck).
+    # 76 (new opponent 2026-12-15): Soul-Absorbing Bone Tower for Bone Tower (Xaddgx's deck).
+    # 77 (new opponent 2026-12-15): Van'Dalgyon the Dark Dragon Lord for Van'Dalgyon the Dark Dragon Lord (Xaddgx's deck).
+    # 78 (new opponent 2026-12-15): Lord of D. for Mythic Dragon (UberTrainer3000's deck).
+    # 79 (new opponent 2026-12-15): Greed for The Bistro Butcher (Grandiloquent Goblin's deck).
+    # 80 (new opponent 2026-12-15): The Sanctuary in the Sky for Judge Man (Xaddgx's deck).
     for slot,cid in [(7,campaign.BY_NAME['Relinquished']['id']),(31,40659562),(32,32012841),(33,62121),(39,12600382),
                      (40,99721536),(41,73698349),(42,10809984),(43,25343280),
                      (45,1689516),(46,30243636),(47,35059553),(48,41426869),(49,9720537),(50,295517),
-                     (52,5973663),(53,61441708),(54,23557835),(55,97093037)]:
+                     (52,5973663),(53,61441708),(54,23557835),(55,97093037),(56,58074572),
+                     (57,62340868),(58,98434877),(59,24435369),(60,19384334),(61,21208154),(62,35762283),(63,35059553),(64,53257892),(65,19847532),(66,68191243),(67,54752875),(68,55761792),(69,80921533),(70,77585513),(71,48179391),(72,67934141),(73,42129512),(74,28553439),(75,70050374),(76,63012333),(77,24857466),(78,17985575),(79,89405199),(80,56433456)]:
         with Image.open(ROOT/'assets/cards'/f'{cid}.jpg') as im:
             w,h=im.size
             save_if_changed(im.crop((round(w*.12),round(h*.192),round(w*.88),round(h*.70))).convert('RGB'),ROOT/'assets/character-backgrounds'/f'{slot}.jpg',quality=94)

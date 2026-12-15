@@ -47,7 +47,10 @@ run=g.new_run(0,random.Random(5));g.restock(run,random.Random(5))
 skipped={x['id'] for x in run['shop'] if x['kind']=='artifact'}
 g.restock(run,random.Random(6));assert all(run['relic_skips'].get(k)==2 for k in skipped),run['relic_skips']
 w=archetype_relics.offer_weights(list(skipped),run,shop=True)
-assert all(w[k][0]==archetype_relics.weight(k,run)*archetype_relics.RARITY.get(k,1)*archetype_relics.SKIPPED for k in skipped)
+# Shop relics (Dice Jar, Map...) always weigh SHOP_RELIC_WEIGHT, skipped or not (user, 2026-11-29: "nothing about ... skips
+# ... changes them"); every other skipped relic counts SKIPPED.
+assert all(w[k][0]==archetype_relics.SHOP_RELIC_WEIGHT for k in skipped&archetype_relics.SHOP_RELICS)
+assert all(w[k][0]==archetype_relics.weight(k,run)*archetype_relics.RARITY.get(k,1)*archetype_relics.SKIPPED for k in skipped-archetype_relics.SHOP_RELICS)
 before={k for k,v in run['relic_skips'].items() if v==1}
 for x in run['shop']:x['sold']=True
 g.restock(run,random.Random(7));g.restock(run,random.Random(8))
@@ -56,7 +59,8 @@ assert not skipped&set(k for k,v in run['relic_skips'].items() if k in skipped a
 # Early shops: a relic far above the player's coins counts half, from the 4th shop on it does not.
 run=g.new_run(0,random.Random(1));run.update(round=1,gold=100)
 w=archetype_relics.offer_weights(['dimensional_rift','urn'],run,prices={'dimensional_rift':300,'urn':60},shop=True)
-assert w['dimensional_rift'][0]==archetype_relics.RARITY['dimensional_rift']*archetype_relics.PRICEY and w['urn'][0]==1.0,w
+# Urn is an economy relic: x3 in the first 3 shops (50K survey, Dec 10; archetype_relics.economy_factor).
+assert w['dimensional_rift'][0]==archetype_relics.RARITY['dimensional_rift']*archetype_relics.PRICEY and w['urn'][0]==archetype_relics.ECONOMY_BOOST,w
 run['round']=3
 w=archetype_relics.offer_weights(['dimensional_rift'],run,prices={'dimensional_rift':300},shop=True)
 assert w['dimensional_rift'][0]==archetype_relics.RARITY['dimensional_rift'],w

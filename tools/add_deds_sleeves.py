@@ -31,7 +31,7 @@ ROWS = [
  ('celtic-guardian-2', 'celtic-guardian3', 'Celtic Guardian', 'Win 25 duels while you control a Warrior monster (across runs).', L('wins:race:Warrior', 25)),
  ('celtic-guardian-3', 'celtic-guardian4', 'Celtic Guardian', 'Win 50 duels while you control a Warrior monster (across runs).', L('wins:race:Warrior', 50)),
  ('obnoxious-celtic-guard', 'celtic-guardian2', 'Obnoxious Celtic Guard', 'Win 100 duels while you control a Warrior monster (across runs).', L('wins:race:Warrior', 100)),
- ('thousand-dragon', 'hundred-dragon', 'Thousand Dragon', 'Win a duel that lasts 20 turns or more.', L('wins:turns20', 1)),
+ ('thousand-dragon', 'hundred-dragon', 'Hundred Dragon', 'Win a duel that lasts 20 turns or more.', L('wins:turns20', 1)),
  ('thousand-dragon-2', 'thousand-dragon', 'Thousand Dragon', 'Win 5 duels that last 20 turns or more (across runs).', L('wins:turns20', 5)),
  ('thousand-dragon-3', 'thousand-dragon2', 'Thousand Dragon', 'Win 10 duels that last 20 turns or more (across runs).', L('wins:turns20', 10)),
  ('thousand-dragon-4', 'thousand-dragon3', 'Thousand Dragon', 'Win 25 duels that last 20 turns or more (across runs).', L('wins:turns20', 25)),

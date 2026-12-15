@@ -1,11 +1,12 @@
 // Relic fusion reveal (2026-11-03): the pieces drift in, collide in a flash, and the fused relic appears.
 // Transforms and opacity only, so low-end WebViews keep up. A tap skips ahead; a second tap closes.
+// data-pad-hold: the controller's A is that tap (gamepad.js held; GitHub #10, 2026-12-14).
 const escape=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 
 export function playRelicFusion({pieces,result,sound=()=>{}}){
  return new Promise(resolve=>{
   const html=document.documentElement,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,lite=html.classList.contains('compatibility-mode');
-  const root=document.createElement('div');root.className='relic-fusion';root.setAttribute('role','dialog');root.setAttribute('aria-label','Relic fusion: '+result.name);
+  const root=document.createElement('div');root.className='relic-fusion';root.setAttribute('role','dialog');root.dataset.padHold='';root.setAttribute('aria-label','Relic fusion: '+result.name);
   root.innerHTML=`<div class="relic-fusion-stage">${pieces.map((p,i)=>`<img class="relic-fusion-piece" style="--angle:${(360/pieces.length)*i-90}deg" src="${escape(p.img)}" alt="${escape(p.name)}">`).join('')}<div class="relic-fusion-flash"></div></div>
 <div class="relic-fusion-result"><small>RELIC FUSION</small><img src="${escape(result.img)}" alt=""><h2>${escape(result.name)}</h2><p>${escape(result.text)}</p><span class="relic-fusion-hint">Tap to continue</span></div>`;
   document.body.append(root);

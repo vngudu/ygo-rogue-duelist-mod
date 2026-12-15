@@ -4,14 +4,16 @@
 // the game (opened like "Test in game", test-in-game.js) runs N CPU-against-CPU duels between this deck and a chosen
 // deck in a Web Worker there, with the mod's cards, scripts and cpu.json hints (the game's mod-deck-test.js), and
 // sends each result back here. The Maker holds no copy of the duel engine.
-import {project,saveSoon,exportZip} from './store.js';
+import {project,saveSoon,exportZip,renameDeck,deckUsers} from './store.js';
 import {el} from './form.js';
 import {icon} from './icons.js';
+import {peekable} from './card-peek.js';
 import {toast} from './ui.js';
 import {game,cardId} from './schemas.js';
-import {cardPicker} from './card-picker.js';
+import {cardPicker,addCopy} from './card-picker.js';
 import {testInGame,gameURL} from './test-in-game.js';
 import {storeAllCardImages} from './card-studio.js';
+import {pickFiles,readDeckFiles,deckImportText} from './edopro.js';
 import {parseYdk,writeYdk,readDeckText,deckIssues,placeCard,cleanDeckName,RULES} from './deck-rules.js';
 import {cpuSection,hintedCards,hintSummary,hintOf} from './cpu-hints-editor.js';
 
@@ -84,6 +86,15 @@ export function renderDeckBuilder(main,rerender){
  else main.append(el('div',{class:'studio-empty'},icon('deck','big'),el('h3',{text:'No decks yet'}),el('p',{class:'muted',text:'Make a new deck, start from one of the game\'s decks, or paste a .ydk above.'})));
  main.append(hintsPanel(rerender));
 }
+// Renames a mod deck; opponents and Run rules that play it follow (store.js renameDeck). Game decks keep their file name.
+function renameBox(name,rerender){
+ const input=el('input',{type:'text',value:name,'aria-label':'Deck name',title:'Rename the deck'});
+ input.onchange=()=>{const next=cleanDeckName(input.value.trim());
+  if(!next||next===name)return void(input.value=name);
+  if(project.text[pathOf(next)]!=null||gameDeckByFile().has(next)){toast(`There is already a deck called ${next}.`,{level:'error'});input.value=name;return}
+  renameDeck(name,next);saveSoon();current=next;toast(`Renamed ${name} to ${next}.`,{level:'ok'});rerender()};
+ return input;
+}
 function deckChooser(files,rerender){
  const games=gameDeckByFile();
  const which=el('select',{'aria-label':'Deck'},...(files.length?[]:[el('option',{value:'',text:'No decks yet'})]),
@@ -105,11 +116,18 @@ function deckChooser(files,rerender){
  const pasteNew=()=>{const {deck,missing}=readDeckText(paste.value,byName());if(!deck.main.length&&!deck.extra.length){toast('No cards found in the text.',{level:'error'});return}
   const name=freeName(newName.value.trim()||'pasted-deck');write(name,sorted(deck));current=name;
   toast(missing.length?`Made ${name}; not found: ${missing.slice(0,5).join(', ')}${missing.length>5?'…':''}.`:`Made the deck ${name}.`,{level:missing.length?'warning':'ok',seconds:missing.length?8:3.5});rerender()};
+ // Many .ydk files at once (user, 2026-12-10), one deck each, named after the file; EDOPro cards the game lacks join the mod.
+ const importFiles=async()=>{const files=await pickFiles();if(!files.length)return;
+  const r=await readDeckFiles(files);let first=null;
+  for(const d of r.decks){if(!d.main.length&&!d.extra.length)continue;const name=freeName(d.name);write(name,sorted(d));first??=name}
+  if(first)current=first;
+  toast(deckImportText(r),{level:r.unknown.length||r.missing.length||r.got.failed.length?'warning':'ok',seconds:8});rerender()};
  return el('section',{class:'panel'},el('h4',{class:'section'},icon('deck'),el('span',{text:'Deck'})),
-  el('div',{class:'row wrap'},which,current?el('button',{type:'button',class:'danger',onclick:()=>{const name=current,old=project.text[pathOf(name)];delete project.text[pathOf(name)];saveSoon();current=null;rerender();
-   toast(`Deleted ${name}.`,{action:{label:'Undo',icon:'undo',run:()=>{project.text[pathOf(name)]=old;saveSoon();current=name;rerender()}}})}},icon('trash'),el('span',{text:games.has(current)?"Back to the game's deck":'Delete'})):null),
+  el('div',{class:'row wrap'},which,current&&!games.has(current)?renameBox(current,rerender):null,current?el('button',{type:'button',class:'danger',onclick:()=>{const name=current,old=project.text[pathOf(name)],users=games.has(name)?[]:deckUsers(name);delete project.text[pathOf(name)];saveSoon();current=null;rerender();
+   toast(users.length?`Deleted ${name}. Pick another deck for: ${users.join(', ')}.`:`Deleted ${name}.`,{level:users.length?'warning':'',seconds:users.length?8:3.5,action:{label:'Undo',icon:'undo',run:()=>{project.text[pathOf(name)]=old;saveSoon();current=name;rerender()}}})}},icon('trash'),el('span',{text:games.has(current)?"Back to the game's deck":'Delete'})):null),
   el('div',{class:'row wrap'},newName,el('button',{type:'button',class:'add',onclick:make},icon('plus'),el('span',{text:'New empty deck'})),
-   el('button',{type:'button',class:'add',onclick:pasteNew},icon('paste'),el('span',{text:'New deck from the text below'}))),
+   el('button',{type:'button',class:'add',onclick:pasteNew},icon('paste'),el('span',{text:'New deck from the text below'})),
+   el('button',{type:'button',class:'add',onclick:importFiles},icon('open'),el('span',{text:'Import .ydk files (many at once)…'}))),
   el('div',{class:'row wrap'},from,el('button',{type:'button',class:'add',onclick:()=>copy(false)},icon('copy'),el('span',{text:'Copy as a new deck'})),
    el('button',{type:'button',class:'add',onclick:()=>copy(true)},icon('rule'),el('span',{text:"Change the game's deck"}))),
   paste);
@@ -132,7 +150,7 @@ function deckEditor(name,rerender){
    list.length?el('ul',{class:'checks'},...list.map(t=>el('li',{class:'warning'},icon('warn'),el('span',{text:t})))):'');
   ydk.value=writeYdk(deck)};
  const group=(key,label,max)=>({label,max,badge:key==='main'?'M':'E',ids:()=>deck[key],
-  add:id=>{const r=placeCard(deck,id,key,opts);if(r.error){toast(r.error,{level:'error'});return}deck[r.section].push(id);if(r.section!==key)toast(`${opts.name(id)} went to the Extra Deck.`);save()},
+  add:id=>{const r=placeCard(deck,id,key,opts);if(r.error){toast(r.error,{level:'error'});return}deck[r.section]=addCopy(deck[r.section],id);if(r.section!==key)toast(`${opts.name(id)} went to the Extra Deck.`);save()},
   remove:id=>{const i=deck[key].lastIndexOf(id);if(i>=0)deck[key].splice(i,1);save()}});
  const picker=cardPicker({groups:[group('main','Main Deck',RULES.mainMax),group('extra','Extra Deck',RULES.extraMax)],empty:'No cards yet: add some from All cards.'});
  const ydk=el('textarea',{rows:8,'aria-label':'The deck as .ydk text',spellcheck:'false'});
@@ -180,7 +198,7 @@ function hintsPanel(rerender){
  const add=()=>{const id=cardId(pick.value);if(!id){toast('Pick a card from the list.',{level:'error'});return}openHint=id;rerender()};
  pick.onchange=add;
  const rows=[...new Set([...ids,...(openHint&&!ids.includes(openHint)?[openHint]:[])])].map(id=>id===openHint?cpuSection(id,rerender,{open:true}):
-  el('div',{class:'row wrap'},el('strong',{text:cardInfo(id)?.name||`Card ${id}`}),el('span',{class:'muted grow',text:hintSummary(hintOf(id))}),
+  el('div',{class:'row wrap'},peekable(el('strong',{text:cardInfo(id)?.name||`Card ${id}`}),id),el('span',{class:'muted grow',text:hintSummary(hintOf(id))}),
    el('button',{type:'button',onclick:()=>{openHint=id;rerender()}},icon('rule'),el('span',{text:'Edit'}))));
  return el('section',{class:'panel'},el('h4',{class:'section'},icon('rule'),el('span',{text:`How the CPU plays cards (${ids.length} hint${ids.length===1?'':'s'}${combos?`, ${combos} combo${combos===1?'':'s'}`:''})`})),
   el('p',{class:'hint',text:'Tell the CPU when to activate a card, how to Summon it, what its effect picks, what to keep, and combo lines. The same section is on every card of the Cards page; here you can also give one to any of the game\'s cards.'}),
