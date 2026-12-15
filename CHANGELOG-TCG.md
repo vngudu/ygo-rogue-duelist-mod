@@ -1,5 +1,10 @@
 # Rogue Duelist TCG Expansion: changelog
 
+## 1.0.8 (2026-12-15), on base game v0.2.62
+
+### Fix
+- Locals Gauntlet shop: buying and protecting cards did nothing (the Buy and Protect buttons stayed off after tapping a card). Came with the E-ink labels in 1.0.6.
+
 ## 1.0.7 (2026-12-15), on base game v0.2.62
 
 ### Fix
