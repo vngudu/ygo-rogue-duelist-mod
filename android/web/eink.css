@@ -22,8 +22,8 @@ html.eink h1,html.eink h2,html.eink h3{color:#fff!important}
 /* A chosen card gets a thick white frame instead of a soft glow. */
 html.eink .g-card.selected{border-color:#fff!important;box-shadow:0 0 0 3px #fff!important}
 /* In grey, spell (green) and trap (purple) frames look like monsters: a label says which. */
-html.eink .g-card[data-kind=spell]::after,html.eink .g-card[data-kind=trap]::after{content:"SPELL";position:absolute;left:50%;bottom:3px;transform:translateX(-50%);z-index:2;padding:1px 4px;font:700 9px/1.25 system-ui,sans-serif;letter-spacing:.05em;color:#000;background:#fff;border:1px solid #000;border-radius:3px;pointer-events:none}
-html.eink .g-card[data-kind=trap]::after{content:"TRAP";color:#fff;background:#000;border-color:#fff}
+html.eink .g-card[data-ctype=spell]::after,html.eink .g-card[data-ctype=trap]::after{content:"SPELL";position:absolute;left:50%;bottom:3px;transform:translateX(-50%);z-index:2;padding:1px 4px;font:700 9px/1.25 system-ui,sans-serif;letter-spacing:.05em;color:#000;background:#fff;border:1px solid #000;border-radius:3px;pointer-events:none}
+html.eink .g-card[data-ctype=trap]::after{content:"TRAP";color:#fff;background:#000;border-color:#fff}
 /* Gauntlet: no product art behind the table panel's text, a plain black map. */
 html.eink .g-banner{display:none!important}
 html.eink .g-zz{background:#000!important}

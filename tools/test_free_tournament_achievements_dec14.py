@@ -78,7 +78,8 @@ mobile = (ROOT / 'android/web/mobile.js').read_text(encoding='utf8')
 ok("command('free-tournament-duel'," in mobile and mobile.count("command('free-tournament-duel'") == 1, 'the client sends it from one place')
 start = mobile.index('async function finishSandbox(winner)'); end = mobile.index('\n}', start)
 body = mobile[start:end]
-ok('if(sandbox.setup.tournament){' in body and body.index('creditFreeTournamentDuel(winner)') > body.index('if(sandbox.setup.tournament){'), 'only a tournament duel the player finished is credited')
+_t=next((s for s in ('if(sandbox.setup?.tournament){','if(sandbox.setup.tournament){') if s in body),None)  # ?. since 1.0.7: Gauntlet sandboxes have no setup
+ok(_t is not None and body.index('creditFreeTournamentDuel(winner)') > body.index(_t), 'only a tournament duel the player finished is credited')
 ok(mobile.count('creditFreeTournamentDuel(') == 2, 'nowhere else (ordinary Free Duels, watched CPU duels)')
 
 # --- The explanation, in every language -----------------------------------------------------------------------------------
