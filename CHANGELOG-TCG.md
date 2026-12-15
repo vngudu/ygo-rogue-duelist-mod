@@ -1,6 +1,9 @@
 # Rogue Duelist TCG Expansion: changelog
 
-## 1.0.6 (test build, 2026-12-13), on base game v0.2.56
+## 1.0.6 (2026-12-15), on base game v0.2.62
+
+### Base game v0.2.62
+- The mod now runs on base game v0.2.62: 26 new opponents and new decks from the cpu-decks forum, Pure Chaos, the Unbound Rite rework, relic effect bullet lines and new relic art, Tag tournaments and tournament achievements, run deck saving, the controller pointer and drop-down picker, and more (see the in-game patch notes). All TCG Expansion modes and fixes are kept.
 
 ### Display modes and E-ink (new)
 - Settings › Display › **Display Mode**: Normal, Battery Saver, Low-end Device or E-ink in one tap. Changing a single switch shows "Custom"; Normal puts everything back.
