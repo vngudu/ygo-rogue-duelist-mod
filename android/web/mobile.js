@@ -2230,10 +2230,12 @@ async function startSandbox(setup){
   sandbox={saved,run,setup,tag:tag?{ids:[[player,Number(setup.characters[2])],[opponent,Number(setup.characters[3])]]}:null};state={...saved,run};syncDestinyPerf();
   coinMilestones.delete(engine);coinProgress.delete(engine);duelAnimations.delete(engine);summonMusic.delete(engine);
   const main=shuffleCPUMainDecks(setup.decks,seed);
+  // A duel with its own rules (Duel Puzzles, Table One, Draft Night: setup.rules) passes its Decks as explicit teams, as
+  // startGauntletDuel does, so the All-in-One mod keeps out its Extra Monster Zones; a plain Free Duel stays the mod's.
   const lps=setup.destiny?.lp||setup.lp||[8000,8000];engine.humanSeats=[0];const passives=relics.passives+(setup.destiny?.passives?'\n'+setup.destiny.passives:'')+(setup.extraPassives?'\n'+setup.extraPassives:'');
   // Each team shares its LP; the relics are the team's (sandbox.py builds them for you and opponent 1).
   const tagName=id=>(content.characters[id]||content.cpuWatchOpponents?.[id]||content.characters[seat(id)])?.name||'CPU';
-  snapshot=setup.bothSides?engine.begin({main,extra:[setup.decks[0].extra,setup.decks[1].extra],lp:lps[0],enemyLP:lps[1],draw:setup.draw?.[0]??relics.draw,enemyDraw:setup.draw?.[1]??relics.enemyDraw,seed,passives,names:[[tagName(player)],[tagName(opponent)]]}):tag?engine.startTag({teams:freeTagTeams(setup.decks,main),lp:lps[0],enemyLP:lps[1],draw:setup.draw?.[0]??relics.draw,enemyDraw:setup.draw?.[1]??relics.enemyDraw,seed,passives,names:sandbox.tag.ids.map(team=>team.map(tagName)),mode:'tag'}):engine.start(main[0],main[1],lps[0],lps[1],setup.draw?.[0]??relics.draw,seed,setup.decks[0].extra,setup.decks[1].extra,passives,setup.draw?.[1]??relics.enemyDraw,null,setup.rules||null);
+  snapshot=setup.bothSides?engine.begin({main,extra:[setup.decks[0].extra,setup.decks[1].extra],lp:lps[0],enemyLP:lps[1],draw:setup.draw?.[0]??relics.draw,enemyDraw:setup.draw?.[1]??relics.enemyDraw,seed,passives,names:[[tagName(player)],[tagName(opponent)]]}):tag?engine.startTag({teams:freeTagTeams(setup.decks,main),lp:lps[0],enemyLP:lps[1],draw:setup.draw?.[0]??relics.draw,enemyDraw:setup.draw?.[1]??relics.enemyDraw,seed,passives,names:sandbox.tag.ids.map(team=>team.map(tagName)),mode:'tag'}):engine.start(main[0],main[1],lps[0],lps[1],setup.draw?.[0]??relics.draw,seed,setup.decks[0].extra,setup.decks[1].extra,passives,setup.draw?.[1]??relics.enemyDraw,setup.rules?[[{main:main[0],extra:setup.decks[0].extra}],[{main:main[1],extra:setup.decks[1].extra}]]:null,setup.rules||null);
   // Free Duels are never stored as replays, but keep the record in memory so Flag behaviour can attach it (MAGIKYLE, Discord
   // 2026-11-28). replays.js saveRecording skips a record marked noStore.
   if(engine.replayRecord)engine.replayRecord.noStore=true;
@@ -2465,7 +2467,10 @@ async function startGauntletDuel({setup,table,opponent,self=null,ui=gauntletUI,m
   const holds=bit=>decks.some(d=>[...d.main,...d.extra].some(id=>cardsById.get(id)?.data?.type&bit));
   const zones=setup.rules||(holds(0x4000000)?'link':holds(0x1000000)?'pendulum':null),rules=setup.rush?{rush:true}:setup.speed?{zones,speed:true}:zones;
   engine.logSeats=[0];  // the duel logs (duel-log.js): the player is seat 0 in these duels
-  snapshot=engine.start(main[0],main[1],lp,enemyLP,relics.draw,seed,decks[0].extra,decks[1].extra,relics.passives,relics.enemyDraw,null,rules);
+  // The two Decks go in as explicit teams (the same ones engine.start builds by default): the All-in-One mod adds Extra
+  // Monster Zones to every duel started without them (user, 2026-12-18: "I saw extra Monster zones in gauntlet, when
+  // they shouldnt exist"), and leaves duels with their own teams and rules alone, as it does for Draft and Collector.
+  snapshot=engine.start(main[0],main[1],lp,enemyLP,relics.draw,seed,decks[0].extra,decks[1].extra,relics.passives,relics.enemyDraw,[[{main:main[0],extra:decks[0].extra}],[{main:main[1],extra:decks[1].extra}]],rules);
   engine.replayRecord=null;
   engine.signatureCards=duelSignatureMonsters();lastLP=[...snapshot.lp];lastPhase=snapshot.phase;equipSelection=null;screen='duel';duelEnding=false;preview=run.pool[0];previewLocation=null;
   render();duelOpening=true;try{await playStartToss({first,run:state.run,sound:duelSound});
