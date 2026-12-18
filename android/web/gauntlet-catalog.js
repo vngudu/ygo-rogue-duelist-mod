@@ -121,7 +121,7 @@ const methods={
    :`<div class="g-cat-card"><label class="g-check"><input type="checkbox" data-cc="pref"${c.pref?' checked':''}> Theme card (offered first once the promos are given)</label>
     <label>Copies per run <select data-cc="max">${[1,2,3].map(n=>`<option value="${n}"${(c.max??2)===n?' selected':''}>${n}</option>`).join('')}</select></label>
     <button data-cc-fixed>Make it a fixed promo</button></div>`;
-  this.dialog(esc(name),`<div data-no-i18n>${body}<div class="g-cat-card-actions"><button class="primary" data-cc-done>Done</button><button data-cc-remove>Remove from the product</button></div></div>`);
+  this.dialog(esc(name),`<div>${body}<div class="g-cat-card-actions"><button class="primary" data-cc-done>Done</button><button data-cc-remove>Remove from the product</button></div></div>`);
   const m=document.getElementById('modal');
   m.querySelector('[data-cc-done]')?.addEventListener('click',()=>{
    for(const el of m.querySelectorAll('[data-cc]')){const k=el.dataset.cc;if(el.type==='checkbox'){if(el.checked)c[k]=1;else delete c[k]}else if(k==='max'){const n=Number(el.value);if(n===2)delete c.max;else c.max=n}else c[k]=el.value}
@@ -148,7 +148,7 @@ const methods={
   if(a==='cat-focus-add'){let n=p.focus.length+1;const base=`${String(p.pack).toLowerCase()}-pool`;while(p.focus.some(f=>f.id===`${base}-${n}`))n++;p.focus.push({id:`${base}-${n}`,label:`New pool ${n}`,sheet:`${base}-${n}`});this.rerender();return}
   if(a==='cat-focus-del'){const [f]=p.focus.splice(+el.dataset.i,1);for(const c of p.cards)c.s=(c.s||[]).filter(x=>x!==f.sheet);p.offers=Math.min(p.offers,p.focus.length);this.rerender();return}
   if(a==='cat-save'){for(const el of this.root.querySelectorAll('[data-cat-focus]'))p.focus[+el.dataset.catFocus].label=el.value.trim();const info=await this.run('product-save',p);if(!info)return;this.afterProductChange(info,'Saved. Rewards from now on use your edit.');return}
-  if(a==='cat-reset'){this.dialog('Reset to original?','<div data-no-i18n><p>Your edit of this product is deleted: its cards, rarities, focus pools and pack layout go back to the original.</p><div class="g-cat-card-actions"><button class="primary" data-cc-reset>Reset</button><button data-cc-keep>Keep my edit</button></div></div>');const m=document.getElementById('modal');
+  if(a==='cat-reset'){this.dialog('Reset to original?','<div><p>Your edit of this product is deleted: its cards, rarities, focus pools and pack layout go back to the original.</p><div class="g-cat-card-actions"><button class="primary" data-cc-reset>Reset</button><button data-cc-keep>Keep my edit</button></div></div>');const m=document.getElementById('modal');
    m.querySelector('[data-cc-keep]')?.addEventListener('click',()=>this.closeDialog());
    m.querySelector('[data-cc-reset]')?.addEventListener('click',async()=>{this.closeDialog();const info=await this.run('product-reset',p.kind==='booster'?{pack:p.pack}:{side:p.side});if(info)this.afterProductChange(info,'Reset to the original.')});return}
  },

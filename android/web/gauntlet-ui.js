@@ -2,6 +2,7 @@
 // mod. The rules are in gauntlet.py (commands gauntlet-*); this module draws the hub, the starter choice, the table map,
 // the deck editor and the reward exchange. Duels run through mobile.js (startGauntletDuel), like Free Duels.
 import {relicImage} from './ui-art.js';
+import {keepNamesIn} from './i18n.js';
 import {keepScreen} from './screen-keep.js?v=1';
 // The shareable summary image (run-card.js, 2026-12-01). A namespace import: an older cached run-card.js without these
 // exports must not stop the game loading (see duel-coins.js).
@@ -71,7 +72,7 @@ export class GauntletUI{
  destroy(){this.unkeep?.();for(const [t,f] of [['input',this.onInput],['change',this.onChange],['click',this.onClick],['pointerdown',this.onDown],['pointerup',this.onUp],['pointercancel',this.onUp],['pointerleave',this.onUp],['contextmenu',this.onMenu]])this.root.removeEventListener(t,f);clearTimeout(this.holdTimer)}
  async open(){
   this.root.innerHTML=`<section class="loading"><h1>LOCALS GAUNTLET</h1><p>Shuffling the tables…</p></section>`;
-  if(!this.data)this.data=(await this.command('gauntlet-static')).result;
+  if(!this.data){this.data=(await this.command('gauntlet-static')).result;keepNamesIn(this.data)}
   if(!this.powers)await this.loadPowers();
   this.tables=new Map(this.data.tables.map(t=>[t.id,t]));
   await this.run('state');
@@ -151,8 +152,9 @@ export class GauntletUI{
   if(this.page==='map'&&r?.status==='active')return this.renderMap();
   this.page='hub';return this.renderHub();
  }
- // data-no-i18n: the Gauntlet has no translations yet, and the pattern translator turned "Choose a starter" into
- // "a starter wählen". The mode stays English until its texts get catalogue entries.
+ // Translated since 2026-12-16 (user: "Translate into all other languages"): every text has a catalogue entry, so the
+ // pattern translator no longer guesses (it once turned "Choose a starter" into "a starter wählen"); names use only
+ // their own entries (keepNamesIn in i18n.js).
  // The mode's background (planner, data/mode-overrides.json "backgrounds", 2026-11-29); none keeps the app's own.
  // Duel speed (user, 2026-11-30: "an option for gauntlet, draft night and table one to change duel speed"): one
  // setting for all three modes' duels (mobile.js keeps it in the settings); animations and the CPU's pace.
@@ -166,7 +168,7 @@ export class GauntletUI{
    .replace(/<button data-g="([\w-]+)">Back<\/button>/g,(m,a)=>`<button class="navigation-icon-button g-back" data-g="${a}" aria-label="Back" title="Back">${icon('<path d="M6 6l12 12M18 6L6 18"/>')}</button>`)
    .replace(/<button data-g="deck" title="Deck">Deck (\d+)<\/button>/,(m,n)=>`<button class="navigation-icon-button g-deck-btn" data-g="deck" aria-label="Deck (${n} cards)" title="Deck (${n} cards)">${icon('<rect x="8" y="2.5" width="12" height="16" rx="1.8"/><path d="M5 6v13.5A2 2 0 0 0 7 21.5h9"/>')}<span class="g-deck-count">${n}</span></button>`);
  }
- shell(title,tools,body,cls=''){const bg=this.content?.modeArt?.backgrounds?.[this.screen];tools=this.compactTools(tools);return `<section class="page gauntlet-page ${cls}${bg?' g-has-bg':''}${/<button(?![^>]*navigation-icon-button)(?![^>]*g-fav)(?![^>]*data-g="abandon")/.test(tools)?' g-text-tools':''}" data-no-i18n${bg?` style="--g-bg:url('${esc(bg)}')"`:''}><header><h2>${title}</h2><div class="tools">${tools}</div></header><div class="scroll g-scroll">${body}</div></section>`}
+ shell(title,tools,body,cls=''){const bg=this.content?.modeArt?.backgrounds?.[this.screen];tools=this.compactTools(tools);return `<section class="page gauntlet-page ${cls}${bg?' g-has-bg':''}${/<button(?![^>]*navigation-icon-button)(?![^>]*g-fav)(?![^>]*data-g="abandon")/.test(tools)?' g-text-tools':''}"${bg?` style="--g-bg:url('${esc(bg)}')"`:''}><header><h2>${title}</h2><div class="tools">${tools}</div></header><div class="scroll g-scroll">${body}</div></section>`}
 
  renderHub(){
   const a=this.view.archive,r=this.view.run,ended=r&&['failed','complete','abandoned'].includes(r.status);
@@ -623,7 +625,7 @@ export class GauntletUI{
  tableLine(t){return `<strong>${esc(t.label)}</strong> <span>${esc(t.product||productName(t))}</span>${TYPE_LABEL[t.type]?` <em>${esc(TYPE_LABEL[t.type])}</em>`:''}`}
  // Opens a detail window; taps on its cards open the card text over it (Close comes back here).
  detailDialog(title,html){
-  this.dialog(title,`<div class="g-col-detail" data-no-i18n>${html}</div>`);
+  this.dialog(title,`<div class="g-col-detail">${html}</div>`);
   const box=document.querySelector('.g-col-detail');
   // The full-body pictures are personal files (tools/import_gauntlet_variants.py): without them, the small portrait.
   box?.querySelectorAll('img[data-fallback]').forEach(img=>img.addEventListener('error',()=>{img.src=img.dataset.fallback;img.removeAttribute('data-fallback');img.className='g-col-portrait'},{once:true}));
@@ -738,7 +740,7 @@ export class GauntletUI{
   if(a==='retire'){await this.run('retire',{indexes:[...this.picked]});this.picked=new Set();this.afterExchange();return}
  }
  // Leaving the shop with points left: a short check, the points stay for later duels.
- confirmShop(left){return new Promise(res=>{this.dialog('Leave the shop?',`<div data-no-i18n><p>You still have ${left} Duel Points. They stay with your run for later duels.</p><div class="g-intro-actions"><button data-g-stay>Stay</button><button class="primary" data-g-go>Continue</button></div></div>`,false);
+ confirmShop(left){return new Promise(res=>{this.dialog('Leave the shop?',`<div><p>You still have ${left} Duel Points. They stay with your run for later duels.</p><div class="g-intro-actions"><button data-g-stay>Stay</button><button class="primary" data-g-go>Continue</button></div></div>`,false);
   const go=document.querySelector('[data-g-go]'),stay=document.querySelector('[data-g-stay]');if(!go)return res(true);go.addEventListener('click',()=>{this.closeDialog();res(true)},{once:true});stay?.addEventListener('click',()=>{this.closeDialog();res(false)},{once:true})})}
  afterExchange(){const r=this.view.run;if(r.pending){this.render();return}if(r.status==='complete'){this.page=r.ending?'ending':'hub';this.render();this.dialog('Gauntlet cleared!',`<p>You beat the last table of your run. Your run is complete.</p>`);return}this.page='map';this.selectedTable=null;this.render();this.toast('Pool updated. Check your deck before the next table.')}
 
@@ -840,7 +842,7 @@ export class GauntletUI{
   const r=this.view.run,t=this.tables.get(this.selectedTable),opp=this.data.decks[r.opponents[t.id]];
   const setup=await this.run('begin',t.id);if(!setup)return;
   const line=setup.retry&&opp.retry?.length?opp.retry[(setup.retry-1)%opp.retry.length]:opp.intro;
-  this.dialog(`${esc(t.label)} · ${esc(opp.character)}`,`<div data-no-i18n><div class="g-intro"><img src="assets/gauntlet/portraits/${opp.portrait}.jpg" alt=""><div><h3>${esc(opp.name)}</h3>${line?`<p>“${esc(line)}”</p>`:''}<small>${esc(opp.concept||'')}</small></div></div><div class="g-intro-actions"><button class="primary" data-g-start>Duel!</button></div></div>`,false);
+  this.dialog(`${esc(t.label)} · ${esc(opp.character)}`,`<div><div class="g-intro"><img src="assets/gauntlet/portraits/${opp.portrait}.jpg" alt=""><div><h3>${esc(opp.name)}</h3>${line?`<p>“${esc(line)}”</p>`:''}<small>${esc(opp.concept||'')}</small></div></div><div class="g-intro-actions"><button class="primary" data-g-start>Duel!</button></div></div>`,false);
   const start=document.querySelector('[data-g-start]');
   await new Promise(res=>start?start.addEventListener('click',res,{once:true}):res());
   this.closeDialog();
@@ -860,7 +862,7 @@ export class GauntletUI{
   if(res?.result==='win'){this.page='reward';this.picked=new Set();this.shopSel={};this.shopTab=null;this.render();if(this.view.run?.pending?.stage==='shop')return;await this.feeWheel();await this.focusWheel();this.render();return}
   if(r?.status==='failed'){await this.loadPowers();this.page='ending';this.render();return}
   this.page='map';this.selectedTable=t?.id;this.render();
-  this.dialog(res?.result==='draw'?'Tie':'Defeat',res?.result==='draw'?'<p data-no-i18n>Nothing changes. The table stays open.</p>':`<p data-no-i18n>${this.view.run?.options?.free?`Loss ${res?.losses} at ${esc(t?.label)}. Free run: there is no loss limit.`:`Loss ${res?.losses} of ${this.view.run?.options?.losses??this.data.rules.losses} at ${esc(t?.label)}. The same opponent waits for your retry.`}</p>`);
+  this.dialog(res?.result==='draw'?'Tie':'Defeat',res?.result==='draw'?'<p>Nothing changes. The table stays open.</p>':`<p>${this.view.run?.options?.free?`Loss ${res?.losses} at ${esc(t?.label)}. Free run: there is no loss limit.`:`Loss ${res?.losses} of ${this.view.run?.options?.losses??this.data.rules.losses} at ${esc(t?.label)}. The same opponent waits for your retry.`}</p>`);
  }
 }
 // The product catalogue and its editor (gauntlet-catalog.js, 2026-12-06).

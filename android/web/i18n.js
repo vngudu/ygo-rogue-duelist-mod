@@ -69,6 +69,22 @@ function exact(s){
 // (a real card's own text) or clause by clause from the randomized-card table (random-text.js, 2026-11-29), where a
 // sentence the table cannot fully translate stays English. The table (i18n/random/<lang>.json) loads only once a
 // randomized card is registered, so runs without them never fetch it.
+// Names in the TCG Expansion modes (duelists, their decks, booster sets; user 2026-12-16: "Translate into all other
+// languages") use only a whole entry of their own, like a card's official name, never a pattern or a partial guess:
+// "Apprentice After Hours" must not become half German. keepNamesIn registers every name/character/deck/product value
+// of a mode's data (gauntlet-ui.js, table-one-ui.js, draft-night-ui.js).
+const namesOnly=new Set(),NAME_KEYS=new Set(['name','character','deck','product']);
+export function keepNamesIn(data){
+ const seen=new Set(),walk=o=>{
+  if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);
+  if(Array.isArray(o)){for(const v of o)walk(v);return}
+  for(const [k,v] of Object.entries(o)){
+   if(typeof v==='string'){if(NAME_KEYS.has(k)){const s=norm(v);if(s&&LETTER.test(s)&&!namesOnly.has(s)){namesOnly.add(s);memo.delete(s)}}}
+   else walk(v);
+  }
+ };
+ walk(data);
+}
 const keptEnglish=new Set(),keptLines=new Map();   // keptLines: a text with line breaks, as the screen reads it -> as written
 let randomTable=null,randomLoading=null,translateRandom=null;const randomListeners=new Set();
 export function keepEnglish(text){
@@ -111,6 +127,7 @@ export function randomCardText(text){
 }
 // Translates one text run; returns undefined when nothing applies.
 function lookup(s){
+ if(namesOnly.has(s))return exact(s);
  if(keptEnglish.has(s)){   // a whole translation (a real card's own text), or the randomized-card table; never a partial one
   if(memo.has(s))return memo.get(s);
   const out=exact(s)??randomText(s);

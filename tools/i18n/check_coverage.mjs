@@ -137,7 +137,7 @@ for(const [s,where,parts] of DYNAMIC)if(!hover.has(s))hover.set(s,parts?{where,p
 // champion, loop) with the imports stubbed and a recording canvas, and check every string it draws.
 const canvasText=new Map();
 {
- const src=read('android/web/run-card.js').replace(/^import .*$/gm,'').replace(/^/,"const replayVersion='0.0.0',tr=s=>s,currentLocale=()=>'en-US',saveDeckImage=async()=>'',curseIconFile=k=>k;\n");
+ const src=read('android/web/run-card.js').replace(/^import .*$/gm,'').replace(/^/,"const replayVersion='0.0.0',tr=s=>s,currentLocale=()=>'en-US',saveDeckImage=async()=>'',curseIconFile=k=>k,runLengthOf=r=>r?.run_length||r?.runLength||12,isBossDuel=()=>false;\n");
  const runCard=await import(`data:text/javascript;base64,${Buffer.from(src).toString('base64')}`);
  let where='';const noop=()=>{},grad={addColorStop:noop};
  const ctx=new Proxy({measureText:()=>({width:0}),createLinearGradient:()=>grad,createRadialGradient:()=>grad,fillText:s=>{if(!canvasText.has(String(s)))canvasText.set(String(s),where)}},

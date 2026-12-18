@@ -1,14 +1,15 @@
 // Draft Night screens (user, 2026-11-29): the Quick Draft mode of the user's Master Duel mod. The rules are in
 // draft_night.py (commands draftnight-*); this module draws the hub, the draft, the review, the run, the deck editor and
 // the records. It reuses the Locals Gauntlet's screen class (cards, reel, dialogs) and its duel path in mobile.js.
-import {GauntletUI,esc,portraitPath} from './gauntlet-ui.js?v=9';
+import {GauntletUI,esc,portraitPath} from './gauntlet-ui.js?v=10';
+import {keepNamesIn} from './i18n.js';
 const TYPE_TABS=['All','Monster','Spell','Trap','Extra'];
 
 export class DraftNightUI extends GauntletUI{
  constructor(options){super(options);this.onSpeed=e=>{this.onSpeedToggle(e);this.onRelicsToggle(e);const c=e.target.closest('[data-carry]');if(c){this.carry=c.checked;c.closest('.g-option')?.classList.toggle('on',c.checked)}this.onSettingChange(e)};this.root.addEventListener('change',this.onSpeed);this.onToggle=e=>{const d=e.target;if(d?.dataset?.dnFold)this.dnOpen[d.dataset.dnFold]=d.open};this.root.addEventListener('toggle',this.onToggle,true);this.dnOpen={};this.dnSettings={};this.prefix='draftnight';this.modeName='Draft Night';this.screen='draftnight';this.page='hub';this.cubeId=null;this.recordsCube=null}
  async open(){
   this.root.innerHTML=`<section class="loading"><h1>DRAFT NIGHT</h1><p>Shuffling the cubes…</p></section>`;
-  if(!this.data)this.data=(await this.command('draftnight-static')).result;
+  if(!this.data){this.data=(await this.command('draftnight-static')).result;keepNamesIn(this.data)}
   if(!this.powers)await this.loadPowers();
   this.cubes=new Map(this.data.cubes.map(c=>[c.id,c]));
   for(const c of this.data.cubes){c.byId=new Map(c.opponents.map(o=>[o.id,o]));c.cardInfo=new Map(c.cards.map(x=>[x.id,x]))}
@@ -26,7 +27,7 @@ export class DraftNightUI extends GauntletUI{
   const c=this.cubes.get(this.cubeId),o=c?.byId.get(id);if(!o)return;
   const info=(await this.command('draftnight-deck-edit',{cube:c.id,duelist:id}).catch(e=>{this.dialog('Draft Night',`<p>${esc(String(e?.message||e).split('ValueError:').pop().trim())}</p>`);return null}))?.result;if(!info)return;
   const grid=deck=>[...new Set([...deck.main,...deck.extra])].map(x=>`<button data-col-read="${x}" title="${esc(this.card(x)?.name||x)}"><img loading="lazy" src="assets/cards/${x}.jpg" alt=""></button>`).join('');
-  this.dialog(o.name,`<div class="g-col-detail" data-no-i18n><div class="g-col-head"><img class="g-col-portrait" src="${this.portrait(o)}" alt=""><div><p><b>${esc(o.deck||'')}</b></p><p class="g-col-scores">Deck score <b>${info.scores.deck}</b> · Speed deck score <b>${info.scores.speed}</b>${info.edited||info.speed_edited?' · <span class="g-ok">edited</span>':''}</p><p>${info.deck.main.length} Main${info.deck.extra.length?' · '+info.deck.extra.length+' Extra':''}. Tap a card to read it.</p></div></div>
+  this.dialog(o.name,`<div class="g-col-detail"><div class="g-col-head"><img class="g-col-portrait" src="${this.portrait(o)}" alt=""><div><p><b>${esc(o.deck||'')}</b></p><p class="g-col-scores">Deck score <b>${info.scores.deck}</b> · Speed deck score <b>${info.scores.speed}</b>${info.edited||info.speed_edited?' · <span class="g-ok">edited</span>':''}</p><p>${info.deck.main.length} Main${info.deck.extra.length?' · '+info.deck.extra.length+' Extra':''}. Tap a card to read it.</p></div></div>
    <div class="g-deck-mode">${[['normal','Normal deck'],['speed','Speed duel deck']].map(([m,l])=>`<button data-dn-mode="${m}" class="${m==='normal'?'active':''}">${l}</button>`).join('')}</div>
    <div class="g-col-deck" data-dn-grid>${grid(info.deck)}</div><button class="g-col-edit" data-dn-edit="normal">Edit deck</button></div>`);
   const box=document.querySelector('.g-col-detail');
@@ -35,7 +36,7 @@ export class DraftNightUI extends GauntletUI{
    const ed=e.target.closest('[data-dn-edit]');if(ed){this.closeDialog();void this.openDeckEdit({cube:c.id,duelist:id},null,ed.dataset.dnEdit,()=>{this.page='hub';this.render()})}});
  }
  // After a deck edit is saved: the cubes come again from the rules.
- async afterDeckSave(){this.data=(await this.command('draftnight-static')).result;this.cubes=new Map(this.data.cubes.map(c=>[c.id,c]));for(const c of this.data.cubes){c.byId=new Map(c.opponents.map(o=>[o.id,o]));c.cardInfo=new Map(c.cards.map(x=>[x.id,x]))}}
+ async afterDeckSave(){this.data=(await this.command('draftnight-static')).result;keepNamesIn(this.data);this.cubes=new Map(this.data.cubes.map(c=>[c.id,c]));for(const c of this.data.cubes){c.byId=new Map(c.opponents.map(o=>[o.id,o]));c.cardInfo=new Map(c.cards.map(x=>[x.id,x]))}}
  stat(id){return this.view.stats?.[id]||{}}
  live(r){return r&&!['lost','cleared'].includes(r.phase)}
 
@@ -115,7 +116,7 @@ export class DraftNightUI extends GauntletUI{
     ${r.beaten.length?`<h3 class="g-sub">Beaten</h3><div class="dn-faces dn-beaten">${r.beaten.map(id=>{const o=c.byId.get(id);return `<img src="${this.portrait(o)}" alt="" title="${esc(o.name)}">`}).join('')}</div>`:''}
    </div>`);
  }
- viewDeck(){const r=this.view.run,d=r.deck||{main:r.main,extra:r.extra};const part=(title,ids)=>ids.length?`<h3 class="g-sub">${title} (${ids.length})</h3><div class="g-mini">${this.sorted([...new Set(ids)]).map(id=>this.cardTile(id,{count:ids.filter(x=>x===id).length})).join('')}</div>`:'';this.dialog('Your deck',`<div data-no-i18n class="t1-deck-view">${part('Main Deck',d.main)}${part('Extra Deck',d.extra)}</div>`)}
+ viewDeck(){const r=this.view.run,d=r.deck||{main:r.main,extra:r.extra};const part=(title,ids)=>ids.length?`<h3 class="g-sub">${title} (${ids.length})</h3><div class="g-mini">${this.sorted([...new Set(ids)]).map(id=>this.cardTile(id,{count:ids.filter(x=>x===id).length})).join('')}</div>`:'';this.dialog('Your deck',`<div class="t1-deck-view">${part('Main Deck',d.main)}${part('Extra Deck',d.extra)}</div>`)}
 
  // ---- Deck editor: the deck is a selection of your drafted cards ----
  renderDeck(){
@@ -223,7 +224,7 @@ export class DraftNightUI extends GauntletUI{
   const setup=await this.run('begin');if(!setup)return;
   const opp=c.byId.get(setup.opponent),face=o=>({portrait:o.portrait,character:o.name,name:o.deck,concept:''});
   if(before.phase!=='duel'){const left=c.opponents.filter(o=>o.id!==opp.id&&!before.beaten.includes(o.id)).sort(()=>Math.random()-.5).slice(0,14);await this.playReel([...left,opp].map(face),face(opp)).catch(()=>{})}
-  this.dialog(`${esc(c.name)} · Duel ${this.view.run.duels}`,`<div data-no-i18n><div class="g-intro"><img src="${this.portrait(opp)}" alt=""><div><h3>${esc(opp.name)}</h3><p>${esc(opp.deck)}</p><div class="g-mini dn-signature">${opp.signature.map(id=>this.cardTile(id)).join('')}</div><small>${this.view.run.beaten.length?`Beaten so far: ${this.view.run.beaten.length}`:'Your first duel with this draft'}</small></div></div><div class="g-intro-actions"><button class="primary" data-g-start>Duel!</button></div></div>`,false);
+  this.dialog(`${esc(c.name)} · Duel ${this.view.run.duels}`,`<div><div class="g-intro"><img src="${this.portrait(opp)}" alt=""><div><h3>${esc(opp.name)}</h3><p>${esc(opp.deck)}</p><div class="g-mini dn-signature">${opp.signature.map(id=>this.cardTile(id)).join('')}</div><small>${this.view.run.beaten.length?`Beaten so far: ${this.view.run.beaten.length}`:'Your first duel with this draft'}</small></div></div><div class="g-intro-actions"><button class="primary" data-g-start>Duel!</button></div></div>`,false);
   const start=document.querySelector('[data-g-start]');
   await new Promise(res=>start?start.addEventListener('click',res,{once:true}):res());
   this.closeDialog();
@@ -237,9 +238,9 @@ export class DraftNightUI extends GauntletUI{
   await this.loadPowers();
   this.page=this.view.run?.ending?'ending':'run';this.render();if(!res)return;
   const opp=this.cube(before.cube).byId.get(res.opponent)?.name||'your opponent';
-  if(res.result==='cleared')this.dialog('Cube cleared!',`<p data-no-i18n>You beat ${esc(opp)} and with them every duelist of ${esc(this.cube(before.cube).name)}: ${res.streak} in a row.</p>`);
-  else if(res.result==='win')this.dialog('Victory',`<p data-no-i18n>You beat ${esc(opp)}. Duelists beaten with this draft: <b>${res.streak}</b>.${res.streak>best?' A new best for this cube!':''}</p>`);
-  else if(res.result==='draw')this.dialog('Tie',`<p data-no-i18n>Nothing changes: your deck and the duelists left stay as they are.</p>`);
-  else this.dialog('Defeat',`<p data-no-i18n>${esc(opp)} ends your draft after <b>${res.streak}</b> wins. Your records are saved.</p>`);
+  if(res.result==='cleared')this.dialog('Cube cleared!',`<p>You beat ${esc(opp)} and with them every duelist of ${esc(this.cube(before.cube).name)}: ${res.streak} in a row.</p>`);
+  else if(res.result==='win')this.dialog('Victory',`<p>You beat ${esc(opp)}. Duelists beaten with this draft: <b>${res.streak}</b>.${res.streak>best?' A new best for this cube!':''}</p>`);
+  else if(res.result==='draw')this.dialog('Tie',`<p>Nothing changes: your deck and the duelists left stay as they are.</p>`);
+  else this.dialog('Defeat',`<p>${esc(opp)} ends your draft after <b>${res.streak}</b> wins. Your records are saved.</p>`);
  }
 }

@@ -1,7 +1,8 @@
 // Table One screens (user, 2026-11-29): the King of the Hill mode of the user's Master Duel mod. The rules are in
 // table_one.py (commands tableone-*); this module draws the hub, the roster, the run, the custom deck editor and the
 // records. It reuses the Locals Gauntlet's screen class (cards, reel, dialogs) and its duel path in mobile.js.
-import {GauntletUI,esc,portraitPath} from './gauntlet-ui.js?v=9';
+import {GauntletUI,esc,portraitPath} from './gauntlet-ui.js?v=10';
+import {keepNamesIn} from './i18n.js';
 import {parseYdk,saveYdk,pickText} from './deck-files.js';
 const TYPE_TABS=['All','Monster','Spell','Trap','Extra'];
 const CUSTOM={custom_full:{name:'Build your own',deck:'Full format pool',text:'Every legal card of the format, with its copy limits. You face all 400 duelists.'},custom_instant:{name:'Instant draft',deck:'200 random cards',text:'200 different random cards of the format, three copies each; the copy limits still apply. You face all 400 duelists.'}};
@@ -19,7 +20,7 @@ export class TableOneUI extends GauntletUI{
  destroy(){super.destroy();this.root.removeEventListener('input',this.onT1Input);this.root.removeEventListener('change',this.onT1Sum)}
  async open(){
   this.root.innerHTML=`<section class="loading"><h1>TABLE ONE</h1><p>Finding a seat…</p></section>`;
-  if(!this.data)this.data=(await this.command('tableone-static')).result;
+  if(!this.data){this.data=(await this.command('tableone-static')).result;keepNamesIn(this.data)}
   if(!this.powers)await this.loadPowers();
   this.formats=new Map(this.data.formats.map(f=>[f.id,f]));
   for(const f of this.data.formats)f.byId=new Map(f.characters.map(c=>[c.id,c]));
@@ -100,7 +101,7 @@ export class TableOneUI extends GauntletUI{
  renderRelicPicker(){const sel=this.selectedChar||'random',cur=this.chosenRelic(sel),c=this.fmt().byId.get(sel);
   this.root.innerHTML=this.shell('Choose a relic',`<button data-g="roster-back">Back</button>`,`<p class="g-lead">${c?`<b>${esc(c.name)}</b>: the relic for this run.`:'Your relic for this run.'} Every opponent plays their own assigned relic.</p>${this.relicButtons(cur==='assigned'?null:cur,'t1-pick-relic',c?this.assignedRelic(sel):null,'Play without your own relic; opponents still have theirs.')}`,'g-relics-page')}
  // After a deck edit is saved: the roster, scores and speed decks come again from the rules.
- async afterDeckSave(){this.data=(await this.command('tableone-static')).result;this.formats=new Map(this.data.formats.map(f=>[f.id,f]));for(const f of this.data.formats)f.byId=new Map(f.characters.map(c=>[c.id,c]))}
+ async afterDeckSave(){this.data=(await this.command('tableone-static')).result;keepNamesIn(this.data);this.formats=new Map(this.data.formats.map(f=>[f.id,f]));for(const f of this.data.formats)f.byId=new Map(f.characters.map(c=>[c.id,c]))}
  rosterDetail(sel){
   const f=this.fmt();
   const slot=this.relics?this.chosenRelic(sel):null,slotHtml=!this.relics?'':sel==='random'&&slot==='assigned'?`<button class="g-relic-slot filled" data-g="t1-relics"><span class="g-relic-empty">★</span><span><strong>The duelist's own relic</strong><small>The drawn duelist plays their assigned relic. Tap to choose one instead.</small></span></button>`:this.relicSlot(slot,'t1-relics','Empty: tap to choose a relic.');
@@ -128,7 +129,7 @@ export class TableOneUI extends GauntletUI{
  viewDeck(){
   const r=this.view.run,me=this.who(r),d=r.play_deck||(r.custom?r.deck:me),all=[...d.main,...d.extra];
   const part=(title,ids)=>ids.length?`<h3 class="g-sub">${title} (${ids.length})</h3><div class="g-mini">${[...new Set(ids)].map(id=>this.cardTile(id,{count:ids.filter(x=>x===id).length})).join('')}</div>`:'';
-  this.dialog(esc(me.deck||me.name),`<div data-no-i18n class="t1-deck-view">${part('Main Deck',d.main)}${part('Extra Deck',d.extra)}${all.length?'':'<p>Empty.</p>'}</div>`);
+  this.dialog(esc(me.deck||me.name),`<div class="t1-deck-view">${part('Main Deck',d.main)}${part('Extra Deck',d.extra)}${all.length?'':'<p>Empty.</p>'}</div>`);
  }
 
  // ---- Custom deck editor: the whole format pool (Build your own) or the 200 drafted cards (Instant draft) ----
@@ -159,8 +160,8 @@ export class TableOneUI extends GauntletUI{
  }
  async savedDecksDialog(){
   const fid=this.view.run.format,rows=(await this.command('tableone-decks',{format:fid})).result||[];
-  const row=d=>`<li class="t1-saved"><span><strong>${esc(d.name)}</strong><small>${d.main.length} Main · ${d.extra.length} Extra · ${new Date(d.at*1000).toLocaleDateString()}</small></span><button data-t1-load="${esc(d.name)}">Load</button><button data-t1-del="${esc(d.name)}">Delete</button></li>`;
-  this.dialog('Saved decks',`<div class="t1-saved-decks" data-no-i18n><label class="t1-save-as"><input data-t1-name maxlength="40" placeholder="Deck name" aria-label="Deck name"><button class="primary" data-t1-store>Save current deck</button></label><ul>${rows.map(row).join('')||'<li class="muted">No saved decks for this format yet.</li>'}</ul></div>`);
+  const row=d=>`<li class="t1-saved"><span><strong data-no-i18n>${esc(d.name)}</strong><small>${d.main.length} Main · ${d.extra.length} Extra · ${new Date(d.at*1000).toLocaleDateString()}</small></span><button data-t1-load="${esc(d.name)}">Load</button><button data-t1-del="${esc(d.name)}">Delete</button></li>`;
+  this.dialog('Saved decks',`<div class="t1-saved-decks"><label class="t1-save-as"><input data-t1-name maxlength="40" placeholder="Deck name" aria-label="Deck name"><button class="primary" data-t1-store>Save current deck</button></label><ul>${rows.map(row).join('')||'<li class="muted">No saved decks for this format yet.</li>'}</ul></div>`);
   const box=document.querySelector('.t1-saved-decks');if(!box)return;
   box.addEventListener('click',async e=>{
    const store=e.target.closest('[data-t1-store]'),load=e.target.closest('[data-t1-load]'),del=e.target.closest('[data-t1-del]');
@@ -271,7 +272,7 @@ export class TableOneUI extends GauntletUI{
   const opp=f.byId.get(setup.opponent),face=c=>({portrait:c.portrait,character:c.name,name:c.deck,concept:''});
   if(before.phase!=='duel'){const others=f.characters.filter(c=>c.id!==opp.id&&c.id!==before.selected).sort(()=>Math.random()-.5).slice(0,14);await this.playReel([...others,opp].map(face),face(opp)).catch(()=>{})}
   const me=this.who(this.view.run);
-  this.dialog(`${esc(f.name)} · Duel ${this.view.run.duels}`,`<div data-no-i18n><div class="g-intro"><img src="${this.portrait(opp)}" alt=""><div><h3>${esc(opp.name)}</h3><p>${esc(opp.deck)}</p><small>${esc(opp.era)}${this.view.run.streak?` · your streak: ${this.view.run.streak}`:''}</small></div></div><div class="g-intro-actions"><button class="primary" data-g-start>Duel!</button></div></div>`,false);
+  this.dialog(`${esc(f.name)} · Duel ${this.view.run.duels}`,`<div><div class="g-intro"><img src="${this.portrait(opp)}" alt=""><div><h3>${esc(opp.name)}</h3><p>${esc(opp.deck)}</p><small>${esc(opp.era)}${this.view.run.streak?` · your streak: ${this.view.run.streak}`:''}</small></div></div><div class="g-intro-actions"><button class="primary" data-g-start>Duel!</button></div></div>`,false);
   const start=document.querySelector('[data-g-start]');
   await new Promise(res=>start?start.addEventListener('click',res,{once:true}):res());
   this.closeDialog();
@@ -285,8 +286,8 @@ export class TableOneUI extends GauntletUI{
   await this.loadPowers();
   this.page=this.view.run?.ending?'ending':'run';this.render();if(!res)return;
   const opp=this.fmt(before.format).byId.get(res.opponent)?.name||'your opponent';
-  if(res.result==='win')this.dialog('Victory',`<p data-no-i18n>You beat ${esc(opp)}. Streak: <b>${res.streak}</b>.${res.streak>best?' A new best for this format!':''}</p>`);
-  else if(res.result==='draw')this.dialog('Tie',`<p data-no-i18n>Your streak resets, but you keep your seat.</p>`);
-  else this.dialog('Defeat',`<p data-no-i18n>${esc(opp)} takes Table One. Your run ends with a streak of <b>${res.streak}</b>. Your records are saved.</p>`);
+  if(res.result==='win')this.dialog('Victory',`<p>You beat ${esc(opp)}. Streak: <b>${res.streak}</b>.${res.streak>best?' A new best for this format!':''}</p>`);
+  else if(res.result==='draw')this.dialog('Tie',`<p>Your streak resets, but you keep your seat.</p>`);
+  else this.dialog('Defeat',`<p>${esc(opp)} takes Table One. Your run ends with a streak of <b>${res.streak}</b>. Your records are saved.</p>`);
  }
 }
