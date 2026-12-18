@@ -71020,5 +71020,35 @@
   "en": "All opponents",
   "kind": "exact",
   "ctx": "TCG Expansion: climb-editor.js — Labyrinth Run editor (for players making their own content)"
+ },
+ {
+  "group": "ui",
+  "en": "A journey through Yu-Gi-Oh! history, from {0} to {1}: {2} levels, {3} tables.",
+  "kind": "pattern",
+  "ctx": "TCG Expansion: gauntlet-ui.js (hub)"
+ },
+ {
+  "group": "ui",
+  "en": "You start with a starter deck and {0} boosters of a focus you choose.",
+  "kind": "pattern",
+  "ctx": "TCG Expansion: gauntlet-ui.js (hub)"
+ },
+ {
+  "group": "ui",
+  "en": "Each win costs a table fee of random cards; then you exchange cards with the table's reward.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: gauntlet-ui.js (hub)"
+ },
+ {
+  "group": "ui",
+  "en": "Too many losses at one table end the run.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: gauntlet-ui.js (hub)"
+ },
+ {
+  "group": "ui",
+  "en": "Presets and settings make a run shorter, easier or harder.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: gauntlet-ui.js (hub)"
  }
 ]

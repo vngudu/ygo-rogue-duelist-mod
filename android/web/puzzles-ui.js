@@ -24,9 +24,12 @@ export function nextPuzzle(id,solved){
 const RULES=p=>p.rules?.rush?'Rush Duel':p.rules?.speed?'Speed Duel':({mr1:'Master Rule 1',mr2:'Master Rule 2',mr3:'Master Rule 3',mr4:'Master Rule 4',mr5:'Master Rule 5'})[p.rules?.zones]||'';
 const groupsOf=list=>{const out=new Map();for(const p of list){const g=out.get(p.group)||new Map();out.set(p.group,g);const f=g.get(p.folder||'')||[];g.set(p.folder||'',f);f.push(p)}return out};
 
+// A puzzle's own texts (title, intro, goal) come from its file and have no translations; the page translator leaves
+// them as written (2026-12-18: a general pattern "Activate {0}" turned a Pendulum tutorial's goal into "... aktivieren").
+const own=(text,esc)=>`<span data-no-i18n>${esc(text)}</span>`;
 export function puzzleListMarkup(puzzles,solved,{esc,open}){
  const done=puzzles.filter(p=>solved.has(p.id)).length;
- const row=p=>`<button type="button" class="pz-row${solved.has(p.id)?' solved':''}" data-do="puzzle-open" data-id="${esc(p.id)}"><span class="pz-mark" aria-hidden="true">${solved.has(p.id)?'✓':'?'}</span><span class="pz-text"><b>${esc(p.title)}</b><small>${esc(p.objective||'Win this turn.')} · ${p.lp[0]} vs ${p.lp[1]} LP</small></span><span class="pz-rule">${esc(RULES(p))}</span></button>`;
+ const row=p=>`<button type="button" class="pz-row${solved.has(p.id)?' solved':''}" data-do="puzzle-open" data-id="${esc(p.id)}"><span class="pz-mark" aria-hidden="true">${solved.has(p.id)?'✓':'?'}</span><span class="pz-text"><b>${esc(p.title)}</b><small>${p.objective?own(p.objective,esc):esc('Win this turn.')} · ${p.lp[0]} vs ${p.lp[1]} LP</small></span><span class="pz-rule">${esc(RULES(p))}</span></button>`;
  const groups=[...groupsOf(puzzles)].map(([group,folders])=>{
   const all=[...folders.values()].flat(),n=all.filter(p=>solved.has(p.id)).length;
   const body=[...folders].map(([folder,list])=>folder?`<h4 class="pz-folder">${esc(folder)} <small>${list.filter(p=>solved.has(p.id)).length} / ${list.length}</small></h4><div class="pz-rows">${list.map(row).join('')}</div>`:`<div class="pz-rows">${list.map(row).join('')}</div>`).join('');
@@ -50,5 +53,5 @@ function sideMarkup(side,lp,{image,name,esc},label){
 export function puzzleBriefMarkup(p,{image,name,esc,solved}){
  const known=(p.cards?.opponent?.spells||[]).length||(p.cards?.opponent?.monsters||[]).some(c=>c.pos==='set')?'<p class="pz-note">The opponent\'s face-down cards are shown here. In the duel they stay face-down.</p>':'';
  const meta=[RULES(p),p.complexity&&`Complexity ${p.complexity}`,p.rival&&`Opponent: ${p.rival}`].filter(Boolean).map(esc).join(' · ');
- return `<div class="pz-brief"><p class="pz-meta">${esc(p.group)}${p.folder?' · '+esc(p.folder):''}${solved?' · <b class="pz-solved">Solved</b>':''}</p><p class="pz-meta2">${meta}</p>${p.intro?`<p>${esc(p.intro)}</p>`:''}<p class="pz-goal"><b>Goal:</b> ${esc(p.objective||'Win this turn.')}</p>${sideMarkup(p.cards?.opponent||{},p.lp[1],{image,name,esc},'Opponent')}${sideMarkup(p.cards?.you||{},p.lp[0],{image,name,esc},'You')}${known}${p.solution?`<details class="pz-hint"><summary>Show the solution</summary><p class="pz-solution">${esc(p.solution)}</p></details>`:''}<div class="pz-actions"><button type="button" class="primary" data-do="puzzle-start" data-id="${esc(p.id)}">Start puzzle</button></div></div>`;
+ return `<div class="pz-brief"><p class="pz-meta">${esc(p.group)}${p.folder?' · '+esc(p.folder):''}${solved?' · <b class="pz-solved">Solved</b>':''}</p><p class="pz-meta2">${meta}</p>${p.intro?`<p>${own(p.intro,esc)}</p>`:''}<p class="pz-goal"><b>Goal:</b> ${p.objective?own(p.objective,esc):esc('Win this turn.')}</p>${sideMarkup(p.cards?.opponent||{},p.lp[1],{image,name,esc},'Opponent')}${sideMarkup(p.cards?.you||{},p.lp[0],{image,name,esc},'You')}${known}${p.solution?`<details class="pz-hint"><summary>Show the solution</summary><p class="pz-solution">${esc(p.solution)}</p></details>`:''}<div class="pz-actions"><button type="button" class="primary" data-do="puzzle-start" data-id="${esc(p.id)}">Start puzzle</button></div></div>`;
 }

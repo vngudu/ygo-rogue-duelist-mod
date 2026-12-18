@@ -257,7 +257,7 @@ import {installDesktopStorage} from './desktop-storage.js';
 
 import {CPUViewer} from './cpu-viewer.js';
 import {SandboxSetup,loadSandboxSetup,recordFreeTournamentDuel} from './sandbox-setup.js';
-import {GauntletUI,portraitPath} from './gauntlet-ui.js?v=11';
+import {GauntletUI,portraitPath} from './gauntlet-ui.js?v=12';
 import {TableOneUI} from './table-one-ui.js?v=8';
 import {DraftNightUI} from './draft-night-ui.js?v=11';
 import {trackCards} from './card-tracker.js';
@@ -316,7 +316,7 @@ import {lpText} from './lp-cap.js';
 import {statText,signedStatText} from './stat-cap.js';
 import {adminAction,isDuelAdmin,showAdminText} from './room-admin.js';
 import {cheatModeOn,cheatButton,cheatPanel,setCheatTab,setRelicFilter,wireCheatPanel,syncRelicGroups} from './cheat-mode.js';
-import {loadPuzzles,puzzleById,puzzleScript,nextPuzzle,puzzleListMarkup,puzzleBriefMarkup} from './puzzles-ui.js';
+import {loadPuzzles,puzzleById,puzzleScript,nextPuzzle,puzzleListMarkup,puzzleBriefMarkup} from './puzzles-ui.js?v=2';
 import {ClimbUI} from './climb-ui.js?v=42';
 import {loadQuiz,makeQuestion,setupMarkup as quizSetupMarkup,questionMarkup as quizQuestionMarkup,resultMarkup as quizResultMarkup,statsMarkup as quizStatsMarkup,TYPES as QUIZ_TYPES,ERAS as QUIZ_ERAS,LIVES as QUIZ_LIVES,setTypesOpen as quizTypesOpen} from './quiz-ui.js?v=2';
 import {floppyIcon,deckSlots,slotFromDeck,deckFromSlot,withSlot,deckSlotsMarkup,saveOverMarkup} from './deck-slots.js';

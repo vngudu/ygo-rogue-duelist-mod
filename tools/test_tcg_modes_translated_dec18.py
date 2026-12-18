@@ -11,17 +11,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / 'android/web'
-LANGS = ['de', 'es', 'fr', 'it', 'pt', 'ja', 'ko', 'zh', 'zh-tw', 'ar']
+LANGS = ['de', 'es', 'fr', 'it', 'pt', 'ja', 'ko', 'zh', 'zh-tw', 'ar', 'tr']  # Turkish since base v0.2.64 (2026-12-18)
 fails = []
 ok = lambda cond, msg: None if cond else fails.append(msg)
 
 for name in ('gauntlet-ui.js', 'table-one-ui.js', 'draft-night-ui.js', 'gauntlet-catalog.js'):
     text = (WEB / name).read_text(encoding='utf8')
     marks = text.count('data-no-i18n')
-    allowed = 1 if name == 'table-one-ui.js' else 0
+    # Table One: the player's saved deck names. Gauntlet: the hub lead, which hubLead() translates whole (2026-12-18).
+    allowed = 1 if name in ('table-one-ui.js', 'gauntlet-ui.js') else 0
     ok(marks == allowed, f'{name}: {marks} data-no-i18n marks, expected {allowed}')
     if name != 'gauntlet-catalog.js':
         ok('keepNamesIn(this.data)' in text, f'{name}: registers its names after loading its data')
+ok('<p class="g-lead" data-no-i18n>${this.hubLead()}</p>' in (WEB / 'gauntlet-ui.js').read_text(encoding='utf8'),
+   'the Gauntlet hub lead is translated as whole sentences')
 ok('<strong data-no-i18n>${esc(d.name)}</strong>' in (WEB / 'table-one-ui.js').read_text(encoding='utf8'),
    'Table One: the player\'s saved deck names stay as written')
 

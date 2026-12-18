@@ -2,7 +2,7 @@
 // mod. The rules are in gauntlet.py (commands gauntlet-*); this module draws the hub, the starter choice, the table map,
 // the deck editor and the reward exchange. Duels run through mobile.js (startGauntletDuel), like Free Duels.
 import {relicImage} from './ui-art.js';
-import {keepNamesIn} from './i18n.js';
+import {keepNamesIn,t as tr} from './i18n.js';
 import {keepScreen} from './screen-keep.js?v=1';
 // The shareable summary image (run-card.js, 2026-12-01). A namespace import: an older cached run-card.js without these
 // exports must not stop the game loading (see duel-coins.js).
@@ -173,12 +173,21 @@ export class GauntletUI{
  }
  shell(title,tools,body,cls=''){const bg=this.content?.modeArt?.backgrounds?.[this.screen];tools=this.compactTools(tools);return `<section class="page gauntlet-page ${cls}${bg?' g-has-bg':''}${/<button(?![^>]*navigation-icon-button)(?![^>]*g-fav)(?![^>]*data-g="abandon")/.test(tools)?' g-text-tools':''}"${bg?` style="--g-bg:url('${esc(bg)}')"`:''}><header><h2>${title}</h2><div class="tools">${tools}</div></header><div class="scroll g-scroll">${body}</div></section>`}
 
+ // The hub's lead in whole sentences, translated here (Discord Dec 18: "Eine Reise durch ... von Legend of Blue Eyes to
+ // Eternity Code: 75 levels, 432 tables. You start ..." showed half English: the page translator only saw the pieces
+ // between the product names). The product names stay as written.
+ hubLead(){
+  const fill=(text,...v)=>esc(tr(text)).replace(/\{(\d+)\}/g,(m,n)=>v[n]??m),goal=this.data.tables.find(t=>t.goal)?.product||'';
+  return [fill('A journey through Yu-Gi-Oh! history, from {0} to {1}: {2} levels, {3} tables.','<b>Legend of Blue Eyes</b>',`<b>${esc(goal)}</b>`,this.data.maxLevel,this.data.tables.length),
+   fill('You start with a starter deck and {0} boosters of a focus you choose.',this.data.startBoosters||4),
+   ...['Each win costs a table fee of random cards; then you exchange cards with the table\'s reward.','Too many losses at one table end the run.','Presets and settings make a run shorter, easier or harder.'].map(x=>esc(tr(x)))].join(' ');
+ }
  renderHub(){
   const a=this.view.archive,r=this.view.run,ended=r&&['failed','complete','abandoned'].includes(r.status);
   const best=a.best?.[0]&&typeof a.best[1]==='string'?a.best[1]:'—';
   this.root.innerHTML=this.shell('Locals Gauntlet',`<button data-g="exit">Back</button>`,`
    <div class="g-hub">
-    <p class="g-lead">A journey through Yu-Gi-Oh! history, from <b>Legend of Blue Eyes</b> to <b>${esc(this.data.tables.find(t=>t.goal)?.product||'')}</b>: ${this.data.maxLevel} levels, ${this.data.tables.length} tables. You start with a starter deck and ${this.data.startBoosters||4} boosters of a focus you choose. Each win costs a table fee of random cards; then you exchange cards with the table's reward. Too many losses at one table end the run. Presets and settings make a run shorter, easier or harder.</p>
+    <p class="g-lead" data-no-i18n>${this.hubLead()}</p>
     ${ended?`<div class="g-ended panel"><h3>${r.status==='complete'?'Gauntlet cleared!':'Run over'}</h3><p>${esc(r.ended||'')}</p><p>Reached ${r.progress?.[0]?esc(r.progress[1]):'no table cleared'} · ${r.total_losses} losses</p>${r.ending?'<button data-g="ending">Run summary</button>':''}</div>`:''}
     <div class="g-stats"><div><small>Runs</small><strong>${a.runs}</strong></div><div><small>Cleared</small><strong>${a.wins}</strong></div><button class="g-stat-link" data-g="catalog" title="Product catalogue: every table's product"><small>Best table</small><strong>${best}</strong></button><div><small>Duels won</small><strong>${a.duels_won}</strong></div><button class="g-stat-link" data-g="collection" data-tab="cards" title="Collected and missing cards"><small>Cards owned</small><strong>${this.view.discovered.toLocaleString()} / ${(this.data.totals?.cards||0).toLocaleString()}</strong></button><button class="g-stat-link" data-g="collection" data-tab="duelists" title="Found and missing duelists"><small>Duelists found</small><strong>${(this.view.met||0).toLocaleString()} / ${(this.data.totals?.duelists||0).toLocaleString()}</strong></button></div>
     <div class="g-actions dn-float">${r&&r.status==='active'?`<button class="primary" data-g="continue">Continue run</button>`:''}${r&&r.status==='starter'?`<button class="primary" data-g="continue">Choose your starter</button>`:''}<button class="${r&&['active','starter'].includes(r.status)?'':'primary'}" data-g="new">New run</button></div>
