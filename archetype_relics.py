@@ -202,6 +202,29 @@ LOADOUT_MIN=2.0
 SHOP_RELICS=frozenset({'bargain','map','receipt','stamp','faulty_printer','carbon_copy','dice_jar','morphing_jar_2',
  'duelist_catalogue','booster_shelf','prospector_lens','relic_picker','card_picker'})
 SHOP_RELIC_WEIGHT=2.0
+# 50K survey, Dec 10 (user: "boost economy relics' weight in the first 3 shops by 3x"): relics whose main job is coins
+# (victory coins, coin bounties, discounts, refunds) weigh x3 in the shop stock of the first ECONOMY_SHOPS shops of a run
+# (round 1-3 of the first loop; rerolls in those shops too). A relic can sit here and in its Deck/category groups as well.
+ECONOMY_RELICS=frozenset({'urn','interest','bounty_list','golden_sleeve','underdog_clause','glass_shard','overkill_bounty',
+ 'phoenix_debt','razor','tribute_dividend','no_pain_no_gain','machine_foundry','bargain','receipt'})
+ECONOMY_BOOST,ECONOMY_SHOPS=3.0,3
+def economy_factor(key,run,shop):
+ """ECONOMY_BOOST for an economy relic in one of the run's first ECONOMY_SHOPS shops, else 1."""
+ if not shop or key not in ECONOMY_RELICS or int(run.get('loop',0) or 0)>0:return 1.0
+ return ECONOMY_BOOST if 1<=int(run.get('round',0) or 0)<=ECONOMY_SHOPS else 1.0
+# 50K survey, Dec 10 (user: "increase the weight of fusion relic materials but not for archetype relics that already have
+# similar weight modifiers"): while the run owns a piece of a fused relic's recipe (shadow relic pieces too) that it has not
+# fused yet, the recipe's missing pieces weigh x FUSION_PIECE_BOOST in every relic offer. Pieces the Deck already weighs
+# (family/archetype relics, relics with a Deck-theme rule), pieces this offer already lifts (the picked shop category, hidden
+# loadout relics) and the shop relics' fixed x2 are left alone. SECRET like the recipes: never named in player text.
+FUSION_PIECE_BOOST=2.0
+def wanted_pieces(run):
+ """Relic keys missing from recipes (relic_fusions.RECIPES) the run owns at least one piece of and has not fused."""
+ import relic_fusions
+ owned=run.get('artifacts') or [];out=set()
+ for fused,pieces in relic_fusions.RECIPES.items():
+  if any(p in owned for p in pieces) and not relic_fusions.have(owned,fused):out.update(p for p in pieces if p not in owned)
+ return out
 
 # Shop category tiers (user, 2026-12-07): `favored` is the picked category's {relic: tier} (shop_rewards.category_tiers), or a
 # plain set of relics that are all strong (older callers). `favor` is the strong boost (CATEGORY_RELIC_BOOST); medium and light
@@ -257,14 +280,19 @@ def _offer_weights_one(options,run,favored=(),favor=1,prices=None,shop=False):
  skips=(run.get('relic_skips') or {}) if shop else {}
  early=shop and prices is not None and int(run.get('round',0) or 0)<EARLY_SHOPS
  gold=int(run.get('gold',0) or 0);out={}
+ wanted=wanted_pieces(run)
  for key in options:
-  if key in SHOP_RELICS:out[key]=(SHOP_RELIC_WEIGHT,1.0,False);continue
+  # 50K survey, Dec 10: economy relics x3 in the first 3 shops (Merchant Sigil and Golden Receipt are shop relics).
+  if key in SHOP_RELICS:out[key]=(SHOP_RELIC_WEIGHT*economy_factor(key,run,shop),1.0,False);continue
   base=(family_weight(detail[key][1]) if key in FAMILY else 1.0)*RARITY.get(key,1.0)
   base*=pool_factor(key,run)
   base*=low_lp_factor(key,run)
   if skips.get(key,0)>0:base*=SKIPPED
   if early and prices.get(key,0)>gold+EARLY_SLACK:base*=PRICEY
   if last_piece(key,run):base*=LAST_PIECE_BOOST
+  # 50K survey, Dec 10: economy relics x3 early; a missing fusion piece x2 unless the Deck/category weighting already lifts it.
+  base*=economy_factor(key,run,shop)
+  if key in wanted and key not in FAMILY and not detail[key][0] and not (key in givers and boost[key]>1):base*=FUSION_PIECE_BOOST
   # Without deck multipliers there is nothing for plain relics to keep up with: they count 1 (theme chances, 2026-11-14).
   out[key]=(base,boost[key] if key in givers else 1.0,key in givers)
  return out

@@ -35,8 +35,9 @@ REMOVE = [
     'Wall of Illusion', 'Winged Minion', 'Bite Shoes', "Hiro's Shadow Scout", 'Nuvia the Wicked', 'Flash Assailant',
     # Weak Spells and Traps
     'Exchange', 'Chosen One', 'Mind Haxorz', 'Wicked-Breaking Flamberge - Baou', 'The Shallow Grave', "Owner's Seal",
-    # Archfiends (PaniK's Archfiend Dominion)
-    'Pandemonium', 'Archfiend General', 'Cyber Archfiend', 'Terrorking Archfiend',
+    # Archfiends (PaniK's Archfiend Dominion). Pandemonium came back as a common (50K survey, user 2026-12-10;
+    # tools/add_dec10_survey_packs.py), so it is no longer removed here.
+    'Archfiend General', 'Cyber Archfiend', 'Terrorking Archfiend',
     # Rituals with no support here
     'Resurrection of Chakra', 'Chakra', 'Ritual Weapon',
     # Two strongest and two weakest Spells/Traps out (user, 2026-12-08): Dark Hole and Mirror Force; Swords of Concealing
@@ -57,6 +58,8 @@ ADD_COMMON = [
     'Man-Eating Treasure Chest', 'Mystic Clown', 'Element Doom', 'Theban Nightmare', 'Gren Maju Da Eiza',
     'King of Yamimakai', 'The Earl of Demise', 'Helpoemer', 'Inferno Hammer',
     'Dark Energy', 'Yami', "Fiend's Sanctuary", 'Bark of Dark Ruler', 'Soul Demolition', 'The Puppet Magic of Dark Ruler',
+    # 50K survey (user, 2026-12-10): Pandemonium joins as a common, like Yami.
+    'Pandemonium',
 ]
 ADD_RARE = ['Brain Control', 'Snatch Steal', 'Archfiend of Gilfer', 'Call of the Haunted',
             'Ring of Destruction', 'Torrential Tribute',

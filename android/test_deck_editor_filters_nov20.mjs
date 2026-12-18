@@ -36,7 +36,8 @@ assert.equal(bossCurseNote(run({round:4}),k=>k),'','no note without boss stat cu
 assert.ok(STAT_CURSES.includes('relic_seal'));
 
 const mobile=readFileSync(new URL('./web/mobile.js',import.meta.url),'utf8');
-assert.match(mobile,/Drag to scroll<\/p>\$\{bossCurseNote\(r,curseIconFile\)\}/,'solo editor shows the note under the deck count');
+// Deck builder rework (Dec 15): the note sits in the notes line under the filter bar.
+assert.match(mobile,/bossCurseNote\(r,curseIconFile\);[\s\S]{0,2500}<div class="deck-notes">\$\{notes\}<\/div>/,'solo editor shows the note under the filter bar');
 // Since 2026-11-27 the key is deckStatsKey(r), which holds bossStatCurses (test_stats_sort_nov27.mjs checks it changes).
 assert.match(mobile,/deckStatsKey\(r\),cardMarkVersion\(r\)\]\)/,'ATK/DEF sorts refresh when the boss curses change (a boss reroll)');
 const terms=readFileSync(new URL('../tools/i18n/add_nov20_deck_editor_terms.py',import.meta.url),'utf8');

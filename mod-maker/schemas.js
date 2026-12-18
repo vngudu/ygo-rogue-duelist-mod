@@ -14,6 +14,8 @@ import {relicChips,duelistOptions,loadoutOptions,namePicker,relicList,relicOptio
 import {ask,toast as say} from './ui.js';
 import {allArchetypes,archetypeCode,cardArchetypes,knownArchetype,ownArchetypes,parseArchetypeCode,archetypeCodeProblem} from './archetypes.js';
 import {weightsSections,setWeightsChange,categoryOptions} from './weights-editor.js';
+import {opponentScene,duelScenes} from './lib/opponent-backgrounds.js';
+import {gameURL} from './test-in-game.js';
 import {cosmeticEditors,COSMETIC_PAGES} from './pages/cosmetics.js';
 import {RANDOMIZER_PAGES,setRandomizerChange} from './randomizer-editor.js';
 import {eventsPlus} from './pages/events-plus.js';
@@ -237,8 +239,21 @@ function rareRarities(p,base,packId,rerender){
 const allCardNames=()=>new Map([...game.cards.map(c=>[c[0],c[1]]),...(project.files['cards/cards.json']?.add||[]).map(c=>[Number(c.id),c.name||'New card'])]);
 function packCards(p,base){
  const box=el('div',{class:'field'},el('label',{text:'Cards in the pack'}),
-  el('small',{class:'hint',text:base?'The game\'s cards are already in. Tap a card on the left to take it out; add others from All cards.':'At least nine different cards, with Level 1-4 monsters a Duelist can Normal Summon. Rare cards come less often.'}));
- box.append(cardPicker({groups:[withPlacements(packZone(p,'common',base,'Common','C'),p,'common',base?.id??p.id),withPlacements(packZone(p,'rare',base,'Rare','R'),p,'rare',base?.id??p.id)],onChange:()=>changed()}));
+  el('small',{class:'hint',text:base?'The game\'s cards are already in. Tap a card on the left to take it out, or drag it between Common and Rare; add others from All cards.':'At least nine different cards, with Level 1-4 monsters a Duelist can Normal Summon. Rare cards come less often. Drag a chosen card between Common and Rare to move it.'}));
+ const packId=base?.id??p.id,lists={common:packZone(p,'common',base,'Common','C'),rare:packZone(p,'rare',base,'Rare','R')};
+ const common=withPlacements(lists.common,p,'common',packId),rare=withPlacements(lists.rare,p,'rare',packId);
+ // Dragging a card between Common and Rare (Dec 14): a card placed from its own screen changes its placement's rarity;
+ // a card of the pack's lists moves list, and one moved to Common loses its Rare-slot rarity.
+ const move=(id,from,to)=>{
+  const zone=to===rare?'rare':'common',was=zone==='rare'?'common':'rare';
+  const c=packId&&(project.files['cards/cards.json']?.add||[]).find(x=>Number(x.id)===id);
+  const at=c?(c.packs||[]).findIndex(x=>(x?.pack??x)===packId):-1;
+  if(at>=0)c.packs[at]={...(typeof c.packs[at]==='object'?c.packs[at]:{pack:packId}),rarity:zone==='rare'?'Rare':'Common'};
+  if(lists[was].ids().map(Number).includes(id)){lists[was].remove(id);lists[zone].add(id)}
+  else if(at<0){lists[zone].add(id);lists[was].remove(id)}
+  if(zone==='common'&&p.rarities?.[String(id)]){delete p.rarities[String(id)];if(!Object.keys(p.rarities).length)delete p.rarities}
+ };
+ box.append(cardPicker({groups:[common,rare],move,onChange:()=>changed()}));
  return box;
 }
 // ---- The game's shop categories (weights.json shop_categories, shop_category_boost; game: shop_rewards.py) --------------
@@ -623,6 +638,47 @@ const levelBlocks=(key,label,hint)=>({key,type:'custom',render:(spec,rerender)=>
    onclick:()=>openBlocks('relic',owner,blocks=>{if(blocks.length)spec[key]=blocks;else delete spec[key];changed();rerender()})})),
   el('small',{class:'hint',text:hint}))}});
 
+// ---- Duel backgrounds -----------------------------------------------------------------------------------------------------
+// User, Dec 15: "make it possible to change the duel background for each opponent in the modmaker (choose from the
+// existing options or upload a new one)". A value is one of the game's eight backdrops (lib/opponent-backgrounds.js,
+// the game's own list) or a picture of the mod under assets/; the game reads it in mod_hooks._duel_background.
+const SCENE_NAMES={duel:'Spiral','duel-summoning':'Summoning Circle','duel-glyphs':'Glyphs','duel-embers':'Embers','duel-stars':'Starfield','duel-aurora':'Aurora','duel-ripples':'Ripples','duel-rays':'Light Rays'};
+const scenePicture=s=>{try{return new URL(s==='duel'?'assets/duel-spiral-still.png':`assets/backgrounds/${s}.jpg`,gameURL()).href}catch{return ''}};
+const wantsPicture=new WeakMap();   // obj -> keys whose "A picture of this mod…" is picked but has no picture yet
+const pictureWanted=(obj,key)=>wantsPicture.get(obj)?.has(key);
+function want(obj,key,on){let s=wantsPicture.get(obj);if(!s)wantsPicture.set(obj,s=new Set());if(on)s.add(key);else s.delete(key)}
+export function duelBackgroundPicker(obj,key,{name='',rerender,label='Duel background'}){
+ const value=obj[key]||'',picture=!!value&&!duelScenes.includes(value),own=opponentScene(name);
+ const pick=el('select',{'aria-label':label},el('option',{value:'',text:`The game's: ${SCENE_NAMES[own]||own}`}),
+  ...duelScenes.map(s=>el('option',{value:s,text:SCENE_NAMES[s]||s})),el('option',{value:'picture',text:'A picture of this mod…'}));
+ pick.value=picture||pictureWanted(obj,key)?'picture':value;
+ pick.onchange=()=>{want(obj,key,pick.value==='picture');if(pick.value==='picture'){if(!picture)delete obj[key]}else if(pick.value)obj[key]=pick.value;else delete obj[key];changed();rerender()};
+ // The game's backdrops are shown beside the list; a picture of the mod has its own preview in its field below.
+ const shown=pick.value==='picture'?'':scenePicture(value||own);
+ const box=el('div',{class:'field duel-bg'},el('label',{text:label}),el('div',{class:'row wrap duel-bg-row'},pick,shown?el('img',{class:'duel-bg-preview',src:shown,alt:'',loading:'lazy'}):null));
+ if(pick.value==='picture')box.append(formOf([{key,label:'Picture',type:'asset',kind:'image',...underAssets,placeholder:'backgrounds/my-field.jpg',
+  suggest:(o,f)=>`assets/backgrounds/${f.name}`,hint:'Fills the screen behind the duel field, like the game\'s backdrops (landscape, about 1920 × 1080).'}],obj,()=>{want(obj,key,false);rerender()}));
+ box.append(el('small',{class:'hint',text:'The picture behind the duel field when this opponent duels.'}));
+ return box;
+}
+// Opponents & decks: any opponent's duel background, the game's opponents included (characters.json "duel_backgrounds",
+// keyed by game id or mod key).
+const duelBackgroundsField={key:'duel_backgrounds',type:'custom',render:(obj,rerender)=>{
+ const map=obj.duel_backgrounds||{};const names=new Map(opponents().map(([v,l])=>[v,l]));
+ const nameOf=ref=>game.opponents.find(c=>String(c.id)===ref)?.name||(mine('characters.json').add||[]).find(c=>c.key===ref)?.name||ref;
+ const box=el('fieldset',{class:'list'},el('div',{class:'list-head'},el('strong',{text:'Duel backgrounds'}),el('small',{class:'muted',text:' any opponent\'s, the game\'s included'})));
+ // A row whose "A picture of this mod…" waits for its picture has no value yet, and stays.
+ const refs=[...new Set([...Object.keys(map),...(wantsPicture.get(map)||[])])];
+ for(const ref of refs){
+  box.append(el('div',{class:'item duel-bg-item'},el('div',{class:'row'},el('strong',{text:names.get(ref)||nameOf(ref)}),
+   el('button',{type:'button',class:'icon-button danger',title:'Back to the game\'s background','aria-label':'Back to the game\'s background',onclick:()=>{delete map[ref];want(map,ref,false);if(!Object.keys(map).length)delete obj.duel_backgrounds;changed();rerender()}},icon('trash'))),
+   duelBackgroundPicker(map,ref,{name:nameOf(ref),rerender})));
+ }
+ const free=opponents().filter(([v])=>!refs.includes(v));
+ const who=el('select',{'aria-label':'Opponent'},...free.map(([v,l])=>el('option',{value:v,text:l})));
+ box.append(el('div',{class:'row'},who,el('button',{type:'button',class:'add',text:'+ Change this opponent\'s duel background',onclick:()=>{if(!who.value)return;(obj.duel_backgrounds??=map)[who.value]=opponentScene(nameOf(who.value));changed();rerender()}})));
+ return box}};
+
 // ---- Opponents and decks ------------------------------------------------------------------------------------------------
 // A mod deck is a .ydk file at decks/<name>.ydk (project.text); opponents name decks by that name or a game deck's.
 const DECK_RX=/^decks\/(.+)\.ydk$/;
@@ -645,6 +701,7 @@ const opponentFields=[
  {key:'race',label:'Type',type:'select',options:RACES},{key:'attribute',label:'Attribute',type:'select',options:ATTRIBUTES},
  // The game needs a pack for every new character, opponents too (mod_hooks._add_character), and so does the check.
  {key:'pack',label:'Character pack',type:'select',options:packs,hint:'Every duelist has one, opponents too: a game pack or one of this mod.'},
+ {key:'duel_background',type:'custom',render:(c,rerender)=>duelBackgroundPicker(c,'duel_background',{name:c.name,rerender})},
  tierDecks];
 function parseYdk(text){const out={main:[],extra:[],side:[]};let part='main';for(const raw of String(text||'').split(/\r?\n/)){const l=raw.trim();if(l==='#main')part='main';else if(l==='#extra')part='extra';else if(l==='!side')part='side';else if(/^\d+$/.test(l))out[part].push(Number(l))}return out}
 // A card list as the game's deck editor exports it ("MAIN DECK (40)", "3x Dark Magician [46986414]", ... "CHANGES"), or
@@ -834,7 +891,7 @@ export const EDITORS=[
   {key:'roster',label:'Roster',type:'custom',render:(obj,rerender)=>group('Character screen',()=>[{key:'order',label:'Show first',type:'chips',options:duelistOptions,addLabel:'Add a duelist…'},{key:'one_loadout',label:'Every duelist has only its main loadout',type:'bool'},duelistsField({key:'hide',label:'Hidden from the roster',empty:'Nobody hidden',filter:t=>t.ref!=='0'&&t.ref!=='1',changed:()=>changed(),hint:'Takes the whole duelist off the character screen. Yami Yugi and Seto Kaiba always stay.'})])(obj,rerender,'roster')}]},
  {id:'opponents',title:'Opponents & decks',icon:'boss',file:'characters.json',fields:[
   {key:'add',label:'New opponents',icon:'boss',type:'list',itemLabel:'Opponent',addLabel:'Add an opponent',itemIcon:'boss',filter:c=>c.playable===false,make:()=>({playable:false}),empty:'No opponents yet.',thumb:c=>c.sprite?thumbOf('assets/'+c.sprite):null,fields:opponentFields,title:c=>`${c.name||'New opponent'} · ${c.key||'no key'}`},
-  decksField,changedDecksField,playableAsOpponents]},
+  decksField,changedDecksField,playableAsOpponents,duelBackgroundsField]},
  {id:'relics',title:'Relics',icon:'relic',file:'relics.json',fields:[
   {key:'add',label:'New relics',icon:'relic',type:'list',folders:true,itemLabel:'Relic',addLabel:'Add a relic',removed:r=>dropOwnFiles('relics',r),itemIcon:'relic',thumb:r=>r.art?thumbOf(`assets/relics/${r.art}`):null,fields:relicFields,title:r=>`${r.name||'New relic'} · ${r.key||'no key'}`,rowClass:r=>'kind-'+kindOf(r),badge:r=>({shadow:['Shadow','kind-shadow'],fused:['Fused','kind-fused']})[kindOf(r)]||null,
    copy:r=>{const c=structuredClone(r);c.key=(r.key||'relic')+'_copy';c.name=(r.name||'Relic')+' (copy)';delete c.art;return c}},

@@ -2,7 +2,7 @@
 // Terminal front end for the deck balance simulator (the desktop shortcut opens deck_sim_ui.mjs).
 // Usage: deck_sim.mjs            menu
 //        deck_sim.mjs focus [report.json] [perTier | decks.json]   bottom (or listed) decks vs their tier
-//        deck_sim.mjs full       full round robin
+//        deck_sim.mjs full [--tier4]  full round robin (--tier4 also plays the Tier 4 pool, like includeTier4)
 //        deck_sim.mjs custom <file.ydk>
 import fs from 'node:fs';
 import readline from 'node:readline/promises';
@@ -31,6 +31,7 @@ function print(report) {
 async function main() {
   const settings = loadSettings();
   const args = process.argv.slice(2);
+  if (args.includes('--tier4')) { settings.includeTier4 = true; args.splice(args.indexOf('--tier4'), 1); }
   if (args[0] === 'full') return print(await runFull(settings, consoleHooks()));
   if (args[0] === 'custom' && args[1]) return print(await runCustom(settings, {file: args[1]}, consoleHooks()));
   // deck_sim.mjs focus [report.json] [perTier]: bottom decks of the newest (or given) full list vs their tier.
@@ -44,7 +45,7 @@ async function main() {
   const rl = readline.createInterface({input: process.stdin, output: process.stdout});
   try {
     console.log('YGO Rogue Duelist — deck balance simulator (CPU vs CPU, real duel core)');
-    console.log(`Decks: ${settings.useActiveGameDecks ? 'active game decks (live)' : 'packaged content.json'} · full list ${settings.gamesPerMatchup} duels per pairing, custom ${settings.customGamesPerMatchup} per opponent · T4 excluded`);
+    console.log(`Decks: ${settings.useActiveGameDecks ? 'active game decks (live)' : 'packaged content.json'} · full list ${settings.gamesPerMatchup} duels per pairing, custom ${settings.customGamesPerMatchup} per opponent · full list ${settings.includeTier4 ? 'includes T4' : 'T1-T3 only'}, custom T1-T3`);
     console.log(`Settings: ${SETTINGS_FILE}\n\n  1: Full list\n  2: Custom entry\n`);
     const choice = (await rl.question('Choose 1 or 2: ')).trim();
     if (choice === '1') print(await runFull(settings, consoleHooks()));

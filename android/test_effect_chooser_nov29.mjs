@@ -78,7 +78,7 @@ function chooser(player,loc,seq,code,expect){
  ui.showCardActions(new El('div'),player,loc,seq,code);
  const pop=pops()[0],activate=buttons(pop).filter(b=>/^(Activate|Chain)$/.test(b.text));
  assert.equal(activate.length,1,'one Activate: '+buttons(pop).map(b=>b.text).join(' | '));
- assert.equal(buttons(pop).length,choices.length-acts.length+2,'the other actions stay, plus Inspect');
+ assert.equal(buttons(pop).length,choices.length-acts.length+1,'the other actions stay (no Inspect button, user Dec 15)');
  click(activate[0]);
  const box=pops()[0];assert.ok(box?.className.includes('effect-chooser'),'Activate opens the effect chooser');
  const entries=buttons(box).filter(b=>b.className==='effect-choice');

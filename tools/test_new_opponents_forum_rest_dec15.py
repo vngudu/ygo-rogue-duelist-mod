@@ -24,11 +24,11 @@ files = (ROOT / 'android/web/campaign-files.json').read_text(encoding='utf8')
 STAGE = {1: 1, 2: 4, 3: 7}
 NEW = {217: ('Tytannial, Princess of Camellias', 'Eriko', [3, 4]), 218: ('Infernal Flame Emperor', 'Xaddgx', [4]), 219: ('Don Zaloog', 'Xaddgx', [3]),
        220: ('Wattkid', 'Xaddgx', [3]), 221: ('Black Luster Soldier', 'Xaddgx', [3]), 222: ('Heishin', 'UberTrainer3000', [3]), 223: ('Jinzo', 'Xaddgx', [3]),
-       224: ('Orichalcos Soldier', 'UberTrainer3000', [3]), 225: ('Ultimate Baseball Kid', 'Xaddgx', [2]), 226: ('Big Koala', 'Xaddgx', [2]),
+       224: ('Orichalcos Soldier', 'UberTrainer3000', [3]), 225: ('Ultimate Baseball Kid', 'Xaddgx', [3]), 226: ('Big Koala', 'Xaddgx', [2]),
        227: ('Sorcerer of Dark Magic', 'Xaddgx', [2]), 228: ('Shane Jordan', 'Kyky', [2]), 229: ('Bone Tower', 'Xaddgx', [2]),
-       230: ("Van'Dalgyon the Dark Dragon Lord", 'Xaddgx', [2]), 231: ('Mythic Dragon', 'UberTrainer3000', [1]), 232: ('The Bistro Butcher', 'Grandiloquent Goblin', [1]),
+       230: ("Van'Dalgyon the Dark Dragon Lord", 'Xaddgx', [2]), 231: ('Mythic Dragon', 'UberTrainer3000', [1]), 232: ('The Bistro Butcher', 'Grandiloquent Goblin', [2]),
        233: ('Judge Man', 'Xaddgx', [1])}
-ok(len(content.CHARACTERS) == 234, '234 identities')
+ok(len(content.CHARACTERS) >= 234, 'at least 234 identities (later opponents append)')
 for cid, (name, creator, tiers) in NEW.items():
     row = rows[cid]; char = content.CHARACTERS[cid]
     ok(char['name'] == name and row['tier'] == max(tiers) and char.get('opponent_only'), f'{cid} {name}')
@@ -46,6 +46,7 @@ for cid, (name, creator, tiers) in NEW.items():
     ok(web['characters'][cid]['name'] == name and str(cid) in web['cpuWatchDecks'], f'{name} synced')
     for lang in ('de', 'es', 'fr', 'it', 'pt', 'ja', 'ko', 'zh', 'zh-tw', 'ar'):
         ok(row['theme'] in json.loads((ROOT / f'data/i18n/ui/{lang}.json').read_text(encoding='utf8')), f'{name} {lang} theme')
+# Dec 15 (user): The Bistro Butcher moved T1 -> T2 and Ultimate Baseball Kid T2 -> T3.
 # existing duelists: a deck only in an empty tier
 EXIST = {89: ('Duke Devlin', {'1', '2', '3'}, 'Ago'), 213: ('Ryou Bakura', {'1', '3'}, 'MAGIKYLE'), 134: ('The Vagabond', {'1', '2', '4'}, 'Nazz'), 60: ('Strings', {'2', '3', '4'}, 'MAGIKYLE')}
 for cid, (name, tiers, creator) in EXIST.items():

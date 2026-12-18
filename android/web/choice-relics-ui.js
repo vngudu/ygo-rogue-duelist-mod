@@ -5,6 +5,8 @@ import {fusionHint,pureChaosMarkup} from './relic-inspect.js';
 import {cardMatchesQuery,localCardText,foldSearch} from './i18n.js';
 // Randomized cards (Random Pack) are not real cards: the Card Picker never offers them (Discord, 2026-11-17).
 import {isRandomId} from './collector-rules.js';
+// 50K survey, Dec 10: the deck editor's filters, and the chosen card's text under the list.
+import {searches,searchButton,matchesSearch} from './card-search.js';
 
 const ANCIENT_TREASURE=190000050,RESULTS=60;
 export const cardPick={q:'',type:'all',selected:null};
@@ -31,11 +33,11 @@ export function relicOfferMarkup(content,offer,{relicImage,relicArtwork,btn}){
 const TYPES=[['all','All'],['monster','Monsters'],['spell','Spells'],['trap','Traps']];
 const typeOf=c=>c.data.type&1?'monster':c.data.type&2?'spell':'trap';
 export function cardPickMarkup(btn){
- return `<div class="name-pick card-pick"><p>Choose any card in the game to add to your card pool.</p><div class="pick-tools"><input id="card-pick-search" type="search" placeholder="Search card name or text" autocomplete="off" value="${safe(cardPick.q)}"><div class="pick-chips" role="group" aria-label="Card type">${TYPES.map(([id,label])=>`<button type="button" class="${cardPick.type===id?'active':''}" data-do="card-pick-type" data-type="${id}">${label}</button>`).join('')}</div></div><div class="card-pick-results"></div><div class="pick-confirm">${btn('Choose a card','card-pick-confirm','disabled','primary')}</div></div>`;
+ return `<div class="name-pick card-pick"><p>Choose any card in the game to add to your card pool.</p><div class="pick-tools"><input id="card-pick-search" type="search" placeholder="Search card name or text" autocomplete="off" value="${safe(cardPick.q)}"><div class="pick-chips" role="group" aria-label="Card type">${TYPES.map(([id,label])=>`<button type="button" class="${cardPick.type===id?'active':''}" data-do="card-pick-type" data-type="${id}">${label}</button>`).join('')}</div><span class="pick-filter">${searchButton('card-pick')}</span></div><div class="card-pick-results"></div><div class="card-pick-text" aria-live="polite"></div><div class="pick-confirm">${btn('Choose a card','card-pick-confirm','disabled','primary')}</div></div>`;
 }
 export function cardPickResults(content,{cardButton}){
  const words=cardPick.q.toLowerCase().split(/\s+/).filter(Boolean);
- const list=content.cards.filter(c=>c.id!==ANCIENT_TREASURE&&!isRandomId(c.id)&&(cardPick.type==='all'||typeOf(c)===cardPick.type)&&(!words.length||cardMatchesQuery(c,cardPick.q)));
+ const list=content.cards.filter(c=>c.id!==ANCIENT_TREASURE&&!isRandomId(c.id)&&(cardPick.type==='all'||typeOf(c)===cardPick.type)&&(!words.length||cardMatchesQuery(c,cardPick.q))&&(!searches['card-pick']||matchesSearch(c,'card-pick')));
  // Name matches first, then alphabetical.
  // Names in the player's language count too (Teq, Discord 2026-11-27: German names found nothing).
  const q=foldSearch(cardPick.q),named=c=>foldSearch(c.name).includes(q)||foldSearch(localCardText(c)?.name||'').includes(q);list.sort((a,b)=>(named(b)-named(a))||a.name.localeCompare(b.name));

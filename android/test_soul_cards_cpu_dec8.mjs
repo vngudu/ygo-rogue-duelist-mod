@@ -1,4 +1,4 @@
-// Soul Hunter deck rules (Xaddgx's T1/T2/T3 "Soul" decks, Discord 2026-12-07; review 2026-12-08): Soul Exchange plans
+// Soul deck rules (Xaddgx's T1/T2/T3 "Soul" decks, Discord 2026-12-07; review 2026-12-08): Soul Exchange plans
 // Metamorphosis on their monster and the Tribute Summon past it, Metamorphosis counts Fusion Weapon and Tributes the
 // exchanged monster, The Dark - Hex-Sealed Fusion fuses into any DARK Fusion that beats their best, Crush Card Virus keeps a
 // Set Cyber Jar, Thunder Dragon goes before the draw Spells, Card of Safe Return before the revival, Soul Charge waits for
@@ -140,11 +140,13 @@ for(const p of [0,1]){
   const t=smartContext(duel(p,{hand:[taker]},{mzone:[mon('Blue-Eyes White Dragon',o,0),mon('Neo the Magic Swordsman',o,1)]},{effect:{code:id('Soul Taker'),player:p}}),p,L);
   ok(t.targetScore('Soul Taker',mon('Blue-Eyes White Dragon',o,0),{})>t.targetScore('Soul Taker',mon('Neo the Magic Swordsman',o,1),{}),'targets the strongest');
  }
- // 10. Soul Absorption goes up once; Frozen Soul before their attacks.
+ // 10. Soul Absorption goes up while the back row has room, a second copy too (each gains on its own: flag Dec 13,
+ // 551ea98e); Frozen Soul before their attacks.
  {
   const abs=inHand('Soul Absorption',0);
   ok(smartContext(duel(p,{hand:[abs]},{mzone:[]}),p,L,idle()).activation(abs,false)>=60,'Soul Absorption activated');
-  ok(smartContext(duel(p,{hand:[abs],szone:[upCard('Soul Absorption',0)]},{mzone:[]}),p,L,idle()).activation(abs,false)<0,'not a second copy');
+  ok(smartContext(duel(p,{hand:[abs],szone:[upCard('Soul Absorption',0)]},{mzone:[]}),p,L,idle()).activation(abs,false)>=0,'a second copy beside the first');
+  ok(smartContext(duel(p,{hand:[abs],szone:[upCard('Soul Absorption',0),setCard('Mirror Force',1),setCard('Waboku',2),setCard('Trap Hole',3)]},{mzone:[]}),p,L,idle()).activation(abs,false)<0,'not a second copy into a crowded back row');
   const fz=setCard('Frozen Soul',0),big=mon('Blue-Eyes White Dragon',o,0);
   ok(smartContext(duel(p,{szone:[fz]},{mzone:[big]},{player:o,phase:4}),p,L).activation(fz,true)>=80,'Frozen Soul in their Main Phase 1 before Blue-Eyes attacks');
   ok(smartContext(duel(p,{szone:[fz]},{mzone:[big]},{player:o,phase:8}),p,L).activation(fz,true)<0,'not in their Battle Phase (it would skip the next one)');
@@ -183,4 +185,4 @@ for(const p of [0,1]){
   ok(smartContext(duel(p,{mzone:[pds]},{mzone:[mon('Kuriboh',o,0)]}),p,L,idle()).activation(pds,false)<0,'not for a lone Kuriboh');
  }
 }
-console.log(`Soul Hunter deck rules: ${checks} checks passed`);
+console.log(`Soul deck rules: ${checks} checks passed`);

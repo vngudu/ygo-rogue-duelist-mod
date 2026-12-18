@@ -15,7 +15,9 @@ assert.equal(new Set(all.map(x=>x.src)).size,all.length,'each picture shows once
 for(const x of all)assert(exists(x.src),'missing portrait file '+x.src);
 const tierOpponents=JSON.parse(read('data/tier-exclusive-opponents.json')).opponents;
 const shown=new Set(all.map(x=>x.src));
-for(const o of tierOpponents)assert(shown.has('assets/'+o.sprite),'tier opponent missing: '+o.name);
+for(const o of tierOpponents.filter(o=>!o.retired))assert(shown.has('assets/'+o.sprite),'tier opponent missing: '+o.name);
+// A retired id (2026-12-15) has no picture and no tile.
+assert(tierOpponents.filter(o=>o.retired).every(o=>!o.sprite&&!o.name)&&all.every(x=>x.name&&x.src!=='assets/'),'no empty tile for a retired id');
 for(const f of fs.readdirSync(root+'android/web/assets/opponents').filter(f=>f.endsWith('.png')))assert(shown.has('assets/opponents/'+f),'opponent portrait not in the Gallery: '+f);
 const ucSprites=new Set((content.ultimateCollectors||[]).map(i=>content.characters[i].sprite));
 assert(opponents.every(o=>!ucSprites.has(o.src.slice(7))||content.playable.some(i=>'assets/'+content.characters[i].sprite===o.src)),'no Ultimate Collector-only portrait');
@@ -38,7 +40,8 @@ assert.match(mobile,/<nav class="duel-set-tabs gallery-subtabs" role="tablist" a
 assert.match(mobile,/if\(a==='gallery-sub'\)\{if\(GALLERY_SUBTABS\[galleryTab\]\.some\(\(\[k\]\)=>k===el\.dataset\.sub\)\)gallerySub\[galleryTab\]=el\.dataset\.sub;renderGallery\(\);return\}/);
 const pane=grab(/function galleryImagesPane\(\)\{[\s\S]*?\n\}/);
 assert.equal((pane.match(/<img /g)||[]).length,(pane.match(/<img [^>]*loading="lazy" decoding="async"/g)||[]).length,'every Gallery image loads lazily');
-assert.match(mobile,/import \{opponentScene,duelScenes\} from '\.\/opponent-backgrounds\.js';/);
+// duelBackgroundOf joined the import with per-opponent mod duel backgrounds (3fc19453, Dec 15).
+assert.match(mobile,/import \{opponentScene,duelScenes(,[\w,]+)?\} from '\.\/opponent-backgrounds\.js';/);
 for(const c of ['.gallery-portraits{','.gallery-backdrops{','.gallery-portrait-art{aspect-ratio:1}','.gallery-pane .gallery-subtabs{top:-15px;'])assert(css.includes(c),'css '+c);
 assert(!/\.gallery-(portrait|backdrop)[^{]*\{[^}]*(box-shadow|filter)/.test(css),'no shadow or filter on the many new tiles (low-end Android)');
 

@@ -584,6 +584,12 @@ Example: `examples/roster-sample`.
   pack, often a new `draft_only` pack in `packs.json` with a `reward_pack`). Pictures are paths under `assets/`:
   ship `assets/characters/aria.png` and write `"sprite": "characters/aria.png"`. `background` is the big picture
   behind the portrait.
+- **Duel backgrounds**: `duel_background` on a new duelist, or `"duel_backgrounds": {"9": "duel-aurora",
+  "storm_mage": "backgrounds/storm-field.jpg"}` for any opponent (a game id or a mod key), is the backdrop behind the
+  duel field when they duel. One of the game's eight (`duel` Spiral, `duel-summoning`, `duel-glyphs`, `duel-embers`,
+  `duel-stars`, `duel-aurora`, `duel-ripples`, `duel-rays`) or a picture of the mod under `assets/` (.png, .jpg, .webp;
+  landscape, about 1920 × 1080), shown as a still picture. Left out, the opponent keeps the game's own backdrop.
+  Mod Maker: Opponents & decks (each new opponent's "Duel background", and "Duel backgrounds" for any opponent).
 - `starting_packs` (the packs a run starts with, in order; the game's loadouts have 4: the character pack twice, then
   two supporting packs). `"character"` in the list means the duelist's own character pack (`pack`; left out, the
   first pack the list names is the character pack). `starting_relic` (a relic id, or `random`, `random_archetype`, `none`),
@@ -656,7 +662,9 @@ Example: `examples/relic-sample`.
     `normal_summon`, `special_summon` (`side`, `monster`); `tribute_summon`, `fusion_summon`, `ritual_summon`, `flipped`, `card_set`,
     `attack_declared`, `battle_damage`, `battle_destroyed`, `destroys_by_battle` (`monster` too), `destroyed`, `sent_to_gy`, `banished`, `drawn`,
     `spell_activated`, `trap_activated`, `monster_effect`, `direct_attack`, `attack_targeted`, `added_to_hand` (not by
-    drawing), `discarded`, `tributed`, `leaves_field` (`side`); `main_phase` (`whose`); `damage_taken`, `opponent_damaged`, `lp_gained`;
+    drawing), `discarded`, `tributed`, `leaves_field`, `damage_step_end` (at the end of the Damage Step, after
+    that side's monster attacked: whether the attack dealt damage, destroyed a monster or neither) (`side`);
+    `main_phase` (`whose`); `damage_taken`, `opponent_damaged`, `lp_gained`;
     `always` (while the relic is owned). Leave `when` out (or the Mod Maker's "when" slot empty) and the effect is
     `always`: active during every duel, for relics and curses alike.
   - `if` (any number, all must hold): `lp_at_most`, `lp_at_least`, `opponent_lp_at_most`, `opponent_lp_at_least`,
@@ -669,7 +677,7 @@ Example: `examples/relic-sample`.
     `card_in_gy`, `card_in_hand` (`card`); `control_monsters_of`, `gy_monsters_at_least` (`n`, `monster`);
     `control_level_at_least` (`n`); `field_spell` (a Field Spell is face-up), `battle_phase_now`; `coin_heads` (toss a
     coin: the actions only on heads) and `dice_at_least` (roll a die: only on `n` or higher), not under `always`, summon
-    procedures or the moments outside duels; `it_level_at_least`, `it_atk_at_least` (`n`), `it_is` (`monster`): about
+    procedures or the moments outside duels; `it_level_at_least`, `it_level_at_most`, `it_atk_at_least` (`n`), `it_is` (`monster`): about
     "it", the monster of the moment (see below).
   - `do` (in order): `gain_lp`, `lose_lp`, `set_lp`, `damage`, `damage_both`, `opponent_gain_lp`, `draw`,
     `opponent_draw`, `mill_opponent`, `mill_self`, `gy_to_deck` (`n`); `discard_random`, `opponent_discard_random`;
@@ -705,20 +713,22 @@ Example: `examples/relic-sample`.
     half the highest ATK among your opponent's monsters, and the same DEF. In the Mod Maker, the "Special Summon ...
     Token" block has a row for each: its Token card menu lists your mod's Token cards first.
   - **"It": the monster of the moment.** At these moments "it" is a monster: the one Summoned or flipped, the
-    attacker (`attack_declared`, `direct_attack`), the attacked monster (`attack_targeted`), that side's monster in the
+    attacker (`attack_declared`, `direct_attack`, and `damage_step_end` after the battle), the attacked monster (`attack_targeted`), that side's monster in the
     battle (`destroys_by_battle`, `battle_damage`), and the card destroyed, sent to the GY, banished, Tributed or that
     left the field (`destroyed`, `battle_destroyed`, `sent_to_gy`, `banished`, `tributed`, `leaves_field`). With the
     `side` of the moment: `"side": "opponent"` makes "it" your opponent's monster. Its blocks (`do`):
     - On the field (not after it left): `it_gain_atk`, `it_gain_def`, `it_lose_atk` (`n`), `it_pierce`,
-      `it_indestructible_battle`, `it_unaffected`, `it_to_defense`, `it_negate` (its effects), `it_cannot_attack` (this
-      turn).
+      `it_indestructible_battle`, `it_unaffected`, `it_to_defense`, `it_change_position` (Attack to Defense or Defense
+      to Attack; a Set monster is flipped face-up in Attack Position), `it_negate` (its effects), `it_cannot_attack`
+      (this turn).
     - `it_move` (`dest`): on the field `destroy`, `banish`, `hand` (return it), `deck` (shuffle it in) or `gy`; after it
       left, `banish`, `add_hand`, `deck` or `summon` (Special Summon it to your field). Not from a Graveyard under
       Necrovalley.
     - `it_damage`, `it_gain_lp` (`mult`: `equal`, `half` or `double` its ATK, as it was on the field), and
       `it_copy_from_deck` (Special Summon 1 monster with its name from your Deck).
     - `foe_move` (`foe`: `destroy`, `banish`, `hand`, `deck`): the other monster of the battle ("the opposing
-      monster"), at `attack_declared`, `attack_targeted`, `battle_destroyed`, `destroys_by_battle` and `battle_damage`.
+      monster"), at `attack_declared`, `attack_targeted`, `battle_destroyed`, `destroys_by_battle`, `battle_damage` and
+      `damage_step_end` (if it is still on the field).
   - **Amounts:** `gain_lp_event` (gain LP `mult` that damage: at `battle_damage`, `damage_taken`, `opponent_damaged`),
     `damage_event` (inflict damage `mult` that amount: at `battle_damage`, `damage_taken`, `lp_gained`),
     `gain_lp_difference` (half the difference between both players' LP), `hand_refresh` (shuffle your hand into the

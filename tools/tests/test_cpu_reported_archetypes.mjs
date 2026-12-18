@@ -55,7 +55,9 @@ engine.deckReversed=false;
 // Archfiend field spell search, Pandemonium setup and its graveyard search.
 clear();const terra=card('Terraforming',0,L.HAND),archfiend=card('Archfiend Soldier',0,L.HAND,1),pandemonium=card('Pandemonium',0,L.DECK);
 zones[0][L.HAND]=[terra,archfiend];zones[0][L.DECK]=[pandemonium];smart=policy();
-assert.ok(smart.activation(terra)>=90,'search Pandemonium for an Archfiend deck');
+// Since v0.2.44 (8837506b) the T4 review's general Terraforming rule (80: any Field Spell when we have none) answers before
+// deck_policy's Archfiend 95; 80 is still a planned activation in duel.js (score>=80).
+assert.ok(smart.activation(terra)>=80,'search Pandemonium for an Archfiend deck');
 assert.ok(smart.targetScore('Terraforming',pandemonium,{})>0,'select Pandemonium for Terraforming');
 clear();zones[0][L.HAND]=[card('Pandemonium',0,L.HAND),card('Archfiend Soldier',0,L.HAND,1)];smart=policy();
 assert.ok(smart.activation(zones[0][L.HAND][0])>=90,'activate Pandemonium with Archfiends available');
@@ -110,7 +112,8 @@ assert.equal(smart.projectedAttack(humanVorse),1200,'amplified swap curse applie
 assert.equal(smart.projectedAttack(cpuVorse),1900,'amplified swap curse leaves CPU monster stats alone');
 engine.aiModifiers.challengeLevel=1;smart=policy(1,{to_bp:true});
 assert.equal(smart.projectedAttack(cpuVorse),1200,'standard swap curse affects both sides');
-engine.aiModifiers={activeRelics:{1:['sword_and_shield']}};smart=policy(1,{to_bp:true});
+// activeRelics is [player 0's relics, player 1's relics] as the game builds it (mobile.js); swapParity iterates it (9b8378d0).
+engine.aiModifiers={activeRelics:[[],['sword_and_shield']]};smart=policy(1,{to_bp:true});
 assert.equal(smart.projectedAttack(humanVorse),1200,'Sword and Shield relic applies its global swap');
 
 console.log('PASS CPU policies for Sanctuary/Mars, Mokey, Ojama, Archfiend, Ninja, LV, Blue-Eyes, Riryoku, Command Knight and stat swap');

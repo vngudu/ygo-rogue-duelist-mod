@@ -129,6 +129,22 @@ def _character_ref(content, ref):
     raise ValueError(f'there is no character "{ref}"')
 
 
+# The eight duel backdrops (android/web/opponent-backgrounds.js); any other value is a picture of the mod.
+DUEL_SCENES = ('duel', 'duel-summoning', 'duel-glyphs', 'duel-embers', 'duel-stars', 'duel-aurora', 'duel-ripples', 'duel-rays')
+_DUEL_PICTURE = re.compile(r'^[^"\'\\()<>:\n\r]+\.(png|jpe?g|webp|gif|avif)$', re.I)
+
+
+def _duel_background(value, where):
+    value = str(value or '')
+    if value in DUEL_SCENES:
+        return value
+    path = value[7:] if value.startswith('assets/') else value
+    if _DUEL_PICTURE.match(path) and '..' not in path.split('/'):
+        return path
+    raise ValueError(f'{where}\'s duel background "{value}" is neither one of the game\'s ({", ".join(DUEL_SCENES)}) '
+                     f'nor a picture of the mod (.png, .jpg, .webp)')
+
+
 def _check_packs(content, packs, where):
     missing = [p for p in packs if p not in content.PACK_BY_ID]
     if missing:
@@ -364,6 +380,23 @@ def apply_characters(content):
             attempt(change_character)
         for ref, rows in (data.get('loadouts') or {}).items():
             attempt(lambda ref=ref, rows=rows: _add_loadouts(content, _character_ref(content, ref), rows))
+        # Duel backgrounds of any opponent, the game's included (user, Dec 15): {"<id or key>": scene or picture}.
+        for ref, value in (data.get('duel_backgrounds') or {}).items():
+            def set_background(ref=ref, value=value):
+                c = content.CHARACTERS[_character_ref(content, ref)]
+                c['duel_background'] = _duel_background(value, c['name'])
+            attempt(set_background)
+        # This mod's new characters with their own (a bad one is reported and the game's backdrop is kept).
+        for raw in data.get('add', []):
+            cid = CHARACTER_KEYS.get(str(raw.get('key') or ''))
+            if cid is not None and raw.get('duel_background'):
+                def check_background(c=content.CHARACTERS[cid]):
+                    try:
+                        c['duel_background'] = _duel_background(c.get('duel_background'), c['name'])
+                    except ValueError:
+                        c.pop('duel_background', None)
+                        raise
+                attempt(check_background)
         roster = data.get('roster') or {}
         if roster.get('one_loadout'):
             # Every duelist plays its main loadout only (the game's and the mods' added before this one).

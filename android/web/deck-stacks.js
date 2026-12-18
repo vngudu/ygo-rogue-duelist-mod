@@ -10,8 +10,10 @@ const ON_KEY='ygo-deck-stacks';
 // and copied over the first time.
 let settingsOf=()=>null,saveSettings=()=>{};
 export function bindStackSettings(get,save){settingsOf=get;saveSettings=save}
-const browserValue=()=>{try{return localStorage.getItem(ON_KEY)==='1'}catch{return false}};
-export function stacksOn(){const s=settingsOf();if(typeof s?.deckStacks==='boolean')return s.deckStacks;const on=browserValue();if(s&&typeof s==='object'&&on){s.deckStacks=true;saveSettings()}return on}
+// On by default (Discord Dec 15, Ago: "can it be enabled by default"; user: "i should probably turn it on by default"):
+// only a player who switched it off (deckStacks false, or the old browser value '0') sees every copy on its own tile.
+const browserValue=()=>{try{return localStorage.getItem(ON_KEY)}catch{return null}};
+export function stacksOn(){const s=settingsOf();if(typeof s?.deckStacks==='boolean')return s.deckStacks;const old=browserValue();if(s&&typeof s==='object'&&old==='1'){s.deckStacks=true;saveSettings()}return old!=='0'}
 export function setStacks(on){try{localStorage.setItem(ON_KEY,on?'1':'0')}catch{}const s=settingsOf();if(s&&typeof s==='object'){s.deckStacks=!!on;saveSettings()}}
 
 const keyOf=(run,i)=>run.card_mods&&run.card_mods[i]!==undefined?`${run.pool[i]}#${i}`:String(run.pool[i]);

@@ -4,8 +4,8 @@ until the user's pictures. Every deck sits at the tier its deck sim rated (close
 Tier 3 = Tier 4; below 40% vs Tier 1 = Tier 1), not the tier it was submitted for:
 Dandylion 162 (Tier 3), Cats Chasing a Bird 163 (Tier 2), D.D. Warrior Lady 164 (Tier 3), The Creator 165 (Tier 4 only, AngelSad's
 list) and Sergei Ivanoff's new Tier 3 deck (Xaddgx's "Endless (Nerfed for T3)"). Identities 147-160 are fallen
-Collectors, so the new ones start at 161. Soul Hunter 161 was taken back out the same day (user: the CPU is trained on
-his lists first): his identity stays reserved with no decks, so 162-165 stay append-only."""
+Collectors, so the new ones start at 161. Identity 161 is retired (2026-12-15): an empty slot with no name, picture
+or decks, so 162-165 stay append-only."""
 import json, re, sys
 from collections import Counter
 from pathlib import Path
@@ -33,12 +33,11 @@ NEW = [(162, 'Dandylion', {3: ('dandylion-tier-3', {15341821: 3, 5973663: 3, 464
 collectors = {r['opponent_id'] for r in json.loads((ROOT / 'data/fallen-collectors.json').read_text(encoding='utf8'))['opponents']}
 ok(set(range(147, 161)) <= collectors and not set(range(161, 166)) & collectors, '147-160 are fallen Collectors, 161-165 are free of them')
 ok(len(content.CHARACTERS) >= 166 and not set(range(161, 166)) & set(content.UC_OPPONENTS), 'identities 161-165 are these opponents')
-# Soul Hunter 161: reserved until the CPU is trained on his lists; his prepared decks and portrait stay on disk.
+# 161: a retired, empty identity (2026-12-15).
 sh = rows[161]
-ok(content.CHARACTERS[161]['name'] == 'Soul Hunter' and sh['tier_decks'] == {} and not sh['deck'], 'Soul Hunter 161 is reserved, with no decks')
-ok(all(161 not in content.eligible_opponents(STAGE[t], loop(t)) for t in (1, 2, 3, 4)) and '161' not in tier4, 'Soul Hunter is in no duel tier')
+ok(sh.get('retired') and content.CHARACTERS[161].get('retired') and not sh['name'] and not sh['sprite'] and sh['tier_decks'] == {} and not sh['deck'], '161 is retired: no name, picture or decks')
+ok(all(161 not in content.eligible_opponents(STAGE[t], loop(t)) for t in (1, 2, 3, 4)) and '161' not in tier4, '161 is in no duel tier')
 ok(not any(k.startswith('opponent-161-') for k in index), 'no deck index entries for 161')
-ok(all((ROOT / p).exists() for p in ('data/decks/soul-hunter-tier-1.ydk', 'data/decks/soul-hunter-tier-2.ydk', 'assets/opponents/soul-hunter.png')), 'his prepared decks and portrait stay for later')
 placeholder = None
 for cid, name, decks, bg in NEW:
     row, char = rows[cid], content.CHARACTERS[cid]
@@ -76,12 +75,12 @@ ok(s3[423585] == 3 and s3[37383714] == 2 and s3[82732705] == 3 and s3[73628505] 
 ok(Counter(content.opponent_record(9, 123, 1)['main']) != s3, 'Sergei Tier 4 stays Kyky\'s list')
 
 web = json.loads((ROOT / 'android/web/content.json').read_text(encoding='utf8'))
-ok([web['characters'][i]['name'] for i in range(161, 166)] == ['Soul Hunter'] + [n[1] for n in NEW], 'the synced content lists the new opponents (161 reserved)')
-ok(all(str(i) in web['cpuWatchDecks'] for i in range(162, 166)) and '161' not in web['cpuWatchDecks'], 'Watch CPU Duel lists their decks, not Soul Hunter')
+ok([web['characters'][i]['name'] for i in range(161, 166)] == [''] + [n[1] for n in NEW], 'the synced content lists the new opponents (161 retired)')
+ok(all(str(i) in web['cpuWatchDecks'] for i in range(162, 166)) and '161' not in web['cpuWatchDecks'], 'Watch CPU Duel lists their decks, not 161')
 files = (ROOT / 'android/web/campaign-files.json').read_text(encoding='utf8')
 ok(all(d[0] in files for n in NEW for d in n[2].values()) and 'sergei-ivanoff-tier-3' in files, 'the synced campaign files hold the decks')
-ok('opponent-161-' not in files, 'no Soul Hunter deck in the synced deck index')
+ok('opponent-161-' not in files, 'no 161 deck in the synced deck index')
 for lang in ('de', 'es', 'fr', 'it', 'pt', 'ja', 'ko', 'zh'):
     table = json.loads((ROOT / f'data/i18n/ui/{lang}.json').read_text(encoding='utf8'))
     ok('Cats Chasing a Bird' in table and all(rows[n[0]]['theme'] in table for n in NEW), f'{lang} name and themes')
-print(f'PASS new opponents Dec 8: Soul Hunter 161 reserved (no decks), Dandylion 162 (T3), Cats Chasing a Bird 163 (T2), D.D. Warrior Lady 164 (T3), The Creator 165 (T4), Sergei Ivanoff T3 ({checks} checks)')
+print(f'PASS new opponents Dec 8: 161 retired (empty), Dandylion 162 (T3), Cats Chasing a Bird 163 (T2), D.D. Warrior Lady 164 (T3), The Creator 165 (T4), Sergei Ivanoff T3 ({checks} checks)')

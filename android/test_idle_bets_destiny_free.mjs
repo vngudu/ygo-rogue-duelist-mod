@@ -67,7 +67,8 @@ function settle(winner,{chosen=12,pickTier=null}={}){
   assert.ok(js.includes("relics.passives+(setup.destiny?.passives?"),'with the characters\' upgrades');assert.match(js,/const lps=setup\.destiny\?\.lp\|\|(setup\.lp\|\|)?\[8000,8000\]/,'and their LP');// the game later added setup.lp as a fallback for other Free Duels
   assert.ok(js.includes("await openDuelBets({destinyResult:{winner,record}})"),'the result goes back to Shadow Betting');
   assert.ok(!/destinySkipButton|sandbox-skip|skipSandbox/.test(js),'no Skip in Destiny Duels (user, 2026-11-30)');
-  assert.ok(js.includes("${sandbox.setup.destiny?'':`${btn('Restart duel','sandbox-rematch')}"),'no restart, setup or leave in a Destiny Duel either');
+  // Since b0625965/54e7f48d mod duels and tournaments have their own buttons after the Destiny check; Destiny still shows none.
+  assert.ok(/\$\{sandbox\.setup\.destiny\?'':(sandbox\.setup\.tournament\?`\$\{btn\('Restart duel'|`\$\{btn\('Restart duel','sandbox-rematch'\))/.test(js),'no restart, setup or leave in a Destiny Duel either');
   assert.ok(js.includes("onFreeDuels:()=>{duelBets=null;void openSandbox()}")&&/SB_MODE\?\{\.\.\.standaloneOptions/.test(js),'Free Duels only in the standalone');
   console.log('mobile.js checks ran on',file.pathname.includes('worktrees')?'the branch copy':'the main checkout')}
  else console.log('mobile.js without the hotfix (branch copy): skipped its checks')}

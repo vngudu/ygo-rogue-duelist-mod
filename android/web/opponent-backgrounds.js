@@ -13,3 +13,16 @@ const SCENES={
 const byName=new Map(Object.entries(SCENES).flatMap(([scene,names])=>names.map(name=>[name,scene])));
 export const duelScenes=Object.keys(SCENES);
 export const opponentScene=name=>byName.get(name)||'duel';
+// A mod can pick an opponent's backdrop (characters.json "duel_background" on a new character, or "duel_backgrounds"
+// for any opponent; user, Dec 15: "change the duel background for each opponent in the modmaker"): one of the eight
+// scenes above, or a picture of the mod, returned as {picture: "assets/..."} for the caller to look up. Anything else
+// keeps the game's own backdrop.
+const PICTURE=/^[^"'\\()<>:\n\r]+\.(png|jpe?g|webp|gif|avif)$/i;
+export function duelBackgroundOf(character){
+ const value=character?.duel_background;
+ if(typeof value==='string'){
+  if(Object.hasOwn(SCENES,value))return value;
+  const path=value.replace(/^assets\//,'');if(PICTURE.test(path)&&!path.split('/').includes('..'))return {picture:'assets/'+path};
+ }
+ return opponentScene(character?.name);
+}

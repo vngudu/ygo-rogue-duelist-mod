@@ -34,7 +34,8 @@ for i in encounters.EARLY_IDS:
  assert all(c in g.BY_ID for c in deck)
 for i in content.PLAYABLE_IDS:
  r=g.new_run(i,random.Random(i))
- if content.CHARACTERS[i].get('engine_deck'):assert r['artifacts']==[]
+ # The Dueling Engine's default loadout starts with Golden Scale (79305e7b, user 2026-12-12).
+ if content.CHARACTERS[i].get('engine_deck'):assert r['artifacts']==['interest']
  else:assert len(r['artifacts'])==1 and r['artifacts'][0] in content.ARTIFACTS
 # Ryou Bakura's standard start is the Blank Relic (data/character-progression.json); the random relic
 # moved to his alternate variant, Fortune's Favorite, which draws a random archetype relic.

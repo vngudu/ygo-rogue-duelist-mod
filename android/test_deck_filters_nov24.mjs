@@ -16,7 +16,7 @@ const byId=new Map(content.cards.map(c=>[c.id,c])),byName=n=>{const c=content.ca
 let checks=0;const ok=(v,m)=>{assert.ok(v,m);checks++},eq=(a,b,m)=>{assert.deepEqual(a,b,m);checks++};
 
 // --- 1. Extra Deck pane in the split view ---
-const pane=(html,kind)=>{const m=new RegExp(`<section class="deck-split-pane ${kind}"><h3>[^<]*<span>(\\d+)</span>(?:<button[^>]*>[^<]*</button>)?</h3>([\\s\\S]*?)</section>`).exec(html);return m?{count:+m[1],ids:[...m[2].matchAll(/data-i="(\d+)"/g)].map(x=>+x[1]),body:m[2]}:null};
+const pane=(html,kind)=>{const m=new RegExp(`<section class="deck-split-pane ${kind}"><h3>[^<]*<span>(\\d+)</span>(?:<button[^>]*>(?:[^<]|<(?!/button>))*</button>)?</h3>([\\s\\S]*?)</section>`).exec(html);return m?{count:+m[1],ids:[...m[2].matchAll(/data-i="(\d+)"/g)].map(x=>+x[1]),body:m[2]}:null};
 const pool=['Blue-Eyes White Dragon','Dark Magician','Polymerization','Blue-Eyes Ultimate Dragon','Flame Swordsman','Kuriboh'].map(n=>byName(n).id);
 const extra=i=>isExtraDeckCard(byId.get(pool[i])),tile=i=>`<b data-i="${i}"></b>`;
 ok(extra(3)&&extra(4)&&!extra(0)&&!extra(2),'Fusion Monsters are Extra Deck cards; Polymerization is not');
@@ -27,7 +27,7 @@ ok(extra(3)&&extra(4)&&!extra(0)&&!extra(2),'Fusion Monsters are Extra Deck card
  eq(pane(html,'collection-pane').ids,[1,4,5],'the Collection pane is unchanged (its Extra Deck cards stay in it)');
  ok(html.indexOf('deck-pane')<html.indexOf('deck-extra-pane')&&html.indexOf('deck-extra-pane')<html.indexOf('collection-pane'),'Extra Deck right below the Deck');}
 // No Fusion in the deck yet, but one in the collection: the pane shows, empty, with a hint.
-{const html=splitDeckMarkup([0],[3],tile,false,null,null,extra);ok(pane(html,'deck-extra-pane')?.count===0&&/Fusion Monster in your collection/.test(pane(html,'deck-extra-pane').body),'empty Extra Deck pane with a hint');}
+{const html=splitDeckMarkup([0],[3],tile,false,null,null,extra);ok(pane(html,'deck-extra-pane')?.count===0&&!/Fusion Monster in your collection|class="muted"/.test(pane(html,'deck-extra-pane').body),'empty Extra Deck pane, no explainer text (user, Dec 15)');}
 // Nothing from the Extra Deck in view (no Fusions, or the Spell tab): the old two panes.
 {const html=splitDeckMarkup([0,2],[1,5],tile,false,null,null,extra);ok(!html.includes('deck-extra-pane')&&!html.includes('deck-split-side'),'no Extra Deck pane without Extra Deck cards');}
 // Without isExtra (any older caller) the markup is exactly the old one.

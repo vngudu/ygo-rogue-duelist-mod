@@ -97,15 +97,23 @@ export const ATTACK_REASONS={
  defense:'Monsters in Defense Position can’t attack.',
  noDirect:'{0}: monsters you control can’t attack directly, and your opponent controls no monsters.',
  generic:'This monster can’t attack right now. It may have attacked already this turn, or a card, relic or curse stops it.',
+ // flag Dec 15 (09948721, 2647fbb2): Shield Bash lets Defense Position monsters attack and stops Attack Position ones, so the
+ // Defense Position reason above was wrong for it, and the Attack Position monsters got only the generic one. {0} is the card or relic.
+ attackPosition:'{0}: monsters in Attack Position can’t attack. Defense Position monsters can.',
+ blockers:' A card your opponent controls may be stopping it: {0}.',
 };
 // info: {loc, seq, position, pending, opponentMonsters, modifiers, relicName, relicText, M, L}
 export function attackBlock(info){
  const {loc,seq,pending:m,M,L}=info;
  if(loc!==L.MZONE||m?.player!==0||m.type!==M.SELECT_BATTLECMD||m.attacks?.some(c=>own(c,loc,seq)))return '';
- if(!(Number(info.position)&0x3))return ATTACK_REASONS.defense;
+ const relics=info.modifiers?.activeRelics?.[0]||[],find=re=>relics.find(k=>re.test(info.relicText?.(k)||''));
+ const defenseAttacks=find(/Defense Position monsters you control can attack/i);
+ if(Number(info.position)&0x3){const key=find(/Attack Position monsters you control cannot attack/i);if(key)return ATTACK_REASONS.attackPosition.replace('{0}',info.relicName?.(key)||key)}
+ else if(!defenseAttacks)return ATTACK_REASONS.defense;
  if(!info.opponentMonsters){
-  const key=(info.modifiers?.activeRelics?.[0]||[]).find(k=>/cannot attack directly/i.test(info.relicText?.(k)||''));
+  const key=find(/cannot attack directly/i);
   if(key)return ATTACK_REASONS.noDirect.replace('{0}',info.relicName?.(key)||key);
  }
- return ATTACK_REASONS.generic;
+ // info.blockers: names of the opponent's face-up cards that stop attacks ("cannot declare an attack"), which mobile.js lists.
+ return ATTACK_REASONS.generic+(info.blockers?.length?ATTACK_REASONS.blockers.replace('{0}',info.blockers.join(', ')):'');
 }

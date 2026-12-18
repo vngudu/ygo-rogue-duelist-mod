@@ -160,7 +160,7 @@ export function linesFor(lines,refs){for(const ref of refs)if(ref!=null&&ref!=='
 
 // ---- Duel Looks (looks.json) --------------------------------------------------------------------------------------------
 // The game's Looks a mod Look starts from (display-options.js DUEL_THEMES).
-export const BASE_LOOKS=[['','Default'],['duel-disk','Duel Disk'],['shadow-realm','Shadow Realm'],['clean-tournament','Clean Tournament'],['millennium-stone','Millennium Stone'],['kaiba-hologram','Kaiba Hologram'],['pixel-art','Pixel Art']];
+export const BASE_LOOKS=[['','Default'],['duel-disk','Duel Disk'],['shadow-realm','Shadow Realm'],['clean-tournament','Clean Tournament'],['millennium-stone','Millennium Stone'],['kaiba-hologram','Kaiba Hologram'],['pixel-art','Pixel Art'],['paper','Paper & Ink']];
 // Every setting a Look can have. "var": a CSS variable the game's Looks set on :root; "rule": [elements, property] the
 // value is put on (mod-cosmetics-ui.js writes these rules once, from this list, never from mod text). Kinds: colour (a
 // colour), paint (a colour or a gradient), length (px or %), font (one of LOOK_FONTS), picture (a picture of the mod).

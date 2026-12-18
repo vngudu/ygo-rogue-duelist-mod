@@ -61,9 +61,11 @@ SECRET={
  'triple_threat':'Triple threat',                   # 3 face-up monsters with the same name
  'three_gods':'The gods walk the earth',            # 3 different Divine-Beasts at once
  'lady_luck':'Lady Luck',                           # 3 coin tosses in a row land heads
+ 'yata_lock':'Locked down',                        # the CPU surrenders to a Yata-Garasu lock (yata-lock.js, Discord Dec 15)
 }
 SECRET_COINS={'forbidden_slap':30,'little_finish':10,'one_turn_kill':50,'godlike':50,'last_stand':40,'brink':30,'outnumbered':20,
- 'last_draw':100,'no_monsters':40,'wipeout':20,'god_tribute':10,'triple_threat':20,'three_gods':80,'lady_luck':15}
+ 'last_draw':100,'no_monsters':40,'wipeout':20,'god_tribute':10,'triple_threat':20,'three_gods':80,'lady_luck':15,
+ 'yata_lock':40}
 for _metric,_coins in SECRET_COINS.items():RULES.append((_metric,1,SECRET[_metric],_coins))
 SECRET_LABELS=set(SECRET.values())
 # The exact condition of each hidden feat, shown under it in the shop Coin scorecard once the player has found it (bebop and
@@ -84,6 +86,7 @@ SECRET_HINTS={
  'triple_threat':'Control 3 face-up monsters with the same name.',
  'three_gods':'Control 3 different Divine-Beast monsters at the same time.',
  'lady_luck':'Get heads on 3 coin tosses in a row.',
+ 'yata_lock':'Make your opponent surrender by keeping them locked with "Yata-Garasu".',
 }
 EXODIA_ARMS={'Right Arm of the Forbidden One','Left Arm of the Forbidden One'}
 
@@ -105,6 +108,7 @@ def secret_metrics(m,e,by_id,run):
  m['triple_threat']=int(e.get('sameName',0)>=3)
  m['three_gods']=int(e.get('divine',0)>=3)
  m['lady_luck']=int(e.get('bestCoinStreak',0)>=3)
+ m['yata_lock']=int(bool(e.get('yataSurrender')))
 
 def metrics(run,events,by_id):
  m=Counter();summoned=set();races=set();attrs=set();known=False;spell_names=set();trap_names=set();effect_names=set();spell_types=set()
@@ -185,7 +189,7 @@ def metrics(run,events,by_id):
 
 # These conditions can only be decided at victory; all other thresholds are monotonic.
 VICTORY_ONLY={'early_twenty','early_eight','early_ten','untouched','close_call','healthy','swift','blitz','quick','no_spells','no_traps','no_summons','effect_win','survivor','last_stand','no_special','normal_team','spell_specialist','trap_specialist','monster_specialist','all_battle','all_effect','no_attacks','minimalist','boss_victory','boss_untouched','boss_swift','champion_victory','comeback_damage','stolen_finish',
- 'forbidden_slap','little_finish','one_turn_kill','godlike','brink','outnumbered','last_draw','no_monsters'}
+ 'forbidden_slap','little_finish','one_turn_kill','godlike','brink','outnumbered','last_draw','no_monsters','yata_lock'}
 def pace_penalty(turns,turn_offset=0):
  """Continuous brackets: 7/turn after 10, 12/turn after 20, then +3 each decade."""
  turns=int(turns);offset=int(bool(turn_offset))

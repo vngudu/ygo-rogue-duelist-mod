@@ -9,9 +9,12 @@
 //  4. Translations: the card's localized bullets when they line up (German), English otherwise.
 //  5. Real duels: Poison of the Old Man (2 options) and Reversal Quiz (3 calls) reach the prompt with the resolving card
 //     known, and the prompt draws the texts.
+//  6. Randomized cards with two effects (user, Dec 10: "generate some randomized cards with multiple effects and see if
+//     it works"): the option shows the effect it belongs to, not the whole card and not the real card whose strings the
+//     block borrows. A choice outside a chain ("during your next Draw Phase") names its card with the forced-source hint.
 //   runtime/ai/node.exe android/test_effect_option_texts_dec10.mjs
 import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';import {fileURLToPath} from 'node:url';
-import {MobileDuel,M,R,I,L} from './web/duel.js';
+import {MobileDuel,M,R,I,L} from './web/duel.js';import {execFileSync} from 'node:child_process';
 import {optionChoices,bulletParts} from './web/effect-chooser.js';
 import {systemStrings} from './web/system-strings.js';
 import {isCoinCall} from './web/time-wizard-wheel.js';
@@ -19,7 +22,23 @@ import {isCoinCall} from './web/time-wizard-wheel.js';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),WEB=path.join(ROOT,'android','web');
 const read=n=>JSON.parse(fs.readFileSync(path.join(WEB,n),'utf8'));
 const meta=read('content.json'),data=read('engine-data.json'),scripts=read('scripts.json');
-const all=[...meta.cards,...meta.tokenCards],byId=new Map(all.map(c=>[c.id,c])),byName=new Map(all.map(c=>[c.name,c.id]));
+scripts['randomizer.lua']=fs.readFileSync(path.join(ROOT,'data','randomizer','randomizer.lua'),'utf8');
+// Two randomized monsters dealt the way randomizer.py builds them: a +ATK effect beside Pyramid Energy's ATK-or-DEF
+// choice, and a +ATK effect beside Maharaghi's "during your next Draw Phase" top-or-bottom choice.
+const dealt=JSON.parse(execFileSync(path.join(ROOT,'python','python.exe'),['-B','-c',`
+import json,sys;sys.path.insert(0,'.');import randomizer as R
+E=lambda acts:{'kind':'activated','conds':[],'costs':[],'acts':acts,'limits':[{'k':'opt'}],'others':[]}
+m=R.MONSTERS;out=[]
+for n,(name,second) in enumerate([('Dec10 Pyramid Pair','pyramid_energy_choice'),('Dec10 Draw Peek Pair','maharaghi_next_draw')]):
+ effects=[E([{'k':'self_atk_permanent','n':700}]),E([{'k':second}])]
+ c={'id':R.FIRST_ID+996300+n,'kind':'monster','slot':'m_main','name':name,'name_from':m[0]['id'],'art_from':m[1]['id'],'level':4,'effects':effects,'log':[],
+  'frame':'effect','race':'Warrior','attribute':'EARTH','atk':1000,'defense':1000,'atk_from':m[0]['id'],'def_from':m[0]['id'],'data_type':R.TYPE_MONSTER|R.TYPE_EFFECT,
+  'type':'Effect Monster','type_line':'[Warrior/Effect]'}
+ c['parts']={k:effects[0].get(k,[]) for k in R.CATEGORIES};c['desc']=R._deal_text(c);c['strings']=R._strings(c)
+ out.append(R.as_game_card(c))
+print(json.dumps(out))`],{cwd:ROOT,encoding:'utf8',maxBuffer:64<<20}));
+for(const d of dealt){data[d.card.id]=d.card.data;scripts[`c${d.card.id}.lua`]=d.script}
+const all=[...meta.cards,...meta.tokenCards,...dealt.map(d=>d.card)],byId=new Map(all.map(c=>[c.id,c])),byName=new Map(all.map(c=>[c.name,c.id]));
 const engine=await new MobileDuel(all).init([data,{...scripts}]);
 
 // ---- mobile.js's own prompt functions, on the engine above
@@ -147,6 +166,32 @@ for(const [name,count] of [['Poison of the Old Man',2],['Reversal Quiz',3]]){
  const p=prompt(resolving,m.options);explained(name,p);report.push([name+' (duel)',p]);
 }
 
-for(const [name,p] of report.filter(([n])=>['Dark Scorpion - Meanae the Thorn','Kunai with Chain','Reversal Quiz (duel)','Poison of the Old Man (duel)'].includes(n)))
+// ---- 6. Randomized cards with two effects.
+for(const d of dealt){const c=d.card,code=c.id,texts=c.randomized.effect_texts.map(t=>t[0]);
+ assert.equal(texts.length,2,c.name+' has two effects');
+ engine.start(Array(40).fill(byName.get('Giant Soldier of Stone')),Array(40).fill(byName.get('Blue-Eyes White Dragon')),8000,8000,5,7,[],[],'-- SHADOW_RUN_RNG 2',5);
+ engine.core.duelNewCard(engine.h,{code,team:0,duelist:0,controller:0,location:L.MZONE,sequence:0,position:1});
+ let m=null;
+ for(let i=0;i<400&&!engine.finished&&engine.turn<6;i++){const p=engine.pending;if(!p)break;
+  if(p.player===0&&p.type===M.SELECT_OPTION){m=p;break}
+  if(p.player===0&&p.type===M.SELECT_IDLECMD){
+   // Its second effect (the choice) is the activation that uses the card's own string 2.
+   const k=p.activates.findIndex(a=>a.code===code&&engine.description(a.description)===c.strings[2]);
+   engine.respond(k>=0?{type:R.SELECT_IDLECMD,action:I.SELECT_ACTIVATE,index:k}:{type:R.SELECT_IDLECMD,action:I.TO_EP,index:null});continue}
+  if(p.player===1&&p.type===M.SELECT_IDLECMD){engine.respond({type:R.SELECT_IDLECMD,action:I.TO_EP,index:null});continue}
+  engine.respond(engine.auto(p))}
+ assert.ok(m,`${c.name}: its option question came (${engine.errors.slice(0,2).join(' / ')})`);
+ assert.equal(Number(engine.resolvingChain||engine.forcedSource||engine.effect?.code),code,`${c.name}: the prompt knows the card`);
+ const info=ui.optionInfo(m),items=info.items.map((x,i)=>ui.optionLabel(x,i));
+ explained(c.name,{items:info.items.map(x=>({...x,text:x.text||''})),context:info.context});
+ assert.equal(info.context,texts[1],`${c.name}: the choice's own effect above the options, not the whole card or the other effect`);
+ assert.ok(!info.context.includes('700 ATK'),c.name+': not its +ATK effect');
+ report.push([c.name+' (randomized)',{items:info.items,context:info.context}]);
+}
+{const peek=dealt[1].card,maharaghi=byId.get(byName.get('Maharaghi'));const [,p]=report.find(([n])=>n===peek.name+' (randomized)');
+ assert.ok(!p.context.includes(maharaghi.desc.slice(0,40)),'not the real Maharaghi text it borrows its option words from');
+ assert.deepEqual(p.items.map(x=>x.head),['Return to top of deck','Return to bottom of deck'])}
+
+for(const [name,p] of report.filter(([n])=>['Dark Scorpion - Meanae the Thorn','Kunai with Chain','Reversal Quiz (duel)','Poison of the Old Man (duel)','Dec10 Pyramid Pair (randomized)','Dec10 Draw Peek Pair (randomized)'].includes(n)))
  console.log(' ',name+':',p.items.map(x=>`[${x.head}] ${words(x.text).replace(/\n/g,' / ')||'(context)'}`).join('  ||  '));
-console.log(`PASS effect option texts: ${calls} option lists in ${new Set(report.map(([n])=>n)).size} cards' scripts each show what every option does (own bullet or the effect above), Pyro Clock names the other card, randomizer strings exist, German bullets line up, real duels know the resolving card`);
+console.log(`PASS effect option texts: ${calls} option lists in ${new Set(report.map(([n])=>n)).size} cards' scripts each show what every option does (own bullet or the effect above), Pyro Clock names the other card, randomizer strings exist, German bullets line up, real duels know the resolving card, randomized two-effect cards show their choice's own effect`);

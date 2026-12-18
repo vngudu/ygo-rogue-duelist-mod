@@ -1,6 +1,9 @@
 // Drag to attack (user, 2026-11-21). In your Battle Phase, press a monster that can attack and drag it:
 // onto an opponent's monster to attack it; onto an empty opponent field (or their LP) for a direct attack; and when the
 // attacker can attack directly past monsters, onto the opponent's Spell & Trap Zones for that direct attack.
+// A direct attack can also be dropped past their field: on their hand, or anywhere beyond their side of the field
+// (user, 2026-12-15). In Main Phase 1 a drag from a face-up Attack Position monster enters the Battle Phase first and
+// then declares the attack, one prompt at a time, so the opponent still gets every chance to respond (user, 2026-12-15).
 // A drop never invents a response: it replays the taps (Attack, then "Attack directly?" yes/no, then the target), so
 // tapping keeps working exactly as before. Nothing runs until a press lands on a zone marked .can-attack; while
 // dragging, the only per-frame work is one transform on the arrow, and every rect is read once when the drag starts.
@@ -31,6 +34,9 @@ export function dragTargets({zones,extras=[],canDirect,L}){
   if(box)out.push({kind:'direct',rect:box,el:null});
  }else for(const z of enemy)if(z.loc===L.SZONE)out.push({kind:'direct',rect:z.rect,el:z.el});
  for(const e of extras)out.push({kind:'direct',rect:e.rect,el:e.el});
+ // Past their field: everything above the top of their zones (their hand, even an empty one, and the screen edge).
+ const top=enemy.reduce((t,z)=>Math.min(t,z.rect.top),Infinity);
+ if(Number.isFinite(top))out.push({kind:'direct',rect:{left:-Infinity,right:Infinity,top:-Infinity,bottom:top},el:null});
  return out;
 }
 
@@ -47,15 +53,16 @@ export function dragAttackStep(intent,pending,{M,L,hint,attacker}){
 }
 
 // DOM wiring. api: {M,L,active(), attackFor(seq) -> {choice,canDirect}|null, declare(choice,seq), answerYesNo(yes),
-// chooseTarget(index), pending(), hint(), attacker(), busy(), root}.
+// chooseTarget(index), pending(), hint(), attacker(), busy(), root}; for Main Phase 1 also idleActive(),
+// battleFor(seq) -> {canDirect}|null (a monster that may attack once the Battle Phase starts) and enterBattle().
 export function installAttackDrag(api){
  let press=null,drag=null,intent=null,suppressClick=0,stepTimer=0;
  const doc=document;
  function zoneInfo(el){const [player,loc,seq]=(el.dataset.zone||'').split(',').map(Number);return {player,loc,seq,occupied:!el.classList.contains('empty'),rect:el.getBoundingClientRect(),el}}
  function begin(p,e){
-  const at=api.attackFor(p.seq);if(!at)return cancel();
+  const at=p.viaBattle?api.battleFor?.(p.seq):api.attackFor(p.seq);if(!at)return cancel();
   const root=api.root(),zones=[...root.querySelectorAll('.zone[data-zone^="1,"]')].map(zoneInfo);
-  const extras=[...root.querySelectorAll('.life.enemy,.field-character:not(.own)')].map(el=>({rect:el.getBoundingClientRect(),el}));
+  const extras=[...root.querySelectorAll('.life.enemy,.field-character:not(.own),.enemy-hand')].map(el=>({rect:el.getBoundingClientRect(),el}));
   const targets=dragTargets({zones,extras,canDirect:at.canDirect,L:api.L});
   if(!targets.length)return cancel();
   const r=p.el.getBoundingClientRect(),arrow=doc.createElement('div');arrow.className='attack-drag-arrow';arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<i></i>';
@@ -91,22 +98,28 @@ export function installAttackDrag(api){
  function cancel(){cleanup()}
  function drop(e){
   const d=drag;d.x=e.clientX;d.y=e.clientY;const over=dropTarget(d.targets,d.x,d.y);cleanup();
-  if(!over||!api.active()||api.pending()!==d.prompt)return;
+  if(!over||api.pending()!==d.prompt)return;
+  const goal={attacker:d.seq,target:over.kind==='monster'?over.seq:null,direct:over.kind==='direct',prompt:d.prompt};
+  // Main Phase 1: enter the Battle Phase; the attack is declared once the core offers it (step below).
+  if(d.viaBattle){if(!api.idleActive?.()||!api.battleFor?.(d.seq))return;intent={...goal,viaBattle:true,until:performance.now()+20000};api.enterBattle();return}
+  if(!api.active())return;
   const at=api.attackFor(d.seq);if(!at)return;
-  intent={attacker:d.seq,target:over.kind==='monster'?over.seq:null,direct:over.kind==='direct',prompt:d.prompt,until:performance.now()+5000};
+  intent={...goal,until:performance.now()+5000};
   api.declare(at.choice,d.seq);
  }
  doc.addEventListener('pointerdown',e=>{
   if(drag||press||!e.isTrusted||e.button!==0||!e.isPrimary)return;
-  const el=e.target.closest?.('.zone.can-attack[data-zone^="0,"]');if(!el||!api.active())return;
+  const el=e.target.closest?.('.zone.can-attack[data-zone^="0,"],.zone.can-attack-next[data-zone^="0,"]');if(!el)return;
+  // In the Battle Phase the drag attacks; in Main Phase 1 it goes there first (the zone is marked .can-attack-next).
+  const viaBattle=!api.active();if(viaBattle&&!api.idleActive?.())return;
   const seq=+el.dataset.zone.split(',')[2];
-  press={id:e.pointerId,el,seq,sx:e.clientX,sy:e.clientY,prompt:api.pending()};
+  press={id:e.pointerId,el,seq,sx:e.clientX,sy:e.clientY,prompt:api.pending(),viaBattle};
  },true);
  doc.addEventListener('pointermove',e=>{
   if(!press||e.pointerId!==press.id)return;
   if(drag)return move(e);
   if(Math.hypot(e.clientX-press.sx,e.clientY-press.sy)<DRAG_START_PX)return;
-  if(!api.active()||api.pending()!==press.prompt||!press.el.isConnected)return cancel();
+  if(!(press.viaBattle?api.idleActive?.():api.active())||api.pending()!==press.prompt||!press.el.isConnected)return cancel();
   begin(press,e);
  },{passive:true});
  doc.addEventListener('pointerup',e=>{
@@ -119,16 +132,26 @@ export function installAttackDrag(api){
  // The click that ends a drag is not a tap on whatever lies under the finger.
  doc.addEventListener('click',e=>{if(performance.now()<suppressClick){suppressClick=0;e.preventDefault();e.stopImmediatePropagation()}},true);
  // A mouse must not start the browser's own image drag on the card.
- doc.addEventListener('dragstart',e=>{if(e.target.closest?.('.zone.can-attack')||drag)e.preventDefault()},true);
+ doc.addEventListener('dragstart',e=>{if(e.target.closest?.('.zone.can-attack,.zone.can-attack-next')||drag)e.preventDefault()},true);
  // Called on every duel render: answers the next battle question this drag owes, then stops.
  function step(){
   stepTimer=0;if(!intent)return;
   const pending=api.pending();
-  if(performance.now()>intent.until||!api.active(true)){intent=null;return}
+  // flag Dec 15 (49da311b): the target prompt was drawn while this drag still owed its target, so "Cancel attack" was left out;
+  // when the drag gives up (the dropped monster cannot be attacked, e.g. Legendary Fisherman under Umi) the prompt is drawn again.
+  const giveUp=()=>{const owed=!intent.direct;intent=null;if(owed&&api.active(true))api.rerender?.()};
+  if(performance.now()>intent.until||!api.active(true)){giveUp();return}
   if(pending===intent.prompt)return; // the attack is still being sent (Tag) or the board is redrawing
   if(api.busy()){stepTimer=setTimeout(step,60);return}
+  if(intent.viaBattle){
+   // Waiting for the Battle Phase: chain windows, the opponent's responses and the player's own prompts come first.
+   if(pending?.player===0&&pending.type===api.M.SELECT_IDLECMD){intent=null;return} // still Main Phase (the phase change was stopped)
+   if(pending?.player!==0||pending.type!==api.M.SELECT_BATTLECMD)return;
+   const at=api.attackFor(intent.attacker);if(!at){intent=null;return} // this monster can't attack after all: stay in the Battle Phase
+   intent.viaBattle=false;intent.prompt=pending;intent.until=performance.now()+5000;api.declare(at.choice,intent.attacker);return;
+  }
   const next=dragAttackStep(intent,pending,{M:api.M,L:api.L,hint:api.hint(),attacker:api.attacker()});
-  if(!next){intent=null;return}
+  if(!next){giveUp();return}
   intent.prompt=pending;
   if(next.kind==='yesno'){if(intent.direct)intent=null;api.answerYesNo(next.yes)}
   else{intent=null;api.chooseTarget(next.index)}
@@ -139,6 +162,8 @@ export function installAttackDrag(api){
   get dragging(){return !!drag},
   // A drop onto a monster still owes its target tap: the attack can no longer be cancelled from the board, so the
   // "Cancel attack" X stays hidden meanwhile (Discord 2026-11-29, Nori).
-  get owesTarget(){return !!intent&&!intent.direct&&!(performance.now()>intent.until)},
+  get owesTarget(){return !!intent&&!intent.direct&&!intent.viaBattle&&!(performance.now()>intent.until)},
+  // A Main Phase 1 drag is on its way to the Battle Phase and its attack.
+  get owesBattle(){return !!intent?.viaBattle&&!(performance.now()>intent.until)},
  };
 }

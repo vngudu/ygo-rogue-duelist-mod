@@ -63,11 +63,11 @@ globalThis.window={addEventListener(){}};
 globalThis.requestAnimationFrame=f=>(f(),0);globalThis.cancelAnimationFrame=()=>{};
 const timers=[];globalThis.setTimeout=f=>(timers.push(f),timers.length);globalThis.clearTimeout=()=>{};
 const run=()=>{while(timers.length)timers.shift()()};
-let pending={player:0,type:M.SELECT_BATTLECMD,attacks:[{sequence:2,can_direct:false}]},log=[];
+let pending={player:0,type:M.SELECT_BATTLECMD,attacks:[{sequence:2,can_direct:false}]},log=[],offered=select;
 const drag=installAttackDrag({M,L,root:()=>({querySelectorAll:s=>s.startsWith('.zone')?enemy:[]}),active:loose=>!!loose||pending?.type===M.SELECT_BATTLECMD,
  pending:()=>pending,hint:()=>549,attacker:()=>({player:0,sequence:2}),busy:()=>false,
  attackFor:seq=>seq===2?{choice:{response:{type:'battle',action:0,index:0}},canDirect:pending.attacks[0].can_direct}:null,
- declare:(choice,seq)=>{log.push(['declare',seq]);pending=select},answerYesNo:yes=>log.push(['yesno',yes]),chooseTarget:i=>log.push(['target',i])});
+ declare:(choice,seq)=>{log.push(['declare',seq]);pending=offered},answerYesNo:yes=>log.push(['yesno',yes]),chooseTarget:i=>log.push(['target',i]),rerender:()=>log.push(['rerender'])});
 const fire=(type,x,y,extra={})=>{for(const f of listeners[type]||[])f({type,isTrusted:true,isPrimary:true,button:0,pointerId:1,clientX:x,clientY:y,target:own,preventDefault(){},stopImmediatePropagation(){this.stopped=true},...extra})};
 
 // A short wobble is still a tap: no drag, no response.
@@ -99,4 +99,11 @@ pending={player:0,type:M.SELECT_CHAIN};fire('pointerdown',145,235);fire('pointer
 pending={player:0,type:M.SELECT_BATTLECMD,attacks:[{sequence:2,can_direct:true}]};log=[];
 fire('pointerdown',145,235);fire('pointermove',100,-40);fire('pointerup',100,-40);
 assert.deepEqual(log,[['declare',2]]);pending=ask;drag.afterRender();run();assert.deepEqual(log,[['declare',2],['yesno',true]]);
+// flag Dec 15 (49da311b): a drop on a monster the engine does not offer (Legendary Fisherman under Umi). The prompt was drawn while
+// the drag still owed its target, without "Cancel attack"; the drag now gives up and asks for a new draw, so the player can cancel.
+log=[];offered={player:0,type:M.SELECT_CARD,selects:[{controller:1,location:L.MZONE,sequence:1}]};pending={player:0,type:M.SELECT_BATTLECMD,attacks:[{sequence:2,can_direct:false}]};
+fire('pointerdown',145,235);fire('pointermove',160,180);fire('pointerup',200,30);assert.equal(drag.owesTarget,true,'the target is owed while the prompt is drawn');
+drag.afterRender();run();
+assert.deepEqual(log,[['declare',2],['rerender']],'flag 49da311b: an unavailable target gives up the drag and draws the prompt again');
+assert.equal(drag.owesTarget,false,'flag 49da311b: Cancel attack is back');
 console.log('attack drag ok');

@@ -5,7 +5,7 @@ import {toast} from './ui.js';
 // Nothing here makes code: the game turns these blocks into its own Lua.
 import {el} from './form.js';
 import {setTokenGame,tokenSpec,tokenList,tokenOf,applyToken,tokenKeys,findToken} from './tokens.js';
-import {project} from './store.js';
+import {project,alwaysOnAfterMoment} from './store.js';
 import {archetypeName,cardArchetypes,ownArchetypes,readArchetype} from './archetypes.js';
 // Blocks whose text names cards ({name}, {names}, {names_or}: "you control face-up {names}") get a "cards" box: names or
 // IDs, comma separated, saved as the codes and names the game reads (randomizer.py _fmt, randomizer.lua p.codes; one-card
@@ -424,6 +424,10 @@ export function openBlockEditor(kind,owner,onSave){
  save.onclick=()=>{let v;try{v=read()}catch(e){toast(e.message,{level:'error'});return}if(kind!=='card'&&v.some(e=>!e.do?.length)){toast(`Every ${kind} effect needs at least one "do" block.`,{level:'error'});return}
  const bad=kind==='card'?null:v.flatMap(e=>!e.when||e.when.k==='always'?(e.do||[]).filter(b=>!game.relicBlocks.always.includes(b.k)):[])[0];
  if(bad){const name=String(bad.k).startsWith('c:')?game.blocks.acts.find(b=>b.key===bad.k.slice(2))?.text:RB('do').find(b=>b.key===bad.k)?.text;toast(`An effect with no "when" block is always active, and "${String(name||bad.k).replace(/\{(\w+)\}/g,'…')}" cannot be always active: give that effect a "when" block.`,{level:'error',seconds:8});return}
+ // The other way round (Discord Dec 15, Lunabell's "Ancient Gears" relic): an always-on block (an extra Normal Summon,
+ // piercing...) after a "when" moment saved fine here, then the game refused the relic (mod_relic_blocks.check).
+ const stuck=kind==='card'?null:alwaysOnAfterMoment(v,game.relicBlocks.continuousOnly)[0];
+ if(stuck){toast(`"${String(RB('do').find(b=>b.key===stuck.k)?.text||stuck.k).replace(/\{(\w+)\}/g,'…')}" is always active, so it cannot follow a "when" block: take the "when" block away (the effect then applies while you own the ${kind}), or write this effect in Lua.`,{level:'error',seconds:10});return}
  if(kind==='curse'&&v.some(e=>curseOnly('when',e.when?.k)||(e.do||[]).some(b=>curseOnly('do',b.k)))){toast('A curse lasts one duel: take out the shop and after-duel blocks.',{level:'error'});return}onSave(v);close()};
 }
 
@@ -460,7 +464,7 @@ export function relicText(effects){
  const fill=(text,b,always)=>b.k==='token'?relicTokenText(b):named(text,b).replace('{card}',`"${b.card||''}"`).replace('{from_field}',(FROM_FIELD.find(x=>x[0]===(b.from_field||'hand_field'))||FROM_FIELD[0])[1])
   .replace('{from}',(FROM.find(x=>x[0]===(b.from||'hand'))||FROM[0])[1]).replace('{whose}',W[b.whose||'you']).replace('{side} draws',(b.side||'you')==='you'?'you draw':'your opponent draws').replace('{side}',(b.side||'you')==='you'?'your':"your opponent's")
   .replace('{monster} monsters',!b.monster||b.monster==='any'?'monsters':`${monsterWord(b.monster)} monsters`).replace(' {monster} monster',!b.monster||b.monster==='any'?' monster':` ${monsterWord(b.monster)} monster`)
-  .replace('{duration}','').replace('{n}',Number(b.n??0).toLocaleString('en-US')).replace('{s}',b.n===1?'':'s').replace(b.n===1?/\b1 (additional )?coins/:/$^/,'1 $1coin')
+  .replace(always===false?'Normal Summon each turn':/$^/,'Normal Summon this turn').replace('{duration}','').replace('{n}',Number(b.n??0).toLocaleString('en-US')).replace('{s}',b.n===1?'':'s').replace(b.n===1?/\b1 (additional )?coins/:/$^/,'1 $1coin')
   // Menus of words ({mult}, {count}, {dest}, {foe}: mod_relic_blocks.PARAM_CHOICES), the first one by default.
   .replace(/\{(mult|count|dest|foe)\}/g,(all,key)=>{const o=game.relicBlocks.do.find(x=>x.key===b.k)?.params?.[key]?.options||[];return (o.find(x=>x[1]===b[key])||o[0]||[key])[0]})
   .replace(CARD_KINDS.includes(b.monster)?new RegExp(`(an? )?${monsterWord(b.monster)} monster`,'g'):/$^/,(all,a)=>(a?(/^[AEIOU]/.test(monsterWord(b.monster))?'an ':'a '):'')+`${monsterWord(b.monster)} Monster`);
@@ -478,6 +482,7 @@ export function relicText(effects){
   const card=(b,part,dict)=>b.k.startsWith('c:')?cardBlockText(b,part):fill(dict[b.k]||b.k,b,always);
   const rolls=game.relicBlocks.rolls||[];
   const always=!e.when||e.when.k==='always',limits=(e.if||[]).filter(b=>['once_per_turn','once_per_duel','chance'].includes(b.k)),conds=(e.if||[]).filter(b=>!limits.includes(b)&&b.k!=='you_choose'&&!rolls.includes(b.k)).map(b=>card(b,'if',I));
+  // An extra Normal Summon after a "when" block lasts that turn (mod_relic_blocks.MOMENT_TOO).
   const acts=(e.do||[]).map(b=>card(b,'do',D));let body=acts.join(', then ');
   // A coin toss or a die roll comes before the actions ("toss a coin, and if it is heads, draw 1 card").
   for(const b of e.if||[]){if(b.k==='coin_heads')body='toss a coin, and if it is heads, '+body;else if(b.k==='dice_at_least')body=`roll a six-sided die, and if the result is ${b.n} or higher, `+body}

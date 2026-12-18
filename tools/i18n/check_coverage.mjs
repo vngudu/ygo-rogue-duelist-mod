@@ -10,7 +10,7 @@
 // Usage: runtime/ai/node.exe tools/i18n/check_coverage.mjs [--list]   (--list prints every checked string)
 import fs from 'node:fs';import path from 'node:path';import {fileURLToPath,pathToFileURL} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),web=path.join(root,'android/web');
-const LANGS=['de','es','fr','it','ja','ko','pt','zh','zh-tw','ar'];
+const LANGS=['de','es','fr','it','ja','ko','pt','zh','zh-tw','ar','tr'];
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const norm=s=>String(s).replace(/\s+/g,' ').trim();
 const LETTER=/[A-Za-z]/;
@@ -137,7 +137,7 @@ for(const [s,where,parts] of DYNAMIC)if(!hover.has(s))hover.set(s,parts?{where,p
 // champion, loop) with the imports stubbed and a recording canvas, and check every string it draws.
 const canvasText=new Map();
 {
- const src=read('android/web/run-card.js').replace(/^import .*$/gm,'').replace(/^/,"const replayVersion='0.0.0',tr=s=>s,currentLocale=()=>'en-US',saveDeckImage=async()=>'',curseIconFile=k=>k,runLengthOf=r=>r?.run_length||r?.runLength||12,isBossDuel=()=>false;\n");
+ const src=read('android/web/run-card.js').replace(/^import .*$/gm,'').replace(/^/,"const replayVersion='0.0.0',tr=s=>s,currentLocale=()=>'en-US',saveDeckImage=async()=>'',curseIconFile=k=>k,runLengthOf=()=>15,isBossDuel=n=>n>0&&n%3===0;\n");
  const runCard=await import(`data:text/javascript;base64,${Buffer.from(src).toString('base64')}`);
  let where='';const noop=()=>{},grad={addColorStop:noop};
  const ctx=new Proxy({measureText:()=>({width:0}),createLinearGradient:()=>grad,createRadialGradient:()=>grad,fillText:s=>{if(!canvasText.has(String(s)))canvasText.set(String(s),where)}},
@@ -159,22 +159,6 @@ const canvasText=new Map();
   const d=runCard.runCardData(r,{content,character:chars[r.character],card,cardImage:()=>null,relicImage:()=>null,finalChallengeName});
   runCard.drawRunCard({getContext:()=>ctx},{...d,portrait:null,tag:d.tag&&{...d.tag,portrait:null},relics:d.relics.map(x=>({...x,img:null})),curses:d.curses.map(x=>({...x,img:null})),
    deck:d.deck&&{main:[],extra:[]},outcome:d.outcome&&{...d.outcome,card:null},textures:{}});
- }
- // The mode runs' summary image (2026-12-01: Table One, Draft Night, Locals Gauntlet; run_stats.py ending()), with the
- // texts table_one.py, draft_night.py and gauntlet.py give it.
- const face={icon:'v-vagabond',name:chars[ids[0]].name},stats={duels:5,wins:4,battleDamage:9000,effectDamage:800,attacks:12,summons:20,extraSummons:3,avgTurns:7.5};
- const modeRuns={
-  'Table One':{mode:'Table One',won:false,result:'4 consecutive wins',sub:'GOAT · 4 wins in this run',progress:[4,0],lost_to:face,
-   settings:['GOAT format','Character deck','LP carry over','8000 LP, standard field','No relics']},
-  'Draft Night':{mode:'Draft Night',won:true,result:'Cube cleared!',sub:'Draft Night Rush · 94 of 94 duelists',progress:[94,94],
-   settings:['Draft Night Rush cube','45 Main + 2 Extra picks','Full LP every duel','Rush Duel rules','No relics']},
-  'Locals Gauntlet':{mode:'Locals Gauntlet',won:false,result:'No table cleared',sub:'0 of 13 tables · Three losses at Table 1.',progress:[0,13],lost_to:face,
-   settings:['No relic','Full LP every duel','Speed run: 4000 LP, 20+ card decks, 3 zones']}};
- for(const [name,e] of Object.entries(modeRuns)){
-  where=`run-card.js (${name} summary)`;
-  const d=runCard.modeCardData({...e,identity:face,stats,picked:{count:40},deck:{main:[killer.id],extra:[]},activated:[[killer.id,3]],beaten:Array(12).fill(face),started_at:1700000000,ended_at:1700004000},
-   {card,cardImage:()=>null,relicImage:()=>null,iconSrc:()=>null,content});
-  runCard.drawRunCard({getContext:()=>ctx},{...d,portrait:null,deck:{main:[],extra:[]},textures:{},duels:d.duels.map(x=>({...x,img:null})),activated:d.activated.map(x=>({...x,img:null}))});
  }
 }
 // Names stay as they are (characters; cards are translated by the card database), as do the roman duel numbers and the

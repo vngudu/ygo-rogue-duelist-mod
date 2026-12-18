@@ -13,6 +13,7 @@ import java.util.*;
 /** Offline game container. Only bundled HTTPS-origin assets can access save storage. */
 public final class MainActivity extends Activity {
     private WebView web;
+    private DualScreenCompanion dualScreen;
     private static final int SAVE_DECK_IMAGE = 4102;
     private byte[] pendingDeckImage;
     private String pendingSavedNotice="Image saved.";
@@ -81,7 +82,9 @@ public final class MainActivity extends Activity {
             }catch(IOException | SecurityException e){exportNotice(mod?"Could not save the mod. Please try again.":"Could not save the image. Please try again.");}
         },"Deck-image-export").start();
     }
-    @Override protected void onDestroy(){synchronized(this){pendingDeckImage=null;}if(web!=null){web.removeJavascriptInterface("ShadowNative");web.stopLoading();web.destroy();web=null;}super.onDestroy();}
+    @Override protected void onStart(){super.onStart();if(dualScreen!=null)dualScreen.start();}
+    @Override protected void onStop(){if(dualScreen!=null)dualScreen.stop();super.onStop();}
+    @Override protected void onDestroy(){if(dualScreen!=null){dualScreen.destroy();dualScreen=null;}synchronized(this){pendingDeckImage=null;}if(web!=null){web.removeJavascriptInterface("ShadowNative");web.stopLoading();web.destroy();web=null;}super.onDestroy();}
 
     private static final String HOST = "appassets.androidplatform.net";
     // Hosts a tapped link may open in an outside app: Discord invites and the Mod Maker (Mods window "Make a mod", 2026-12-09).
@@ -147,6 +150,7 @@ public final class MainActivity extends Activity {
                 } catch(IOException e) { return new WebResourceResponse("text/plain","UTF-8",404,"Not Found",Collections.emptyMap(),new ByteArrayInputStream(new byte[0])); }
             }
         });
+        dualScreen = new DualScreenCompanion(this, web);
         web.loadUrl("https://"+HOST+"/index.html");
     }
     private static byte[] png(String base64) {

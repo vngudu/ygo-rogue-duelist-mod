@@ -300,6 +300,10 @@ export function optionChoices(options,ctx){
     if(best.length&&best.every(b=>b>=0&&b===best[0])){context=withNote(best[0]);own.forEach(o=>{items[o.i]={head:o.head,source:'',text:''}});done=true}
    }
   }
+  // A randomized card with several effects: the effect whose words the options share most, not the whole card.
+  const texts=!done&&randomized?(ctx.effectTexts?.(code)||[]).map(t=>t?.[0]).filter(Boolean):[];
+  if(texts.length>1){const score=t=>own.reduce((n,o)=>n+(o.head?matchScore(o.head,t):0),0),best=texts.map(t=>({t,s:score(t)})).sort((a,b)=>b.s-a.s);
+   if(best[0].s>0&&best[0].s>(best[1]?.s||0)){context=best[0].t;own.forEach(o=>{items[o.i]={head:o.head,source:'',text:''}});done=true}}
   if(!done){context=whole;own.forEach(o=>{items[o.i]={head:o.head,source:'',text:''}})}
  }
  return {items,context};

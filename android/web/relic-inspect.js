@@ -16,7 +16,8 @@ const relicKind=(content,id)=>/^cursed_/.test(id)||content.artifactInfo?.[id]?.p
 // {found: profile.fused_relics, owned: the run's relics, or null outside a run}.
 let fusionState=()=>null;
 export function setFusionState(get){fusionState=get}
-export function fusionHint(content,id){
+// link:false for a hover tip, which goes away on any click: the hint is then text, not a button.
+export function fusionHint(content,id,{link=true}={}){
  const state=fusionState()||{},found=state.found||[],owned=state.owned;
  return Object.entries(content.fusionMaterials||{}).map(([f,m])=>{if(!m?.pieces?.includes(id))return '';
   // A set with required pieces (Unstable DNA: DNA Rewrite + Kindred Bond + 1 Surgery) counts its other pieces only up
@@ -27,7 +28,7 @@ export function fusionHint(content,id){
   // A known fused relic opens its own card (ExFlow, Discord 2026-11-27: no more trips to the Collection); unknown ones stay
   // closed so recipes remain a discovery.
   const inner=`${art?`<img src="${relicImage(art)}" alt="" decoding="async">`:''}<span><small>Fusion Material for</small>${known?`<b>${esc(content.artifacts[f]?.[0]||f)}</b>`:'<b data-no-i18n>???</b>'}${line}</span>`;
-  return known?`<button type="button" class="fusion-hint" data-do="fusion-info" data-relic="${esc(f)}">${inner}</button>`:`<div class="fusion-hint fusion-unknown">${inner}</div>`}).join('');
+  return known&&link?`<button type="button" class="fusion-hint" data-do="fusion-info" data-relic="${esc(f)}">${inner}</button>`:`<div class="fusion-hint${known?'':' fusion-unknown'}">${inner}</div>`}).join('');
 }
 // Pure Chaos (pure_chaos.py): its rolled effect shows wherever the relic does (owned, on a shop shelf, in a relic choice),
 // so a player knows what it will do before buying it or the next Duel (user, 2026-12-14). The app sets the getter: the
@@ -70,8 +71,27 @@ export function relicLedger(content,ids,{intro='',cards,counts=()=>1,negated=fal
  const picks=[...ids,...curses.map(c=>'curse:'+c.key)],pick=picks.includes(lastPick)?lastPick:picks[0];
  const curseButtons=curses.length?`<h4 class="relic-grid-label">Permanent curses</h4>${curses.map(c=>`<button type="button" role="option" aria-selected="${'curse:'+c.key===pick}" data-relic-pick="curse:${esc(c.key)}" class="permanent-curse" aria-label="${esc(c.name)}"><img class="relic-artwork" src="${esc(curseIconFile(c.key))}" alt="" loading="lazy" decoding="async">${countBadge(c.count)}</button>`).join('')}`:'';
  const hide=(markup,id)=>markup.replace('<article ',id===pick?'<article ':'<article hidden ');
- return `<div class="relic-ledger">${intro?`<p>${intro}</p>`:''}${level==null?'':challengeLevelStrip(level)}<div class="relic-ledger-split"><div class="relic-icon-grid" role="listbox" aria-label="Run relics">${ids.map(id=>`<button type="button" role="option" aria-selected="${id===pick}" data-relic-pick="${esc(id)}" class="${relicKind(content,id)}${negated?' negated':''}" aria-label="${esc(content.artifacts[id]?.[0])}">${relicArtwork(relicImage(content.artifactInfo?.[id]?.art),'loading="lazy" decoding="async"')}${relicBadge(content.artifactInfo?.[id],counts(id))}</button>`).join('')}${curseButtons}</div><div class="relic-ledger-detail">${ids.map(id=>hide(cards(id),id)).join('')}${curses.map(c=>hide(curseCard(c),'curse:'+c.key)).join('')}</div></div></div>`;
+ return `<div class="relic-ledger">${intro?`<p>${intro}</p>`:''}${level==null?'':challengeLevelStrip(level)}${ids.length>=LEDGER_TOOLS_FROM?LEDGER_TOOLS:''}<div class="relic-ledger-split"><div class="relic-icon-grid" role="listbox" aria-label="Run relics">${ids.map(id=>`<button type="button" role="option" aria-selected="${id===pick}" data-relic-pick="${esc(id)}" class="${relicKind(content,id)}${negated?' negated':''}" aria-label="${esc(content.artifacts[id]?.[0])}">${relicArtwork(relicImage(content.artifactInfo?.[id]?.art),'loading="lazy" decoding="async"')}${relicBadge(content.artifactInfo?.[id],counts(id))}</button>`).join('')}${curseButtons}</div><div class="relic-ledger-detail">${ids.map(id=>hide(cards(id),id)).join('')}${curses.map(c=>hide(curseCard(c),'curse:'+c.key)).join('')}</div></div></div>`;
 }
+// 50K survey, Dec 10: with many relics the grid gets long, so it can be searched (name and effect, in the shown language),
+// narrowed to one kind and sorted. Only the icons move or hide; the window opens unfiltered each time.
+const LEDGER_TOOLS_FROM=8;
+const LEDGER_TOOLS=`<div class="relic-ledger-tools"><input type="search" data-relic-search placeholder="Search relics" aria-label="Search relics" autocomplete="off"><select data-relic-kind aria-label="Show"><option value="">All kinds</option><option value="plain">Relics</option><option value="cursed">Shadow relics</option><option value="fused">Fused relics</option></select><select data-relic-sort aria-label="Sort"><option value="">Order taken</option><option value="name">Name</option><option value="kind">Kind</option></select></div>`;
+const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const KIND_RANK={plain:0,fused:1,cursed:2};
+const kindOf=b=>b.classList.contains('permanent-curse')?'curse':b.classList.contains('cursed')?'cursed':b.classList.contains('fused')?'fused':'plain';
+function applyLedgerTools(ledger){
+ const q=fold(ledger.querySelector('[data-relic-search]')?.value).trim(),kind=ledger.querySelector('[data-relic-kind]')?.value||'',sort=ledger.querySelector('[data-relic-sort]')?.value||'';
+ const buttons=[...ledger.querySelectorAll('.relic-icon-grid [data-relic-pick]')],detail=id=>ledger.querySelector(`[data-relic-card="${CSS.escape(id)}"]`);
+ for(const b of buttons)b.hidden=(!!kind&&kindOf(b)!==kind)||(!!q&&!fold((b.getAttribute('aria-label')||'')+' '+(detail(b.dataset.relicPick)?.textContent||'')).includes(q));
+ const name=b=>String(b.getAttribute('aria-label')||'');
+ const order=sort?buttons.filter(b=>kindOf(b)!=='curse').sort((a,b)=>(sort==='kind'?KIND_RANK[kindOf(a)]-KIND_RANK[kindOf(b)]:0)||name(a).localeCompare(name(b))):[];
+ buttons.forEach(b=>{b.style.order=''});order.forEach((b,i)=>{b.style.order=String(i)});
+ // Curses keep their place at the end, under their label.
+ ledger.querySelectorAll('.relic-icon-grid .relic-grid-label,.relic-icon-grid .permanent-curse').forEach(x=>{x.style.order=sort?'9999':''});
+ const label=ledger.querySelector('.relic-icon-grid .relic-grid-label');if(label)label.hidden=![...ledger.querySelectorAll('.permanent-curse')].some(b=>!b.hidden);
+}
+for(const type of ['input','change'])document.addEventListener(type,event=>{const el=event.target.closest?.('[data-relic-search],[data-relic-kind],[data-relic-sort]');const ledger=el?.closest('.relic-ledger');if(ledger)applyLedgerTools(ledger)});
 document.addEventListener('click',event=>{
  const button=event.target.closest?.('[data-relic-pick]');if(!button)return;
  const ledger=button.closest('.relic-ledger');if(!ledger)return;

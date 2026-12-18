@@ -15,8 +15,13 @@ BY_NAME = {}
 def deck(run):
     return [run['pool'][i] for i in run['selected']]
 
+# Fusion, Synchro, Xyz and Link Monsters go in the Extra Deck; every other card, a Pendulum Monster included, in the Main
+# Deck (android/web/extra-deck.js, the game's one rule; user, Dec 15). Ritual Monsters stay Main Deck cards: Thousand-Hand
+# Rite moves them aside in the Duel only (relics_dec10_c.py).
+EXTRA_DECK_TYPES = 0x40 | 0x2000 | 0x800000 | 0x4000000
+
 def is_extra(cid):
-    return bool(BY_ID[cid]['data']['type'] & 64)
+    return bool(BY_ID[cid]['data']['type'] & EXTRA_DECK_TYPES)
 
 def card_identity(cid):
     c=BY_ID[cid]

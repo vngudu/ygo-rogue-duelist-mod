@@ -6,7 +6,7 @@ from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 import deck_files
 cards={c['id']:c for c in json.loads((ROOT/'data/era-cards.json').read_text(encoding='utf8'))}
-# Opponent decks may hold the game's custom cards (deck_files.read, 2026-12-01), e.g. Gate Guardian-F in Soul Hunter's Tier 2 deck (2026-12-08).
+# Opponent decks may hold the game's custom cards (deck_files.read, 2026-12-01), e.g. Gate Guardian-F.
 cards.update({c['id']:c for c in json.loads((ROOT/'data/custom-cards.json').read_text(encoding='utf8'))})
 limits=json.loads((ROOT/'data/collector-banlist.json').read_text(encoding='utf8'))['names']
 def verify(d,label,rules={}):

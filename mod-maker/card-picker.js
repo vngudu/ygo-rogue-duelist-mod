@@ -2,6 +2,7 @@
 // (user 2026-12-07): the chosen cards on the left (tap one to take it out), every card on the right with search, type,
 // sort and pages; each card there has one button per group ("+ Common", "+ Rare"...). Pictures come from the game the
 // Maker tests in (its assets/cards), the mod's own cards from the mod's pictures.
+import {pointerDrag} from './drag.js';
 import {project} from './store.js';
 import {el} from './form.js';
 import {icon,cardIcon} from './icons.js';
@@ -49,7 +50,10 @@ export function addCopy(list,id){const l=[...(list||[])],i=l.map(String).lastInd
 // in all, chosen tiles show ×N, and tapping one takes one copy out. A group with "copies" holds up to that many of each
 // card the same way, with no limit in all (signature cards: Kaiba's two Blue-Eyes; X0dia on Discord, Dec 11). Other
 // groups hold each card once (a toggle).
-export function cardPicker({groups,onChange=()=>{},empty='No cards yet: add some from All cards.'}){
+// move(id, from, to): dragging a chosen card onto another group moves it there (user, Dec 14: "drag cards in the mod
+// maker packs from common to the rare section and vice versa"); without it, a move adds it to one and takes it out of
+// the other. Only between groups that hold each card once.
+export function cardPicker({groups,onChange=()=>{},empty='No cards yet: add some from All cards.',move=null}){
  const cards=allCards(),state={q:'',kind:0,sort:'name',dir:1,page:0,pane:'chosen',attr:'',race:'',level:'',from:'',unchosen:false,more:false,find:''};
  // The finer filters' choices, from the cards themselves (Dec 14, user: filtering and searching in pack editing).
  const monsters=[...cards.values()].filter(c=>typeBit(c.type)===1);
@@ -61,6 +65,16 @@ export function cardPicker({groups,onChange=()=>{},empty='No cards yet: add some
  const multi=g=>g.max!=null||g.copies!=null,capped=(g,id)=>g.copies!=null&&count(g,id)>=g.copies;
  const toggle=(g,id)=>{if(multi(g)){if(full(g)||capped(g,id))return;g.add(Number(id))}else if(has(g,id))g.remove(Number(id));else g.add(Number(id));onChange();draw()};
  const takeOne=(g,id)=>{g.remove(Number(id));onChange();draw()};
+ const movable=groups.length>1&&!groups.some(multi);let dragged=null;   // {g, id}
+ const moveTo=(to)=>{const d=dragged;dragged=null;if(!d||d.g===to||has(to,d.id))return;if(move)move(d.id,d.g,to);else{to.add(d.id);d.g.remove(d.id)}onChange();draw()};
+ // Pointer dragging (drag.js), not the browser's drag and drop: it works on buttons in every browser, with a finger (hold
+ // the card a moment, then drag) and with the wheel or a list edge scrolling. The list under the card lights up.
+ const groupAt=(x,y)=>{const box=document.elementFromPoint(x,y)?.closest('.cp-group');return box&&root.contains(box)?box:null};
+ const dragTile=(t,g,id)=>{if(!movable)return t;t.classList.add('cp-drag');
+  return pointerDrag(t,{className:'cp-ghost',ghost:x=>{const c=x.cloneNode(true);c.className='cp-card';return c},
+   targetAt:(x,y)=>{const box=groupAt(x,y);return box&&box!==t.closest('.cp-group')?box:null},
+   onDrop:box=>{const to=groups[Number(box.dataset.group)];if(!to)return;dragged={g,id};moveTo(to)}})};
+ const dropZone=(box,g)=>{box.dataset.group=String(groups.indexOf(g));return box};
  function chosen(){
   // hideEmpty: a group listed only once it holds a card (the test duel's many zones).
   // Search the chosen cards (a big pack is hard to scan): shown once there are more than a few.
@@ -70,8 +84,8 @@ export function cardPicker({groups,onChange=()=>{},empty='No cards yet: add some
   return el('section',{class:'cp-chosen'},find,...groups.filter(g=>!g.hideEmpty||g.ids().length).map(g=>{
    const fq=state.find.trim().toLowerCase();
    const all=[...new Set(g.ids().map(Number))],ids=all.filter(id=>{const c=cards.get(id);return !fq||(c?matches(c,fq):String(id)===fq)}).sort((a,b)=>{const x=cards.get(a),y=cards.get(b);return x&&y?typeOrder(x.type)-typeOrder(y.type)||x.name.localeCompare(y.name):a-b});
-   const grid=el('div',{class:'cp-grid'},...ids.map(id=>{const c=cards.get(id)||{id,name:`Unknown card ${id}`,type:''};const n=count(g,id);return tile(c,{title:multi(g)?`Take one ${c.name} out`:`Take ${c.name} out`,onclick:()=>multi(g)?takeOne(g,id):toggle(g,id),badge:n>1?'×'+n:'',lazy})}));
-   return el('div',{class:'cp-group'},el('h4',{},el('span',{text:g.label}),el('small',{class:'muted',text:g.max!=null?`${g.ids().length} of ${g.max} · tap one to take a copy out`:g.copies!=null?`${g.ids().length} card${g.ids().length===1?'':'s'} · up to ${g.copies} of each · tap one to take a copy out`:`${all.length} card${all.length===1?'':'s'}${fq?` · ${ids.length} found`:''} · tap one to take it out`})),ids.length?grid:el('p',{class:'muted',text:all.length?'No card here matches the search.':empty}));
+   const grid=el('div',{class:'cp-grid'},...ids.map(id=>{const c=cards.get(id)||{id,name:`Unknown card ${id}`,type:''};const n=count(g,id);return dragTile(tile(c,{title:multi(g)?`Take one ${c.name} out`:movable?`Take ${c.name} out (or drag it to another list)`:`Take ${c.name} out`,onclick:()=>multi(g)?takeOne(g,id):toggle(g,id),badge:n>1?'×'+n:'',lazy}),g,id)}));
+   return dropZone(el('div',{class:'cp-group'},el('h4',{},el('span',{text:g.label}),el('small',{class:'muted',text:g.max!=null?`${g.ids().length} of ${g.max} · tap one to take a copy out`:g.copies!=null?`${g.ids().length} card${g.ids().length===1?'':'s'} · up to ${g.copies} of each · tap one to take a copy out`:`${all.length} card${all.length===1?'':'s'}${fq?` · ${ids.length} found`:''} · tap one to take it out${movable?', drag it to move it':''}`})),ids.length?grid:el('p',{class:'muted',text:all.length?'No card here matches the search.':empty})),g);
   }));
  }
  function pool(){

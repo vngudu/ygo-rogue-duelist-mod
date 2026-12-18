@@ -12,6 +12,15 @@ export function readableCard(target,modal){
  return el&&Number(el.dataset.preview)>0&&!modal?.contains(el)?el:null;
 }
 
+// Right-click reads a duel card too (user, Dec 15: the card menu lost its Inspect button, "holding or right clicking
+// already opens that window"). Only a real mouse right-click counts: the controller's B sends a scripted one (isTrusted
+// false) that keeps pressing Cancel, and a right button held for RIGHT_HOLD_MS is the "No chain" hold, not a read.
+export const RIGHT_HOLD_MS=300;
+export function rightClickCard(e,modal,pressedMs=0){
+ if(!e?.isTrusted||e.button!==2||(e.pointerType&&e.pointerType!=='mouse')||modal?.open||pressedMs>=RIGHT_HOLD_MS)return null;
+ return readableCard(e.target,modal);
+}
+
 // open(el) opens the card window and returns it (null if it did not open); close(panel) closes that window if it is still
 // the one shown. enabled() is the setting, inDuel() is true while a duel is on screen.
 export function installHoldToRead({doc=document,win=window,modal,enabled,inDuel,open,close,holdMs=HOLD_MS}){

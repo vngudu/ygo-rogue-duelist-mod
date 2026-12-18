@@ -31,6 +31,7 @@ export const CHAIN_MOMENTS={
 export const MOD_CARD_MOMENTS=['summon','attack','chain'];
 // The window while a monster is being Summoned comes with no timing bits; a card that negates Summons is legal only there.
 const NEGATES_SUMMON=/negate the (?:normal |special |flip |tribute )?summon/i;
+const CHANGED_POSITION=/(?:when|if)\b[^.;:]{0,180}?\b(?:is|are) changed (?:from [^.;:]{0,40} )?to [^.;:]{0,30}position/i;
 const ownMoments=c=>Array.isArray(c?.chain_ask)&&c.chain_ask.length?c.chain_ask:c?.mod_card?MOD_CARD_MOMENTS:null;
 // A mod card without moments that answers one event (Hero Signal, "When a monster you control is destroyed by battle"):
 // the core lists it only right after that event, so it asks whenever it is listed (Discord, QueenHazel 2026-12-11: Hero
@@ -124,6 +125,11 @@ export function chainWindowAllowed(m,mode,activeChain=[],context={}){
  // window while a monster is being summoned, which the core sends with no timing bits, so nothing below caught it and
  // Chain sometimes passed it silently (Discord, Lexi, 2026-11-22: The Selection never asked against Summoned Skull).
  if(mode==='sometimes'&&selects.some(choice=>NEGATES_SUMMON.test(context.card?.(choice.code)?.desc||'')))return true;
+ // A card that answers a battle position change (Tragedy: "When a face-up Attack Position monster(s) your opponent controls
+ // is changed to face-up Defense Position") is listed only right after one, which the core marks with the POS_CHANGE
+ // timing; no text rule below matched it, so Chain sometimes passed it (flag c707fc59, Dec 16: Pyramid Turtle went to
+ // Defense Position next to 3 Set monsters and Tragedy never asked).
+ if(mode==='sometimes'&&((Number(m?.hint_timing||0)|Number(m?.hint_timing_other||0))&Timing.POS_CHANGE)&&selects.some(choice=>CHANGED_POSITION.test(context.card?.(choice.code)?.desc||'')))return true;
  // The core supplies only legal activations, including the final response window
  // before a phase closes. Continuous Traps retain the existing Sometimes policy:
  // their text often describes a later effect, not a restriction on setting up the Trap.
@@ -162,7 +168,12 @@ export function chainWindowAllowed(m,mode,activeChain=[],context={}){
 // Mirror Wall), so the player saw the Trap as forced. With exactly one other entry, that one is mandatory.
 const SZONE=0x08;
 const optionalActivation=c=>c?.location===SZONE&&!(Number(c.position)&5)&&String(c.description??'')==='0';
-function soleMandatory(m){const left=(m.selects||[]).map((c,i)=>({c,i})).filter(x=>!optionalActivation(x.c));return left.length===1&&m.selects.length>1?left[0].i:null}
+// Flag Dec 15 (Discord, real birb: two Steel Scorpions asked "Activate · Steel Scorpion" twice every End Phase): several
+// forced triggers of the same card with the same effect text, all in the Graveyard or banished, have no place on the board
+// and nothing to tell apart, so there is no order for the player to pick; the first one goes.
+const OFF_BOARD=0x10|0x20;
+const interchangeable=m=>{const s=m.selects||[];return s.length>1&&s.every(c=>c&&Number(c.code)&&c.code===s[0].code&&String(c.description??'')===String(s[0].description??'')&&Number(c.controller)===Number(s[0].controller)&&(Number(c.location)&OFF_BOARD)&&!(Number(c.location)&~OFF_BOARD))};
+function soleMandatory(m){if(m.forced&&interchangeable(m))return 0;const left=(m.selects||[]).map((c,i)=>({c,i})).filter(x=>!optionalActivation(x.c));return left.length===1&&m.selects.length>1?left[0].i:null}
 
 // Relic triggers (user, 2026-11-17) are run effects registered with the duel, with no card behind them (code 0,
 // location 0). They have no place on the board to tap, so they always activate first; the player's own cards

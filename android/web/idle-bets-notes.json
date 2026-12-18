@@ -2,6 +2,48 @@
  "_comment": "Shadow Betting update notes (user, 2026-11-29): newest first, one entry per update, the same lines in all 9 languages. The standalone app/site pops the newest entry up once; the full game shows them only under Shadow Betting's bell and adds them to the next release's patch notes as a Shadow Betting section (tools/shadow_betting_notes.py prints it). version: the public Shadow Betting version this entry ships in (1.0, 1.1...; tools/shadow_betting_version.py); tools/publish_shadow_betting.py refuses to publish a version without its entry.",
  "entries": [
   {
+   "version": "1.14",
+   "date": "2026-12-15",
+   "notes": {
+    "en": [
+     "The 26 duelists added in 0.2.62 have their own upgrades now: a signature card, relics, curses and a fused relic each.",
+     "Updated to YGO Rogue Duelist 0.2.63: the Paper & Ink Duel Look, a dual-screen view and CPU fixes."
+    ],
+    "de": [
+     "Die 26 in 0.2.62 hinzugefügten Duellanten haben jetzt eigene Upgrades: je eine Signaturkarte, Relikte, Flüche und ein fusioniertes Relikt.",
+     "Aktualisiert auf YGO Rogue Duelist 0.2.63: der Duell-Look Paper & Ink, eine Ansicht für zwei Bildschirme und CPU-Verbesserungen."
+    ],
+    "es": [
+     "Los 26 duelistas añadidos en 0.2.62 ya tienen sus propias mejoras: una carta insignia, reliquias, maldiciones y una reliquia fusionada cada uno.",
+     "Actualizado a YGO Rogue Duelist 0.2.63: el estilo de duelo Paper & Ink, una vista para dos pantallas y mejoras de la CPU."
+    ],
+    "fr": [
+     "Les 26 duellistes ajoutés en 0.2.62 ont maintenant leurs propres améliorations : une carte signature, des reliques, des malédictions et une relique fusionnée chacun.",
+     "Mis à jour vers YGO Rogue Duelist 0.2.63 : le style de duel Paper & Ink, un affichage sur deux écrans et des corrections du CPU."
+    ],
+    "it": [
+     "I 26 duellanti aggiunti nella 0.2.62 ora hanno i loro potenziamenti: una carta simbolo, reliquie, maledizioni e una reliquia fusa ciascuno.",
+     "Aggiornato a YGO Rogue Duelist 0.2.63: lo stile di duello Paper & Ink, una vista su due schermi e correzioni della CPU."
+    ],
+    "ja": [
+     "0.2.62で追加された26人のデュエリストに専用の強化が付きました：それぞれシグネチャーカード、レリック、呪い、融合レリック。",
+     "YGO Rogue Duelist 0.2.63に対応：デュエルの見た目「Paper & Ink」、2画面表示、CPUの修正。"
+    ],
+    "ko": [
+     "0.2.62에서 추가된 26명의 듀얼리스트에게 전용 강화가 생겼습니다: 각각 시그니처 카드, 유물, 저주, 융합 유물.",
+     "YGO Rogue Duelist 0.2.63으로 업데이트: 듀얼 룩 Paper & Ink, 2화면 보기, CPU 수정."
+    ],
+    "pt": [
+     "Os 26 duelistas adicionados na 0.2.62 agora têm suas próprias melhorias: uma carta assinatura, relíquias, maldições e uma relíquia fundida cada.",
+     "Atualizado para YGO Rogue Duelist 0.2.63: o visual de duelo Paper & Ink, uma visão para duas telas e correções da CPU."
+    ],
+    "zh": [
+     "0.2.62 加入的 26 位决斗者现在有了专属强化：每人一张招牌卡、遗物、诅咒和一件融合遗物。",
+     "更新至 YGO Rogue Duelist 0.2.63：决斗外观「Paper & Ink」、双屏显示和 CPU 修正。"
+    ]
+   }
+  },
+  {
    "version": "1.13",
    "date": "2026-12-15",
    "notes": {

@@ -4,6 +4,7 @@
 // (card-studio.js) and lists with folders:true (form.js) group their rows under collapsible folder heads.
 import {el,markChanged} from './form.js';
 import {icon} from './icons.js';
+import {pointerDrag} from './drag.js';
 
 const shut=new Set(JSON.parse(localStorage.getItem('mm-folders-shut')||'[]'));
 const remember=()=>localStorage.setItem('mm-folders-shut',JSON.stringify([...shut].slice(-200)));
@@ -18,11 +19,10 @@ export const folderNames=items=>[...new Set(items.map(folderOf).filter(Boolean))
 // a target that takes them out of their folder).
 export function groupRows(rows,{scope,onRename,onAdd,addLabel='Add here',extra=[],onDelete,onMove}){
  const names=[...new Set([...folderNames(rows.map(r=>r[0])),...extra.map(n=>String(n||'').trim()).filter(Boolean)])].sort((a,b)=>a.localeCompare(b));
- if(onMove)for(const [item,row] of rows){
-  row.draggable=true;
-  row.addEventListener('dragstart',e=>{dragging={scope,item};e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',folderOf(item)||'-');row.classList.add('dragging')});
-  row.addEventListener('dragend',()=>{dragging=null;row.classList.remove('dragging')});
- }
+ // Pointer dragging (drag.js): the wheel and the list's edges scroll while a row is held (user, Dec 15).
+ if(onMove)for(const [item,row] of rows)pointerDrag(row,{
+  targetAt:(x,y)=>{const t=document.elementFromPoint(x,y)?.closest('[data-drop-folder]');const d=t&&drops.get(t);return d&&d.scope===scope&&d.name!==folderOf(item)?t:null},
+  onDrop:t=>{const d=drops.get(t);if(d)d.onMove(item,d.name)}});
  if(!names.length)return rows.map(r=>r[1]);
  const loose=rows.filter(r=>!folderOf(r[0])).map(r=>r[1]);
  return [...loose,...names.map(name=>{
@@ -44,14 +44,11 @@ export function groupRows(rows,{scope,onRename,onAdd,addLabel='Add here',extra=[
   return box;
  })];
 }
-// The row being dragged (groupRows onMove): {scope, item}.
-let dragging=null;
+// Drop targets: element -> {scope, name, onMove}.
+const drops=new WeakMap();
 // Lets rows of this scope be dropped on target, which puts them in folder `name` ('' takes them out of their folder).
 export function dropOnto(target,scope,name,onMove){
- const mine=()=>dragging?.scope===scope&&folderOf(dragging.item)!==name;
- target.addEventListener('dragover',e=>{if(!mine())return;e.preventDefault();e.dataTransfer.dropEffect='move';target.classList.add('drop-here')});
- target.addEventListener('dragleave',()=>target.classList.remove('drop-here'));
- target.addEventListener('drop',e=>{target.classList.remove('drop-here');if(!mine())return;e.preventDefault();const {item}=dragging;dragging=null;onMove(item,name)});
+ target.dataset.dropFolder=name||'-';drops.set(target,{scope,name,onMove});
  return target;
 }
 // Hides folder heads whose rows a search hid all of (an empty folder stays when nothing is searched).

@@ -15,6 +15,8 @@ export const VISUAL_EFFECTS=[
  ['summonMusic','Legendary Monster Music','Their summon theme takes over the duel music.'],
  // User, 2026-12-01: boss duels (every third duel) play the boss's own theme; off plays your chosen or the normal duel music.
  ['bossMusic','Boss Duel Music',"Boss duels play the boss's own theme."],
+ // 50K survey, Dec 10: the voice line when you lose a duel can be muted on its own (juice.js defeatVoice).
+ ['defeatTaunts','Defeat Taunts','The voice line when you lose a duel.'],
  ['stat','Stat Change Pop-ups','The "+500 ATK" texts.'],
  ['warnings','Hand & Deck Warnings','Full hand and low Deck.'],
  ['particles','Floating Particles',''],
@@ -33,5 +35,5 @@ export function applyEffectOptions(list){
 }
 // Shadow Betting's Performance mode in a Destiny Duel (user, 2026-12-01; mobile.js syncDestinyPerf): every visual effect off
 // for that duel only, without touching settings.effectsOff. The music choices and vibration are not animations and stay.
-export const PERFORMANCE_OFF=VISUAL_EFFECTS.map(([key])=>key).filter(key=>!['summonMusic','bossMusic','vibration'].includes(key));
+export const PERFORMANCE_OFF=VISUAL_EFFECTS.map(([key])=>key).filter(key=>!['summonMusic','bossMusic','defeatTaunts','vibration'].includes(key));
 export function setForcedEffectsOff(list){forced=new Set(Array.isArray(list)?list:[]);paint()}

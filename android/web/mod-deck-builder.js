@@ -75,6 +75,8 @@ export async function startDeckBuilderMods(list){
 }
 
 // ---- The screen (mobile.js renderDraft) -------------------------------------------------------------------------------
+// The tabs as data, for the frame box's grid (deck-bar.js).
+export const modDeckTabList=()=>items.tab.map(t=>({key:t.key,label:t.label,title:t.title}));
 export const modDeckTabs=(active,esc)=>items.tab.map(t=>`<button data-draft-tab="${esc(t.key)}" class="mod-deck-tab ${active===t.key?'active':''}"${t.title?` title="${esc(t.title)}"`:''}>${esc(t.label)}</button>`).join('');
 export const modDeckSorts=(current,esc)=>items.sort.map(s=>`<option value="${esc(s.key)}" ${current===s.key?'selected':''}>${esc(s.label)}</option>`).join('');
 export const modDeckButtons=esc=>items.button.map(b=>`<button class="mod-deck-button" data-mod-deck-button="${esc(b.key)}"${b.title?` title="${esc(b.title)}"`:''}>${esc(b.label)}</button>`).join('');

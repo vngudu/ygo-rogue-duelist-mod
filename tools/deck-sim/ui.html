@@ -63,7 +63,7 @@
  table.sim td.rate{font-variant-numeric:tabular-nums;font-weight:bold}
  table.sim td.note{font-size:11px;opacity:.75;text-align:left}
  .tier-badge{display:inline-block;min-width:24px;text-align:center;border-radius:4px;padding:1px 5px;font-weight:bold;font-size:11px;color:#06121a}
- .tier-badge.t1{background:#9fd8a8}.tier-badge.t2{background:#e7c979}.tier-badge.t3{background:#e48f7c}
+ .tier-badge.t1{background:#9fd8a8}.tier-badge.t2{background:#e7c979}.tier-badge.t3{background:#e48f7c}.tier-badge.t4{background:#b9a0e8}
  .sim-thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
  .sim-thumbs a{display:block;color:inherit;text-decoration:none;text-align:center;background:#0a1d26;border:1px solid var(--border);border-radius:6px;padding:6px}
  .sim-thumbs a:hover{border-color:var(--gold)}
@@ -80,6 +80,13 @@
  .sim-check{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
  .sim-check input{width:18px;height:18px;margin-top:2px}
  .sim-settings label.num{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0}
+ /* The phone app (tools/deck-sim/phone) shows this same page; on narrow screens wide tables scroll inside their panel. */
+ .sim-image-tools{display:flex;gap:6px;justify-content:center;margin-top:6px}
+ .sim-image-tools button{padding:6px 12px}
+ .image-viewer{position:fixed;inset:0;z-index:50;background:#020911f2;overflow:auto;-webkit-overflow-scrolling:touch}
+ .image-viewer img{display:block;width:100%;height:auto}
+ .image-viewer .close{position:fixed;top:10px;right:10px;z-index:51}
+ @media (max-width:600px){.sim-panel{overflow-x:auto}.sim-tiles{grid-template-columns:repeat(2,1fr)}.title .sim-cards{gap:12px;padding:8px 12px}.title .sim-cards .menu-card{height:min(58dvh,(100vw - 36px) / 2 / .685)!important}.title .sim-cards .menu-card h3{font-size:14px!important}.title .sim-cards .menu-card>p{font-size:11px!important;line-height:1.3!important}.sim-row input[type=text]{min-width:0}.sim-tabs input{margin-left:0;min-width:0;flex:1}.sim-thumbs:not(.one){gap:6px}.sim-thumbs:not(.one) img{height:150px}.sim-thumbs.one{grid-template-columns:1fr}.sim-thumbs.one img{height:auto;max-height:70vh;object-fit:contain}}
 </style>
 </head>
 <body>
@@ -88,7 +95,9 @@
 const app = document.querySelector('#app');
 // Thrown when the local server is gone (console window closed or Quit); the page shows the closed screen.
 class ServerClosed extends Error {}
-const api = async (path, options = {}) => {
+// The phone app (tools/deck-sim/phone) answers these calls on the phone itself: phone-backend.js.
+const local = globalThis.DeckSimLocal || null;
+const api = local ? local.api : async (path, options = {}) => {
   let res;
   try { res = await fetch(`/api/${path}`, {method: options.body ? 'POST' : (options.method || 'GET'), headers: {'Content-Type': 'application/json'}, body: options.body ? JSON.stringify(options.body) : undefined}); }
   catch { throw new ServerClosed('The simulator is closed.'); }
@@ -138,20 +147,25 @@ function renderTitle() {
     <img class="game-logo" src="assets/rogue-duelist-logo.png" alt="Yu-Gi-Oh: Rogue Duelist">
     <div class="sim-subtitle">Deck Balance Simulator</div>
     <div class="sim-cards">
-      <button class="menu-card spell" data-go="full-confirm"><h3><b>1</b>Full list</h3><div class="art"><img src="assets/menu/28566710.jpg" alt=""></div><p>Every T1–T3 opponent deck plays every other deck in its own tier ${esc(s.gamesPerMatchup)} times. One win rate per deck.</p></button>
+      <button class="menu-card spell" data-go="full-confirm"><h3><b>1</b>Full list</h3><div class="art"><img src="assets/menu/28566710.jpg" alt=""></div><p>Every T1–T3${s.includeTier4 ? ' and T4' : ''} opponent deck plays every other deck in its own tier ${esc(s.gamesPerMatchup)} times. One win rate per deck.</p></button>
       <button class="menu-card trap" data-go="custom"><h3><b>2</b>Custom entry</h3><div class="art"><img src="assets/menu/71625222.jpg" alt=""></div><p>Pick a .ydk deck. It plays every T1–T3 deck ${esc(s.customGamesPerMatchup)} times.</p></button>
     </div>
-    <div class="sim-footer"><button data-go="history">Previous results</button><button data-go="settings">Settings</button><button data-act="folder">Open results folder</button><button data-act="quit">Quit</button></div>
-    <div class="sim-source" id="source">${s.useActiveGameDecks ? 'Decks: the game\'s active opponent list (live)' : 'Decks: packaged content.json catalog'} · CPU vs CPU in the real duel core · T4 excluded</div>
+    <div class="sim-footer"><button data-go="history">Previous results</button><button data-go="settings">Settings</button>${local ? '' : '<button data-act="folder">Open results folder</button><button data-act="quit">Quit</button>'}</div>
+    <div class="sim-source" id="source">${local ? 'Loading the deck list…' : s.useActiveGameDecks ? 'Decks: the game\'s active opponent list (live)' : 'Decks: packaged content.json catalog'} · CPU vs CPU in the real duel core · ${s.includeTier4 && !local ? 'T4 in the full list' : 'T4 excluded'}</div>
   </div>`;
   loadDeckInfo();
 }
+
+// "T1 42, T2 54, T3 50" plus ", T4 55" when the deck counts include Tier 4.
+const tierText = (counts, sep = ', ') => [1, 2, 3, 4].filter(t => t < 4 || counts[3]).map(t => `T${t} ${counts[t - 1]}`).join(sep);
+// Custom entries only meet T1-T3 decks.
+const customOpponents = counts => counts.slice(0, 3).reduce((a, b) => a + b, 0);
 
 async function loadDeckInfo() {
   try {
     deckInfo = deckInfo || await api('decks');
     const el = document.querySelector('#source');
-    if (el) el.textContent = `${deckInfo.counts.reduce((a, b) => a + b, 0)} decks (T1 ${deckInfo.counts[0]} · T2 ${deckInfo.counts[1]} · T3 ${deckInfo.counts[2]}) from ${deckInfo.source} · CPU vs CPU in the real duel core · T4 excluded`;
+    if (el) el.textContent = `${deckInfo.counts.reduce((a, b) => a + b, 0)} decks (${tierText(deckInfo.counts, ' · ')}) from ${deckInfo.source} · CPU vs CPU in the real duel core · ${deckInfo.counts[3] ? 'T4 in the full list only' : 'T4 excluded'}`;
   } catch (e) { const el = document.querySelector('#source'); if (el) el.textContent = `Could not load the deck list: ${e.message}`; }
 }
 
@@ -161,12 +175,13 @@ function renderFullConfirm() {
   const pairs = n ? deckInfo.counts.reduce((sum, c) => sum + c * (c - 1) / 2, 0) : null;
   app.innerHTML = `<div class="page">${header('Full list')}<div class="sim-body">
     <div class="sim-panel"><h3>Round robin within each tier</h3>
-      <p>${n ? `<b>${n}</b> decks (T1 ${deckInfo.counts[0]}, T2 ${deckInfo.counts[1]}, T3 ${deckInfo.counts[2]})` : 'Every T1–T3 deck'} from ${esc(deckInfo?.source || 'the game')}.</p>
+      <p>${n ? `<b>${n}</b> decks (${tierText(deckInfo.counts)})` : `Every T1–T3${s.includeTier4 ? ' and T4' : ''} deck`} from ${esc(deckInfo?.source || 'the game')}.</p>
+      ${local ? '' : `<label class="sim-check"><input type="checkbox" data-setting="includeTier4" ${s.includeTier4 ? 'checked' : ''}><span><b>Also simulate Tier 4</b><br><small>Adds the Endless pool (the Tier 4 decks and the Ultimate Collector decks) as a fourth tier: they play each other, never T1–T3, and get their own win rates and Tier 4 image.</small></span></label>`}
       ${gamesBox('gamesPerMatchup', 'Duels per pairing')}
       ${etaLine('gamesPerMatchup', pairs)}
       <p>Each deck plays every other deck <b>in its own tier</b> <b>${s.gamesPerMatchup}</b> times, alternating who goes first${pairs ? `: <b>${pairs.toLocaleString()}</b> pairings, <b>${(pairs * s.gamesPerMatchup).toLocaleString()}</b> duels` : ''}.</p>
       <p>Both sides use the game's CPU. 8,000 LP, five-card hands, no relics or curses. Duels past turn ${s.maxTurns} count as draws.</p>
-      <p>You can close this window; the run keeps going while the simulator's console window stays open.</p>
+      <p>${local ? 'Keep this app open while it runs; the screen stays on until it finishes.' : "You can close this window; the run keeps going while the simulator's console window stays open."}</p>
       <div class="sim-row" style="margin-top:14px"><button class="primary" data-act="run-full">Start full list</button><button data-go="title">Back</button></div>
     </div>${errorText ? `<div class="sim-error">${esc(errorText)}</div>` : ''}</div></div>`;
 }
@@ -182,7 +197,7 @@ function etaContent(per, games, kind) {
   const measured = speed?.[kind];
   if (!per || !measured) return 'Estimated time: working it out…';
   const duels = per * games, seconds = measured.secondsPerDuel * duels;
-  const source = !measured.runs ? 'typical for this PC' : `average over your last ${measured.runs === 1 ? 'run' : `${measured.runs} runs`}${measured.sameKind ? ` of this kind` : '; none of this kind yet'}`;
+  const source = !measured.runs ? (local ? 'a rough guess for a phone until your first run' : 'typical for this PC') : `average over your last ${measured.runs === 1 ? 'run' : `${measured.runs} runs`}${measured.sameKind ? ` of this kind` : '; none of this kind yet'}`;
   return `Estimated time: <b>${longTime(seconds)}</b> · ${(measured.secondsPerDuel * 1000).toFixed(0)} ms per duel × ${duels.toLocaleString()} duels (${source})`;
 }
 const etaLine = (key, per) => `<p class="sim-eta" data-eta="${key}" data-per="${per ?? ''}">${etaContent(per, status.settings[key], kindOf(key))}</p>`;
@@ -218,16 +233,16 @@ function renderCustom() {
   app.innerHTML = `<div class="page">${header('Custom entry')}<div class="sim-body">
     <div class="sim-panel"><h3>Choose a deck</h3>
       <label class="sim-drop" id="drop"><input type="file" accept=".ydk,.txt" hidden id="file">
-        ${customFile ? `<b>${esc(customFile.name)}</b><br><small>${esc(customFile.summary)}</small><br><small>Click or drop to choose another</small>` : '<b>Drop a .ydk file here</b><br><small>or click to choose one</small>'}
+        ${customFile ? `<b>${esc(customFile.name)}</b><br><small>${esc(customFile.summary)}</small><br><small>Click or drop to choose another</small>` : (local ? '<b>Tap to choose a .ydk file</b>' : '<b>Drop a .ydk file here</b><br><small>or click to choose one</small>')}
       </label>
-      <p style="text-align:center;opacity:.7">or paste a path</p>
-      <div class="sim-row"><input type="text" id="path" placeholder="D:\\decks\\My Deck.ydk" value="${esc(customFile?.file || '')}"><button data-act="browse">Browse…</button></div>
+      ${local ? '' : `<p style="text-align:center;opacity:.7">or paste a path</p>
+      <div class="sim-row"><input type="text" id="path" placeholder="D:\\decks\\My Deck.ydk" value="${esc(customFile?.file || '')}"><button data-act="browse">Browse…</button></div>`}
       <p style="text-align:center;opacity:.7">or paste a decklist (one card per line with its ID, like <i>3x Summoned Skull [70781052]</i>)</p>
       <div class="sim-row"><input type="text" id="pasteName" placeholder="Deck name" value="${esc(pasted.name)}"></div>
       <textarea id="paste" rows="7" placeholder="3x Summoned Skull [70781052]&#10;1x Dark Hole [53129443]&#10;…" style="width:100%;box-sizing:border-box;margin-top:6px;background:#0d2330;color:inherit;border:1px solid var(--border);border-radius:6px;padding:8px;font:13px/1.4 monospace;resize:vertical">${esc(pasted.text)}</textarea>
       <small id="pasteCount" style="opacity:.75">${pastedSummary()}</small>
       <div style="margin-top:14px">${gamesBox('customGamesPerMatchup', 'Duels per opponent deck')}</div>
-      ${etaLine('customGamesPerMatchup', deckInfo ? deckInfo.counts.reduce((a, b) => a + b, 0) : null)}
+      ${etaLine('customGamesPerMatchup', deckInfo ? customOpponents(deckInfo.counts) : null)}
       <p>Only your deck plays: it meets every T1–T3 opponent deck ${status.settings.customGamesPerMatchup} times.</p>
       <div class="sim-row" style="margin-top:12px"><button class="primary" data-act="run-custom">Start custom entry</button><button data-go="title">Back</button></div>
     </div>${errorText ? `<div class="sim-error">${esc(errorText)}</div>` : ''}</div></div>`;
@@ -246,7 +261,7 @@ function renderCustom() {
   const paste = document.querySelector('#paste'), pasteName = document.querySelector('#pasteName');
   paste.addEventListener('input', () => { pasted.text = paste.value; document.querySelector('#pasteCount').textContent = pastedSummary(); });
   pasteName.addEventListener('input', () => { pasted.name = pasteName.value; });
-  document.querySelector('#path').addEventListener('input', e => { const v = e.target.value.trim(); customFile = v ? {file: v, name: v.split(/[\\/]/).pop().replace(/\.[^.]+$/, ''), summary: v} : null; });
+  document.querySelector('#path')?.addEventListener('input', e => { const v = e.target.value.trim(); customFile = v ? {file: v, name: v.split(/[\\/]/).pop().replace(/\.[^.]+$/, ''), summary: v} : null; });
 }
 
 // ---------- Running ----------
@@ -294,17 +309,19 @@ function renderResults() {
   const when = new Date(r.createdAt || Date.now()).toLocaleString();
   const tiers = full ? '' : `<div class="sim-tiles">${[1, 2, 3].map(t => `<div class="sim-tile"><span>vs T${t}</span><strong style="${rateColor(r.record[t])}">${pct(r.record[t])}</strong><small>${rec(r.record[t])}</small></div>`).join('')}
       <div class="sim-tile"><span>Overall</span><strong style="${rateColor(r.record.all)}">${pct(r.record.all)}</strong><small>${rec(r.record.all)}${r.record.capped ? ` · ${r.record.capped} turn-cap draws` : ''}</small></div></div>`;
-  app.innerHTML = `<div class="page">${header(full ? 'Full list results' : `Custom entry: ${esc(r.name || r.deck?.file || 'deck')}`, `<button data-act="folder">Open folder</button>`)}<div class="sim-body">
+  app.innerHTML = `<div class="page">${header(full ? 'Full list results' : `Custom entry: ${esc(r.name || r.deck?.file || 'deck')}`, local ? '' : `<button data-act="folder">Open folder</button>`)}<div class="sim-body">
     <div class="sim-panel">
       <p><b>${when}</b> · ${esc(r.source)} · ${perPairing ?? '?'} duels per ${full ? 'pairing' : 'opponent'} · ${(r.totalDuels || rows.length * (perPairing || 0)).toLocaleString()} duels · ${r.seconds ? `ran in ${fmtTime(r.seconds)}${r.workers ? ` on ${r.workers} workers` : ''}` : ''}</p>
-      <p style="opacity:.8">Win rate = (wins + draws/2) / finished duels. Duels past turn ${r.settings?.maxTurns ?? '?'} count as draws. Saved as ${esc((r.files?.txt || '').split(/[\\/]/).pop())} (+ .csv, .json).</p>
+      <p style="opacity:.8">Win rate = (wins + draws/2) / finished duels. Duels past turn ${r.settings?.maxTurns ?? '?'} count as draws. ${local ? `Saved on this phone under Previous results. <button data-act="share-text" data-kind="txt">Share report</button> <button data-act="share-text" data-kind="csv">Share CSV</button>` : `Saved as ${esc((r.files?.txt || '').split(/[\\/]/).pop())} (+ .csv, .json).`}</p>
       ${tiers}
     </div>
     ${`<div class="sim-panel sim-images"><h3>${full ? 'Tier images' : 'Matchup image'}</h3>${r.images?.length
-      ? `<div class="sim-thumbs${full ? '' : ' one'}">${r.images.map((f, i) => { const folder = (reportFile || '').split('/').slice(0, -1), url = `/export/${[...folder, f.split(/[\\/]/).pop()].map(encodeURIComponent).join('/')}`; return `<a href="${url}" target="_blank" title="Open full size"><img src="${url}"><span>${full ? `Tier ${i + 1}` : 'Best and worst 8 per tier'}</span></a>`; }).join('')}</div><p style="opacity:.75">Saved in this run's folder. Click ${full ? 'one' : 'it'} to open it full size.</p>`
+      ? local
+        ? `<div class="sim-thumbs${full ? '' : ' one'}">${r.images.map((f, i) => `<div><a href="#" data-act="view-image" data-index="${i}" title="Open full size"><img src="${local.imageUrl(reportFile, i)}"><span>${full ? `Tier ${i + 1}` : 'Best and worst 8 per tier'}</span></a><div class="sim-image-tools"><button data-act="save-image" data-index="${i}">Save</button><button data-act="share-image" data-index="${i}">Share</button></div></div>`).join('')}</div><p style="opacity:.75">Tap ${full ? 'one' : 'it'} to open it full size.</p>`
+        : `<div class="sim-thumbs${full ? '' : ' one'}">${r.images.map((f, i) => { const folder = (reportFile || '').split('/').slice(0, -1), url = `/export/${[...folder, f.split(/[\\/]/).pop()].map(encodeURIComponent).join('/')}`; return `<a href="${url}" target="_blank" title="Open full size"><img src="${url}"><span>${full ? `Tier ${i + 1}` : 'Best and worst 8 per tier'}</span></a>`; }).join('')}</div><p style="opacity:.75">Saved in this run's folder. Click ${full ? 'one' : 'it'} to open it full size.</p>`
       : `<p>${r.imagesError ? `The images could not be rendered: ${esc(r.imagesError)}` : `This run has no ${full ? 'tier images' : 'matchup image'} yet.`}</p><div class="sim-row"><button class="primary" data-act="images">Make ${full ? 'tier images' : 'the matchup image'}</button></div>`}</div>`}
     <div class="sim-panel" style="max-width:1100px">
-      <div class="sim-tabs">${['all', '1', '2', '3'].map(t => `<button data-tier="${t}" class="${view.tier === t ? 'active' : ''}">${t === 'all' ? 'All tiers' : `T${t}`}</button>`).join('')}<input type="search" id="filter" placeholder="Filter decks…" value="${esc(view.filter)}"></div>
+      <div class="sim-tabs">${['all', '1', '2', '3', ...(rowsFor(r).some(x => x.tier === 4) ? ['4'] : [])].map(t => `<button data-tier="${t}" class="${view.tier === t ? 'active' : ''}">${t === 'all' ? 'All tiers' : `T${t}`}</button>`).join('')}<input type="search" id="filter" placeholder="Filter decks…" value="${esc(view.filter)}"></div>
       <table class="sim"><thead><tr>${th('tier', 'Tier')}${th('name', full ? 'Deck' : 'Opponent')}${allTiers ? th('t1', 'vs T1') + th('t2', 'vs T2') + th('t3', 'vs T3') : ''}${th('overall', allTiers ? 'Overall' : full ? 'Win rate vs own tier' : 'Win rate')}<th>W-L-D</th><th style="text-align:left">Notes</th></tr></thead>
       <tbody>${rows.map(x => `<tr><td><span class="tier-badge t${x.tier}">T${x.tier}</span></td><td title="${esc(x.deckId)}">${esc(x.character)}</td>${allTiers ? [x.t1, x.t2, x.t3].map(v => `<td class="rate" style="${rateColor(v)}">${pct(v)}</td>`).join('') : ''}<td class="rate" style="${rateColor(x.all)}">${pct(x.all)}</td><td>${rec(x.all)}</td><td class="note">${note(x)}</td></tr>`).join('')}</tbody></table>
       ${rows.length ? '' : '<p>No decks match.</p>'}
@@ -315,7 +332,7 @@ function renderResults() {
 
 // ---------- History & settings ----------
 async function renderHistory() {
-  app.innerHTML = `<div class="page">${header('Previous results', '<button data-act="folder">Open folder</button>')}<div class="sim-body"><div class="sim-panel sim-history"><h3>Saved runs</h3><p>Loading…</p></div></div></div>`;
+  app.innerHTML = `<div class="page">${header('Previous results', local ? '' : '<button data-act="folder">Open folder</button>')}<div class="sim-body"><div class="sim-panel sim-history"><h3>Saved runs</h3><p>Loading…</p></div></div></div>`;
   try {
     const {reports} = await api('reports');
     const label = f => { const m = f.split("/").pop().match(/^deck-sim-(full|custom-(.*))-(\d{4}-\d\d-\d\d)_(\d\d)-(\d\d)-(\d\d)\.json$/); return m ? {kind: m[1] === 'full' ? 'Full list' : `Custom: ${m[2].replaceAll('_', ' ')}`, when: `${m[3]} ${m[4]}:${m[5]}`} : {kind: f, when: ''}; };
@@ -326,7 +343,8 @@ async function renderHistory() {
 function renderSettings() {
   const s = status.settings;
   app.innerHTML = `<div class="page">${header('Settings')}<div class="sim-body"><div class="sim-panel sim-settings"><h3>Simulator settings</h3>
-    <label class="sim-check"><input type="checkbox" id="live" ${s.useActiveGameDecks ? 'checked' : ''}><span><b>Use the game's active opponent decks</b><br><small>Reads the live campaign list (content.py and data/decks/*.ydk) on every run. Off: uses the packaged android/web/content.json catalog from the last build.</small></span></label>
+    ${local ? `<p><b>Opponent decks</b><br><small>${esc(deckInfo?.source || 'The decks this app was built with')}. Run <b>Build Phone Deck Sim</b> on the PC to refresh them.</small></p>` : `<label class="sim-check"><input type="checkbox" id="live" ${s.useActiveGameDecks ? 'checked' : ''}><span><b>Use the game's active opponent decks</b><br><small>Reads the live campaign list (content.py and data/decks/*.ydk) on every run. Off: uses the packaged android/web/content.json catalog from the last build.</small></span></label>`}
+    ${local ? '' : `<label class="sim-check"><input type="checkbox" id="tier4" ${s.includeTier4 ? 'checked' : ''}><span><b>Full list: also simulate Tier 4</b><br><small>The Endless pool (Tier 4 and Ultimate Collector decks) plays as a fourth tier, among itself. Custom entries still play T1–T3 only.</small></span></label>`}
     <label class="num"><span>Full list: duels per pairing</span><input type="number" min="1" id="games" value="${s.gamesPerMatchup}"></label>
     <label class="num"><span>Custom entry: duels per opponent deck</span><input type="number" min="1" id="customGames" value="${s.customGamesPerMatchup}"></label>
     <label class="num"><span>Turn cap (later turns count as a draw)</span><input type="number" min="1" id="turns" value="${s.maxTurns}"></label>
@@ -371,8 +389,10 @@ app.addEventListener('input', e => {
 app.addEventListener('change', async e => {
   const box = e.target.closest('input[data-setting]');
   if (!box) return;
-  try { status.settings = (await post('settings', {[box.dataset.setting]: box.value})).settings; errorText = ''; }
+  try { status.settings = (await post('settings', {[box.dataset.setting]: box.type === 'checkbox' ? box.checked : box.value})).settings; errorText = ''; }
   catch (error) { if (error instanceof ServerClosed) return showClosed(); errorText = error.message; }
+  // Including Tier 4 changes the deck counts, pairings and estimate: render() reloads them.
+  if (box.dataset.setting === 'includeTier4') deckInfo = null;
   render();
 });
 
@@ -396,10 +416,15 @@ app.addEventListener('click', async e => {
     if (act === 'browse') { const {file} = await post('browse'); if (file) { customFile = {file, name: file.split(/[\\/]/).pop().replace(/\.[^.]+$/, ''), summary: file}; renderCustom(); } return; }
     if (act === 'cancel') { await post('cancel'); return; }
     if (act === 'folder') { await post('open-folder'); return; }
+    if (act === 'view-image') { e.preventDefault(); const v = document.createElement('div'); v.className = 'image-viewer'; v.innerHTML = `<button class="close">Close</button><img src="${local.imageUrl(reportFile, Number(el.dataset.index))}" alt="">`; v.addEventListener('click', ev => { if (ev.target.closest('.close')) v.remove(); }); document.body.append(v); return; }
+    if (act === 'save-image' || act === 'share-image') { await local.imageAction(reportFile, Number(el.dataset.index), act === 'share-image' ? 'share' : 'save'); return; }
+    if (act === 'share-text') { await local.textAction(reportFile, el.dataset.kind); return; }
     if (act === 'images') { el.disabled = true; el.textContent = 'Rendering… (about a minute)'; report = (await post('images', {file: reportFile})).report; return renderResults(); }
     if (act === 'quit') { if (confirm('Close the simulator?')) { await post('quit'); app.innerHTML = '<section class="loading"><h2>Simulator closed</h2><p>You can close this window.</p></section>'; clearTimeout(pollTimer); } return; }
     if (act === 'save-settings') {
-      status.settings = (await post('settings', {useActiveGameDecks: document.querySelector('#live').checked, gamesPerMatchup: document.querySelector('#games').value, customGamesPerMatchup: document.querySelector('#customGames').value, maxTurns: document.querySelector('#turns').value, workers: document.querySelector('#workers').value})).settings;
+      // Only the checkboxes this screen shows (the phone app has neither).
+      const checks = Object.fromEntries([['useActiveGameDecks', '#live'], ['includeTier4', '#tier4']].filter(([, sel]) => document.querySelector(sel)).map(([key, sel]) => [key, document.querySelector(sel).checked]));
+      status.settings = (await post('settings', {...checks, gamesPerMatchup: document.querySelector('#games').value, customGamesPerMatchup: document.querySelector('#customGames').value, maxTurns: document.querySelector('#turns').value, workers: document.querySelector('#workers').value})).settings;
       deckInfo = null; return go('title');
     }
   } catch (error) { if (error instanceof ServerClosed) return showClosed(); errorText = error.message; render(); }

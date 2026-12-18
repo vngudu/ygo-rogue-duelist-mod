@@ -204,6 +204,13 @@ img.icon{object-fit:contain;stroke:none}img.icon.pixel{image-rendering:pixelated
 .cp-chosen,.cp-pool{background:#0a151c;border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
 .cp-chosen{max-height:620px;overflow:auto;display:grid;gap:10px;align-content:start}
 .cp-group h4{margin:0 0 6px;display:flex;gap:8px;align-items:baseline;font-size:14px}.cp-group h4 small{font-weight:400}
+/* Dragging a chosen card to another list (a pack's Common and Rare), Dec 14. */
+.cp-card.cp-drag{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}.cp-card.dragging{opacity:.4}
+.cp-ghost,.mm-ghost{position:fixed;left:0;top:0;z-index:1000;pointer-events:none;opacity:.85;box-shadow:0 6px 18px #0008;border-radius:6px}
+.mm-ghost{background:#183f50;margin:0}
+.mm-dragging,.mm-dragging *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+.mm-dragging .cp-group{border-radius:8px;outline:1px dashed transparent;transition:outline-color .12s}
+.cp-group.drop-here{background:#bcdff622;outline-color:#bcdff6}
 .cp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px}
 .cp-pool{display:grid;gap:8px;align-content:start}
 .cp-pool-grid{max-height:520px;overflow:auto;grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
@@ -406,7 +413,7 @@ dialog.texts-preview h3{margin:0 0 10px;font-size:16px}dialog.texts-preview p{ma
 /* "New folder" beside the card search, folders cards are dragged onto (folders.js), and the right-click card window
    (card-peek.js), Dec 13. */
 .card-list-head .new-folder{margin-left:4px;padding:2px 8px;font-size:12px;white-space:nowrap}.card-list-head .new-folder .icon{width:15px;height:15px}
-.card-row[draggable=true]{cursor:grab}.card-row.dragging{opacity:.45}
+.card-row.mm-drag{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}.card-row.dragging{opacity:.45}
 details.folder>summary.drop-here,.card-list-head.drop-here{background:#bcdff622;outline:1px dashed #bcdff6;border-radius:6px}
 details.folder:not(:has(.folder-rows>[data-find]))>summary{opacity:.75;font-style:italic}
 .card-peek{position:fixed;z-index:200;display:flex;gap:12px;width:min(460px,calc(100vw - 16px));max-height:min(380px,calc(100vh - 16px));padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px #000b;outline:none}
@@ -432,3 +439,6 @@ details.folder:not(:has(.folder-rows>[data-find]))>summary{opacity:.75;font-styl
 .cp-check{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);white-space:nowrap}.cp-check input{width:auto;margin:0}
 .cp-search button.on{background:#183f50;border-color:var(--accent2)}
 .cp-find{width:100%}
+/* Duel background chooser (opponents, user Dec 15). */
+.duel-bg-row{align-items:center}.duel-bg-row>.duel-bg-preview{flex:none}.duel-bg-preview{width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:#05080c}
+.duel-bg-item{display:grid;gap:4px}

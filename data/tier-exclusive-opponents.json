@@ -1384,14 +1384,15 @@
     },
     {
       "character": 161,
-      "name": "Soul Hunter",
+      "name": "",
       "tier": 1,
       "deck": "",
       "tier_decks": {},
-      "sprite": "opponents/soul-hunter.png",
-      "background": "character-backgrounds/0.jpg",
+      "sprite": "",
+      "background": "",
       "theme": "",
-      "source": "RESERVED identity, no decks (user, 2026-12-08): Soul Hunter is taken out of the opponent list until the CPU is trained on Xaddgx's Soul Hunter lists (Discord \"Soul Hunter (T1 | T2 | T3)\", 2026-12-07). Empty tier_decks keep him out of every duel and Watch CPU Duel; the id stays so 162+ remain append-only. Prepared decks: data/decks/soul-hunter-tier-1.ydk (his \"T2\" list, sim 33.6% T1 / 16.4% T2 / 6.8% T3, rated Tier 1) and soul-hunter-tier-2.ydk (his \"T3\" list with the Extra Deck cut from 18 to 15: 2 Black Skull Dragon and 1 Dark Balter out; 81.7% T1 / 68.0% T2 / 30.8% T3, nearest Tier 2); portrait assets/opponents/soul-hunter.png is a placeholder until the user's art",
+      "retired": true,
+      "source": "Retired id (user, 2026-12-15: the opponent who held it was removed from the game). It stays empty and in no duel tier, Watch CPU Duel, gallery or Mod Maker list, so 162+ keep their ids and saves.",
       "fixed": true,
       "reward_pack": "WC4-23"
     },
@@ -1890,10 +1891,10 @@
     {
       "character": 225,
       "name": "Ultimate Baseball Kid",
-      "tier": 2,
+      "tier": 3,
       "deck": "opponent-225-tier-2",
       "tier_decks": {
-        "2": "opponent-225-tier-2"
+        "3": "opponent-225-tier-2"
       },
       "sprite": "opponents/ultimate-baseball-kid.png",
       "background": "character-backgrounds/72.jpg",
@@ -1906,7 +1907,7 @@
         "lowlevel",
         "continuous"
       ],
-      "source": "Player decklist (Xaddgx, Discord cpu-decks forum \"Ultimate Baseball Kid\"; CPU deck review 2026-12-14); Tier 2: ultimate-baseball-kid (40+0), deck sim 71.1% T1 / 59.0% T2 / 36.7% T3; placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); portrait: submitted/user cutout",
+      "source": "Player decklist (Xaddgx, Discord cpu-decks forum \"Ultimate Baseball Kid\"; CPU deck review 2026-12-14); Tier 2: ultimate-baseball-kid (40+0), deck sim 71.1% T1 / 59.0% T2 / 36.7% T3; placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); portrait: submitted/user cutout Moved up a tier (user, 2026-12-15: \"bistro butcher should be T2 and baseball kid T3\").",
       "fixed": true,
       "reward_pack": "WC4-24"
     },
@@ -2051,10 +2052,10 @@
     {
       "character": 232,
       "name": "The Bistro Butcher",
-      "tier": 1,
+      "tier": 2,
       "deck": "opponent-232-tier-1",
       "tier_decks": {
-        "1": "opponent-232-tier-1"
+        "2": "opponent-232-tier-1"
       },
       "sprite": "opponents/the-bistro-butcher.png",
       "background": "character-backgrounds/79.jpg",
@@ -2067,7 +2068,7 @@
         "flip",
         "lowlevel"
       ],
-      "source": "Player decklist (Grandiloquent Goblin, Discord cpu-decks forum \"Butcher's Greed\"; CPU deck review 2026-12-14); Tier 1: butchers-greed (40+0), deck sim 40.6% T1 / 35.9% T2 / 22.4% T3; placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); portrait: placeholder from the card art of The Bistro Butcher",
+      "source": "Player decklist (Grandiloquent Goblin, Discord cpu-decks forum \"Butcher's Greed\"; CPU deck review 2026-12-14); Tier 1: butchers-greed (40+0), deck sim 40.6% T1 / 35.9% T2 / 22.4% T3; placed (user, 2026-12-15: \"Yes, add them all\"; existing duelists get a deck only in a tier where they have none); portrait: placeholder from the card art of The Bistro Butcher Moved up a tier (user, 2026-12-15: \"bistro butcher should be T2 and baseball kid T3\").",
       "fixed": true,
       "reward_pack": "WC4-24"
     },

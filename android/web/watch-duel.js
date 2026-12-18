@@ -12,8 +12,8 @@ import {L} from './duel.js';
 // tag: a watched Tag tournament duel's {names: [[a, a's partner], [b, b's partner]], activeSeats} (cpu-viewer.js).
 export function watchSnapshot(engine,state,{reveal=false,key='watch',responseNumber=0,names=['',''],tag=null}={}){
  const s=structuredClone(state);
- s.players[0].extraCards=engine.query(0,L.EXTRA);
- s.players[0].deckCards=engine.query(0,L.DECK).filter(Boolean).map(c=>c.code).sort((x,y)=>x-y);
+ // A watcher is neutral: both duelists' Deck and Extra Deck can be opened (Xaddgx, Discord Dec 15: the second one was blocked).
+ for(const p of [0,1]){s.players[p].extraCards=engine.query(p,L.EXTRA);s.players[p].deckCards=engine.query(p,L.DECK).filter(Boolean).map(c=>c.code).sort((x,y)=>x-y)}
  const reveals={},enemy=s.players[1];
  if(reveal){
   enemy.hand=engine.query(1,L.HAND).map(c=>c&&{...c});
@@ -52,7 +52,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 // The playback bar over the duel screen: the viewers' own controls, as before (user, Dec 10: "keep the controls the same as
 // they were literally just change the animations"). Its buttons carry the viewers' data-cpu actions; extra is the
 // replay's relic and curse buttons (duel-replay-viewer.js modifiersMarkup). replay: no Matchup, Restart for Replay seed.
-// bracket: a tournament duel (cpu-tournament.js), whose Matchup button goes back to the bracket. skip: that duel's skip
+// bracket: a tournament duel (cpu-tournament.js), whose Bracket button goes back to the bracket. A plain watched duel has no
+// Matchup button: its Exit goes back to the duelist selection (Xaddgx, Discord Dec 15). skip: that duel's skip
 // label; the button plays the match out at once and goes back to the bracket (user, Dec 13).
 export function watchBarMarkup({paused,finished,status,speed,reveal,canBack,canFlag,replay,extra='',bracket=false,skip=''}){
  const speeds=[[1400,'0.5×'],[700,'1×'],[400,'2×'],[250,'3×'],[60,'10×']];
@@ -66,6 +67,6 @@ export function watchBarMarkup({paused,finished,status,speed,reveal,canBack,canF
   (canFlag?`<button type="button" data-cpu="flag">Flag behaviour</button>`:'')+
   `<button type="button" data-cpu="restart">${replay?'Restart':'Replay seed'}</button>`+
   (bracket&&skip&&!finished?`<button type="button" data-cpu="t-skip-live">${esc(skip)}</button>`:'')+
-  (replay?'':`<button type="button" data-cpu="setup">${bracket?'Bracket':'Matchup'}</button>`)+
-  `<button type="button" data-cpu="exit">Exit</button></div>${extra}`;
+  (bracket&&!replay?`<button type="button" data-cpu="setup">Bracket</button>`:'')+
+  `<button type="button" data-cpu="${replay||bracket?'exit':'setup'}">Exit</button></div>${extra}`;
 }

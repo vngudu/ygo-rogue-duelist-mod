@@ -40,7 +40,8 @@ assert.equal(m.savedDeckSort(SOLO),'ATK','kept for the session when storage is b
 const solo=readFileSync(new URL('./web/mobile.js',import.meta.url),'utf8'),tag=readFileSync(new URL('./web/tag-ui.js',import.meta.url),'utf8'),shared=readFileSync(new URL('./web/deck-editor-view.js',import.meta.url),'utf8'),draft=readFileSync(new URL('./web/draft-ui.js',import.meta.url),'utf8');
 assert.match(solo,/statsRequest\.action==='finish'\)resetDraftFilters\(false\)/);
 assert.match(solo,/draftSort=savedDeckSort\(DRAFT_SORTS\),draftDeck=savedDeckStatus\(\)/);
-assert.match(solo,/draftSort=e\.target\.value;rememberDeckSort\(\{sort:draftSort\}\)/);
+// A mod's own Sort option is not remembered (16ee6c59, Dec 12).
+assert.match(solo,/draftSort=e\.target\.value;if\(!isModDeckKey\(draftSort\)\)rememberDeckSort\(\{sort:draftSort\}\)/);
 assert.match(solo,/draftDeck=e\.target\.value;rememberDeckSort\(\{status:draftDeck\}\)/);
 assert.match(tag,/view\.phase!=='duel'\)this\.resetDeckFilters\(false\)/);
 assert.match(tag,/this\.deckSort=savedDeckSort\(TAG_DECK_SORTS\);this\.deckStatus=savedDeckStatus\(\)/);

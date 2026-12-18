@@ -869,3 +869,49 @@ def category_cards(key,profile=None):
   if identity in seen:continue
   seen.add(identity);out.append(c['id'])
  return out
+
+# 50K survey, Dec 10 (user: "yes unless you have limiter removal"): the shop stops offering a single the player already owns
+# at its copy limit (3, a shared-name limit such as Harpie Lady, a mod's banlist or Singleton Pact's 1). Broken Limiter (or a
+# mod with no limit) makes ar.card_limit None, so those cards stay. In Tag a card leaves only when every player has it maxed.
+def limit_key(cid):
+ """The copy-limit name of a card id (campaign.limit_identity), or the id itself for cards outside the card list."""
+ import campaign as g
+ return g.limit_identity(cid) if cid in g.BY_ID else cid
+def maxed_identities(run):
+ """Copy-limit names (limit_key) the run's card pool already holds at their limit; set() under Broken Limiter."""
+ import approved_relics as ar,relic_affinity
+ from collections import Counter
+ out=None
+ for member in relic_affinity.team(run):
+  pool=member.get('pool') or [];counts=Counter(limit_key(cid) for cid in pool);mine=set()
+  for cid in set(pool):
+   key=limit_key(cid)
+   if key in mine:continue
+   most=ar.card_limit(member,cid)
+   if most is not None and counts[key]>=most:mine.add(key)
+  out=mine if out is None else out&mine
+ return out or set()
+
+# 50K survey, Dec 10 (user: "boost its likelihood to appear in the shop as well when you play with enough fusion monsters and
+# support"): shop singles weigh Polymerization x3 when the Deck (Main + Extra) holds at least 2 Fusion Monsters and at least
+# 5 fusion cards in all (Fusion Monsters plus cards whose name or text names Polymerization, Fusion or a Fusion Deck, such
+# as Fusion Sage, De-Fusion, King of the Swamp; Polymerization itself does not count). In Tag either player's Deck counts.
+POLYMERIZATION=24094653
+POLY_BOOST=3.0;POLY_MIN_FUSIONS=2;POLY_MIN_CARDS=5
+def fusion_support(c):
+ """A non-Fusion card that names Polymerization or Fusion in its name or text (fusion support for POLY_BOOST)."""
+ return c['id']!=POLYMERIZATION and ('fusion' in c['name'].lower() or 'polymerization' in c['name'].lower() or 'fusion' in str(c.get('desc','')).lower() or 'polymerization' in str(c.get('desc','')).lower())
+def fusion_deck(run):
+ """Whether the run's Deck (relic_affinity.deck_cards) is fusion-heavy enough for POLY_BOOST."""
+ import campaign as g,relic_affinity
+ for member in relic_affinity.team(run):
+  fusions=cards=0
+  for cid,n in relic_affinity.deck_cards(member).items():
+   c=g.BY_ID[cid]
+   if c['data']['type']&0x40:fusions+=n;cards+=n
+   elif fusion_support(c):cards+=n
+  if fusions>=POLY_MIN_FUSIONS and cards>=POLY_MIN_CARDS:return True
+ return False
+def polymerization_boost(run):
+ """{Polymerization id: POLY_BOOST} for a fusion-heavy Deck, else {} (multiplied into shop single weights)."""
+ return {POLYMERIZATION:POLY_BOOST} if fusion_deck(run) else {}

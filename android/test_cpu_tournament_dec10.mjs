@@ -58,7 +58,7 @@ const viewer=text('android/web/cpu-viewer.js'),bar=text('android/web/watch-duel.
 ok(/presenter\?'<button data-cpu="tournament">Tournament<\/button>'/.test(viewer),'Tournament button next to Deck editor when watching');
 ok(viewer.includes('if(this.state.finished&&this.match)this.tournamentDuelOver()'),'a finished duel reports to the bracket');
 ok(/playbackExit\(\)\{return this\.match\|\|this\.tournament\?\.started\?this\.showTournament\(\)/.test(viewer),'leaving a tournament duel shows the bracket');
-ok(bar.includes("bracket?'Bracket':'Matchup'"),'Matchup reads Bracket in a tournament');
+ok(bar.includes('data-cpu="setup">Bracket</button>')&&!bar.includes('Matchup</button>'),'a tournament duel has a Bracket button; no Matchup button (Dec 15)');
 ok(/page\.matches\('\.boss,\.cpu-tournament'\)[^\n]*kind='embers'/.test(text('android/web/vector-backgrounds.js')),'fire background');
 ok(/showTournament\('',\{intro:n\}\)/.test(viewer),'VS intro plays before each watched duel');
 

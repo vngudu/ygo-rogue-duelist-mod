@@ -6,6 +6,7 @@ import {patchEventFiles} from './mod-events-merge.js';
 import {attachCpuHints,cpuHintProblems} from './mod-cpu.js';
 import {patchSleeveFile,patchCosmeticsContent} from './mod-cosmetics.js';
 import {ARCHETYPES} from './archetype-names.js';
+import {isExtraType} from './extra-deck.js';
 
 const decoder=new TextDecoder(),utf8=b=>decoder.decode(b).replace(/^﻿/,'');
 
@@ -256,10 +257,10 @@ export function patchCampaign(files,mods,problems=[],{trusted=m=>!!m.trusted}={}
    for(const entry of placement.decks||[]){
     const {deck,copies=1,section='main'}=typeof entry==='string'?{deck:entry}:entry,name=`data/decks/${index[deck]||deck}.ydk`;
     if(!(name in files)){problems.push(`${mod.manifest.name}: card ${card.id} names the deck ${deck}, which does not exist.`);continue}
-    // A deck holds at most 3 copies in all (more makes the game refuse the whole deck), and only Fusion Monsters go
-    // in the Extra Deck.
+    // A deck holds at most 3 copies in all (more makes the game refuse the whole deck), and only Extra Deck monsters
+    // (Fusion, Synchro, Xyz, Link: extra-deck.js) go in the Extra Deck.
     const extra=section==='extra';
-    if(extra&&!(Number(card.data?.type)&0x40)){problems.push(`${mod.manifest.name}: card ${card.id} is not a Fusion Monster, so it cannot go in the Extra Deck of ${deck}.`);continue}
+    if(extra&&!isExtraType(card.data?.type)){problems.push(`${mod.manifest.name}: card ${card.id} is not a Fusion, Synchro, Xyz or Link Monster, so it cannot go in the Extra Deck of ${deck}.`);continue}
     const have=files[name].split(/\r?\n/).filter(l=>l.trim()===String(card.id)).length,room=3-have;
     if(room<=0){problems.push(`${mod.manifest.name}: the deck ${deck} already holds 3 copies of card ${card.id}.`);continue}
     files[name]=addToDeck(files[name],card.id,Math.min(room,Math.max(1,Math.min(3,Number(copies)||1))),extra?'extra':'main');

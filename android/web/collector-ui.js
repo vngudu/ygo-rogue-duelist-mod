@@ -28,6 +28,7 @@ import {zonesFor,deckFromZones,sectionView,toggleZone,nameCounts} from './collec
 import {clockText,isLow,pauseInfo,awayCharged,pauseBar,pauseBarMarkup,ownDeckMarkup} from './collector-clock.js';
 import {cardMark,nextMark,markTile,paintMarks} from './card-marks.js';
 import {searchMarks} from './card-search.js';
+import {isExtraDeckCard} from './extra-deck.js';
 import {listingFields,listingBody,RoomBrowser,LIST_REFRESH} from './room-list.js';
 import {noteRoomResults} from './online-record.js';
 import {QuickMatch} from './quick-match.js';
@@ -338,7 +339,7 @@ export class CollectorUI {
  checkCollectorSplit(){if(updateDeckSplit(this,this.root.querySelector('.collector-deck-scroll')))this.renderDeckEditor();}
  // A tap keeps what it meant when it was drawn (deck-stacks.js tapIntent), like solo and Tag.
  tapCard(el){const v=this.editorView,siding=this.mode==='siding',{toggles}=applyTaps(v.run,v.selected,[steadyTap(v.run,tapIntent(el,'index'))]);
-  for(const k of toggles){const i=v.visible[k];if(i!==undefined)toggleZone(this.zones,i,this.section,siding,!!(this.cardById(v.pool[i])?.data.type&64));}
+  for(const k of toggles){const i=v.visible[k];if(i!==undefined)toggleZone(this.zones,i,this.section,siding,isExtraDeckCard(this.cardById(v.pool[i])));}
   this.draft=deckFromZones(v.pool,this.zones);}
  async action(action,el={dataset:{}}){const x=el.dataset;
  if(action==='delete-collector'){if(this.mode!=='home')return;this.dialog('Delete Collector?',`<p>Permanently delete <b>${esc(this.duelist.name)}</b> and their collection? This frees their slot and cannot be undone in the game.</p>${button('Cancel','cancel-delete')}${button('Delete Collector','confirm-delete')}`);return;}

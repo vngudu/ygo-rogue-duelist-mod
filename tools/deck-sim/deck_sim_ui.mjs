@@ -108,8 +108,9 @@ const server = http.createServer(async (req, res) => {
     if (route === 'GET /api/status') return send(res, 200, {settings: loadSettings(), job: jobView()});
     if (route === 'GET /api/speed') return send(res, 200, measuredSpeed(url.searchParams.get('kind')));
     if (route === 'GET /api/decks') {
-      const {source, decks} = loadOpponentDecks(loadSettings());
-      return send(res, 200, {source, counts: [1, 2, 3].map(t => decks.filter(d => d.tier === t).length)});
+      // counts: T1, T2, T3, T4; T4 is 0 unless the full list includes it (custom entries never play T4).
+      const settings = loadSettings(), {source, decks} = loadOpponentDecks(settings, {tier4: settings.includeTier4});
+      return send(res, 200, {source, counts: [1, 2, 3, 4].map(t => decks.filter(d => d.tier === t).length)});
     }
     if (route === 'POST /api/settings') return send(res, 200, {settings: saveSettings(await body(req))});
     if (route === 'POST /api/run/full') { start('full'); return send(res, 200, {job: jobView()}); }

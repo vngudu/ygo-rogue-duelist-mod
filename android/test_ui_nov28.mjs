@@ -70,7 +70,8 @@ const capture=replays.captureBehaviour(engine.replayRecord,{mode:'sandbox'});
 assert.equal(capture.record.noStore,undefined,'the flag copy drops the marker');assert.equal(capture.context.mode,'sandbox');
 assert.match(read('android/web/replays.js'),/if\(!engine\.replayRecord\|\|engine\.replayRecord\.noStore\)return Promise\.resolve\(\)/);
 // Nov 30: a Shadow Betting Destiny Duel (sandbox.setup.destiny) hides Restart / Change setup / Leave; Flag behaviour stays.
-assert.match(mobile,/btn\('Flag behaviour','flag-behaviour'\)\}\$\{btn\('Settings','duel-settings'\)\}\$\{sandbox\.setup\.destiny\?'':`\$\{btn\('Restart duel'/);
+// Dec 11/13 (b0625965, 54e7f48d): mod duels and tournaments got their own buttons after the Destiny check.
+assert.match(mobile,/btn\('Flag behaviour','flag-behaviour'\)\}\$\{btn\('Settings','duel-settings'\)\}\$\{sandbox\.setup\.destiny\?'':(sandbox\.setup\.tournament\?)?`\$\{btn\('Restart duel'/);
 assert.match(read('android/web/cpu-viewer.js'),/data-cpu="flag"/);
 
 // 8. Controller Input off: nothing polls, and turning it on again restarts.
@@ -93,7 +94,9 @@ assert.match(mobile,/if\(s\.tag\.pvp&&!engine\.aiModifiers\)engine\.aiModifiers=
 // 11. Translations.
 const {cursedParts,curseDescription}=await import('./web/experience-ui.js');
 const L=['de','es','fr','it','ja','ko','pt','zh'],T=Object.fromEntries(L.map(l=>[l,json(`android/web/i18n/${l}.json`).ui]));
-const missing=[];const need=(s,where)=>{for(const l of L)if(!T[l][s])missing.push(`${l} ${where}: ${s}`)};
+// Bundle keys are whitespace-normalized like i18n.js's norm(): relic texts with "\n●" effect lines (1d02f810) are stored with spaces.
+const norm=s=>String(s).replace(/\s+/g,' ').trim();
+const missing=[];const need=(s,where)=>{for(const l of L)if(!T[l][s]&&!T[l][norm(s)])missing.push(`${l} ${where}: ${s}`)};
 for(const [key,a] of Object.entries(content.artifacts)){if((content.retiredArtifacts||[]).includes(key))continue;need(a[0],key);need(a[2],key);
  if(/^cursed_/.test(key)||content.artifactInfo[key]?.parts?.length===2)for(const p of cursedParts(key,a[2],content.artifactInfo[key]?.parts))need(p,key+' part');}
 for(const key of Object.keys(content.curses))for(const lv of [0,2])need(curseDescription(content,key,lv),'curse '+key);

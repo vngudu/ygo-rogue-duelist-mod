@@ -69,7 +69,8 @@ try{
   const burst=compactLifeBursts([...lp,cues[0],cues[1],cues[0]]);
   ok(burst.filter(c=>c.kind==='relic').length===2,'a long cue run keeps one pulse per relic and player');
   const mobile=fs.readFileSync(root+'android/web/mobile.js','utf8'),feedback=fs.readFileSync(root+'android/web/selection-feedback.js','utf8');
-  ok(/cue\.kind==='relic'&&cue\.player===1\)\{pulseRelic\(app,cue\.relic,true\);return true\}/.test(mobile),'an opponent relic cue pulses the opponent strip and never spends the player\'s relic');
+  // Since 1329ad29 (Dec 12) one branch shows every relic's picture; the opponent's still pulses its own strip and never spends the player's.
+  ok(/cue\.kind==='relic'\)\{const enemy=cue\.player===1,[\s\S]{0,600}?if\(!enemy&&onceRelic\(cue\.relic\)&&!relicUsed\(cue\.relic\)\)markRelicUsed\(cue\.relic\);pulseRelic\(app,cue\.relic,enemy\);return true\}/.test(mobile),'an opponent relic cue pulses the opponent strip and never spends the player\'s relic');
   ok(/pulseRelic\(root,id,enemy=false\)/.test(feedback)&&feedback.includes('[data-enemy-relic]'),'pulseRelic finds the opponent relic strip');
  }
  // a9b1a82b74 / b368f1b389: stat forecasts follow Name Changer and DNA Rewrite.

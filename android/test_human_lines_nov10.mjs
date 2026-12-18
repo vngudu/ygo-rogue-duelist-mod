@@ -69,8 +69,11 @@ r=play({cpu:{hand:['Sonic Bird','Blazing Inpachi','Kuriboh']},opp:{field:['Ancie
 // Negative: no Tribute for the Ritual (Relinquished is the only other monster), so no line.
 r=play({cpu:{hand:['Senju of the Thousand Hands',BIR,'Blazing Inpachi'],deck:[RQ]},opp:{field:['Ancient Elf']}});ok(!r.field.includes(RQ)||r.grave.some(n=>n==='Senju of the Thousand Hands'||n==='Blazing Inpachi'),'any ritual paid with a real body');
 
-// The Ritual is already playable from the hand: no searcher for a second copy (deck-sim review, replay 9a60a51773a0).
-r=play({cpu:{hand:['Sonic Bird',BIR,RQ,'Blazing Inpachi','Kuriboh'],deck:[BIR]},opp:{field:['Ancient Elf']}});never(r,'summon Sonic Bird');ok(r.field.includes(RQ),'the Ritual still happens: '+r.steps.join(' > '));
+// The Ritual is already playable from the hand: no searcher when the Deck has no Ritual card left to fetch (deck-sim review,
+// replay 9a60a51773a0). With another Ritual card in the Deck the searcher goes first and stays on the field (flag Dec 15,
+// 5dd324ea / 7a64f630: Manju paid as a material lost the search).
+r=play({cpu:{hand:['Sonic Bird',BIR,RQ,'Blazing Inpachi','Kuriboh']},opp:{field:['Ancient Elf']}});never(r,'summon Sonic Bird');ok(r.field.includes(RQ),'the Ritual still happens: '+r.steps.join(' > '));
+r=play({cpu:{hand:['Sonic Bird',BIR,RQ,'Blazing Inpachi','Kuriboh'],deck:[BIR]},opp:{field:['Ancient Elf']}});inOrder(r,'summon Sonic Bird',`activate ${BIR}`);ok(r.field.includes(RQ),'the Ritual still happens: '+r.steps.join(' > '));
 
 // Cannon Soldier from the hand feeds the field when that burn is lethal (replay f522ef880cec).
 const WALL=['Big Shield Gardna','d'];

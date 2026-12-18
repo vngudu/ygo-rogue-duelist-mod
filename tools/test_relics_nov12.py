@@ -53,7 +53,8 @@ yami=packs['DRAFT-YAMI-YUGI'];odds={x['id']:x['chance'] for x in inspect_pack('D
 for name in ['Exodia the Forbidden One','Left Arm of the Forbidden One','Right Arm of the Forbidden One','Left Leg of the Forbidden One','Right Leg of the Forbidden One']:
  cid=g.BY_NAME[name]['id']
  ok(cid in yami['rare'] and cid not in yami['common'] and yami['rarities'][str(cid)]==['Ultra Rare'],name+' is an Ultra Rare in the premium slot')
- ok(odds[cid]<.012,name+' is in about 1 pack in 100')
+ # x1.5 since the 50K survey batch 2 (c380b1d1, user Dec 10: "make them a little easier to find"): about 1 pack in 60.
+ ok(odds[cid]<.012*1.5,name+' is in about 1 pack in 60')
 for name in ['Beaver Warrior','Feral Imp','Ojama King','Shield Crush','Blackland Fire Dragon']:ok(g.BY_NAME[name]['id'] not in yami['common']+yami['rare'],name+' is out of the pack')
 for name in ['Dark Magician','Dark Magician Girl','Magician of Faith','Skilled Dark Magician','Old Vindictive Magician','Granmarg the Rock Monarch','Giant Soldier of Stone']:ok(g.BY_NAME[name]['id'] in yami['common']+yami['rare'],name+' stays (Yugi Muto shares this pack)')
 # Mako Tsunami: Orca Mega-Fortress of Darkness, with both of its Tribute cards already in the pack.

@@ -38,7 +38,7 @@ def generate():
     # for Mushroom Man, Black Illusion Ritual for Relinquished, Owner's Seal for Lava Golem.
     # 50 (user, 2026-12-01): A Legendary Ocean for the Daedalus duelist.
     # 52-55 (new opponents 2026-12-08): The World Tree for Dandylion, Sacred Phoenix of Nephthys for Cats Chasing a Bird,
-    # Dimension Fusion for D.D. Warrior Lady, The Creator Incarnate for The Creator. 51 is free (Soul Hunter, unplaced).
+    # Dimension Fusion for D.D. Warrior Lady, The Creator Incarnate for The Creator. 51 is free.
     # 56 (new opponent 2026-12-14): Mooyan Curry for Jafar Shin (Araw's curry deck).
     # 57-58 (new opponents 2026-12-14): Kazejin for Para and Suijin for Dox (Araw's Tag Force Gate 4 decks).
     # 59 (new opponent 2026-12-14): Mermaid Knight for Miho Nosaka (UberTrainer3000's Mermaid deck).

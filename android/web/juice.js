@@ -173,7 +173,7 @@ export function setDefeatVoices(files=[]){defeatLines=['assets/sfx/you-lose.wav'
 let defeatOverride=null;
 export function overrideDefeatVoice(path){defeatOverride=path||null}
 export function voiceLine(path,delay=0){return later(delay).then(()=>player(path,{gain:1.4,voice:true}))}
-export function defeatVoice(){if(defeatOverride){const path=defeatOverride;defeatOverride=null;later(VOICE_DELAY).then(()=>player(path,{gain:1.4,voice:true}));return}let i=Math.floor(Math.random()*defeatLines.length);if(i===lastDefeat)i=(i+1)%defeatLines.length;lastDefeat=i;const path=defeatLines[i];later(VOICE_DELAY).then(()=>player(path,{gain:1.4,voice:true}))}
+export function defeatVoice(){if(!effectOn('defeatTaunts')){defeatOverride=null;return}if(defeatOverride){const path=defeatOverride;defeatOverride=null;later(VOICE_DELAY).then(()=>player(path,{gain:1.4,voice:true}));return}let i=Math.floor(Math.random()*defeatLines.length);if(i===lastDefeat)i=(i+1)%defeatLines.length;lastDefeat=i;const path=defeatLines[i];later(VOICE_DELAY).then(()=>player(path,{gain:1.4,voice:true}))}
 // Boss monsters announce themselves during their summon animation (legendary-summon.js).
 export function summonVoice(code){return player(`assets/sfx/summon-${code}.mp3`,{gain:1.4,voice:true})}
 export function bossNameVoice(file){return player(`assets/sfx/boss/${file}`,{gain:1.4,voice:true})}

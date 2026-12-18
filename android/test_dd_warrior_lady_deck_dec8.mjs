@@ -22,7 +22,7 @@ function duel(p,mine,theirs,state={}){
 const lp=(p,mine,theirs)=>{const v=[0,0];v[p]=mine;v[1-p]=theirs;return v};
 for(const p of [0,1]){
  const o=1-p,mon=(name,side,seq,pos=1,extra)=>card(name,L.MZONE,side,seq,pos,extra),inHand=(name,seq)=>card(name,L.HAND,p,seq,10),gone=(name,seq)=>card(name,L.REMOVED,p,seq,5);
- // 1. Soul Absorption goes up on our Main Phase, not on their turn (rule from the Soul Hunter review, same day).
+ // 1. Soul Absorption goes up on our Main Phase, not on their turn (rule from the Soul deck review, same day).
  {
   const soul=inHand('Soul Absorption',0);
   ok(smartContext(duel(p,{mzone:[],hand:[soul]},{mzone:[mon('Gemini Elf',o,0)]}),p,L,{to_bp:true}).activation(soul,false)>=0,'Soul Absorption on our Main Phase 1');

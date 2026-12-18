@@ -16,7 +16,8 @@ assert.match(html,/<div class="fusion-hint fusion-unknown">/,'an undiscovered re
 assert.doesNotMatch(html,/Fused One|data-relic="fused"/,'and never names the fused relic');
 
 const src=fs.readFileSync(new URL('./web/mobile.js',import.meta.url),'utf8');
-assert.match(src,/if\(a==='fusion-info'\)\{const id=el\.dataset\.relic;if\(content\.artifacts\[id\]\)dialog\(content\.artifacts\[id\]\[0\],relicCard\(content,id\)\)/);
+// Dec 15: it opens over the material's window, with Back (test_fusion_missing_materials_dec15.mjs).
+assert.match(src,/if\(a==='fusion-info'\)\{const id=el\.dataset\.relic;if\(!content\.artifacts\[id\]\|\|!\(state\.profile\?\.fused_relics\|\|\[\]\)\.includes\(id\)\)return;/);
 // Nov 30: hidden while a drag onto a monster still owes its target tap (attackDrag.owesTarget).
 assert.match(src,/attackTargetSelection\(m\)&&m\.can_cancel(?:&&!attackDrag\.owesTarget)?\?duelCancel\('Cancel attack','cancel-target'\)/,'an attack can be called off');
 assert.match(src,/data-do="difficulty-level"/,'the Normal button level badge opens the level list');

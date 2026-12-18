@@ -8,6 +8,9 @@ import {Worker} from 'node:worker_threads';
 import {fileURLToPath} from 'node:url';
 import {exportTierImages} from './tier_images.mjs';
 import {exportCustomImage} from './custom_image.mjs';
+import {rateOf, pct, fmtTime, seedFor, tierCounts, tierCountText, tally, csvCell, csvRate, parseYdkText, decklistToYdk, pruneScripts, fullJobs, customJobs, fullReport, customReport, reportStamp, customKind} from './sim_shared.mjs';
+
+export {rateOf, pct, fmtTime, decklistToYdk};
 
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(HERE, '..', '..');
@@ -16,6 +19,8 @@ export const DEFAULT_SETTINGS = {
   // true: read the campaign's active opponent decks (Python content + data/decks/*.ydk) on every run.
   // false: use the packaged catalog in android/web/content.json (what the last build shipped).
   useActiveGameDecks: true,
+  // Full list only: also play the Tier 4 (Endless) pool, its 55 decks against each other (user, 2026-11-24).
+  includeTier4: false,
   // Full list: duels per pairing within a tier. Custom entry: duels against each opponent deck.
   gamesPerMatchup: 50,
   customGamesPerMatchup: 10,
@@ -54,15 +59,17 @@ function pythonExe() {
   return fs.existsSync(bundled) ? bundled : 'python';
 }
 
-export function loadOpponentDecks(settings) {
+// T1-T3 decks, plus the Tier 4 (Endless) pool as tier 4 when `tier4` is set (only the full list asks for it).
+export function loadOpponentDecks(settings, {tier4 = false} = {}) {
   if (settings.useActiveGameDecks) {
-    const out = execFileSync(pythonExe(), [path.join(HERE, 'list_active_decks.py')], {cwd: ROOT, maxBuffer: 64 << 20, encoding: 'utf8'});
+    const out = execFileSync(pythonExe(), [path.join(HERE, 'list_active_decks.py'), ...(tier4 ? ['--tier4'] : [])], {cwd: ROOT, maxBuffer: 64 << 20, encoding: 'utf8'});
     return {source: 'active campaign decks (content.py + data/decks/*.ydk)', decks: JSON.parse(out).decks};
   }
   const meta = JSON.parse(fs.readFileSync(path.join(ROOT, 'android', 'web', 'content.json'), 'utf8'));
   const decks = [];
   for (const [id, rows] of Object.entries(meta.cpuWatchDecks || {})) for (const row of rows || []) {
-    const tier = Number(String(row.label || '').match(/Tier\s*([1-3])/i)?.[1]);
+    // The packaged catalog labels the Tier 4 pool "Endless".
+    const tier = /^Endless$/i.test(String(row.label || '')) ? (tier4 ? 4 : 0) : Number(String(row.label || '').match(/Tier\s*([1-3])/i)?.[1]);
     if (!tier) continue;
     const character = meta.cpuWatchOpponents?.[id]?.name || meta.characters?.[Number(id)]?.name || `Character ${id}`;
     const campaign = (meta.cpuDecks?.[id] || []).find(item => Number(item.tier) === tier);
@@ -78,40 +85,7 @@ export function cardCatalog() {
 
 export function parseYdk(text, label, catalog) {
   const aliases = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'card-aliases.json'), 'utf8'));
-  const deck = {main: [], extra: []};
-  let zone = 'main';
-  for (const raw of String(text).replace(/^\uFEFF/, '').split(/\r?\n/)) {
-    const line = raw.trim();
-    if (line === '#main' || line === '#extra') { zone = line.slice(1); continue; }
-    if (line === '!side') { zone = null; continue; }
-    if (!line || line.startsWith('#') || line.startsWith('!') || !zone) continue;
-    if (!/^\d+$/.test(line)) throw new Error(`Invalid card ID in ${label}: ${line}`);
-    const id = Number(aliases[line] ?? line);
-    const card = catalog.get(id);
-    if (!card) throw new Error(`${label}: card ID ${line} is not in the game's card pool.`);
-    // Extra Deck monsters (Fusion) go to the Extra Deck whichever section they were listed in.
-    deck[(Number(card.data?.type) & 0x40) ? 'extra' : zone].push(id);
-  }
-  if (deck.main.length < 20) throw new Error(`${label} has ${deck.main.length} Main Deck cards; the game needs at least 20.`);
-  return deck;
-}
-
-// A pasted decklist ("3x Summoned Skull [70781052]", one card per line) becomes .ydk text.
-// Each line's card ID is the number in [brackets], or else its longest number of 5+ digits;
-// a leading "3x" / "3 x" / "x3" sets the copies. Lines without an ID (headings) are skipped.
-// Returns null when the text is already a .ydk (section markers or bare ID lines only).
-export function decklistToYdk(text) {
-  const lines = String(text).replace(/^\uFEFF/, '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  if (lines.some(l => /^(#main|#extra|!side)$/.test(l)) || lines.every(l => /^\d+$/.test(l) || l.startsWith('#') || l.startsWith('!'))) return null;
-  const ids = [];
-  for (const line of lines) {
-    const id = line.match(/\[(\d+)\]/)?.[1] ?? (line.match(/\d{5,}/g) || []).sort((a, b) => b.length - a.length)[0];
-    if (!id) continue;
-    const copies = Number(line.match(/^(\d{1,2})\s*x\b/i)?.[1] ?? line.match(/^x\s*(\d{1,2})\b/i)?.[1] ?? 1);
-    for (let i = 0; i < copies; i++) ids.push(id);
-  }
-  if (!ids.length) throw new Error('No card IDs found in the pasted list.');
-  return `#created by YGO Rogue Duelist deck sim\n#main\n${ids.join('\n')}\n#extra\n!side\n`;
+  return parseYdkText(text, label, catalog, aliases);
 }
 
 function checkDecks(decks, catalog) {
@@ -131,16 +105,9 @@ const roomForWorkers = () => Math.floor((os.freemem() - RESERVE_BYTES) / WORKER_
 
 // Shared utility scripts plus the card scripts the decks use. Workers load anything else on demand.
 function scriptsFor(decks) {
-  const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'android', 'web', 'scripts.json'), 'utf8'));
-  const needed = new Set(decks.flatMap(deck => [...deck.main, ...deck.extra]).map(id => `c${id}.lua`));
-  const kept = {};
-  for (const [name, text] of Object.entries(all)) if (!/^c\d+\.lua$/.test(name) || needed.has(name)) kept[name] = text;
-  return kept;
+  return pruneScripts(JSON.parse(fs.readFileSync(path.join(ROOT, 'android', 'web', 'scripts.json'), 'utf8')), decks);
 }
 
-export const rateOf = x => x.w + x.l + x.d ? (x.w + x.d / 2) / (x.w + x.l + x.d) : null;
-export const pct = x => { const r = rateOf(x); return r === null ? '—' : `${(r * 100).toFixed(1)}%`; };
-export const fmtTime = s => s >= 3600 ? `${Math.floor(s / 3600)}h ${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}m` : s >= 60 ? `${Math.floor(s / 60)}m ${String(Math.round(s % 60)).padStart(2, '0')}s` : `${Math.round(s)}s`;
 
 // hooks: onStart({total, workers}), onProgress({done, total, elapsed, workers}), signal (AbortSignal) stops early.
 // With workers = 0 the pool starts with what free RAM allows and keeps adding workers, up to CPU
@@ -204,44 +171,10 @@ async function runJobs(decks, jobs, settings, hooks = {}) {
   return {results, seconds: (Date.now() - started) / 1000, workers: peak, total};
 }
 
-const emptyRecord = () => ({1: {w: 0, l: 0, d: 0}, 2: {w: 0, l: 0, d: 0}, 3: {w: 0, l: 0, d: 0}, all: {w: 0, l: 0, d: 0}, failed: 0, capped: 0});
-const short = {win: 'w', loss: 'l', draw: 'd'};
-
-// Each deck's record against every tier from pair results (each result is A's view).
-function tally(decks, results, onlyDeck = null) {
-  const rows = decks.map(emptyRecord);
-  const add = (row, tier, result) => { for (const key of [tier, 'all']) row[key][short[result]]++; };
-  for (const {a, b, games} of results) for (const game of games) {
-    if (game.result === 'failed') { rows[a].failed++; rows[b].failed++; continue; }
-    if (game.capped) { rows[a].capped++; rows[b].capped++; }
-    add(rows[a], decks[b].tier, game.result);
-    if (onlyDeck === null) add(rows[b], decks[a].tier, {win: 'loss', loss: 'win', draw: 'draw'}[game.result]);
-  }
-  return rows;
-}
-
-// Full list: each deck only plays its own tier, so a deck has one win rate (record.all).
-function textTable(rows) {
-  const label = row => `T${row.tier} ${row.character}`;
-  const width = Math.max(10, ...rows.map(row => label(row).length));
-  const head = `${'Deck'.padEnd(width)}  ${'Win rate'.padStart(8)}  ${'W-L-D'.padStart(11)}  Notes`;
-  const lines = [head, '-'.repeat(head.length + 10)];
-  for (const row of rows) {
-    const r = row.record;
-    const notes = [r.capped ? `${r.capped} turn-cap draws` : '', r.failed ? `${r.failed} failed` : ''].filter(Boolean).join(', ');
-    lines.push(`${label(row).padEnd(width)}  ${pct(r.all).padStart(8)}  ${`${r.all.w}-${r.all.l}-${r.all.d}`.padStart(11)}  ${notes}`);
-  }
-  return lines.join('\n');
-}
-
-const csvCell = v => /[",\r\n]/.test(String(v)) ? `"${String(v).replaceAll('"', '""')}"` : String(v);
-const csvRate = x => { const r = rateOf(x); return r === null ? '' : (r * 100).toFixed(1); };
-
 function save(settings, kind, header, body, csvText, json) {
   const dir = path.resolve(ROOT, settings.outputFolder);
   fs.mkdirSync(dir, {recursive: true});
-  const now = new Date(), two = n => String(n).padStart(2, '0');
-  const stamp = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}_${two(now.getHours())}-${two(now.getMinutes())}-${two(now.getSeconds())}`;
+  const stamp = reportStamp();
   // Each run gets its own folder (report, CSV, JSON and tier images) named like its files.
   const name = `deck-sim-${kind}-${stamp}`;
   fs.mkdirSync(path.join(dir, name), {recursive: true});
@@ -253,39 +186,25 @@ function save(settings, kind, header, body, csvText, json) {
   return json;
 }
 
-const seedFor = (base, pair) => (base + Math.imul(pair + 1, 0x85ebca6b)) >>> 0;
-const tierCounts = decks => [1, 2, 3].map(t => decks.filter(d => d.tier === t).length);
-
-// Every active T1-T3 deck plays every other deck. Returns the saved report object.
+// Every active T1-T3 deck (and T4 with includeTier4) plays every other deck of its tier. Returns the saved report object.
 export async function runFull(settings, hooks = {}) {
-  const {source, decks} = loadOpponentDecks(settings);
+  const {source, decks} = loadOpponentDecks(settings, {tier4: settings.includeTier4});
   checkDecks(decks, cardCatalog());
   const games = settings.gamesPerMatchup;
   const seed = Date.now() >>> 0;
-  const jobs = [];
   // Decks only meet the other decks of their own tier.
-  for (let a = 0; a < decks.length; a++) for (let b = a + 1; b < decks.length; b++) if (decks[a].tier === decks[b].tier) jobs.push({a, b, games, seed: seedFor(seed, jobs.length)});
+  const jobs = fullJobs(decks, games, seed);
   const counts = tierCounts(decks);
-  hooks.onInfo?.(`Full list: ${decks.length} decks (T1 ${counts[0]}, T2 ${counts[1]}, T3 ${counts[2]}) from ${source}. Each deck plays every other deck in its own tier ${games} times, alternating who goes first: ${jobs.length.toLocaleString()} pairings.`);
+  hooks.onInfo?.(`Full list: ${decks.length} decks (${tierCountText(counts)}) from ${source}. Each deck plays every other deck in its own tier ${games} times, alternating who goes first: ${jobs.length.toLocaleString()} pairings.`);
   const run = await runJobs(decks, jobs, settings, hooks);
-  const records = tally(decks, run.results);
-  const rows = decks.map(({main, extra, ...deck}, i) => ({...deck, record: records[i]}))
-    .sort((x, y) => x.tier - y.tier || (rateOf(y.record.all) ?? -1) - (rateOf(x.record.all) ?? -1));
-  const header = [`Deck balance simulation — full list (${new Date().toLocaleString()})`,
-    `Decks: ${decks.length} (T1 ${counts[0]}, T2 ${counts[1]}, T3 ${counts[2]}; T4 excluded) from ${source}`,
-    `Each deck plays only the other decks of its own tier, ${games} duels per pairing, ${run.total} duels total, seed ${seed}. Both sides use the game CPU; 8,000 LP, 5-card hands, no relics or curses.`,
-    `Win rate = (wins + draws/2) / finished duels against its own tier. Duels past turn ${settings.maxTurns} count as draws. Run time ${fmtTime(run.seconds)} on ${run.workers} workers.`].join('\n');
-  const body = textTable(rows);
-  const csvText = [['tier', 'character', 'deck_id', 'win_rate_pct', 'wins', 'losses', 'draws', 'turn_cap_draws', 'failed'].join(','),
-    ...rows.map(({tier, character, deckId, record: r}) => [tier, character, deckId, csvRate(r.all), r.all.w, r.all.l, r.all.d, r.capped, r.failed].map(csvCell).join(','))].join('\r\n') + '\r\n';
-  const pairings = run.results.map(({a, b, games}) => ({tier: decks[a].tier, a: decks[a].deckId, aCharacter: decks[a].character, b: decks[b].deckId, bCharacter: decks[b].character, aWins: games.filter(g => g.result === 'win').length, bWins: games.filter(g => g.result === 'loss').length, draws: games.filter(g => g.result === 'draw').length, failed: games.filter(g => g.result === 'failed').length}));
-  const report = save(settings, 'full', header, body, csvText, {mode: 'full', scope: 'within-tier', createdAt: new Date().toISOString(), source, seed, settings, seconds: run.seconds, workers: run.workers, totalDuels: run.total, decks: rows, pairings});
+  const {header, body, csvText, json} = fullReport({decks, run, settings, source, seed});
+  const report = save(settings, 'full', header, body, csvText, json);
   hooks.onInfo?.('Rendering tier images…');
   await addImages(report, report.files.json);
   return {...report, text: `${header}\n\n${body}`};
 }
 
-// Renders a report's PNGs next to it (three tier images for a full list, the matchup image for a
+// Renders a report's PNGs next to it (one image per tier for a full list, the matchup image for a
 // custom entry) and records them (or the error) in its JSON.
 export async function addImages(report, jsonFile) {
   try { report.images = await (report.mode === 'custom' ? exportCustomImage : exportTierImages)(report, jsonFile); delete report.imagesError; }
@@ -301,12 +220,13 @@ export async function runFocus(settings, {reportFile, perTier = 5, only = null},
   const previous = readReport(settings, reportFile);
   // Picking the bottom decks needs a full list; a chosen list can take its "before" rates from a focus report too.
   if (previous.mode !== 'full' && !(only && previous.mode === 'focus')) throw new Error('Focus mode needs a full-list report to pick the bottom decks from.');
-  const {source, decks} = loadOpponentDecks(settings);
+  // Plays the same tiers as the report it re-tests.
+  const {source, decks} = loadOpponentDecks(settings, {tier4: previous.decks.some(d => d.tier === 4)});
   checkDecks(decks, cardCatalog());
   const before = new Map(previous.decks.map(d => [`${d.tier}:${d.characterId}`, rateOf(d.record.all)]));
   const focus = new Set();
   if (only) decks.forEach((d, i) => { if (only.some(o => o.tier === d.tier && o.characterId === d.characterId)) focus.add(i); });
-  else for (const tier of [1, 2, 3]) {
+  else for (const tier of [1, 2, 3, 4]) {
     decks.map((d, i) => ({i, rate: before.get(`${tier}:${d.characterId}`)})).filter(({i, rate}) => decks[i].tier === tier && rate !== undefined && rate !== null)
       .sort((x, y) => x.rate - y.rate).slice(0, perTier).forEach(({i}) => focus.add(i));
   }
@@ -358,24 +278,11 @@ export async function runCustom(settings, {file, text, name}, hooks = {}) {
   const decks = [{characterId: -1, character: name, tier: 0, deckId: file || name, ...custom}, ...opponents];
   const games = settings.customGamesPerMatchup;
   const seed = Date.now() >>> 0;
-  const jobs = opponents.map((_, i) => ({a: 0, b: i + 1, games, seed: seedFor(seed, i)}));
+  const jobs = customJobs(opponents.length, games, seed);
   hooks.onInfo?.(`Custom entry: ${name} (${custom.main.length} Main / ${custom.extra.length} Extra) vs ${opponents.length} T1-T3 decks from ${source}, ${games} duels each.`);
   const run = await runJobs(decks, jobs, settings, hooks);
-  const r = tally(decks, run.results, 0)[0];
-  const opponentRows = run.results.map(({b, games}) => {
-    const record = {w: 0, l: 0, d: 0};
-    for (const g of games) if (short[g.result]) record[short[g.result]]++;
-    return {tier: decks[b].tier, characterId: decks[b].characterId, character: decks[b].character, deckId: decks[b].deckId, record, failed: games.filter(g => g.result === 'failed').length, capped: games.filter(g => g.capped).length};
-  }).sort((x, y) => x.tier - y.tier || x.character.localeCompare(y.character));
-  const header = [`Deck balance simulation — custom entry (${new Date().toLocaleString()})`, `Deck: ${file || name}`,
-    `${opponents.length} opponent decks (T4 excluded) from ${source}; ${games} duels each, ${run.total} total, seed ${seed}.`,
-    `Both sides use the game CPU; 8,000 LP, 5-card hands, no relics or curses. Win rate counts draws as half; duels past turn ${settings.maxTurns} count as draws. Run time ${fmtTime(run.seconds)}.`].join('\n');
-  const summary = [1, 2, 3].map(t => `vs T${t}: ${pct(r[t])}  (${r[t].w}-${r[t].l}-${r[t].d})`).join('\n') +
-    `\nOverall: ${pct(r.all)}  (${r.all.w}-${r.all.l}-${r.all.d})${r.capped ? `, ${r.capped} turn-cap draws` : ''}${r.failed ? `, ${r.failed} failed` : ''}`;
-  const body = `${summary}\n\nPer opponent:\n${opponentRows.map(o => `  T${o.tier} ${o.character.padEnd(28)} ${pct(o.record).padStart(7)}  ${o.record.w}-${o.record.l}-${o.record.d}`).join('\n')}`;
-  const csvText = ['tier,opponent,deck_id,win_rate_pct,wins,losses,draws,failed', ...opponentRows.map(o => [o.tier, o.character, o.deckId, csvRate(o.record), o.record.w, o.record.l, o.record.d, o.failed].map(csvCell).join(','))].join('\r\n') + '\r\n';
-  const report = save(settings, `custom-${name.replace(/[^\w-]+/g, '_')}`, header, body, csvText,
-    {mode: 'custom', createdAt: new Date().toISOString(), name, deck: {file: file || null, ...custom}, source, seed, settings, seconds: run.seconds, workers: run.workers, totalDuels: run.total, record: r, opponents: opponentRows});
+  const {header, body, csvText, json} = customReport({decks, run, settings, source, seed, name, file, custom});
+  const report = save(settings, customKind(name), header, body, csvText, json);
   hooks.onInfo?.('Rendering the matchup image…');
   await addImages(report, report.files.json);
   return {...report, text: `${header}\n\n${body}`};

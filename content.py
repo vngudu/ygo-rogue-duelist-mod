@@ -410,7 +410,8 @@ for _id in sorted(set(TIER_EXCLUSIVE_OPPONENTS)|set(UC_OPPONENTS)):
  if _id!=len(CHARACTERS):raise ValueError('Opponent identities must remain append-only.')
  if _id in TIER_EXCLUSIVE_OPPONENTS:
   _row=TIER_EXCLUSIVE_OPPONENTS[_id]
-  CHARACTERS.append(dict(name=_row['name'],sprite=_row['sprite'],background=_row['background'],pack=_row['reward_pack'],opponent_only=True,tier=_row['tier'],theme=_row['theme'],race='',attribute='',cards=[],type=2,bonus='',color='#e5c58a',starting_relic='none'))
+  # A retired id ("retired": true, 2026-12-15) keeps its slot empty: no name, picture or decks.
+  CHARACTERS.append(dict(name=_row['name'],sprite=_row['sprite'],background=_row['background'],pack=_row['reward_pack'],opponent_only=True,tier=_row['tier'],theme=_row['theme'],race='',attribute='',cards=[],type=2,bonus='',color='#e5c58a',starting_relic='none',**({'retired':True} if _row.get('retired') else {})))
  else:
   _row=UC_OPPONENTS[_id];_avatar=CHARACTERS[_row['character']]
   CHARACTERS.append(dict(_avatar,name=_row['name'],opponent_only=True,ultimate_collector=True,avatar_character=_row['character']))

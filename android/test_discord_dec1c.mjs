@@ -61,7 +61,8 @@ fx.applyEffectOptions([]);fx.setForcedEffectsOff(fx.PERFORMANCE_OFF);
 assert.ok(fx.effectOn('summonMusic')&&fx.effectOn('bossMusic'),'Performance mode must not turn music choices off');
 fx.setForcedEffectsOff([]);
 // track() starts the music element whenever the Music slider is above 0 and the game is not hidden/suspended.
-assert.match(mobile,/balancedVolume\(music,state\.settings\.music\/100\);if\(state\.settings\.music&&!audioSuspended\)music\.play\(\)/);
+// (5680f201, Dec 15: the music crossfade scales the volume by musicLevel.)
+assert.match(mobile,/balancedVolume\(music,state\.settings\.music\/100\*Math\.max\(\.01,musicLevel\)\);if\(state\.settings\.music&&!audioSuspended\)music\.play\(\)/);
 
 // 3. ygo-tf3-46 (Secret Ending; Cecelia Pegasus = Cyndia, Serenity Wheeler): ends at 85.9 s, before the voice at 85.98 s.
 function mp4Seconds(file){

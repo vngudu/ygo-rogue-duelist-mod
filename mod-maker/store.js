@@ -1,6 +1,7 @@
 // The mod being made: JSON files as objects, text files (code, CSS) as strings, pictures and sounds as bytes.
 // Saved on this device (IndexedDB) after every change; imported from and exported to the game's mod ZIP format.
 import {readZip,writeZip} from './lib/mod-zip.js';
+import {isExtraTypeName} from './lib/extra-deck.js';
 import {inspectMod,describeMod,checkManifest,CODE_FILE} from './lib/mod-format.js';
 import {refreshTokens} from './tokens.js';
 import {cardArchetypes,ownArchetypes,nearArchetypes,parseArchetypeCode,archetypeCodeProblem,knownArchetype} from './archetypes.js';
@@ -15,7 +16,7 @@ JSON_FILES.push('starter-decks.json');   // the shop's Starter and Structure Dec
 // these an imported mod kept them as untouched files and their pages showed nothing.
 JSON_FILES.push('sleeves.json','music.json','lines.json','looks.json','deck-rules.json','feats.json');
 export const TEXT_FILE=/\.(js|mjs|py|lua|css|txt|md|ydk)$/i;
-export const LANGUAGES=['de','es','fr','it','ja','ko','pt','zh'];
+export const LANGUAGES=['de','es','fr','it','ja','ko','pt','zh','tr'];
 // The game's languages plus the ones this mod adds (i18n/<code>.json with "language": {"name", "locale", "flag"}).
 export const modLanguages=()=>Object.keys(project.files).map(p=>/^i18n\/([a-z]{2,3}(?:-[a-z0-9]{2,8})?)\.json$/.exec(p)?.[1]).filter(c=>c&&!LANGUAGES.includes(c)&&project.files[`i18n/${c}.json`]?.language).sort();
 export const allLanguages=()=>[...LANGUAGES,...modLanguages()];
@@ -192,6 +193,10 @@ function garbledTwin(want,files){
  const hits=[...files.keys()].filter(p=>p!==want&&key(p)===k);
  return hits.length===1?hits[0]:null;
 }
+// The always-on blocks (piercing, battle damage...: mod_relic_blocks.CONTINUOUS_ONLY) placed after a "when" moment.
+// The game refuses such a relic or curse (Discord Dec 15, Lunabell's "Ancient Gears" mod), so the Maker says so first.
+// The extra Normal Summon is not in the list: after a moment it lasts that turn (mod_relic_blocks.MOMENT_TOO, user Dec 15).
+export const alwaysOnAfterMoment=(effects,only=[])=>(effects||[]).flatMap(e=>e?.when?.k&&e.when.k!=='always'?(e.do||[]).filter(b=>only.includes(b.k)):[]);
 export function check(game){
  // fix: {label, run} shows a button that fixes it on Test & export (Dec 14).
  const out=[],err=(t,fix)=>out.push({level:'error',text:t,fix}),warn=(t,fix)=>out.push({level:'warning',text:t,fix}),note=t=>out.push({level:'note',text:t});
@@ -280,7 +285,7 @@ export function check(game){
  for(const c of (project.files['cards/cards.json']||{}).add||[]){
   if(c.type==='Token'&&(c.packs?.length||c.decks?.length))err(`Token ${c.id} (${c.name||'?'}): tokens go in no pack or deck; card effects make them.`);
   const per={};for(const d of c.decks||[]){if(!d.deck)continue;per[d.deck]=(per[d.deck]||0)+Math.max(1,Number(d.copies)||1);
-   if(d.section==='extra'&&!/Fusion/.test(c.type||''))err(`Card ${c.id} (${c.name||'?'}): only Fusion Monsters go in an Extra Deck (${d.deck}).`);
+   if(d.section==='extra'&&!isExtraTypeName(c.type))err(`Card ${c.id} (${c.name||'?'}): only Fusion, Synchro, Xyz and Link Monsters go in an Extra Deck (${d.deck}).`);
    if(d.section==='extra'&&/^tutorial-/.test(d.deck))warn(`Card ${c.id}: Opening Duel decks have no Extra Deck, so it never appears in ${d.deck}'s.`)}
   for(const [deck,n] of Object.entries(per))if(n>3)err(`Card ${c.id} (${c.name||'?'}): ${n} copies in ${deck}; a deck holds 3 at most.`);
   // Blocks that make "a token" of their own choosing need one picked (tokens.js).
@@ -311,7 +316,9 @@ export function check(game){
   else if(!(game.curseIcons||[]).includes(icon))err(`${who}: "${icon}" is not one of the game's curse icons.`)};
  // An effect with no "when" block is always active (mod_relic_blocks.normalize), like "While you own this relic".
  const LIMITS=['once_per_turn','once_per_duel','chance'];
- const alwaysCheck=(who,e)=>{if(e.when?.k&&e.when.k!=='always')return;const bad=(e.do||[]).find(b=>!game.relicBlocks.always.includes(b.k));
+ const alwaysCheck=(who,e)=>{
+  for(const b of alwaysOnAfterMoment([e],game.relicBlocks.continuousOnly))err(`${who}: "${String((game.relicBlocks.do||[]).find(x=>x.key===b.k)?.text||b.k).replace(/\{(\w+)\}/g,'…')}" is always active, so it cannot follow a "when" block: take the "when" block away (the effect then applies while you own it), or write this effect in Lua.`);
+  if(e.when?.k&&e.when.k!=='always')return;const bad=(e.do||[]).find(b=>!game.relicBlocks.always.includes(b.k));
   if(bad)err(`${who}: "${bad.k}" needs a "when" block. An effect without one is always active, which only takes ATK and DEF changes, piercing, battle damage and shop blocks.`);
   if((e.if||[]).some(b=>LIMITS.includes(b.k)))err(`${who}: an always-active effect (no "when" block) cannot be once per turn, once per duel or random.`)};
  for(const c of (project.files['curses.json']||{}).add||[]){
@@ -372,6 +379,15 @@ export function check(game){
    warn(`Duelist ${c.name||c.key}: its background ${want} is not in the mod${twin?` (the mod has ${twin}, the same name with letters lost, likely from a ZIP)`:''}.`,
     twin?{label:'Use that file',run:()=>{const a=project.assets[twin];project.assets[want]=a;delete project.assets[twin];return ()=>{project.assets[twin]=a;delete project.assets[want]}}}:undefined);
   }
+ }
+ // Duel backgrounds (user, Dec 15): one of the game's eight backdrops or a picture of the mod.
+ const SCENES=['duel','duel-summoning','duel-glyphs','duel-embers','duel-stars','duel-aurora','duel-ripples','duel-rays'];
+ const chars=project.files['characters.json']||{};
+ for(const [who,bg] of [...(chars.add||[]).filter(c=>c.duel_background).map(c=>[c.name||c.key,c.duel_background]),
+  ...Object.entries(chars.duel_backgrounds||{}).map(([ref,bg])=>[(game.opponents||[]).find(o=>String(o.id)===ref)?.name||ref,bg])]){
+  if(SCENES.includes(bg))continue;
+  if(!/\.(png|jpe?g|webp|gif|avif)$/i.test(bg))err(`${who}: the duel background "${bg}" is neither one of the game's nor a picture.`);
+  else if(!files.has('assets/'+String(bg).replace(/^assets\//,'')))warn(`${who}: the duel background assets/${String(bg).replace(/^assets\//,'')} is not in the mod.`);
  }
  for(const fn of CHECKS)try{fn(files,err,warn,note)}catch(e){warn('A check failed: '+e.message)}
  if(!out.some(o=>o.level==='error'))out.push({level:'ok',text:'Ready to export. '+describeMod(files).join(' · ')});

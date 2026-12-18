@@ -9,7 +9,8 @@ import campaign as g,storage,duel_rewards
 from content import PLAYABLE_IDS
 S=duel_rewards.SECRET
 EXPECTED={'stolen_finish':15,'forbidden_slap':30,'little_finish':10,'one_turn_kill':50,'godlike':50,'last_stand':40,'brink':30,
- 'outnumbered':20,'last_draw':100,'no_monsters':40,'wipeout':20,'god_tribute':10,'triple_threat':20,'three_gods':80,'lady_luck':15}
+ 'outnumbered':20,'last_draw':100,'no_monsters':40,'wipeout':20,'god_tribute':10,'triple_threat':20,'three_gods':80,'lady_luck':15,
+ 'yata_lock':40}
 rules={m:(l,c) for m,t,l,c in duel_rewards.RULES if m in S}
 assert {m:c for m,(l,c) in rules.items()}==EXPECTED,rules
 assert all(rules[m][0]==S[m] for m in S) and len(duel_rewards.SECRET_LABELS)==len(S)
@@ -60,7 +61,7 @@ with tempfile.TemporaryDirectory(prefix='hidden-feats-',dir=ROOT/'temp') as tmp:
  for metric in ('forbidden_slap','little_finish','one_turn_kill','godlike','stolen_finish'):
   assert S[metric] not in earned(reason=0x10,**{**cases[metric],'winReason':0x10})[1],metric
  # Finisher and end-of-duel feats are decided at victory; counted feats show in the in-duel bonus list when earned.
- victory_only={'stolen_finish','forbidden_slap','little_finish','one_turn_kill','godlike','last_stand','brink','outnumbered','last_draw','no_monsters'}
+ victory_only={'stolen_finish','forbidden_slap','little_finish','one_turn_kill','godlike','last_stand','brink','outnumbered','last_draw','no_monsters','yata_lock'}
  assert victory_only<=duel_rewards.VICTORY_ONLY and not (set(S)-victory_only)&duel_rewards.VICTORY_ONLY
  r,ev=duel(bestCoinStreak=3,deck=0);live=duel_rewards.progress(r,ev,g.BY_ID,victory=False)
  assert S['lady_luck'] in live and S['last_draw'] not in live,live

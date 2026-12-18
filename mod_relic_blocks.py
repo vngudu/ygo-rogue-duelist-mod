@@ -543,17 +543,23 @@ COUNT_LUA = {'hand': 'Duel.GetFieldGroupCount({me},LOCATION_HAND,0)', 'gy': 'Due
              'opp_monster': 'Duel.GetFieldGroupCount({op},LOCATION_MZONE,0)', 'opp_gy': 'Duel.GetFieldGroupCount({op},LOCATION_GRAVE,0)'}
 CATALOGUE['when'].update({
     'destroys_by_battle': dict(text='When {side} {monster} monster destroys a monster by battle', params={'side': 'side', 'monster': 'monster'}),
+    # Pennybags on Discord, Dec 15 ("change the battle position of a monster they control after an attack"): after damage
+    # calculation, whether the attack dealt damage, destroyed a monster or neither (the wording real cards use for this moment).
+    'damage_step_end': dict(text='At the end of the Damage Step, if {side} monster attacked', params={'side': 'side'}),
 })
 CATALOGUE['if'].update({
     'coin_heads': dict(text='a coin toss is heads', params={}),
     'dice_at_least': dict(text='a die roll is {n} or higher', params={'n': N(2, 6)}),
     'it_level_at_least': dict(text='its Level is {n} or higher', params={'n': N(1, 12)}),
+    # Earth Dragon Alaba, Discord Dec 15: the other way round. Monsters without a Level (Xyz, Link) never count.
+    'it_level_at_most': dict(text='its Level is {n} or lower', params={'n': N(1, 12)}),
     'it_atk_at_least': dict(text='its ATK is {n} or more', params={'n': N(0, 100000)}),
     'it_is': dict(text='it is a {monster} monster', params={'monster': 'monster'}),
 })
 CATALOGUE['do'].update({
     'it_move': dict(text='{dest}', params={'dest': 'choice'}),
     'it_to_defense': dict(text='change it to Defense Position', params={}),
+    'it_change_position': dict(text='change its battle position', params={}),
     'it_negate': dict(text='negate its effects', params={}),
     'it_lose_atk': dict(text='it loses {n} ATK', params={'n': N(1, 100000)}),
     'it_cannot_attack': dict(text='it cannot attack this turn', params={}),
@@ -574,18 +580,21 @@ CATALOGUE['do'].update({
 PER_ACTIONS = {'boost_atk_per', 'weaken_atk_per'}
 CONTINUOUS_ONLY |= {'double_battle_damage_taken', 'indestructible_spell_trap', 'double_effect_damage'}
 ALWAYS_ACTIONS |= PER_ACTIONS | {'double_battle_damage_taken', 'indestructible_spell_trap', 'double_effect_damage'}
+# Always-on blocks that also work after a "when" moment, for the rest of that turn (user, Dec 15: Lunabell's "When your
+# Gadget monster is Normal Summoned: you can Normal Summon 1 Ancient Gear monster in addition", like Double Summon).
+MOMENT_TOO = {'extra_normal_summon'}
 ROLLS = {'coin_heads', 'dice_at_least'}
-IT_CONDITIONS = {'it_level_at_least', 'it_atk_at_least', 'it_is'}
+IT_CONDITIONS = {'it_level_at_least', 'it_level_at_most', 'it_atk_at_least', 'it_is'}
 # "it" blocks that need it on the field, and those that also work once it left (in the GY, banished...).
 FIELD_IT_ACTIONS = {'it_unaffected', 'it_gain_atk', 'it_gain_def', 'it_pierce', 'it_indestructible_battle', 'it_to_defense',
-                    'it_negate', 'it_lose_atk', 'it_cannot_attack'}
+                    'it_change_position', 'it_negate', 'it_lose_atk', 'it_cannot_attack'}
 IT_ACTIONS = FIELD_IT_ACTIONS | {'it_move', 'it_damage', 'it_gain_lp', 'it_copy_from_deck'}
 GONE_WHENS = {'destroyed', 'battle_destroyed', 'sent_to_gy', 'banished', 'tributed', 'leaves_field'}
-FIELD_WHENS = SUMMON_WHENS | ATTACK_WHENS | {'destroys_by_battle', 'battle_damage'}
+FIELD_WHENS = SUMMON_WHENS | ATTACK_WHENS | {'destroys_by_battle', 'battle_damage', 'damage_step_end'}
 IT_WHENS = FIELD_WHENS | GONE_WHENS
 # Where it_move may send it: from the field, or from where it went.
 IT_DEST = {'field': {'destroy', 'banish', 'hand', 'deck', 'gy'}, 'gone': {'banish', 'add_hand', 'deck', 'summon'}}
-FOE_WHENS = {'attack_declared', 'attack_targeted', 'battle_destroyed', 'destroys_by_battle', 'battle_damage'}
+FOE_WHENS = {'attack_declared', 'attack_targeted', 'battle_destroyed', 'destroys_by_battle', 'battle_damage', 'damage_step_end'}
 # The amount of the moment (ev): damage or LP gained. Neither feeds itself (gain LP on gaining LP...).
 EVENT_AMOUNT = {'gain_lp_event': {'battle_damage', 'damage_taken', 'opponent_damaged'},
                 'damage_event': {'battle_damage', 'damage_taken', 'lp_gained'}}
@@ -599,7 +608,7 @@ def _it_group(when, me, op):
     """Lua: the group "it" is at that moment (procedures make their own)."""
     k = when['k']
     p = me if when.get('side', 'you') == 'you' else op
-    if k in ('attack_declared', 'direct_attack'):
+    if k in ('attack_declared', 'direct_attack', 'damage_step_end'):
         return 'Group.FromCards(Duel.GetAttacker())'
     if k == 'attack_targeted':
         return 'Group.FromCards(Duel.GetAttackTarget())'
@@ -623,7 +632,8 @@ IT_ATK = ('local function itatk(c) if c:IsLocation(LOCATION_MZONE) and c:IsFaceu
 
 def _it_condition(block):
     k = block['k']
-    pred = {'it_level_at_least': f'c:IsLevelAbove({block.get("n")})', 'it_atk_at_least': f'itatk(c)>={block.get("n")}',
+    pred = {'it_level_at_least': f'c:IsLevelAbove({block.get("n")})', 'it_level_at_most': f'c:IsLevelBelow({block.get("n")})',
+            'it_atk_at_least': f'itatk(c)>={block.get("n")}',
             'it_is': f'c:IsMonster() and {_monster_filter(block.get("monster"))}'}[k]
     return f'(function() {IT_ATK}return it:IsExists(function(c) return {pred} end,1,nil) end)()'
 
@@ -649,6 +659,9 @@ def _new_action(block, me, op):
     if k == 'it_to_defense':
         return ('do local g=it:Filter(function(c) return c:IsLocation(LOCATION_MZONE) and c:IsAttackPos() and c:IsCanChangePosition() end,nil) '
                 'if #g>0 then Duel.ChangePosition(g,POS_FACEUP_DEFENSE) end end')
+    if k == 'it_change_position':
+        return ('do local g=it:Filter(function(c) return c:IsLocation(LOCATION_MZONE) and c:IsCanChangePosition() end,nil) '
+                'if #g>0 then Duel.ChangePosition(g,POS_FACEUP_DEFENSE,POS_FACEDOWN_DEFENSE,POS_FACEUP_ATTACK,POS_FACEUP_ATTACK) end end')
     if k in ('it_damage', 'it_gain_lp'):
         how = f'Duel.Damage({op},v,REASON_EFFECT)' if k == 'it_damage' else f'Duel.Recover({me},v,REASON_EFFECT)'
         return (f'do {IT_ATK}local v=0 for c in it:Iter() do v=math.max(v,itatk(c)) end v={MULT_LUA[_choice(block, "mult")]} '
@@ -871,6 +884,9 @@ def text(effects):
         limits = [b for b in e.get('if', []) if b['k'] in LIMITS and b['k'] != 'you_choose']
         conds = [_part_text(b, 'if') for b in e.get('if', []) if b['k'] not in LIMITS and b['k'] not in ROLLS]
         acts = [_part_text(b, 'do') for b in e.get('do', [])]
+        if e['when']['k'] != 'always':
+            # MOMENT_TOO blocks after a moment last for that turn ("... in addition to your Normal Summon this turn").
+            acts = [a.replace('Normal Summon each turn', 'Normal Summon this turn') for a in acts]
         body = ', then '.join(acts)
         # A coin toss or a die roll comes before the actions ("toss a coin, and if it is heads, draw 1 card").
         for b in e.get('if', []):
@@ -993,6 +1009,11 @@ def _action(block, me, op):
     new = _new_action(block, me, op)
     if new is not None:
         return new
+    if k == 'extra_normal_summon':
+        # After a moment: 1 more Normal Summon of that kind for the rest of this turn (MOMENT_TOO; Double Summon's effect).
+        return (f'do local ex=Effect.GlobalEffect() ex:SetType(EFFECT_TYPE_FIELD) ex:SetCode(EFFECT_EXTRA_SUMMON_COUNT) '
+                f'ex:SetTargetRange(LOCATION_HAND+LOCATION_MZONE,0) ex:SetTarget(function(e,c) return {flt} end) '
+                f'ex:SetReset(RESET_PHASE+PHASE_END) Duel.RegisterEffect(ex,{me}) end')
     if k == 'gain_lp':
         return f'Duel.Recover({me},{n},REASON_EFFECT)'
     if k == 'opponent_gain_lp':
@@ -1178,6 +1199,8 @@ def _event_lines(when, me, op):
         return ['EVENT_FLIP'], f'eg:IsExists(function(c) return c:IsControler({p}) end,1,nil)'
     if k == 'attack_declared':
         return ['EVENT_ATTACK_ANNOUNCE'], f'Duel.GetAttacker():IsControler({p})'
+    if k == 'damage_step_end':
+        return ['EVENT_DAMAGE_STEP_END'], f'Duel.GetAttacker() and Duel.GetAttacker():IsControler({p})'
     if k == 'battle_damage':
         return ['EVENT_BATTLE_DAMAGE'], f'ep=={op if side == "you" else me}'
     if k == 'battle_destroyed':
@@ -1291,7 +1314,15 @@ def check(effects):
             if any(b['k'] != 'chance' for b in e.get('if', [])):
                 raise ValueError('effects outside duels (after a duel, in the shop) only take a chance condition')
         else:
-            bad = acts & (CONTINUOUS_ONLY | CAMPAIGN_ACTIONS | set(PASSIVE_ACTIONS))
+            # Discord Dec 15 (Lunabell's "Ancient Gears" mod): the raw key ("extra_normal_summon") said nothing to a modder.
+            # An always-on block names itself and says how to use it: with no "when" block, while you own the relic.
+            bad = acts & (CONTINUOUS_ONLY - MOMENT_TOO)
+            if bad:
+                b = next(b for b in e['do'] if b['k'] == sorted(bad)[0])
+                raise ValueError(f'"{_fill(CATALOGUE["do"][b["k"]]["text"], b)}" is always active, so it cannot follow '
+                                 f'"{_fill(CATALOGUE["when"][k]["text"], e["when"])}": take the "when" block away (the effect then '
+                                 'applies while you own the relic), or write this effect in Lua')
+            bad = acts & (CAMPAIGN_ACTIONS | set(PASSIVE_ACTIONS))
             if bad:
                 raise ValueError(f'"{sorted(bad)[0]}" does not work at that moment')
 
@@ -1572,4 +1603,4 @@ def catalogue():
         races=sorted(RACE_CONST), attributes=ATTRIBUTES, kinds=[[name, key] for key, (name, _) in MONSTER_KINDS.items()], rolls=sorted(ROLLS),
         # The moments with an "it" (the Maker's Check page), those after it left the field, and the blocks that need it there.
         itWhens=sorted(IT_WHENS), goneWhens=sorted(GONE_WHENS), fieldIt=sorted(FIELD_IT_ACTIONS), archetypes=sorted(_game_archetypes(), key=str.lower), always=sorted(ALWAYS_ACTIONS), campaignWhens=sorted(CAMPAIGN_WHENS),
-        campaignActions=sorted(CAMPAIGN_ACTIONS), continuousOnly=sorted(CONTINUOUS_ONLY), passive=sorted(PASSIVE_ACTIONS))
+        campaignActions=sorted(CAMPAIGN_ACTIONS), continuousOnly=sorted(CONTINUOUS_ONLY - MOMENT_TOO), passive=sorted(PASSIVE_ACTIONS))

@@ -67,7 +67,7 @@ const a=await duel(['start'],[DM,DM]);
 assert.deepEqual(a.errors,[]);
 assert.equal(a.hand,1,'the start-of-duel relic added 1 Dark Magician');assert.equal(a.deck,1);
 assert.ok(a.cues.has('relic-ask:start')&&a.cues.has('relic:start'),`the relic's cues reach the client (${[...a.cues]})`);
-assert.match(a.passives,/do local Relic=\{key="start",Flash=function\(\) Duel\.Hint\(HINT_MESSAGE,0,18\d{8}\) end/);
+assert.match(a.passives,/do (?:local Effect=ShadowRelicEffect\("start"\) )?local Relic=\{key="start",Flash=function\(\) Duel\.Hint\(HINT_MESSAGE,0,18\d{8}\) end/);
 assert.equal(a.ui.artifactInfo.start.art,DM,'a card name as its picture becomes the card ID (mod-loader.js crops its art)');
 // The Maker's template does the same.
 const t=await duel(['tmpl'],[DM]);

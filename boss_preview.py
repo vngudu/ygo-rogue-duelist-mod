@@ -63,7 +63,8 @@ def ensure_opponent(run,rng,choose,avoid=()):
  if rd is None:run.pop('next_boss',None);return None  # a run timeline with no boss left
  boss=dict(run,round=rd)
  choices=[i for i in choose(boss,rng) if i not in avoid] or choose(boss,rng)
- run['next_boss']=plan=dict(loop=run.get('loop',0),round=rd,opponent=rng.choice(choices),curses=None)
+ import stall_weights  # stall decks are drawn half as often (user, Dec 15)
+ run['next_boss']=plan=dict(loop=run.get('loop',0),round=rd,opponent=stall_weights.choice(rng,choices,stall_weights.tier(boss)),curses=None)
  return plan
 
 def ensure_curses(run,rng,block):

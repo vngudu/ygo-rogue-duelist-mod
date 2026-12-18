@@ -21,6 +21,9 @@ const {decklistToYdk, parseYdk, cardCatalog} = await import(new URL('../sim_core
 const args = process.argv.slice(2), flag = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : d; };
 const GAMES = Number(flag('--games', 50)), TIERS = flag('--tiers', '2,3').split(',').map(Number);
 const extraWatch = flag('--watch', ''), decksFile = flag('--decks', null);
+// --opp-off <key>: sets engine.cpuReviewRules[key] = {[opponent seat]: false}, for rules that read a per-seat switch
+// (smart_policy t4Review): the deck plays with the rule, its opponents without it.
+const oppOff = flag('--opp-off', ''), selfOff = flag('--self-off', '');
 const [deckFile, outDir] = args;
 if (!deckFile || !outDir) { console.error('Usage: card_trace.mjs <deck .txt|.ydk|.json> <outDir> [--games 50] [--tiers 2,3] [--watch "A|B"] [--decks active.json]'); process.exit(1); }
 
@@ -67,6 +70,8 @@ for (let g = 0; g < GAMES; g++) {
     else if (m.type === M.DAMAGE) lines.push(`    > damage to ${m.player === seat ? 'ME' : 'OPP'} ${m.amount}`);
     else if (m.type === M.NEW_PHASE) lines.push(`  -- phase ${m.phase}`);
   };
+  // --self-off <key> does the same for the deck's own seat (both: a run with that rule off everywhere).
+  if (oppOff || selfOff) { const off = {}; if (oppOff) (off[oppOff] ??= {})[1 - seat] = false; if (selfOff) (off[selfOff] ??= {})[seat] = false; engine.cpuReviewRules = {...(engine.cpuReviewRules || {}), ...off}; }
   let s = engine.start(shuffleCPUDeck(seats[0].main, seed, 0), shuffleCPUDeck(seats[1].main, seed, 1), 8000, 8000, 5, seed, seats[0].extra || [], seats[1].extra || [], PASSIVES);
   let decisions = 0, lastTurn = -1;
   while (!s.finished && decisions < 10000 && s.turn <= 80) {
@@ -95,8 +100,8 @@ for (let g = 0; g < GAMES; g++) {
           lines.push(`  [CHAIN ph${s.phase}${engine.inDamageStep ? ' DMG' : ''}${battle}${stack}] can: ${scored.join(', ')} => ${pick}\n     me : ${board(seat)}\n     opp: ${board(1 - seat)}`);
           for (const n of new Set(list)) bump(n, 'chainOffered'); if (pick !== 'pass') bump(pick, 'chainUsed');
         }
-      } else if (m.type === M.SELECT_CARD || m.type === M.SELECT_TRIBUTE || m.type === M.SELECT_UNSELECT_CARD) {
-        const list = (m.cards || m.selects || []).map(c => `${name(c.code)}${c.controller !== undefined && c.controller !== seat ? '(opp)' : ''}`);
+      } else if (m.type === M.SELECT_CARD || m.type === M.SELECT_TRIBUTE || m.type === M.SELECT_UNSELECT_CARD || m.type === M.SELECT_SUM) {
+        const list = ([m.cards, m.selects, m.select_cards].find(a => a?.length) || []).map(c => `${name(c.code)}${c.controller !== undefined && c.controller !== seat ? '(opp)' : ''}`);
         const idx = resp.indicies || resp.indices || (Number.isInteger(resp.index) ? [resp.index] : []);
         lines.push(`  [${M[m.type]} src=${name(engine.effect?.code)}] from: ${list.join(', ')} => ${(idx || []).map(i => list[i]).join(', ')}`);
       } else if (m.type === M.SELECT_POSITION) lines.push(`  [POSITION ${name(m.code)}] => ${resp.position ?? JSON.stringify(resp)}`);

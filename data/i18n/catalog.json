@@ -26065,9 +26065,9 @@
  },
  {
   "group": "ui",
-  "en": "Defeat Dartz as an opponent 5 times (across runs).",
+  "en": "Win 3 runs with Dartz.",
   "kind": "exact",
-  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-11-20"
+  "ctx": "Deds' card sleeve unlock condition (Cosmetics, Achievements): The Seal of Orichalcos, runs won with Dartz, 2026-12-16"
  },
  {
   "group": "ui",
@@ -33794,7 +33794,7 @@
  {
   "group": "ui",
   "en": "{0} of {1} slots still empty. Tap one to choose a duelist.",
-  "kind": "exact",
+  "kind": "pattern",
   "ctx": "Dec 11 evening (dec11c): Watch CPU duel tournament empty-slot count; Firefox notice \"Don't show this again\""
  },
  {
@@ -33807,19 +33807,13 @@
   "group": "ui",
   "en": "Buy every card, pack and deck you can afford",
   "kind": "exact",
-  "ctx": {
-   "Buy every card, pack and deck you can afford": "Dec 11 evening, Endless shop: tooltip of the Buy all button",
-   "Cause of defeat": "Dec 11 evening, run end: button that swaps a lost run's deck back to its cause of defeat"
-  }
+  "ctx": "Dec 11 evening, Endless shop: tooltip of the Buy all button"
  },
  {
   "group": "ui",
   "en": "Cause of defeat",
   "kind": "exact",
-  "ctx": {
-   "Buy every card, pack and deck you can afford": "Dec 11 evening, Endless shop: tooltip of the Buy all button",
-   "Cause of defeat": "Dec 11 evening, run end: button that swaps a lost run's deck back to its cause of defeat"
-  }
+  "ctx": "Dec 11 evening, run end: button that swaps a lost run's deck back to its cause of defeat"
  },
  {
   "group": "ui",
@@ -33854,25 +33848,25 @@
  {
   "group": "ui",
   "en": "Best of {0}",
-  "kind": "exact",
+  "kind": "pattern",
   "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
  },
  {
   "group": "ui",
   "en": "Starting LP: {0}",
-  "kind": "exact",
+  "kind": "pattern",
   "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
  },
  {
   "group": "ui",
   "en": "Turn limit: {0}",
-  "kind": "exact",
+  "kind": "pattern",
   "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
  },
  {
   "group": "ui",
   "en": "Opening hand: {0}",
-  "kind": "exact",
+  "kind": "pattern",
   "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
  },
  {
@@ -33926,7 +33920,7 @@
  {
   "group": "ui",
   "en": "After turn {0}",
-  "kind": "exact",
+  "kind": "pattern",
   "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
  },
  {
@@ -33986,7 +33980,7 @@
  {
   "group": "ui",
   "en": "Losers' round {0}",
-  "kind": "exact",
+  "kind": "pattern",
   "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
  },
  {
@@ -34016,7 +34010,7 @@
  {
   "group": "ui",
   "en": "After {0} draws in one match, a coin toss sent {1} through.",
-  "kind": "exact",
+  "kind": "pattern",
   "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
  },
  {
@@ -34034,13 +34028,13 @@
  {
   "group": "ui",
   "en": "{0} wins on LP at the turn limit.",
-  "kind": "exact",
+  "kind": "pattern",
   "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
  },
  {
   "group": "ui",
   "en": "{0}: {1} vs {2}",
-  "kind": "exact",
+  "kind": "pattern",
   "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
  },
  {
@@ -36106,6 +36100,654 @@
   "en": "Mythic Dragon",
   "kind": "exact",
   "ctx": "opponent name added 2026-12-15 (cpu-decks forum, the rest of the review)"
+ },
+ {
+  "group": "ui",
+  "en": "Dual screens",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Shows card details, your run and the duel on your other screen.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "The second-screen window is closed.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Open second screen",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "The browser blocked the second-screen window. Allow pop-ups for this site, then try again.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Drag the second-screen window to your other monitor.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Second screen closed. You can open it again in Settings.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Copy snapshot",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Copy deck & run snapshot",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Review the text below. Copy it into any chat or notes app. Nothing is sent automatically.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Game snapshot",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Copied to clipboard.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Select and copy the text manually.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Second screen",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Companion views",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Run",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Waiting for the game…",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "{0} LP",
+  "kind": "pattern",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Highlight a card on the main screen, or choose one below.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Card details",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "ATK {0}",
+  "kind": "pattern",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "DEF {0}",
+  "kind": "pattern",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "No card text available.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "No cards to display.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "unavailable",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Back to card list",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Highlight a card on the main screen. Online mode mirrors the game’s visible card reader only.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Companion is not available for this game mode. Use the main screen.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Highlight a card on the main screen for full artwork and effect text.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Shop offers",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Current deck",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Open a deck, shop, or duel to get started.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Run reference",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Open a solo campaign run.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Main {0} / {1}–{2} · Extra {3} / {4}",
+  "kind": "pattern",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Archetypes",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Shop",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Currently available stock",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Track cards by their actual game set codes. This is not a deck recommendation.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Large inventory: panel shows a partial list. Copy snapshot for all copies.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Owned · {0}",
+  "kind": "pattern",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Matching shop singles",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "No set-coded archetypes in view.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Battle hub",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Overview",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Graveyards",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "History",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Open a solo duel.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Your LP",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Turn",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Opponent LP",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Your turn",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Opponent turn",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Your field",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Opponent face-up cards",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "{0} face-down card(s).",
+  "kind": "pattern",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Your graveyard",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Opponent graveyard",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Visible continuous / equip / field cards and negated cards; follow the actual game prompt.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Route",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Reward",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Online · card reader only",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Companion could not read the game state. Use the main screen.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Booster pack",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Collection deck",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Adds to collection, not the current run.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Effect negated.",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "face-up",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "face-down",
+  "kind": "exact",
+  "ctx": "Dec 15 (dual screens): Settings switch, Copy snapshot window and the second-screen page"
+ },
+ {
+  "group": "ui",
+  "en": "Owned",
+  "kind": "exact",
+  "ctx": "Dec 15 (fusion materials): a Fusion Material this run owns, on a discovered fused relic's window"
+ },
+ {
+  "group": "ui",
+  "en": "Start a new journey",
+  "kind": "exact",
+  "ctx": "Main menu card text (New Run, Tag Duels), drawn on the menu card picture"
+ },
+ {
+  "group": "ui",
+  "en": "Team up with a friend.",
+  "kind": "exact",
+  "ctx": "Main menu card text (New Run, Tag Duels), drawn on the menu card picture"
+ },
+ {
+  "group": "ui",
+  "en": "Card subtype",
+  "kind": "exact",
+  "ctx": "Dec 15 (deck builder rework): filter bar titles and choices (deck-bar.js, deck-filters.js); \"Paper & Ink\" is a Duel Look name (display-options.js)"
+ },
+ {
+  "group": "ui",
+  "en": "First letter",
+  "kind": "exact",
+  "ctx": "Dec 15 (deck builder rework): filter bar titles and choices (deck-bar.js, deck-filters.js); \"Paper & Ink\" is a Duel Look name (display-options.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Card filters",
+  "kind": "exact",
+  "ctx": "Dec 15 (deck builder rework): filter bar titles and choices (deck-bar.js, deck-filters.js); \"Paper & Ink\" is a Duel Look name (display-options.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Clear search",
+  "kind": "exact",
+  "ctx": "Dec 15 (deck builder rework): filter bar titles and choices (deck-bar.js, deck-filters.js); \"Paper & Ink\" is a Duel Look name (display-options.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Clear all filters",
+  "kind": "exact",
+  "ctx": "Dec 15 (deck builder rework): filter bar titles and choices (deck-bar.js, deck-filters.js); \"Paper & Ink\" is a Duel Look name (display-options.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Synchro Monster",
+  "kind": "exact",
+  "ctx": "Dec 15 (deck builder rework): filter bar titles and choices (deck-bar.js, deck-filters.js); \"Paper & Ink\" is a Duel Look name (display-options.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Xyz Monster",
+  "kind": "exact",
+  "ctx": "Dec 15 (deck builder rework): filter bar titles and choices (deck-bar.js, deck-filters.js); \"Paper & Ink\" is a Duel Look name (display-options.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Link Monster",
+  "kind": "exact",
+  "ctx": "Dec 15 (deck builder rework): filter bar titles and choices (deck-bar.js, deck-filters.js); \"Paper & Ink\" is a Duel Look name (display-options.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Gemini Monster",
+  "kind": "exact",
+  "ctx": "Dec 15 (deck builder rework): filter bar titles and choices (deck-bar.js, deck-filters.js); \"Paper & Ink\" is a Duel Look name (display-options.js)"
+ },
+ {
+  "group": "ui",
+  "en": "Paper & Ink",
+  "kind": "exact",
+  "ctx": "Dec 15 (deck builder rework): filter bar titles and choices (deck-bar.js, deck-filters.js); \"Paper & Ink\" is a Duel Look name (display-options.js)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} surrenders.",
+  "kind": "pattern",
+  "ctx": "Dec 15: a toast when the CPU gives up a Yata-Garasu lock (mobile.js cpuGivesUp), and a hidden coin feat label and hint"
+ },
+ {
+  "group": "ui",
+  "en": "Locked down",
+  "kind": "exact",
+  "ctx": "Dec 15: a toast when the CPU gives up a Yata-Garasu lock (mobile.js cpuGivesUp), and a hidden coin feat label and hint"
+ },
+ {
+  "group": "ui",
+  "en": "Make your opponent surrender by keeping them locked with \"Yata-Garasu\".",
+  "kind": "exact",
+  "ctx": "Dec 15: a toast when the CPU gives up a Yata-Garasu lock (mobile.js cpuGivesUp), and a hidden coin feat label and hint"
+ },
+ {
+  "group": "ui",
+  "en": "Fullscreen",
+  "kind": "exact",
+  "ctx": "Dec 10 (50K survey): the Fullscreen switch in Settings, browsers only (mobile.js fullscreenOffered)"
+ },
+ {
+  "group": "ui",
+  "en": "Hides the browser bars. F11 works too.",
+  "kind": "exact",
+  "ctx": "Dec 10 (50K survey): the Fullscreen switch in Settings, browsers only (mobile.js fullscreenOffered)"
+ },
+ {
+  "group": "ui",
+  "en": "Defeat Taunts",
+  "kind": "exact",
+  "ctx": "Settings > Effects toggle: the voice line when you lose a duel (50K survey, Dec 10)"
+ },
+ {
+  "group": "ui",
+  "en": "The voice line when you lose a duel.",
+  "kind": "exact",
+  "ctx": "Settings > Effects: description of the Defeat Taunts toggle"
+ },
+ {
+  "group": "ui",
+  "en": "ATK min",
+  "kind": "exact",
+  "ctx": "Card search: lowest ATK box (ATK/DEF range search, 50K survey Dec 10)"
+ },
+ {
+  "group": "ui",
+  "en": "ATK max",
+  "kind": "exact",
+  "ctx": "Card search: highest ATK box (ATK/DEF range search, 50K survey Dec 10)"
+ },
+ {
+  "group": "ui",
+  "en": "DEF min",
+  "kind": "exact",
+  "ctx": "Card search: lowest DEF box (ATK/DEF range search, 50K survey Dec 10)"
+ },
+ {
+  "group": "ui",
+  "en": "DEF max",
+  "kind": "exact",
+  "ctx": "Card search: highest DEF box (ATK/DEF range search, 50K survey Dec 10)"
+ },
+ {
+  "group": "ui",
+  "en": "All kinds",
+  "kind": "exact",
+  "ctx": "Run relics window: kind filter, show every kind of relic"
+ },
+ {
+  "group": "ui",
+  "en": "Fused relics",
+  "kind": "exact",
+  "ctx": "Run relics window: kind filter option"
+ },
+ {
+  "group": "ui",
+  "en": "Order taken",
+  "kind": "exact",
+  "ctx": "Run relics window: sort option, the order the relics were taken in"
+ },
+ {
+  "group": "ui",
+  "en": "Kind",
+  "kind": "exact",
+  "ctx": "Run relics window: sort option, by relic kind (relic, fused relic, shadow relic)"
+ },
+ {
+  "group": "ui",
+  "en": "Defeat Dartz as an opponent 5 times (across runs).",
+  "kind": "exact",
+  "ctx": "Deds' card sleeve name or unlock condition (Cosmetics, Achievements), 2026-11-20"
+ },
+ {
+  "group": "ui",
+  "en": "{0} of {1} slots still empty. Tap one to choose a duelist.",
+  "kind": "exact",
+  "ctx": "Dec 11 evening (dec11c): Watch CPU duel tournament empty-slot count; Firefox notice \"Don't show this again\""
+ },
+ {
+  "group": "ui",
+  "en": "Best of {0}",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Starting LP: {0}",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Turn limit: {0}",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Opening hand: {0}",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "After turn {0}",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "Losers' round {0}",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "After {0} draws in one match, a coin toss sent {1} through.",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "{0} wins on LP at the turn limit.",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
+ },
+ {
+  "group": "ui",
+  "en": "{0}: {1} vs {2}",
+  "kind": "exact",
+  "ctx": "Dec 12 (tourney): Watch CPU duel tournament settings, double elimination, best-of matches, turn limit"
  },
  {
   "group": "ui",
@@ -46429,12 +47071,6 @@
  },
  {
   "group": "ui",
-  "en": "History",
-  "kind": "exact",
-  "ctx": "TCG Expansion: climb-ui.js — Labyrinth Run screens"
- },
- {
-  "group": "ui",
   "en": "HL",
   "kind": "exact",
   "ctx": "TCG Expansion: climb-ui.js — Labyrinth Run screens"
@@ -48752,12 +49388,6 @@
  {
   "group": "ui",
   "en": "Reset to the original.",
-  "kind": "exact",
-  "ctx": "TCG Expansion: gauntlet-catalog.js — Locals Gauntlet product catalogue"
- },
- {
-  "group": "ui",
-  "en": "Reward",
   "kind": "exact",
   "ctx": "TCG Expansion: gauntlet-catalog.js — Locals Gauntlet product catalogue"
  },
@@ -68971,12 +69601,6 @@
  },
  {
   "group": "ui",
-  "en": "ATK {0}",
-  "kind": "pattern",
-  "ctx": "TCG Expansion: mobile.js — main game screens and settings ({0} etc. are filled in by the game)"
- },
- {
-  "group": "ui",
   "en": "Check for a new version of {0}?",
   "kind": "pattern",
   "ctx": "TCG Expansion: mobile.js — main game screens and settings ({0} etc. are filled in by the game)"
@@ -69247,12 +69871,6 @@
  },
  {
   "group": "ui",
-  "en": "Link Monster",
-  "kind": "exact",
-  "ctx": "TCG Expansion: quiz-ui.js — Card Quiz mode"
- },
- {
-  "group": "ui",
   "en": "Link-",
   "kind": "exact",
   "ctx": "TCG Expansion: quiz-ui.js — Card Quiz mode"
@@ -69326,12 +69944,6 @@
  {
   "group": "ui",
   "en": "Statistics",
-  "kind": "exact",
-  "ctx": "TCG Expansion: quiz-ui.js — Card Quiz mode"
- },
- {
-  "group": "ui",
-  "en": "Synchro Monster",
   "kind": "exact",
   "ctx": "TCG Expansion: quiz-ui.js — Card Quiz mode"
  },
@@ -69452,12 +70064,6 @@
  {
   "group": "ui",
   "en": "Wrong.",
-  "kind": "exact",
-  "ctx": "TCG Expansion: quiz-ui.js — Card Quiz mode"
- },
- {
-  "group": "ui",
-  "en": "Xyz Monster",
   "kind": "exact",
   "ctx": "TCG Expansion: quiz-ui.js — Card Quiz mode"
  },

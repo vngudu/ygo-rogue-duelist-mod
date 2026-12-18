@@ -36,7 +36,9 @@ here or moving the submodule.
 | `official/c78637313.lua` | Call of Darkness | Stops when no card qualifies. |
 | `official/c85562745.lua` | Dark Room of Nightmare | Damage Echo's bonus damage cannot retrigger it. |
 | `official/c87880531.lua` | Diffusion Wave-Motion | Needs the "If your opponent controls a monster" condition of its text, so its 1000 LP is never paid without one (flag bd58c14a5436, 2026-12-13). |
+| `official/c28566710.lua` | Last Turn | Activated in answer to an attack, the Summoned monster battles the selected one by a damage calculation (then cannot attack again this turn) instead of `Duel.ForceAttack`, whose forced battle inside the running attack froze the duel engine (Discord 2026-12-16). |
 | `official/c93599951.lua` | Dark Spirit of the Silent | After its forced damage calculation, the negated attacker cannot attack again; a monster that attacks every opponent's monster only loses that one target (flag 2026-12-07). |
+| `official/c64631466.lua`, `official/c63519819.lua`, `goat/c504700106.lua`, `goat/c504700102.lua` | Relinquished, Thousand-Eyes Restrict | Official ruling: the ATK/DEF *become* the equipped monster's when it is equipped, so earlier changes (Slifer the Sky Dragon's -2000) are replaced and later ones still count. Upstream's continuous SET_ATTACK kept every earlier change, so Relinquished summoned into Slifer showed 0 ATK with a 1400 monster equipped. The "become" is registered at the equip (SET_ATTACK_FINAL, newest timestamp) (Discord 2026-12-15). |
 | `official/c94585852.lua`, `goat/c504700165.lua` | Pandemonium | Counts the monster's previous controller, raises the Level event for the right group, and reports when it is checked. |
 
 ### Older upstream versions the game still runs (changed)
@@ -48,6 +50,7 @@ rewritten the reset flags or the cost. Kept as they were so nothing changes in p
 |---|---|
 | `official/c28601770.lua` | Mist Archfiend |
 | `official/c84397023.lua` | Level Conversion Lab |
+| `official/c13599884.lua` | Steel Scorpion: its End Phase check first drops attackers that already left the field (upstream kept a stale group, so it triggered at every End Phase for the rest of the duel; Discord Dec 15). |
 | `pre-errata/c511000228.lua` | Catapult Turtle (pre-errata): Tributing a 0 ATK monster is not allowed. |
 
 ### Engine support (changed and added)

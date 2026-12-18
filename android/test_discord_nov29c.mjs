@@ -19,7 +19,8 @@ assert.equal(labelFor({}),'Edit deck');checks++;
 ok(mobile.includes('${deckButtonLabel(r)?`<button class="shop-edit-deck" data-do="draft">${deckButtonLabel(r)}</button>`:\'\'}'),'the shop button');
 ok(mobile.includes("+(fixed&&deckButtonLabel(r)?' deck-editing-shop':'')+"),'a relic-only shop shows the button, LVL -1 too');
 ok(mobile.includes("${r.stage==='shop'&&shopOpen(r)?btn('Back to shop','shop','','route-shop-back'):''}${deckIconButton(r)}"),'the route screen');
-ok(mobile.includes('aria-label="Run tools">${deckIconButton(state.run)}'),'the shadow relic offer');
+// The shadow relic offer shows the decklist instead of the deck editor (9d9784b4, user, Dec 15).
+ok(mobile.includes('aria-label="Run tools">${deckListIconButton(state.run)}'),'the shadow relic offer');
 ok(!/fixedDeck\([^)]*\)\?'':`<button class="navigation-icon-button" data-do="draft"/.test(mobile),'no deck button is hidden for fixed decks any more');
 // The read-only note names the starter deck only before the first victory deck can have replaced it.
 ok(mobile.includes("r.round||r.loop?'Fixed deck is read-only.':'Dueling Engine’s fixed starter deck is read-only.'"));

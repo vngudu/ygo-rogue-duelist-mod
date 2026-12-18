@@ -46,6 +46,8 @@ effects += [dict(when={'k': k, 'side': 'opponent'}, do=[{'k': 'negate_attack'}])
 effects += [dict(when={'k': 'turn_start', 'whose': 'each'}, **{'if': [block('if', k)]}, do=[{'k': 'gain_lp', 'n': 1}]) for k in C['if'] if k not in m.COSTS | m.IT_CONDITIONS]
 # The moment's monster at every moment that has one, the opposing monster and the damage at battle moments.
 effects += [dict(when=block('when', k), **{'if': [{'k': 'it_level_at_least', 'n': 1}]}, do=[{'k': 'it_gain_lp', 'mult': 'half'}]) for k in sorted(m.IT_WHENS - m.PROCEDURES)]
+# Its Level is N or lower (Earth Dragon Alaba, Discord Dec 15).
+effects += [dict(when=block('when', k), **{'if': [{'k': 'it_level_at_most', 'n': 12}]}, do=[{'k': 'it_gain_lp', 'mult': 'half'}]) for k in sorted(m.IT_WHENS - m.PROCEDURES)]
 effects += [dict(when=block('when', k), do=[{'k': 'foe_move', 'foe': 'banish'}]) for k in sorted(m.FOE_WHENS)]
 effects += [dict(when={'k': 'battle_damage', 'side': 'opponent'}, do=[{'k': 'gain_lp_event', 'mult': 'half'}, {'k': 'damage_event', 'mult': 'half'}])]
 effects += [dict(when={'k': 'always'}, **{'if': [{'k': 'lp_at_least', 'n': 0}]}, do=[block('do', k) for k in sorted(m.ALWAYS_ACTIONS - set(m.PASSIVE_ACTIONS))])]

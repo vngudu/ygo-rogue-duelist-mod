@@ -12,7 +12,7 @@ let policy=()=>smartContext(e,0,L,{to_bp:true});
 assert.ok(policy().activation(own[0])>0,'Scientist removes stronger opposing monster');
 assert.ok(policy().targetScore('Magical Scientist',extra[0],{})>policy().targetScore('Magical Scientist',extra[1],{}),'Choose removal fusion over stats');
 enemy=[c('Petit Dragon',1,L.MZONE)];assert.equal(policy().activation(own[0]),-1,'Keep LP against trivial monster');
-enemy=[];assert.equal(policy().activation(own[0]),-1,'No target: no spending');
+enemy=[];assert.ok(policy().activation(own[0])>0,'Empty field: a Fusion for a direct attack (5a179b2e)');assert.equal(smartContext(e,0,L,{to_bp:false}).activation(own[0]),-1,'No target and no battle: no spending');
 enemy=[c('Blue-Eyes White Dragon',1,L.MZONE)];extra=[extra[1]];assert.equal(policy().activation(own[0]),-1,'No useful removal fusion: conserve LP');
 extra.unshift(c('Thousand-Eyes Restrict',0,L.EXTRA));e.lp[0]=2000;assert.equal(policy().activation(own[0]),-1,'Low LP guard');e.lp[0]=8000;
 back=Array.from({length:5},(_,i)=>c('Axe of Despair',0,L.SZONE,i));assert.equal(policy().activation(own[0]),-1,'No equip zone');back=[];

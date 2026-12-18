@@ -1,5 +1,5 @@
 // The user's decisions of 2026-12-10, text and labels (the Ojamagic engine checks are in android/test_curses_dec9.mjs):
-// 1. amplified Ojamagic reads "At the start of the Duel: Special Summon 3 ..." (Python and client the same; base unchanged);
+// 1. amplified Ojamagic reads "At the start of the Duel: Special Summon 2 ..." (3 until the user's Dec 12 nerf, 04d81cdd; Python and client the same; base unchanged);
 // 2. Court Audience: "Once per turn, "Jack's Knight" can be Normal Summoned without Tributing." (no "this way");
 // 3. Type/Attribute shop categories are "X cards" (each holds that Type's or Attribute's support Spells/Traps); keys are
 //    unchanged and saved runs with the old "X monsters" labels load with the new ones.
@@ -34,8 +34,8 @@ print(json.dumps(dict(
  reward=s.reward_for(3,__import__('random').Random(5)),old_run=old_run)))`);
 
 // 1. Ojamagic.
-const OJAMA_AMP='At the start of the Duel: Special Summon 3 "Ojama Tokens" (Beast/LIGHT/Level 2/ATK 0/DEF 1000) to your field in Defense Position. They cannot be Tributed for a Tribute Summon. Each time one of these Tokens leaves the field, its controller takes 1000 damage.';
-same(out.ojama_amp,OJAMA_AMP,'amplified Ojamagic: 3 Tokens at the start of the Duel');
+const OJAMA_AMP='At the start of the Duel: Special Summon 2 "Ojama Tokens" (Beast/LIGHT/Level 2/ATK 0/DEF 1000) to your field in Defense Position. They cannot be Tributed for a Tribute Summon. Each time one of these Tokens leaves the field, its controller takes 1000 damage.';
+same(out.ojama_amp,OJAMA_AMP,'amplified Ojamagic: 2 Tokens at the start of the Duel');
 same(curseDescription({curses:{ojamagic:['Ojamagic',out.ojama]}},'ojamagic',2),OJAMA_AMP,'the client shows the same amplified text');
 ok(out.ojama.startsWith('During each of your Standby Phases: Special Summon 1 "Ojama Token"')&&out.ojama.endsWith('takes 500 damage.'),'base Ojamagic is unchanged');
 translated(OJAMA_AMP,'During each of your Standby Phases: Special Summon 3 "Ojama Tokens" (Beast/LIGHT/Level 2/ATK 0/DEF 1000) to your field in Defense Position. They cannot be Tributed for a Tribute Summon. Each time one of these Tokens leaves the field, its controller takes 1000 damage.','amplified Ojamagic');

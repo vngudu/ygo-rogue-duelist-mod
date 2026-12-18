@@ -60,7 +60,8 @@ const version=s=>String(s).split('.').map(Number),newer=(a,b)=>{const x=version(
  searches.dec10={effects:[],kind:'effect-monster'};
  ok(content.cards.filter(c=>matchesSearch(c,'dec10')).every(c=>c.data.type&0x20&&!(c.data.type&0xc0)),'Effect Monster: Main Deck effect monsters only');
  const src=fs.readFileSync(path.join(web,'card-search.js'),'utf8');
- ok(/<select name="kind" title="Card type"/.test(src)&&/\['q','kind','race','attribute','level'\]/.test(src),'the search window shows the Card type list and Reset clears it');
+ // c380b1d1 (Dec 15): Reset also clears the new ATK/DEF range fields (...STAT_FIELDS) after 'level'.
+ ok(/<select name="kind" title="Card type"/.test(src)&&/\['q','kind','race','attribute','level'(\]|,\.\.\.STAT_FIELDS)/.test(src),'the search window shows the Card type list and Reset clears it');
  const L=['de','es','fr','it','pt','ja','ko','zh','ar'],tables=Object.fromEntries(L.map(l=>[l,json(`data/i18n/ui/${l}.json`)]));
  for(const label of ['Card type',...CARD_KINDS.map(([,l])=>l)])for(const l of L)ok(tables[l][label],`${l}: ${label}`);
 }

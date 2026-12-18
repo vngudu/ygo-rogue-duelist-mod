@@ -55,11 +55,15 @@ export class TagDuel extends MobileDuel {
  // solo does (Mugen101, Discord 2026-11-08). Built on this device, never sent; a copy, because the inspection briefly
  // swaps activeCurses. PvP has one side's numbers only, so it sends none (aiModifiers:null) and shows no forecast.
  statModifiers(){const {relicFeedback,...stats}=this.aiModifiers||{};return {...stats}}
+ // 50K survey, Dec 10: the declared attacker (side and zone only; an attacking monster is face up) goes to the screen's
+ // stand-in engine, so Tag, Draft and 2v2 pick the attack target on the first tap with no Confirm, as solo does
+ // (mobile.js attackTargetSelection), and a dragged attack finishes there too. flipPerspective turns it for seat 1.
+ attackerCue(){const a=this.attacker;return a&&(a.player===0||a.player===1)?{player:a.player,sequence:a.sequence}:null}
  snapshotFor(seat){
   if(this.team)return this.teamSnapshot(seat);
   if(this.pvp)return this.pvpSnapshot(seat);
   const state=this.snapshot();state.tag.rewardEvents=this.summary().filter(e=>['summon','activate','set','attack','damage','damage_taken','effect_damage','draw','recover','exact_lethal','overkill','duel_metrics','battle_destroy','destroy','banish','tribute_summons','ancient_treasure','lp_lost','sleeve_metrics'].includes(e.kind));state.tag.localSeat=seat;state.tag.canRespond=this.respondingSeat===seat;state.tag.waitingForPartner=!!this.pending&&this.respondingSeat===1-seat&&!this.finished;
-  state.tag.ui={chainDepth:this.chainDepth,activeChain:(this.activeChain||[]).map(c=>({code:c.code,link:c.link})),inDamageStep:!!this.inDamageStep,selectionHint:this.selectionHint,materialSubject:this.materialSubject,logs:this.logs,effect:this.effect?.code?{code:this.effect.code}:null,resolvingChain:this.resolvingChain||0,relicGrants:this.relicGrants||null,revealedHands:[{...(this.revealedHands?.[0]||{})},{}],aiModifiers:this.statModifiers()};
+  state.tag.ui={chainDepth:this.chainDepth,activeChain:(this.activeChain||[]).map(c=>({code:c.code,link:c.link})),inDamageStep:!!this.inDamageStep,selectionHint:this.selectionHint,materialSubject:this.materialSubject,summonAsk:this.summonAsk||null,attacker:this.attackerCue(),logs:this.logs,effect:this.effect?.code?{code:this.effect.code}:null,resolvingChain:this.resolvingChain||0,relicGrants:this.relicGrants||null,forcedSource:this.forcedSource||0,revealedHands:[{...(this.revealedHands?.[0]||{})},{}],aiModifiers:this.statModifiers()};
   state.players[0].extraCards=this.query(0,L.EXTRA);
   // The cards left in the Deck for the Deck's Inspect list, sorted by id so the Deck order is never sent.
   state.players[0].deckCards=this.query(0,L.DECK).filter(Boolean).map(c=>c.code).sort((x,y)=>x-y);
@@ -82,7 +86,7 @@ export class TagDuel extends MobileDuel {
   enemy.banished=enemy.banished.map(c=>c&&!(c.position&5)?{code:0,position:c.position}:c);
   if(!canRespond)state.pending=null;
   const reveals={};for(const [key,code] of Object.entries(this.revealedHands?.[seat]||{})){const [side,seq]=key.split(':');reveals[(Number(side)^seat)+':'+seq]=code}
-  state.tag.ui={chainDepth:this.chainDepth,activeChain:(this.activeChain||[]).map(c=>({code:c.code,link:c.link})),inDamageStep:!!this.inDamageStep,selectionHint:this.selectionHint,materialSubject:this.materialSubject,logs:seatLogs(this.logs,seat),effect:this.effect?.code?{code:this.effect.code}:null,resolvingChain:this.resolvingChain||0,relicGrants:this.relicGrants||null,revealedHands:[reveals,{}],aiModifiers:null};
+  state.tag.ui={chainDepth:this.chainDepth,activeChain:(this.activeChain||[]).map(c=>({code:c.code,link:c.link})),inDamageStep:!!this.inDamageStep,selectionHint:this.selectionHint,materialSubject:this.materialSubject,summonAsk:this.summonAsk||null,attacker:this.attackerCue(),logs:seatLogs(this.logs,seat),effect:this.effect?.code?{code:this.effect.code}:null,resolvingChain:this.resolvingChain||0,relicGrants:this.relicGrants||null,forcedSource:this.forcedSource||0,revealedHands:[reveals,{}],aiModifiers:null};
   if(seat===1){state=flipPerspective(state);state.players.reverse();state.lp.reverse();state.tag.names.reverse();}
   if(state.pending)delete state.pending.wire;
   state.tag.waitingForOpponent=!!this.pending&&this.respondingSeat===opponent&&!this.finished;state.tag.pvp=true;state.tag.localSeat=seat;state.tag.canRespond=this.respondingSeat===seat;state.tag.activeSeats=[0,0];
@@ -118,7 +122,7 @@ export class TagDuel extends MobileDuel {
   }
   state.pending=null;delete state.tag.rewardEvents;
   Object.assign(state.tag,{spectator:true,canRespond:false,waitingForPartner:false,waitingForOpponent:false});
-  if(state.tag.ui)state.tag.ui={...state.tag.ui,revealedHands:[reveals,{}],selectionHint:null,materialSubject:null,aiModifiers:null};
+  if(state.tag.ui)state.tag.ui={...state.tag.ui,revealedHands:[reveals,{}],selectionHint:null,materialSubject:null,attacker:null,aiModifiers:null}; // 50K survey, Dec 10: no attacker cue for spectators
   return state;
  }
  // A spectator's cues: like the opponent's in PvP, a card's identity shows only when it is public.

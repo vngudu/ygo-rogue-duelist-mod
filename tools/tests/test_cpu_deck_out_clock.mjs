@@ -71,7 +71,8 @@ smart=policy();assert.equal(smart.projectedAttack(slifer),5000,'project Slifer f
 const ra=card('The Winged Dragon of Ra',0,L.HAND,0);zones[0][L.HAND]=[ra];smart=policy();assert.equal(smart.projectedAttack(ra),7900,'project Ra from the LP it pays to gain ATK');
 const infinite=card('Infinite Cards',0,L.HAND,1);zones[0][L.HAND]=[slifer,infinite];smart=policy();assert.ok(smart.activation(infinite)>0,'activate Infinite Cards with Slifer in hand');
 zones[0][L.GRAVE]=[card('Vorse Raider',0,L.GRAVE)];smart=policy();
-assert.ok(smart.handLoss(card('Monster Reincarnation',0,L.HAND))>smart.handLoss(card('Pot of Greed',0,L.HAND)),'preserve Monster Reincarnation when the Graveyard has a monster');
+// Pot of Greed is kept above other Spells since v0.2.42 (fae83b5a, +3000): compare with an ordinary Spell instead.
+assert.ok(smart.handLoss(card('Monster Reincarnation',0,L.HAND))>smart.handLoss(card('Dian Keto the Cure Master',0,L.HAND)),'preserve Monster Reincarnation when the Graveyard has a monster');
 assert.ok(smart.handLoss(card('Spirit Reaper',0,L.HAND))>smart.handLoss(card('Giant Soldier of Stone',0,L.HAND)),'preserve Spirit Reaper as a defensive wall');
 
 // Snatch Steal skips low-value targets, and Obelisk only wipes when the exchange

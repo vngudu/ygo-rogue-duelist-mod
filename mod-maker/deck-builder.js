@@ -15,6 +15,7 @@ import {testInGame,gameURL} from './test-in-game.js';
 import {storeAllCardImages} from './card-studio.js';
 import {pickFiles,readDeckFiles,deckImportText} from './edopro.js';
 import {parseYdk,writeYdk,readDeckText,deckIssues,placeCard,cleanDeckName,RULES} from './deck-rules.js';
+import {isExtraTypeName} from './lib/extra-deck.js';
 import {cpuSection,hintedCards,hintSummary,hintOf} from './cpu-hints-editor.js';
 
 const DECK_RX=/^decks\/(.+)\.ydk$/;
@@ -31,7 +32,7 @@ function cardInfo(id){
  const m=modCards().find(c=>Number(c.id)===Number(id));if(m)return {name:m.name||`Card ${id}`,type:m.type||''};
  const g=game.cards.find(c=>c[0]===Number(id));return g?{name:g[1],type:g[2]}:null;
 }
-const opts={isExtra:id=>/Fusion/.test(cardInfo(id)?.type||''),known:id=>!!cardInfo(id)||(game.tokens||[]).some(t=>t.id===id),name:id=>cardInfo(id)?.name||`Card ${id}`};
+const opts={isExtra:id=>isExtraTypeName(cardInfo(id)?.type),known:id=>!!cardInfo(id)||(game.tokens||[]).some(t=>t.id===id),name:id=>cardInfo(id)?.name||`Card ${id}`};
 const byName=()=>{const m=new Map(game.cards.map(c=>[String(c[1]).toLowerCase(),c[0]]));for(const c of modCards())if(c.name&&c.id)m.set(String(c.name).toLowerCase(),Number(c.id));return m};
 const read=name=>{const d=parseYdk(project.text[pathOf(name)]);return d};
 const write=(name,deck)=>{project.text[pathOf(name)]=writeYdk(deck);saveSoon()};
@@ -133,7 +134,7 @@ function deckChooser(files,rerender){
   paste);
 }
 // Main Deck by card type then name, as the game's deck lists.
-function sorted(d){const order=id=>{const t=cardInfo(id)?.type||'';return /Spell/.test(t)?2:/Trap/.test(t)?3:/Fusion/.test(t)?4:1};
+function sorted(d){const order=id=>{const t=cardInfo(id)?.type||'';return /Spell/.test(t)?2:/Trap/.test(t)?3:isExtraTypeName(t)?4:1};
  const by=(a,b)=>order(a)-order(b)||(cardInfo(a)?.name||'').localeCompare(cardInfo(b)?.name||'')||a-b;
  return {main:[...d.main].sort(by),extra:[...d.extra].sort(by),side:d.side||[]}}
 

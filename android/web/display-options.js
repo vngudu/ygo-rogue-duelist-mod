@@ -113,7 +113,7 @@ function applyUiScale(setting){
 addEventListener('resize',()=>{if(uiAuto)applyUiScale(0)});
 export const DECK_COLUMNS_MIN=3,DECK_COLUMNS_MAX=20;
 // '' is the default look; storage.py keeps the same list.
-export const DUEL_THEMES=[['','Default'],['duel-disk','Duel Disk'],['shadow-realm','Shadow Realm'],['clean-tournament','Clean Tournament'],['millennium-stone','Millennium Stone'],['kaiba-hologram','Kaiba Hologram'],['pixel-art','Pixel Art']];
+export const DUEL_THEMES=[['','Default'],['duel-disk','Duel Disk'],['shadow-realm','Shadow Realm'],['clean-tournament','Clean Tournament'],['millennium-stone','Millennium Stone'],['kaiba-hologram','Kaiba Hologram'],['pixel-art','Pixel Art'],['paper','Paper & Ink']];
 // Duel Looks from mods (looks.json, mod-cosmetics-ui.js): "mod:<mod>:<look>" ids after the game's. Each starts from one of
 // the game's Looks (base) and sets its own colours and pictures when chosen (apply) and takes them off again (remove).
 const MOD_LOOKS=new Map();let modLookOn=null;

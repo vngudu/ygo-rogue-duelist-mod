@@ -250,7 +250,7 @@ export function deckPolicy(x){
    if(reaper&&(reaper.attack_count>0||attackBlocked(reaper,p))||enemy.some(t=>face(t)&&guard(t)<atk(hex)))return -1;
    return 1400;
   }
-  // Soul Hunter deck review, 2026-12-08 (Xaddgx: "it doesn't seem to know it has a fusion effect"): any other DARK Fusion
+  // Soul deck review, 2026-12-08 (Xaddgx: "it doesn't seem to know it has a fusion effect"): any other DARK Fusion
   // (Soul Hunter from Lord of the Lamp or Invader from Another Dimension, Dark Balter the Terrible) when it, Fusion Weapon in
   // hand included, beats their strongest monster that no material beats, as Polymerization's own rule asks (fusionChoices).
   const made=atk(f)+weaponBoost(f),top=Math.max(atk(hex),...plan.used.map(atk));
@@ -288,7 +288,7 @@ export function deckPolicy(x){
   // Crush Card Virus (never activated before: no rule) Tributes a DARK monster with 1000 or less ATK (Sangan first, by
   // expendable) and destroys their face-up 1500+ ATK monsters, their hand's and their draws' for 3 turns.
   if(n==='Crush Card Virus'){
-   // Soul Hunter deck review, 2026-12-08 (Xaddgx): never a Set Flip monster still to flip (Cyber Jar was Tributed face-down
+   // Soul deck review, 2026-12-08 (Xaddgx): never a Set Flip monster still to flip (Cyber Jar was Tributed face-down
    // twice in 60 duels, its board wipe lost).
    const fodder=own.filter(x=>hasAttribute(x,'DARK')&&(data(x).attack??0)<=1000&&(data(x).attack??0)>=0&&!(!face(x)&&(data(x).type&0x200000)));
    if(!fodder.length||[...back,...theirBack].some(x=>face(x)&&name(x)==='Mask of Restrict'))return -1;
@@ -640,7 +640,7 @@ export function deckPolicy(x){
   }
   // Zorc deck review, 2026-11-30: discarded before a Ritual Spell in hand (95), so the Thunder Dragons it adds can pay the
   // Levels; the Ritual first paid the Thunder Dragon itself and lost the search.
-  // Soul Hunter deck review, 2026-12-08 (Xaddgx): also before the draw Spells (95), so a draw or Graceful Charity's discard
+  // Soul deck review, 2026-12-08 (Xaddgx): also before the draw Spells (95), so a draw or Graceful Charity's discard
   // never meets the Thunder Dragon whose search thins the Deck first.
   if(n==='Thunder Dragon')return q(p,L.DECK).filter(t=>name(t)===n).length>=1?(hand.some(x=>(data(x).type&0x82)===0x82)?96:hand.some(x=>['Pot of Greed','Graceful Charity','Upstart Goblin','Card Destruction','Card of Safe Return'].includes(name(x)))?97:90):-1;
   if(n==='Skilled Dark Magician')return [...hand,...grave,...q(p,L.DECK)].some(t=>name(t)==='Dark Magician')?90:-1;
@@ -783,7 +783,7 @@ export function deckPolicy(x){
   if(n==='Forgotten Temple of the Deep')return c.location!==L.SZONE?has(own,'The Legendary Fisherman')||has(back,'Tornado Wall')?60:-1:live(own).some(t=>sea(t)&&lvl(t)<=4&&threatened(t))?100:-1;
   if(n==='Aegis of the Ocean Dragon Lord')return chain&&live(own).some(t=>water(t)&&lvl(t)<=3&&threatened(t))?100:-1;
   if(n==='Muko')return chain&&e.effect?.player===1-p&&/draw/i.test(e.cards.get(e.effect.code)?.desc||'')?100:-1;
-  // Soul Hunter deck review, 2026-12-08: Soul Charge costs this turn's Battle Phase, and it went off beside ready attackers
+  // Soul deck review, 2026-12-08: Soul Charge costs this turn's Battle Phase, and it went off beside ready attackers
   // that beat their monsters (game 52: two Twin-Headed Thunder Dragons stayed home beside a lone 800 ATK Humanoid Slime; 7 of
   // 16 traced losses). Not while one of ours wins a battle, unless the Battle Phase is gone anyway (Xaddgx: "Soul Charge if
   // Soul Exchange has already been used").
@@ -1424,7 +1424,7 @@ export function deckPolicy(x){
   // cpu-decks forum review 2026-12-14: Fusion Gate's Fusion Summon picks like Polymerization's (it banishes the materials).
   if(['Polymerization','Cybernetic Fusion Support','Fusion Gate'].includes(n)){
    if(c.location===L.EXTRA){const plan=fusionPlan(c,n==='Cybernetic Fusion Support'||e.fusionSupport?.[p]===e.turn);return plan?20000+plan.score:-100000;}
-   // Soul Hunter deck review, 2026-12-08: while our Crush Card Virus is unused, its Tribute (a DARK monster with 1000 or less
+   // Soul deck review, 2026-12-08: while our Crush Card Virus is unused, its Tribute (a DARK monster with 1000 or less
    // ATK, no Flip monster) goes last (game 45: Invader and Hex were fused, Lord of the Lamp kept, three 1500+ monsters left).
    const virusKept=[...hand,...back].some(x=>name(x)==='Crush Card Virus'&&!face(x))&&hasAttribute(c,'DARK')&&(data(c).attack??0)<=1000&&!(data(c).type&0x200000);
    if(ownCard&&[L.MZONE,L.HAND,L.GRAVE].includes(c.location))return -Math.max(0,atk(c))+(c.location===L.GRAVE?4000:0)-(virusKept?2000:0);
@@ -1438,7 +1438,7 @@ export function deckPolicy(x){
    if(name(c)==='Skill Drain'&&held('Pyramid of Light')&&!held(name(c)))return 150000;
   }
   if(['Magician of Faith','Mask of Darkness','A Cat of Ill Omen','Senju of the Thousand Hands','Manju of the Ten Thousand Hands','Fusion Sage'].includes(n)&&ownCard&&[L.DECK,L.GRAVE].includes(c.location)){if(n==='Fusion Sage')return name(c)==='Polymerization'?100000:-100000;if(n==='Senju of the Thousand Hands'||n==='Manju of the Ten Thousand Hands'){const counterpart=(e.cards.get(c.code)?.desc||'');return hand.some(t=>counterpart.includes(name(t))||(e.cards.get(t.code)?.desc||'').includes(name(c)))?50000+atk(c):atk(c);}return name(c)==='Destiny Board'&&boardPlan?100000:spellValue(c);}
-  // Soul Hunter deck review, 2026-12-08 (Xaddgx: "utilize The Dark - Hex-Sealed Fusion as a Polymerization when grabbing Soul
+  // Soul deck review, 2026-12-08 (Xaddgx: "utilize The Dark - Hex-Sealed Fusion as a Polymerization when grabbing Soul
   // Charge targets"): Hex and the rest of a DARK Fusion's materials come back together when that Fusion beats their best.
   if(n==='Soul Charge'&&ownCard&&c.location===L.GRAVE){
    const hex=grave.find(x=>name(x)===HEX),plan=hex&&effectsEnabled(p)?hexPlans(grave.filter(x=>monster(x)&&name(x)!==HEX)).filter(pl=>atk(pl.fusion)+weaponBoost(pl.fusion)>threat&&atk(pl.fusion)>Math.max(...pl.used.map(atk))).sort((a,b)=>atk(b.fusion)-atk(a.fusion))[0]:null;

@@ -68,16 +68,17 @@ const until=turn=>runTo(()=>duel.turn>turn,play,600);
 }
 
 // R.Pfunden (Discord Dec 11): Contract with the Abyss ("exactly equal") for Zera the Mant, Level 8. Field: Sonic Bird and 3
-// Ojamagic Ojama Tokens (amplified: 3 at the start, unreleasable for Tribute Summons only); hand: Buster Blader, Relinquished.
+// Ojamagic Ojama Tokens (amplified: 3 at the start, 2 since 04d81cdd (user, Dec 12), unreleasable for Tribute Summons only);
+// hand: Buster Blader, Relinquished.
 // Sonic Bird + 2 Tokens and Buster Blader + Relinquished are both valid, and the core takes them.
 for(const pick of [['Sonic Bird','Ojama Token','Ojama Token'],['Buster Blader','Relinquished']]){
  const ojamagic=py('from approved_relic_effects import ojamagic;print(ojamagic(2))');
  start(add('Sonic Bird',0,'MZONE','FACEUP_ATTACK',0)+add('Buster Blader',0,'HAND','FACEDOWN')+add('Relinquished',0,'HAND','FACEDOWN')+add('Zera the Mant',0,'HAND','FACEDOWN')+add('Contract with the Abyss',0,'HAND','FACEDOWN'),ojamagic);
  runTo(m=>m.player===0&&m.type===M.SELECT_IDLECMD,play);
- ok(names(0,L.MZONE).filter(n=>n==='Ojama Token').length===3,'Ojamagic: 3 Ojama Tokens');
+ ok(names(0,L.MZONE).filter(n=>n==='Ojama Token').length===2,'Ojamagic: 2 Ojama Tokens');
  choose(/^Activate · Contract with the Abyss/);
  const m=runTo(m=>m.type===M.SELECT_SUM,m=>m.type===M.SELECT_CARD?{type:duel.auto(m).type,indicies:[m.selects.findIndex(c=>duel.name(c.code)==='Zera the Mant')]}:play(m));
- ok(m&&!m.select_max&&m.amount===8&&m.selects.length===6,'exact-sum pick of Level 8 from 6 materials (2 in hand, 4 on the field)');
+ ok(m&&!m.select_max&&m.amount===8&&m.selects.length===5,'exact-sum pick of Level 8 from 5 materials (2 in hand, 3 on the field)');
  const left=[...pick],idx=m.selects.map((c,i)=>({n:duel.name(c.code),i})).filter(x=>{const k=left.indexOf(x.n);if(k<0)return false;left.splice(k,1);return true}).map(x=>x.i);
  ok(duel.sumValid(m,idx),`${pick.join(' + ')} is valid`);
  duel.respond({type:14,indicies:idx});

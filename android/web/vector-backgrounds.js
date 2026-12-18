@@ -68,6 +68,8 @@ export function setVectorBackground(target,kind,simple=false){
  clearBackground();simpleMode=simple;if(!target||!kind)return;
  host=target;scene=kind;host.classList.add('game-vector-host');root=document.createElement('div');root.className='game-vector-background'+(simple?' simple':'');root.setAttribute('aria-hidden','true');
  stage=document.createElement('div');stage.className='bg-stage ready';stage.dataset.scene=kind;root.append(stage);host.prepend(root);
+ // A mod's own duel picture ("picture:<url>", opponent-backgrounds.js duelBackgroundOf): a still picture, no video.
+ if(kind.startsWith('picture:')){stage.dataset.scene='picture';stage.style.background=`#05080c url(${JSON.stringify(kind.slice(8))}) center/cover no-repeat`;return}
  if(!simple){resizeVideo();placeDuelVideo();observer=new ResizeObserver(()=>{resizeVideo();placeDuelVideo()});observer.observe(stage);}
 }
 export function installVectorBackgrounds(app,modal,settings=()=>({})){
@@ -85,6 +87,8 @@ export function installVectorBackgrounds(app,modal,settings=()=>({})){
    else if(collectorResult){target=collectorResult;kind=collectorResult.classList.contains('triumph')?'vortex-victory':'vortex-defeat';}
    // Join screens with the room list (Tag, Draft Duels, Ultimate Collector) use the animated spell circle (user, 2026-11-27).
    else if(page.querySelector('.tag-join-screen'))kind='duel-summoning';
+   // Deck editors show the polar lights (user, Dec 15); the Paper Look keeps its own blackboard, so no backdrop there.
+   else if(page.matches('.deck-rework')||page.querySelector('.deck-bar-row,.cde'))kind=document.documentElement.dataset.duelTheme==='paper'?null:'duel-aurora';
    else if(page.matches('.duel'))kind=settings().duelScene||'duel';
    else if(page.matches('.title'))kind='hex';
    // Watch CPU duel tournaments burn on the fire background (user, Dec 10).

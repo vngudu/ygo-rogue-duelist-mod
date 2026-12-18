@@ -13,12 +13,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = ('mod-zip.js', 'mod-format.js', 'mod-options.js', 'mod-cosmetics.js', 'randomized-card-art.js')
+FILES = ('mod-zip.js', 'mod-format.js', 'mod-options.js', 'mod-cosmetics.js', 'randomized-card-art.js', 'opponent-backgrounds.js', 'extra-deck.js')
 
 
 def differing():
     return [name for name in FILES
-            if (ROOT / 'android/web' / name).read_bytes() != (ROOT / 'mod-maker/lib' / name).read_bytes()]
+            if not (ROOT / 'mod-maker/lib' / name).exists()
+            or (ROOT / 'android/web' / name).read_bytes() != (ROOT / 'mod-maker/lib' / name).read_bytes()]
 
 
 def sync():

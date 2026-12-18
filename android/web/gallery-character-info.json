@@ -1,5 +1,5 @@
 {
- "_about": "Gallery portrait info (dev's Discord #feedback idea, approved by the user 2026-12-09: \"take all the trivia straight from the wikis, don't invent anything\"). Every entry is a short paraphrase of the Yugipedia page in its source (fetched 2026-12-09); episode numbers follow Yugipedia's numbering of the Yu-Gi-Oh! (Duel Monsters) anime. Duels list opponents only. Characters the wikis have nothing on (the game's own duelists, monsters, the Shopkeeper) have no entry and show the portrait alone. Keys are content.json character names. English only for now.",
+ "_about": "Gallery portrait info (dev's Discord #feedback idea, approved by the user 2026-12-09: \"take all the trivia straight from the wikis, don't invent anything\"). Every entry is a short paraphrase of the Yugipedia page in its source (fetched 2026-12-09); episode numbers follow Yugipedia's numbering of the Yu-Gi-Oh! (Duel Monsters) anime. Duels list opponents only. Characters the wikis have nothing on (the game's own duelists, monsters, the Shopkeeper) have no entry and show the portrait alone. Keys are content.json character names. English only for now. Added 2026-12-15 for the v0.2.62 opponents: Yugipedia refused automated reads that day, so those entries paraphrase Yugipedia's text as quoted by web search, and leave out anything the search did not state.",
  "characters": {
   "Yami Yugi": {
    "who": "The spirit of Pharaoh Atem, sealed in the Millennium Puzzle and sharing Yugi Muto's body. Together with Yugi he holds the title \"King of Games\", having won Duelist Kingdom, Battle City and the Grand Championship.",
@@ -731,6 +731,80 @@
     "Game: Yu-Gi-Oh! Duel Links"
    ],
    "source": "https://yugipedia.com/wiki/The_Vagabond"
+  },
+  "Para": {
+   "who": "One of the Paradox Brothers (Mei in Japan), tag-duel specialists Pegasus hired as Player Killers in Duelist Kingdom. With his brother Dox he duels on a labyrinth field, and their deck leads to Gate Guardian.",
+   "first": [
+    "Anime: Yu-Gi-Oh! episode 19 \"Double Trouble Duel, Part 1\""
+   ],
+   "duels": [
+    "Yami Yugi and Joey Wheeler (Tag Duel)",
+    "Jaden Yuki and Syrus Truesdale (Tag Duel, GX)"
+   ],
+   "source": "https://yugipedia.com/wiki/Para"
+  },
+  "Dox": {
+   "who": "The other Paradox Brother (Kyu in Japan), who duels as a team with Para for Pegasus in Duelist Kingdom. He opens their duel against Yugi and Joey with Labyrinth Wall, turning the field into a maze.",
+   "first": [
+    "Anime: Yu-Gi-Oh! episode 19 \"Double Trouble Duel, Part 1\""
+   ],
+   "duels": [
+    "Yami Yugi and Joey Wheeler (Tag Duel)",
+    "Jaden Yuki and Syrus Truesdale (Tag Duel, GX)"
+   ],
+   "source": "https://yugipedia.com/wiki/Dox"
+  },
+  "Miho Nosaka": {
+   "who": "A classmate of Yugi and his friends who works as the school's student librarian, and the girl Honda has a crush on. She appears in only one manga chapter, but Toei's 1998 anime made her a main character.",
+   "first": [
+    "Manga: Yu-Gi-Oh! chapter 7 \"The Face of Truth\"",
+    "Anime: Yu-Gi-Oh! (Toei, 1998) episode 11"
+   ],
+   "source": "https://yugipedia.com/wiki/Miho_Nosaka"
+  },
+  "Yako Tenma": {
+   "who": "Maximillion Pegasus's adopted son and protégé, and the main villain of the Yu-Gi-Oh! R manga. Blaming Yugi for Pegasus's death, he takes over KaibaCorp while Kaiba is away and duels with the Wicked God cards.",
+   "first": [
+    "Manga: Yu-Gi-Oh! R Duel Round 1 \"A Wicked Shadow!\""
+   ],
+   "duels": [
+    "Yami Yugi"
+   ],
+   "source": "https://yugipedia.com/wiki/Yako_Tenma"
+  },
+  "Heishin": {
+   "who": "The power-hungry High Mage of the Amenhotep Dynasty, who wants the Millennium Items for himself. While searching for the Millennium Puzzle he invades the palace and attacks Simon Muran with the Millennium Rod.",
+   "first": [
+    "Game: Yu-Gi-Oh! Forbidden Memories"
+   ],
+   "duels": [
+    "The prince (the player)"
+   ],
+   "source": "https://yugipedia.com/wiki/Heishin"
+  },
+  "Card Shop Manager": {
+   "who": "The man who runs the card shop that sold the Duel Disks for Battle City. Secretly helping the Rare Hunters, he raises Joey's duelist level from 2 to 5 so Joey can get a Duel Disk and be pulled into an ante duel.",
+   "first": [
+    "Anime: Yu-Gi-Oh! episode 55 \"Stalked by the Rare Hunters\""
+   ],
+   "source": "https://yugipedia.com/wiki/Card_shop_manager"
+  },
+  "Shadow Coliseum Manager": {
+   "who": "The organiser of the battles at the Shadow Coliseum (the Dark Coliseum in Japan). His poster offering a prize card to anyone who beats the village champion draws Yugi, Joey and Mokuba into the arena.",
+   "first": [
+    "Anime: Yu-Gi-Oh! \"Legendary Heroes, Part 1\""
+   ],
+   "source": "https://yugipedia.com/wiki/Shadow_Coliseum_manager"
+  },
+  "Shane Jordan": {
+   "who": "An American duelist in a cowboy hat who carries a guitar, called Essel Jansen in the Japanese version. He enters KaibaCorp's Grand Championship.",
+   "first": [
+    "Anime: Yu-Gi-Oh! episode 187 \"Let the Games Begin, Part 1\" (Round 1 pairings)"
+   ],
+   "duels": [
+    "Paul McGregor (Grand Championship Round 1, not shown)"
+   ],
+   "source": "https://yugipedia.com/wiki/Shane_Jordan"
   }
  }
 }

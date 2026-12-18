@@ -1,5 +1,5 @@
 """Adds the opponents placed on 2026-12-08 from the Discord decks reviewed that day (Xaddgx's Dandylion, Cats Chasing a
-Bird and D.D. Warrior Lady, AngelSad's The Creator; Soul Hunter was taken back out until the CPU is trained on his lists): their theme texts in every language, with each
+Bird and D.D. Warrior Lady, AngelSad's The Creator): their theme texts in every language, with each
 language's official card names from data/i18n/cards (Japanese, Korean and Chinese use the OCG names). Dandylion,
 D.D. Warrior Lady and The Creator are card names, which i18n.js translates from the card database; "Cats
 Chasing a Bird" is not, so it gets its own translations. Existing translations are never overwritten. After this, run

@@ -22,6 +22,7 @@ import {writeZip,readZip} from './lib/mod-zip.js';
 import {addAsset,removeAsset} from './assets.js';
 import {writeCdb} from './cdb-writer.js';
 import {cardSetcodes,ownArchetypes,ownArchetypeCode} from './archetypes.js';
+import {folderOf} from './folders.js';
 import {storeAllCardImages,splitAlwaysOn,effectText,cardText} from './card-studio.js';
 
 // EDOPro numbers (the game's mod-merge.js and randomizer.py use the same).
@@ -205,11 +206,21 @@ export async function openAddCards(rerender,changed){
   packList.push(entry);packRows.append(row);
  };
  addPackRow();
+ // A folder for the cards (user, Dec 15: "select 'add to folder' or 'new folder' when importing cards from edopro, even
+ // if multiple are added at once"): every card of this import, and the tokens they bring, goes in it.
+ const cardsFile=file('cards/cards.json');
+ const folders=[...new Set([...(cardsFile.add||[]).map(folderOf),...(cardsFile._folders||[]).filter(n=>typeof n==='string').map(n=>n.trim())].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const NEW='\u0000new';
+ const folderPick=el('select',{'aria-label':'Folder'},el('option',{value:'',text:'No folder'}),...folders.map(n=>el('option',{value:n,text:n})),el('option',{value:NEW,text:'New folder…'}));
+ const folderName=el('input',{type:'text',placeholder:'New folder name','aria-label':'New folder name',hidden:true});
+ folderPick.onchange=()=>{folderName.hidden=folderPick.value!==NEW;if(!folderName.hidden)folderName.focus()};
+ const chosenFolder=()=>{if(folderPick.value!==NEW)return folderPick.value;const v=folderName.value.trim();return folders.find(n=>n.toLowerCase()===v.toLowerCase())||v};
  const body=el('div',{class:'stack'},
   el('p',{class:'hint',text:'Paste card IDs, names or a .ydk. Cards the game does not have come from EDOPro with their official ID, picture and script. Cards already in the game can go straight into a pack.'}),
   search,hits,text,
   el('div',{class:'row wrap'},el('button',{type:'button',onclick:()=>ydk.click()},icon('open'),el('span',{text:'Open a .ydk or deck list file…'})),ydk),
-  packRows,el('div',{class:'row wrap'},el('button',{type:'button',onclick:addPackRow},icon('plus'),el('span',{text:'Add another pack'}))));
+  packRows,el('div',{class:'row wrap'},el('button',{type:'button',onclick:addPackRow},icon('plus'),el('span',{text:'Add another pack'}))),
+  el('div',{class:'row wrap folder-row'},el('label',{text:'Folder'}),folderPick,folderName));
  const go=await ask({title:'Add cards',icon:'card',text:body,buttons:[{label:'Add the cards',value:true,kind:'primary'},{label:'Cancel',value:null}]});
  if(!go)return;
  const {found,missing}=await resolve(text.value);
@@ -221,6 +232,12 @@ export async function openAddCards(rerender,changed){
  // A pack picked twice takes the rarity of its last row.
  const packs=[...new Map(packList.filter(x=>x.pack.value).map(x=>[x.pack.value,x.rarity.value]))];
  for(const [pack,rarity] of packs)putInPack(pack,rarity,[...found.keys()]);
+ // The folder: the mod's cards of this import (new ones, the mod's own listed again, their tokens). Game cards have no row.
+ const folder=chosenFolder();let filed=0;
+ if(folder){const ids=new Set([...found.keys(),...tokens].map(Number));
+  for(const c of data.add)if(ids.has(Number(c.id))){c.folder=folder;filed++}
+  // A folder made empty with "New folder" now holds cards: it leaves the empty-folder list.
+  if(filed&&data._folders){data._folders=data._folders.filter(n=>n!==folder);if(!data._folders.length)delete data._folders}}
  changed();rerender();
  // Also EDOPro cards added before whose picture was drawn (or whose fetch failed): pasting them again fetches it.
  const edoIds=[...found.keys(),...tokens].filter(id=>edoMap.has(id));
@@ -231,6 +248,7 @@ export async function openAddCards(rerender,changed){
   got.pics||got.scripts?`Fetched ${got.pics} picture${got.pics===1?'':'s'}${got.scripts?` and ${got.scripts} script${got.scripts===1?'':'s'}`:''}.`:'',
   got.failed.length?`${got.failed.length} could not be fetched (the Maker drew those cards; paste them again to retry).`:'',
   inGame?`${inGame} already in the game or this mod${packs.length?`, put in the pack${packs.length===1?'':'s'}`:''}.`:'',
+  filed?`${filed} in the folder "${folder}".`:'',
   missing.length?`Not found: ${missing.slice(0,5).join(', ')}${missing.length>5?'…':''}.`:''].filter(Boolean).join(' '),
   {level:missing.length||got.failed.length?'warning':'ok',seconds:missing.length||got.failed.length?10:6});
  if(got.failed.length)console.warn('EDOPro fetch failures',got.failed);
