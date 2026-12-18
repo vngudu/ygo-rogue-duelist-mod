@@ -88,7 +88,10 @@ export class GauntletUI{
  card(id){return this.cards.get(Number(id))}
  isExtra(id){return !!(this.card(id)?.data.type&(0x40|0x2000|0x800000|0x4000000))}
  kind(id){const t=this.card(id)?.data.type|0;return t&(0x40|0x2000|0x800000|0x4000000)?'Extra':t&1?'Monster':t&2?'Spell':'Trap'}
- limit(id,banlist=this.view?.run?.banlist){if(this.page==='deck-edit'&&this.edit)return this.edit.info.limits[String(id)]??3;const l=this.data.banlists[banlist]?.[String(id)];return l===undefined?3:l}
+ // The banlist the deck builder checks: the one of the table selected on the map (Discord, 2026-12-16: in a Free run
+ // "ban list in deckbuilding is locked on this table", the first one); a locked table or none selected: the run's own.
+ deckBanlist(){const r=this.view?.run;if(!r||r.options?.no_banlist||!this.tables)return r?.banlist;const t=this.tables.get(this.selectedTable);return t&&r.available&&this.tableState(t)!=='locked'?t.banlist:r.banlist}
+ limit(id,banlist=this.deckBanlist()){if(this.page==='deck-edit'&&this.edit)return this.edit.info.limits[String(id)]??3;const l=this.data.banlists[banlist]?.[String(id)];return l===undefined?3:l}
  cardTile(id,{attr='',selected=false,count=null,badge='',rarity=''}={}){
   const c=this.card(id),lim=this.limit(id),rr=RARITY_LABEL[rarity]?rarity:'';
   return `<button class="g-card${selected?' selected':''}${lim<3?' g-lim'+lim:''}${rr?' g-r-'+rr:''}" data-card="${id}" data-ctype="${c?this.kind(id).toLowerCase():''}" ${attr} title="${esc(c?.name||id)}${rr?' · '+RARITY_NAME[rr]:''}"><img loading="lazy" decoding="async" src="assets/cards/${id}.jpg" alt="${esc(c?.name||'')}">${lim<3?`<i class="g-limit">${lim}</i>`:''}${FOIL_KINDS.has(rr)?`<i class="foil" data-foil="${rr}" aria-hidden="true"></i>`:''}${rr?`<i class="g-rarity" data-r="${rr}">${RARITY_LABEL[rr]}</i>`:''}${this.scoreBadge(id)}${count!==null?`<b class="g-count">${count}</b>`:''}${badge}</button>`;
@@ -99,7 +102,7 @@ export class GauntletUI{
  // ---- Deck builder filters (2026-11-29), shared by the Gauntlet's, Table One's and Draft Night's deck editors ----
  // Search (name or text), Attribute, Monster type, Level/Rank/Link, minimum score, and the sort: score first by default.
  filters(){return this.filterState??={q:'',attr:'',race:'',level:'',min:'',sort:'score'}}
- setFilter(key,value){this.filters()[key]=value;this.refreshFilters()}
+ setFilter(key,value){this.filters()[key]=value;if(this.pageAt)this.pageAt.deckpool=0;this.refreshFilters()}
  // Redraws the page but keeps the search box's focus and caret and the scroll position.
  refreshFilters(){const el=document.activeElement,key=el?.dataset?.f??(el?.matches?.('[data-col-q]')?'col-q':undefined),pos=el?.selectionStart,scroll=this.root.querySelector('.g-scroll')?.scrollTop;this.render();const s=this.root.querySelector('.g-scroll');if(s&&scroll!=null)s.scrollTop=scroll;if(key){const n=this.root.querySelector(key==='col-q'?'[data-col-q]':`[data-f="${key}"]`);n?.focus();if(pos!=null)try{n.setSelectionRange(pos,pos)}catch{}}}
  power(id){return this.powers?.get(Number(id))||0}
@@ -339,7 +342,9 @@ export class GauntletUI{
  // while to update") swaps only this panel and the highlighted table instead of drawing every table of the run again.
  mapDetail(r,inRun){
   const t=this.tables.get(this.selectedTable),st=this.tableState(t),opp=r.opponents?.[t.id]?this.data.decks[r.opponents[t.id]]:null,losses=r.losses[t.id]||0,free=!!r.options?.free,playable=st==='open'||free&&st==='cleared';
-  const deckOk=!r.problems?.length,main=r.deck.main.length,extra=r.deck.extra.length;
+  // The server checks the next table's banlist; a Free run may pick any open table, so the banlist lines are the selected table's.
+  const probs=[...(r.problems||[]).filter(p=>!/ under the .* list\.$/.test(p)),...this.deckProblems(r.deck).filter(p=>/ under /.test(p))];r.problems=probs;
+  const deckOk=!probs.length,main=r.deck.main.length,extra=r.deck.extra.length;
   // The reward as a card count (user, 2026-11-29: "Reward: 3 to 9 cards"): at least the table fee, at most the keep limit.
   const keepMax=t.reward?.kind==='booster'?this.data.boosters[t.reward.choice].keep:t.reward?.kind==='elite'?t.reward.keep:t.reward?.kind==='side'?this.data.sides[t.reward.pool].keep:0,keepMin=free?0:Math.min(r.options?.fee??this.data.rules.tableFee,keepMax);
   const rewardText=keepMax?(keepMin===keepMax?`${keepMax} cards`:free?`up to ${keepMax} cards`:`${keepMin} to ${keepMax} cards`)+(t.id===inRun[inRun.length-1]?.id?'. Clearing it wins the Gauntlet.':''):'';
@@ -391,31 +396,53 @@ export class GauntletUI{
  runTables(r){if(r?.chain)return r.chain.map(id=>this.tables.get(id)).filter(Boolean);const o=r?.options||{};return this.data.tables.filter(t=>!(o.no_side&&!['coreBooster','elite'].includes(t.type))&&!(o.no_elite&&t.type==='elite'))}
  optionChips(r){const o=r.options||{},chips=[];if(!o.free){chips.push(PRESET_INFO[o.preset]?.[0]||'Custom');if(o.length&&o.length!=='full')chips.push(o.length==='year'?'One table per year':'One era');chips.push(o.fee?`Fee ${o.fee}`:'No fee');if(o.pool==='growing')chips.push('Growing pool');chips.push(`${o.losses??3} loss${o.losses===1?'':'es'} per table`)}if(o.shop)chips.push(`Duel Points ${Number(r.points||0)}`);else if(o.wheel)chips.push('Staple wheel');if(o.start&&o.start!=='lob-core')chips.push(`Start: ${esc(productName(this.tables.get(o.start)))}`);if(o.free)chips.push('Free run');if(o.no_side)chips.push('No side products');if(o.no_elite)chips.push('No elite duels');if(o.no_banlist)chips.push('No banlist');if(o.speed)chips.push('Speed run');if(o.carry)chips.push(`LP ${Number(r.lp??r.full_lp).toLocaleString()} / ${Number(r.full_lp).toLocaleString()}`);if(r.relic)chips.push(`Relic: ${esc(this.relicName(r.relic))}`);return chips.length?`<p class="g-chips">${chips.map(c=>`<span>${c}</span>`).join('')}</p>`:''}
  // ---- Deck editor: the deck is a list of pool cards; tap adds a copy (pool) or removes one (deck) ----
+ // Big pools (Discord, 2026-12-16: about 1,000 cards in a growing pool at table 20, "addin' or removin' a card take 2 to
+ // 3 min" on a Galaxy S23): the pool is shown in pages like the shop and the Retire screen, and a tap only rewrites the
+ // deck part and that card's tile (deckPatch), not the whole page.
  renderDeck(){
-  const r=this.view.run,deck=this.deck??={main:[...r.deck.main],extra:[...r.deck.extra]},all=[...deck.main,...deck.extra];
-  const owned=new Map(),prot=new Map();r.pool.forEach((id,i)=>{owned.set(id,(owned.get(id)||0)+1);if(r.protected?.[i])prot.set(id,(prot.get(id)||0)+1)});const best=this.bestRarity();
-  const used=id=>all.filter(x=>x===id).length,tab=this.deckTab,show=id=>tab==='All'||this.kind(id)===tab;
-  const deckIds=this.sortIds([...new Set(all)].filter(show)),poolIds=this.applyFilters([...owned.keys()].filter(show));
-  const problems=this.deckProblems(deck);
+  const r=this.view.run,deck=this.deck??={main:[...r.deck.main],extra:[...r.deck.extra]},st=this.deckState(deck,true);
+  const pg=this.paged('deckpool',st.poolIds);
+  this.root.replaceChildren();
+  this.root.innerHTML=this.shell('Gauntlet deck',`<button data-g="deck-auto">Fill to ${r.min_main||40}</button><button data-g="deck-clear">Clear</button><button class="primary" data-g="deck-save">Save</button><button data-g="deck-cancel">Cancel</button>`,`
+   ${this.deckHead(deck,st)}
+   <nav class="g-tabs">${TYPE_TABS.map(x=>`<button data-g="deck-tab" data-tab="${x}" class="${x===st.tab?'active':''}">${x}</button>`).join('')}</nav>
+   <h3 class="g-sub">Deck</h3><div class="g-grid g-deck-grid">${this.deckGrid(st)}</div>
+   ${this.filterBar([...st.owned.keys()])}
+   <h3 class="g-sub">Pool <small>${st.poolIds.length} shown · tap to add · hold to read</small></h3>${pg.bar}<div class="g-grid g-pool-grid">${pg.items.map(id=>this.poolTile(id,st)).join('')}</div>`,'g-deck-page');
+ }
+ deckState(deck,withPool=false){
+  const r=this.view.run,all=[...deck.main,...deck.extra],owned=new Map(),prot=new Map(),uses=new Map();
+  r.pool.forEach((id,i)=>{owned.set(id,(owned.get(id)||0)+1);if(r.protected?.[i])prot.set(id,(prot.get(id)||0)+1)});
+  for(const id of all)uses.set(id,(uses.get(id)||0)+1);
+  const tab=this.deckTab,show=id=>tab==='All'||this.kind(id)===tab,best=this.deckBest??=this.bestRarity();
+  return {owned,prot,uses,tab,best,deckIds:this.sortIds([...uses.keys()].filter(show)),poolIds:withPool?this.applyFilters([...owned.keys()].filter(show)):null};
+ }
+ deckHead(deck,st){
+  const r=this.view.run,problems=this.deckProblems(deck),bl=r.options?.no_banlist?null:this.deckBanlist();
   const kinds={Monster:0,Spell:0,Trap:0};for(const id of deck.main)kinds[this.kind(id)]=(kinds[this.kind(id)]||0)+1;
   const score=deck.main.length?Math.round(deck.main.reduce((s,id)=>s+(r.power?.[id]||0),0)/deck.main.length):0;
   const relic=r.relic?`<b>${esc(this.relicName(r.relic))}</b> – ${esc(this.relicText(r.relic))}`:'none';
-  this.root.innerHTML=this.shell('Gauntlet deck',`<button data-g="deck-auto">Fill to ${r.min_main||40}</button><button data-g="deck-clear">Clear</button><button class="primary" data-g="deck-save">Save</button><button data-g="deck-cancel">Cancel</button>`,`
-   <p class="g-deck-head g-deck-sticky"><span class="g-nw"><b>${deck.main.length}</b> / ${r.min_main||40}–60 Main</span> · <span class="g-nw"><b>${deck.extra.length}</b> / 15 Extra</span> · <span class="g-nw">Banlist: ${esc(r.banlist||"off")}</span> ${problems.length?`<span class="g-problem">${esc(problems[0])}</span>`:'<span class="g-ok">Ready</span>'}</p>
-   <div class="g-analytics"><span><small>Monsters</small><b>${kinds.Monster}</b></span><span><small>Spells</small><b>${kinds.Spell}</b></span><span><small>Traps</small><b>${kinds.Trap}</b></span><span><small>Deck score</small><b>${score}</b></span><span class="g-analytics-relic"><small>Relic</small>${relic}</span></div>
-   <nav class="g-tabs">${TYPE_TABS.map(x=>`<button data-g="deck-tab" data-tab="${x}" class="${x===tab?'active':''}">${x}</button>`).join('')}</nav>
-   <h3 class="g-sub">Deck</h3><div class="g-grid">${deckIds.map(id=>this.cardTile(id,{attr:'data-g="deck-remove"',count:used(id),rarity:best.get(id),badge:this.deckShield(id,prot)})).join('')||'<p class="muted">Empty.</p>'}</div>
-   ${this.filterBar([...owned.keys()])}
-   <h3 class="g-sub">Pool <small>${poolIds.length} shown · tap to add · hold to read</small></h3><div class="g-grid">${poolIds.map(id=>{const left=owned.get(id)-used(id);return this.cardTile(id,{attr:`data-g="deck-add" ${left>0?'':'disabled'}`,count:`${left}/${owned.get(id)}`,rarity:best.get(id),badge:this.deckShield(id,prot)})}).join('')}</div>`,'g-deck-page');
+  return `<div class="g-deck-top"><p class="g-deck-head g-deck-sticky"><span class="g-nw"><b>${deck.main.length}</b> / ${r.min_main||40}–60 Main</span> · <span class="g-nw"><b>${deck.extra.length}</b> / 15 Extra</span> · <span class="g-nw">Banlist: ${esc(bl||"off")}</span> ${problems.length?`<span class="g-problem">${esc(problems[0])}</span>`:'<span class="g-ok">Ready</span>'}</p>
+   <div class="g-analytics"><span><small>Monsters</small><b>${kinds.Monster}</b></span><span><small>Spells</small><b>${kinds.Spell}</b></span><span><small>Traps</small><b>${kinds.Trap}</b></span><span><small>Deck score</small><b>${score}</b></span><span class="g-analytics-relic"><small>Relic</small>${relic}</span></div></div>`;
+ }
+ deckGrid(st){return st.deckIds.map(id=>this.cardTile(id,{attr:'data-g="deck-remove"',count:st.uses.get(id)||0,rarity:st.best.get(id),badge:this.deckShield(id,st.prot)})).join('')||'<p class="muted">Empty.</p>'}
+ poolTile(id,st){const left=st.owned.get(id)-(st.uses.get(id)||0);return this.cardTile(id,{attr:`data-g="deck-add" ${left>0?'':'disabled'}`,count:`${left}/${st.owned.get(id)}`,rarity:st.best.get(id),badge:this.deckShield(id,st.prot)})}
+ // After a tap: the head, the deck grid and the tapped card's pool tile; the rest of the pool stays as it is.
+ deckPatch(id){
+  const root=this.root,top=root.querySelector('.g-deck-page .g-deck-top'),grid=root.querySelector('.g-deck-grid');if(!top||!grid)return this.renderDeck();
+  // No scroll position read or restore: reading it lays out the whole pool again (154 ms a tap with 1,100 cards shown).
+  const deck=this.deck,st=this.deckState(deck);
+  top.outerHTML=this.deckHead(deck,st);grid.innerHTML=this.deckGrid(st);
+  const tile=root.querySelector(`.g-pool-grid [data-card="${id}"]`);if(tile){const t=document.createElement('template');t.innerHTML=this.poolTile(id,st);tile.replaceWith(t.content.firstElementChild)}
  }
  deckProblems(deck){
   const r=this.view.run,out=[],min=r.min_main||40;if(deck.main.length<min||deck.main.length>60)out.push(`Main Deck needs ${min}–60 cards (${deck.main.length} now).`);if(deck.extra.length>15)out.push('Extra Deck may hold up to 15 cards.');
   const n=new Map();for(const id of [...deck.main,...deck.extra])n.set(id,(n.get(id)||0)+1);
-  for(const [id,k] of n){const lim=this.limit(id);if(k>lim)out.push(`${this.card(id)?.name}: ${lim?LIMIT_LABEL[lim]+' ('+lim+')':'Forbidden'} under ${r.banlist}.`)}
+  const bl=this.deckBanlist();for(const [id,k] of n){const lim=this.limit(id,bl);if(k>lim)out.push(`${this.card(id)?.name}: ${lim?LIMIT_LABEL[lim]+' ('+lim+')':'Forbidden'} under ${bl}.`)}
   return out;
  }
- deckAdd(id){const d=this.deck,part=this.isExtra(id)?d.extra:d.main;if(part===d.extra&&d.extra.length>=15)return this.toast('The Extra Deck holds up to 15 cards.');if(part===d.main&&d.main.length>=60)return this.toast('The Main Deck holds up to 60 cards.');part.push(id);this.renderDeck()}
- deckRemove(id){const d=this.deck,part=d.main.includes(id)?d.main:d.extra,i=part.lastIndexOf(id);if(i>=0)part.splice(i,1);this.renderDeck()}
+ deckAdd(id){const d=this.deck,part=this.isExtra(id)?d.extra:d.main;if(part===d.extra&&d.extra.length>=15)return this.toast('The Extra Deck holds up to 15 cards.');if(part===d.main&&d.main.length>=60)return this.toast('The Main Deck holds up to 60 cards.');part.push(id);this.deckPatch(id)}
+ deckRemove(id){const d=this.deck,part=d.main.includes(id)?d.main:d.extra,i=part.lastIndexOf(id);if(i>=0)part.splice(i,1);this.deckPatch(id)}
  deckAuto(){
   const r=this.view.run,d=this.deck,owned=new Map();for(const id of r.pool)owned.set(id,(owned.get(id)||0)+1);
   const used=id=>d.main.filter(x=>x===id).length+d.extra.filter(x=>x===id).length;
@@ -496,7 +523,7 @@ export class GauntletUI{
   const sizes=[60,120,240,'all'].map(v=>`<button data-g="page-size" data-n="${v}" class="${v===size?'on':''}">${v==='all'?'All':v}</button>`).join('');
   const nav=pages>1?`<span class="g-pages"><button data-g="page" data-key="${key}" data-p="${p-1}" ${p?'':'disabled'} aria-label="Previous page">‹</button><b>${p+1} / ${pages}</b><button data-g="page" data-key="${key}" data-p="${p+1}" ${p<pages-1?'':'disabled'} aria-label="Next page">›</button></span>`:'';
   return {items:items.slice(p*n,(p+1)*n),bar:`<div class="g-pager"><span class="g-pager-lbl">Cards per page</span><span class="g-sizes">${sizes}</span>${nav}</div>`}}
- repage(top){if(this.root.querySelector('.g-shop-page'))this.renderShop();else this.renderReward();if(top)this.root.querySelector('.g-pager')?.scrollIntoView({block:'nearest'})}
+ repage(top){if(this.root.querySelector('.g-deck-page')&&this.page==='deck')this.renderDeck();else if(this.root.querySelector('.g-shop-page'))this.renderShop();else this.renderReward();if(top)this.root.querySelector('.g-pager')?.scrollIntoView({block:'nearest'})}
  // A tap on the Retire screen: only that card's highlight and the button change (the page held the whole pool).
  retirePick(p){const btn=this.root.querySelector('.g-reward-page [data-g="retire"]');if(!btn)return false;
   for(const el of this.root.querySelectorAll('.g-reward-page [data-g="pick"]'))el.classList.toggle('selected',this.picked.has(+el.dataset.index));
@@ -713,8 +740,8 @@ export class GauntletUI{
   if(a==='table'){this.pickTable(el.dataset.id);return}
   if(a==='ending'){this.page='ending';this.render();return}
   if(a==='abandon'){if(!await askConfirm('Abandon this run? It counts as a finished run.'))return;await this.run('abandon');this.page=this.view.run?.ending?'ending':'hub';this.render();return}
-  if(a==='deck'){this.deck=null;this.deckTab='All';this.page='deck';this.render();return}
-  if(a==='deck-tab'){this.deckTab=el.dataset.tab;this.renderDeck();return}
+  if(a==='deck'){this.deck=null;this.deckBest=null;this.deckTab='All';(this.pageAt??={}).deckpool=0;this.page='deck';this.render();return}
+  if(a==='deck-tab'){this.deckTab=el.dataset.tab;(this.pageAt??={}).deckpool=0;this.renderDeck();return}
   if(a==='filters-clear'){this.filterState={...this.filters(),q:'',attr:'',race:'',level:'',min:''};this.render();return}
   if(a==='deck-add'){this.deckAdd(+el.dataset.card);return}
   if(a==='deck-remove'){this.deckRemove(+el.dataset.card);return}

@@ -256,7 +256,7 @@ import {installDesktopStorage} from './desktop-storage.js';
 
 import {CPUViewer} from './cpu-viewer.js';
 import {SandboxSetup,loadSandboxSetup,recordFreeTournamentDuel} from './sandbox-setup.js';
-import {GauntletUI,portraitPath} from './gauntlet-ui.js?v=10';
+import {GauntletUI,portraitPath} from './gauntlet-ui.js?v=11';
 import {TableOneUI} from './table-one-ui.js?v=8';
 import {DraftNightUI} from './draft-night-ui.js?v=11';
 import {trackCards} from './card-tracker.js';

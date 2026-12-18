@@ -1,7 +1,7 @@
 // Table One screens (user, 2026-11-29): the King of the Hill mode of the user's Master Duel mod. The rules are in
 // table_one.py (commands tableone-*); this module draws the hub, the roster, the run, the custom deck editor and the
 // records. It reuses the Locals Gauntlet's screen class (cards, reel, dialogs) and its duel path in mobile.js.
-import {GauntletUI,esc,portraitPath} from './gauntlet-ui.js?v=10';
+import {GauntletUI,esc,portraitPath} from './gauntlet-ui.js?v=11';
 import {keepNamesIn} from './i18n.js';
 import {parseYdk,saveYdk,pickText} from './deck-files.js';
 const TYPE_TABS=['All','Monster','Spell','Trap','Extra'];

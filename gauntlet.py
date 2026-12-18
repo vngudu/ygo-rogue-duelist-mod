@@ -1067,7 +1067,8 @@ def run_banlist(run, name):
 
 
 def current_banlist(run):
-    """The banlist the deck editor checks: the first table that is open (by order), else the run's starting list."""
+    """The banlist the deck editor checks: the next table to clear (a Free run's newest open table), else the run's
+    starting list. The deck editor itself checks the banlist of the table selected on the map (gauntlet-ui.js)."""
     if options(run).get('no_banlist'):
         return None
     for t in available_tables(run):
@@ -1155,10 +1156,12 @@ def run_chain(run):
 
 def available_tables(run):
     """The first table not cleared yet; a Free run also keeps every cleared table open (user, 2026-12-02: "nodes don't
-    lock after win")."""
+    lock after win"). The next table comes first: the map selects it and the deck editor checks its banlist (Discord,
+    2026-12-16: "Every win it returns automatically at the very first table and ban list in deckbuilding is locked on
+    this table")."""
     nxt = next((t for t in run_chain(run) if not cleared(run, t['id'])), None)
     done = [t for t in run_chain(run) if cleared(run, t['id'])] if options(run).get('free') else []
-    return done + ([nxt] if nxt else [])
+    return ([nxt] if nxt else []) + done
 
 
 def replays(run, tid):
