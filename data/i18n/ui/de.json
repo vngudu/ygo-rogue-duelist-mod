@@ -12117,5 +12117,21 @@
  "LEFT": "OFFEN",
  "Tap to show the total ATK of both sides": "Tippen, um den Gesamt-ATK beider Seiten zu zeigen",
  "Total ATK of your monsters": "Gesamt-ATK deiner Monster",
- "Total ATK of your opponent's monsters": "Gesamt-ATK der Monster deines Gegners"
+ "Total ATK of your opponent's monsters": "Gesamt-ATK der Monster deines Gegners",
+ "Adaptive offers": "Angepasste Angebote",
+ "Balanced": "Ausgewogen",
+ "Strong": "Stark",
+ "Booster pulls, staple wheel spins and side rewards lean toward cards that fit your deck: named in its texts, of its archetypes, related to it, already owned or of its main Type. The shop lists those cards first.": "Booster, Drehungen am Standardkarten-Rad und Nebenbelohnungen bevorzugen Karten, die zu deinem Deck passen: in seinen Texten genannt, aus seinen Archetypen, mit ihm verwandt, schon in deinem Besitz oder von seinem Haupttyp. Der Laden zeigt diese Karten zuerst.",
+ "An offered card that does not fit your picks so far may give way to one that does, of the same kind and similar strength: named in your cards' texts, of their archetypes, related to them, a card you picked or of their main Type.": "Eine angebotene Karte, die nicht zu deinen bisherigen Picks passt, kann einer passenden weichen, von gleicher Art und ähnlicher Stärke: in den Texten deiner Karten genannt, aus ihren Archetypen, mit ihnen verwandt, eine schon gewählte Karte oder von ihrem Haupttyp.",
+ "Fits": "Passt",
+ "Cards that fit your deck come first.": "Karten, die zu deinem Deck passen, stehen vorne.",
+ "Adaptive: Light": "Angepasste Angebote: Leicht",
+ "Adaptive offers: Light": "Angepasste Angebote: Leicht",
+ "Adaptive: Balanced": "Angepasste Angebote: Ausgewogen",
+ "Adaptive offers: Balanced": "Angepasste Angebote: Ausgewogen",
+ "Adaptive: Strong": "Angepasste Angebote: Stark",
+ "Adaptive offers: Strong": "Angepasste Angebote: Stark",
+ "adaptive: Off": "Angepasste Angebote: Aus",
+ "adaptive: Light": "Angepasste Angebote: Leicht",
+ "adaptive: Strong": "Angepasste Angebote: Stark"
 }

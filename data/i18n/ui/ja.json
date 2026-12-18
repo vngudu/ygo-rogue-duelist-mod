@@ -12188,5 +12188,21 @@
  "LEFT": "残り",
  "Tap to show the total ATK of both sides": "タップで双方の合計攻撃力を表示",
  "Total ATK of your monsters": "自分のモンスターの合計攻撃力",
- "Total ATK of your opponent's monsters": "相手のモンスターの合計攻撃力"
+ "Total ATK of your opponent's monsters": "相手のモンスターの合計攻撃力",
+ "Adaptive offers": "適応型の提供",
+ "Balanced": "標準",
+ "Strong": "強め",
+ "Booster pulls, staple wheel spins and side rewards lean toward cards that fit your deck: named in its texts, of its archetypes, related to it, already owned or of its main Type. The shop lists those cards first.": "パック、定番カードのルーレット、サイド報酬は、デッキに合うカード(テキストで名指しされている、同じテーマ、関連がある、所持済み、主な種族)を優先します。ショップではそれらのカードが先に並びます。",
+ "An offered card that does not fit your picks so far may give way to one that does, of the same kind and similar strength: named in your cards' texts, of their archetypes, related to them, a card you picked or of their main Type.": "これまでのピックに合わない提示カードは、同じ種類で近い強さの合うカードに入れ替わることがあります(カードのテキストで名指しされている、同じテーマ、関連がある、ピック済み、主な種族)。",
+ "Fits": "合う",
+ "Cards that fit your deck come first.": "デッキに合うカードが先に並びます。",
+ "Adaptive: Light": "適応型の提供: 軽め",
+ "Adaptive offers: Light": "適応型の提供: 軽め",
+ "Adaptive: Balanced": "適応型の提供: 標準",
+ "Adaptive offers: Balanced": "適応型の提供: 標準",
+ "Adaptive: Strong": "適応型の提供: 強め",
+ "Adaptive offers: Strong": "適応型の提供: 強め",
+ "adaptive: Off": "適応型の提供: オフ",
+ "adaptive: Light": "適応型の提供: 軽め",
+ "adaptive: Strong": "適応型の提供: 強め"
 }

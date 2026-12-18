@@ -12193,5 +12193,21 @@
  "LEFT": "RESTA",
  "Tap to show the total ATK of both sides": "Tocca per mostrare l'ATK totale di entrambi i lati",
  "Total ATK of your monsters": "ATK totale dei tuoi mostri",
- "Total ATK of your opponent's monsters": "ATK totale dei mostri dell'avversario"
+ "Total ATK of your opponent's monsters": "ATK totale dei mostri dell'avversario",
+ "Adaptive offers": "Offerte adattive",
+ "Balanced": "Bilanciato",
+ "Strong": "Forte",
+ "Booster pulls, staple wheel spins and side rewards lean toward cards that fit your deck: named in its texts, of its archetypes, related to it, already owned or of its main Type. The shop lists those cards first.": "Buste, giri della ruota delle carte base e ricompense secondarie favoriscono carte adatte al tuo Deck: nominate nei suoi testi, dei suoi archetipi, collegate a esso, già possedute o del suo Tipo principale. Il negozio mostra prima queste carte.",
+ "An offered card that does not fit your picks so far may give way to one that does, of the same kind and similar strength: named in your cards' texts, of their archetypes, related to them, a card you picked or of their main Type.": "Una carta offerta che non si adatta alle tue scelte può lasciare il posto a una che si adatta, dello stesso tipo e di forza simile: nominata nei testi delle tue carte, dei loro archetipi, collegata a esse, una carta già scelta o del loro Tipo principale.",
+ "Fits": "Adatta",
+ "Cards that fit your deck come first.": "Le carte adatte al tuo Deck vengono prima.",
+ "Adaptive: Light": "Offerte adattive: Leggero",
+ "Adaptive offers: Light": "Offerte adattive: Leggero",
+ "Adaptive: Balanced": "Offerte adattive: Bilanciato",
+ "Adaptive offers: Balanced": "Offerte adattive: Bilanciato",
+ "Adaptive: Strong": "Offerte adattive: Forte",
+ "Adaptive offers: Strong": "Offerte adattive: Forte",
+ "adaptive: Off": "Offerte adattive: Disattivato",
+ "adaptive: Light": "Offerte adattive: Leggero",
+ "adaptive: Strong": "Offerte adattive: Forte"
 }

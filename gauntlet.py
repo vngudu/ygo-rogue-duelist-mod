@@ -884,6 +884,10 @@ def clean_options(value):
                pool=o.get('pool') if o.get('pool') in POOLS else base['pool'],
                losses=int(o['losses']) if str(o.get('losses')).isdigit() and int(o['losses']) in LOSSES else base['losses'],
                shop=bool(o.get('shop')))
+    # Adaptive offers (adaptive_cards.py, user 2026-12-18): new runs pick it on the Start screen (default Balanced); a run
+    # from before the setting has it off. Not part of the presets, like relics and carried LP.
+    import adaptive_cards
+    out['adaptive'] = adaptive_cards.level(o.get('adaptive'))
     out['preset'] = next((k for k, p in PRESETS.items() if all(out[x] == p[x] for x in p)), 'custom')
     start = o.get('start')
     out['start'] = start if any(t['id'] == start and t['type'] == 'coreBooster' for t in data()['tables']) else first_table()
@@ -1052,6 +1056,24 @@ def pool_list(run):
 
 
 # ---- Banlists and decks ----
+_profile_memo = {}
+
+
+def adaptive(run):
+    """(profile, (single rate, booster rate)) for the run's adaptive offers: the profile of its saved deck, else its pool.
+    (None, (0, 0)) when the run has the setting off."""
+    import adaptive_cards
+    lv = options(run).get('adaptive', 'off')
+    if lv == 'off':
+        return None, (0, 0)
+    deck = run.get('deck') or {}
+    ids = tuple(sorted((deck.get('main') or []) + (deck.get('extra') or []))) or tuple(sorted(pool_list(run)))
+    if ids not in _profile_memo:
+        _profile_memo.clear()
+        _profile_memo[ids] = adaptive_cards.Profile(ids, _card)
+    return _profile_memo[ids], adaptive_cards.RATES[lv]
+
+
 def limits(name):
     return data()['banlists'].get(name, {})
 
@@ -1515,6 +1537,7 @@ def _booster(run, ch, focus, key, granted):
     featured = [c for c in shared if focus['sheet'] in c.get('s', [])]
     have = lambda c: pool_count(run, c['id']) + granted.count(c['id']) + [x for x, _ in out].count(c['id'])
     r = rng(run, 'booster:' + key)
+    prof, rates = adaptive(run)
     out = []
     jackpot = None
     for j in ch.get('jackpots', []):
@@ -1545,6 +1568,9 @@ def _booster(run, ch, focus, key, granted):
                 elig = [c for c in pool if c.get('r', 'common') == kind] or [c for c in fallback if c.get('r', 'common') == kind]
         if elig:
             c = r.choice(elig)
+            if prof:  # adaptive: a pull that does not fit the deck may become one of the same slot's cards that does
+                import adaptive_cards
+                c = adaptive_cards.swap(prof, c, elig, rates[1], ('booster', key, slot), cid=lambda x: x['id'])
             out.append((c['id'], c.get('r', 'common')))
     if jackpot:
         printed = {c['id']: c.get('r', 'common') for c in prod}
@@ -1560,6 +1586,7 @@ def _side_cards(run, side, tid):
         if len(out) < side['grant'] and count(cid) < 2:
             out.append(cid)
     r = rng(run, 'side:' + tid)
+    prof, rates = adaptive(run)
     while len(out) < side['grant']:
         elig = [c for c in side['cards'] if count(c['id']) < c.get('max', 2)]
         if not elig:
@@ -1567,7 +1594,11 @@ def _side_cards(run, side, tid):
         low = min(count(c['id']) for c in elig)
         pref = [c for c in elig if c.get('pref')]
         cands = pref if (side['fixed'] or len(out) >= 6) and pref else [c for c in elig if count(c['id']) == low]
-        out.append(r.choice(cands)['id'])
+        pick = r.choice(cands)
+        if prof:
+            import adaptive_cards
+            pick = adaptive_cards.swap(prof, pick, cands, rates[0], ('side', tid, len(out)), cid=lambda x: x['id'])
+        out.append(pick['id'])
     return out
 
 
@@ -1813,8 +1844,10 @@ def shop_products(run, tid):
 def shop_offers(run):
     p = run['pending']
     have = lambda cid: pool_count(run, cid)
+    prof, _ = adaptive(run)
+    fit = lambda cid: prof.score(cid) if prof else 0  # adaptive: the Buy tab marks and lists first the cards that fit the deck
     return dict(prices=SHOP_PRICES,
-                product=[dict(id=c, r=r, price=SHOP_PRICES['buy'][r], own=have(c)) for c, r in shop_products(run, p['table']) if have(c) < 3],
+                product=[dict(id=c, r=r, price=SHOP_PRICES['buy'][r], own=have(c), fit=fit(c)) for c, r in shop_products(run, p['table']) if have(c) < 3],
                 staples=[c for c in staples(p['table']) if have(c) < 3])
 
 
@@ -1861,6 +1894,10 @@ def shop_spin(s):
         raise ValueError('The staple wheel has nothing left for you.')
     _pay(run, SHOP_PRICES['spin'])
     cid = rng(run, f"spin:{p.get('key') or p['table']}:{len(p['spun'])}").choice(elig)
+    prof, rates = adaptive(run)
+    if prof:
+        import adaptive_cards
+        cid = adaptive_cards.swap(prof, cid, elig, rates[0], ('spin', p.get('key') or p['table'], len(p['spun'])))
     add_card(run, cid, s)
     _protect(run, cid)
     p['spun'].append(cid)

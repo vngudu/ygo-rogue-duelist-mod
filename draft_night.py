@@ -220,14 +220,15 @@ OFFER_MIX = {2: (1, 1, 0), 3: (1, 1, 1), 4: (2, 1, 1), 5: (2, 2, 1), 6: (3, 2, 1
 def defaults(cb, speed=False):
     keep = data()['rules']['keep']
     return dict(copies=cb.get('defaultCopies', 'multi'), repeat=True, banlist=bool(cb.get('banlist')), offer=data()['rules']['offer'], keep=keep,
-                rounds=-(-(SPEED_MAIN if speed and not cb.get('rush') else cb['mainTarget']) // keep), archetype=0)
+                rounds=-(-(SPEED_MAIN if speed and not cb.get('rush') else cb['mainTarget']) // keep), archetype=0,
+                adaptive='balanced')
 
 
 def settings(run):
     """A run's settings; a run from before them plays by the defaults."""
     if not run.get('settings'):  # a draft from before the settings played without the banlist
-        return {**defaults(cube(run['cube']), run.get('speed')), 'banlist': False}
-    return {**defaults(cube(run['cube']), run.get('speed')), **run['settings']}
+        return {**defaults(cube(run['cube']), run.get('speed')), 'banlist': False, 'adaptive': 'off'}
+    return {**defaults(cube(run['cube']), run.get('speed')), 'adaptive': 'off', **run['settings']}  # older drafts: adaptive off
 
 
 def limit(cb, st, cid):
@@ -267,6 +268,9 @@ def clean_settings(cb, value, speed=False):
     st['offer'] = num('offer', 2, 10)
     st['keep'] = num('keep', 1, st['offer'])
     st['archetype'] = num('archetype', 0, 300)
+    if 'adaptive' in v:
+        import adaptive_cards
+        st['adaptive'] = adaptive_cards.level(v['adaptive'])
     if 'rounds' not in v:  # the default rounds keep the default deck size when cards kept change
         st['rounds'] = -(-(SPEED_MAIN if speed and not cb.get('rush') else cb['mainTarget']) // st['keep'])
     else:
@@ -344,6 +348,7 @@ def make_offer(run):
         width = min(len(ranked), window)
         start = r.randrange(len(ranked) - width + 1)
         offer = weighted(ranked[start:start + width])[:size]
+        offer = _adapt(run, st, offer, ranked, lambda x, c: abs(gauntlet.power(x['id']) - gauntlet.power(c['id'])))
         _offer(run, [c['id'] for c in _one_legend(cb, offer, ranked)], extra)
         return
     # Main Deck rounds offer 2 Monsters, 2 Spells and 1 Trap (user, 2026-11-29: "the draft tend to have only monsters").
@@ -359,7 +364,26 @@ def make_offer(run):
     if len(offer) < size:
         close = near(c for c in eligible if c not in offer)
         offer += weighted(close[:window])[:size - len(offer)]
+    offer = _adapt(run, st, offer, eligible, lambda x, c: abs(gauntlet.power(x['id']) - target))
     _offer(run, [c['id'] for c in _one_legend(cb, offer, near(eligible))], extra)
+
+
+def _adapt(run, st, offer, eligible, distance):
+    """Adaptive offers (adaptive_cards.py, user 2026-12-18: "also use similar in draft night"): each offered card that
+    does not fit the cards picked so far may give way to one that does, of the same kind (Monster, Spell, Trap) and the
+    nearest strength (`distance`). Rolled on its own stream, so a draft with it off is offered exactly what it was."""
+    import adaptive_cards
+    rate = adaptive_cards.DRAFT_RATES.get(st.get('adaptive', 'off'), 0)
+    picked = run['main'] + run['extra']
+    if not rate or not picked:
+        return offer
+    prof = adaptive_cards.Profile(picked, _card)
+    out = list(offer)
+    for i, c in enumerate(out):
+        taken = {x['id'] for x in out}
+        same = sorted((x for x in eligible if x['id'] not in taken and _kind(x['id']) == _kind(c['id'])), key=lambda x: distance(x, c))[:OFFER_WINDOW]
+        out[i] = adaptive_cards.swap(prof, c, same, rate, (run['seed'], 'adapt', len(run['main']), len(run['extra']), i), cid=lambda x: x['id'])
+    return out
 
 
 def _offer(run, ids, extra):

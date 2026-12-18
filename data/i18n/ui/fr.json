@@ -12195,5 +12195,21 @@
  "LEFT": "RESTE",
  "Tap to show the total ATK of both sides": "Touchez pour afficher l'ATK totale des deux camps",
  "Total ATK of your monsters": "ATK totale de vos monstres",
- "Total ATK of your opponent's monsters": "ATK totale des monstres de votre adversaire"
+ "Total ATK of your opponent's monsters": "ATK totale des monstres de votre adversaire",
+ "Adaptive offers": "Offres adaptatives",
+ "Balanced": "Équilibré",
+ "Strong": "Fort",
+ "Booster pulls, staple wheel spins and side rewards lean toward cards that fit your deck: named in its texts, of its archetypes, related to it, already owned or of its main Type. The shop lists those cards first.": "Les boosters, les tours de la roue des incontournables et les récompenses annexes favorisent les cartes qui vont avec votre Deck : nommées dans ses textes, de ses archétypes, liées à lui, déjà possédées ou de son Type principal. La boutique affiche ces cartes en premier.",
+ "An offered card that does not fit your picks so far may give way to one that does, of the same kind and similar strength: named in your cards' texts, of their archetypes, related to them, a card you picked or of their main Type.": "Une carte proposée qui ne va pas avec vos choix peut céder la place à une qui va, du même genre et de force similaire : nommée dans les textes de vos cartes, de leurs archétypes, liée à elles, une carte déjà choisie ou de leur Type principal.",
+ "Fits": "Va bien",
+ "Cards that fit your deck come first.": "Les cartes qui vont avec votre Deck viennent en premier.",
+ "Adaptive: Light": "Offres adaptatives: Léger",
+ "Adaptive offers: Light": "Offres adaptatives: Léger",
+ "Adaptive: Balanced": "Offres adaptatives: Équilibré",
+ "Adaptive offers: Balanced": "Offres adaptatives: Équilibré",
+ "Adaptive: Strong": "Offres adaptatives: Fort",
+ "Adaptive offers: Strong": "Offres adaptatives: Fort",
+ "adaptive: Off": "Offres adaptatives: Désactivé",
+ "adaptive: Light": "Offres adaptatives: Léger",
+ "adaptive: Strong": "Offres adaptatives: Fort"
 }

@@ -71080,5 +71080,101 @@
   "en": "Total ATK of your opponent's monsters",
   "kind": "exact",
   "ctx": "TCG Expansion: total-atk.js (Total ATK display)"
+ },
+ {
+  "group": "ui",
+  "en": "Adaptive offers",
+  "kind": "exact",
+  "ctx": "TCG Expansion: adaptive offers (Gauntlet, Draft Night)"
+ },
+ {
+  "group": "ui",
+  "en": "Balanced",
+  "kind": "exact",
+  "ctx": "TCG Expansion: adaptive offers (Gauntlet, Draft Night)"
+ },
+ {
+  "group": "ui",
+  "en": "Strong",
+  "kind": "exact",
+  "ctx": "TCG Expansion: adaptive offers (Gauntlet, Draft Night)"
+ },
+ {
+  "group": "ui",
+  "en": "Booster pulls, staple wheel spins and side rewards lean toward cards that fit your deck: named in its texts, of its archetypes, related to it, already owned or of its main Type. The shop lists those cards first.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: adaptive offers (Gauntlet, Draft Night)"
+ },
+ {
+  "group": "ui",
+  "en": "An offered card that does not fit your picks so far may give way to one that does, of the same kind and similar strength: named in your cards' texts, of their archetypes, related to them, a card you picked or of their main Type.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: adaptive offers (Gauntlet, Draft Night)"
+ },
+ {
+  "group": "ui",
+  "en": "Fits",
+  "kind": "exact",
+  "ctx": "TCG Expansion: adaptive offers (Gauntlet, Draft Night)"
+ },
+ {
+  "group": "ui",
+  "en": "Cards that fit your deck come first.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: adaptive offers (Gauntlet, Draft Night)"
+ },
+ {
+  "group": "ui",
+  "en": "Adaptive: Light",
+  "kind": "exact",
+  "ctx": "TCG Expansion: adaptive offers (Gauntlet, Draft Night)"
+ },
+ {
+  "group": "ui",
+  "en": "Adaptive offers: Light",
+  "kind": "exact",
+  "ctx": "TCG Expansion: adaptive offers (Gauntlet, Draft Night)"
+ },
+ {
+  "group": "ui",
+  "en": "Adaptive: Balanced",
+  "kind": "exact",
+  "ctx": "TCG Expansion: adaptive offers (Gauntlet, Draft Night)"
+ },
+ {
+  "group": "ui",
+  "en": "Adaptive offers: Balanced",
+  "kind": "exact",
+  "ctx": "TCG Expansion: adaptive offers (Gauntlet, Draft Night)"
+ },
+ {
+  "group": "ui",
+  "en": "Adaptive: Strong",
+  "kind": "exact",
+  "ctx": "TCG Expansion: adaptive offers (Gauntlet, Draft Night)"
+ },
+ {
+  "group": "ui",
+  "en": "Adaptive offers: Strong",
+  "kind": "exact",
+  "ctx": "TCG Expansion: adaptive offers (Gauntlet, Draft Night)"
+ },
+ {
+  "group": "ui",
+  "en": "adaptive: Off",
+  "kind": "exact",
+  "ctx": "TCG Expansion: adaptive offers (Gauntlet, Draft Night)"
+ },
+ {
+  "group": "ui",
+  "en": "adaptive: Light",
+  "kind": "exact",
+  "ctx": "TCG Expansion: adaptive offers (Gauntlet, Draft Night)"
+ },
+ {
+  "group": "ui",
+  "en": "adaptive: Strong",
+  "kind": "exact",
+  "ctx": "TCG Expansion: adaptive offers (Gauntlet, Draft Night)"
  }
 ]

@@ -12127,5 +12127,21 @@
  "LEFT": "KALAN",
  "Tap to show the total ATK of both sides": "İki tarafın toplam ATK'sını göstermek için dokun",
  "Total ATK of your monsters": "Canavarlarının toplam ATK'sı",
- "Total ATK of your opponent's monsters": "Rakibinin canavarlarının toplam ATK'sı"
+ "Total ATK of your opponent's monsters": "Rakibinin canavarlarının toplam ATK'sı",
+ "Adaptive offers": "Uyarlanan teklifler",
+ "Balanced": "Dengeli",
+ "Strong": "Güçlü",
+ "Booster pulls, staple wheel spins and side rewards lean toward cards that fit your deck: named in its texts, of its archetypes, related to it, already owned or of its main Type. The shop lists those cards first.": "Paketler, temel kart çarkı ve yan ödüller destene uyan kartlara yönelir: metinlerinde adı geçen, arketiplerinden, onunla ilgili, zaten sahip olduğun ya da ana Türünden kartlar. Dükkân bu kartları önce gösterir.",
+ "An offered card that does not fit your picks so far may give way to one that does, of the same kind and similar strength: named in your cards' texts, of their archetypes, related to them, a card you picked or of their main Type.": "Şimdiye kadarki seçimlerine uymayan sunulan bir kart, aynı türden ve benzer güçte uyan bir karta yerini bırakabilir: kartlarının metinlerinde adı geçen, arketiplerinden, onlarla ilgili, seçtiğin bir kart ya da ana Türlerinden.",
+ "Fits": "Uyar",
+ "Cards that fit your deck come first.": "Destene uyan kartlar önce gelir.",
+ "Adaptive: Light": "Uyarlanan teklifler: Hafif",
+ "Adaptive offers: Light": "Uyarlanan teklifler: Hafif",
+ "Adaptive: Balanced": "Uyarlanan teklifler: Dengeli",
+ "Adaptive offers: Balanced": "Uyarlanan teklifler: Dengeli",
+ "Adaptive: Strong": "Uyarlanan teklifler: Güçlü",
+ "Adaptive offers: Strong": "Uyarlanan teklifler: Güçlü",
+ "adaptive: Off": "Uyarlanan teklifler: Kapalı",
+ "adaptive: Light": "Uyarlanan teklifler: Hafif",
+ "adaptive: Strong": "Uyarlanan teklifler: Güçlü"
 }

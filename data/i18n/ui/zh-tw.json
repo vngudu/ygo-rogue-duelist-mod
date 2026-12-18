@@ -12412,5 +12412,21 @@
  "LEFT": "剩餘",
  "Tap to show the total ATK of both sides": "點擊顯示雙方的總攻擊力",
  "Total ATK of your monsters": "你的怪獸的總攻擊力",
- "Total ATK of your opponent's monsters": "對手怪獸的總攻擊力"
+ "Total ATK of your opponent's monsters": "對手怪獸的總攻擊力",
+ "Adaptive offers": "自適應供應",
+ "Balanced": "均衡",
+ "Strong": "強",
+ "Booster pulls, staple wheel spins and side rewards lean toward cards that fit your deck: named in its texts, of its archetypes, related to it, already owned or of its main Type. The shop lists those cards first.": "補充包、常用卡轉盤和支線獎勵會偏向適合你牌組的卡:牌組文字中提到的、同一字段的、與之相關的、已擁有的或其主要種族的卡。商店會先列出這些卡。",
+ "An offered card that does not fit your picks so far may give way to one that does, of the same kind and similar strength: named in your cards' texts, of their archetypes, related to them, a card you picked or of their main Type.": "與你目前所選不搭的展示卡,可能換成同類、強度相近且合適的卡:你的卡文字中提到的、同一字段的、與之相關的、已選過的或其主要種族的卡。",
+ "Fits": "適合",
+ "Cards that fit your deck come first.": "適合你牌組的卡排在前面。",
+ "Adaptive: Light": "自適應供應: 輕度",
+ "Adaptive offers: Light": "自適應供應: 輕度",
+ "Adaptive: Balanced": "自適應供應: 均衡",
+ "Adaptive offers: Balanced": "自適應供應: 均衡",
+ "Adaptive: Strong": "自適應供應: 強",
+ "Adaptive offers: Strong": "自適應供應: 強",
+ "adaptive: Off": "自適應供應: 關閉",
+ "adaptive: Light": "自適應供應: 輕度",
+ "adaptive: Strong": "自適應供應: 強"
 }

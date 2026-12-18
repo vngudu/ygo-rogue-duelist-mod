@@ -12198,5 +12198,21 @@
  "LEFT": "RESTA",
  "Tap to show the total ATK of both sides": "Toque para mostrar o ATK total dos dois lados",
  "Total ATK of your monsters": "ATK total dos seus monstros",
- "Total ATK of your opponent's monsters": "ATK total dos monstros do oponente"
+ "Total ATK of your opponent's monsters": "ATK total dos monstros do oponente",
+ "Adaptive offers": "Ofertas adaptativas",
+ "Balanced": "Equilibrado",
+ "Strong": "Forte",
+ "Booster pulls, staple wheel spins and side rewards lean toward cards that fit your deck: named in its texts, of its archetypes, related to it, already owned or of its main Type. The shop lists those cards first.": "Boosters, giros da roleta de cartas essenciais e recompensas secundárias favorecem cartas que combinam com seu Deck: citadas em seus textos, de seus arquétipos, relacionadas a ele, que você já tem ou do seu Tipo principal. A loja mostra essas cartas primeiro.",
+ "An offered card that does not fit your picks so far may give way to one that does, of the same kind and similar strength: named in your cards' texts, of their archetypes, related to them, a card you picked or of their main Type.": "Uma carta oferecida que não combina com suas escolhas pode dar lugar a uma que combine, do mesmo tipo e força parecida: citada nos textos das suas cartas, de seus arquétipos, relacionada a elas, uma carta já escolhida ou do seu Tipo principal.",
+ "Fits": "Combina",
+ "Cards that fit your deck come first.": "As cartas que combinam com seu Deck vêm primeiro.",
+ "Adaptive: Light": "Ofertas adaptativas: Leve",
+ "Adaptive offers: Light": "Ofertas adaptativas: Leve",
+ "Adaptive: Balanced": "Ofertas adaptativas: Equilibrado",
+ "Adaptive offers: Balanced": "Ofertas adaptativas: Equilibrado",
+ "Adaptive: Strong": "Ofertas adaptativas: Forte",
+ "Adaptive offers: Strong": "Ofertas adaptativas: Forte",
+ "adaptive: Off": "Ofertas adaptativas: Desativado",
+ "adaptive: Light": "Ofertas adaptativas: Leve",
+ "adaptive: Strong": "Ofertas adaptativas: Forte"
 }

@@ -12263,5 +12263,21 @@
  "LEFT": "RESTA",
  "Tap to show the total ATK of both sides": "Toca para ver el ATK total de ambos lados",
  "Total ATK of your monsters": "ATK total de tus monstruos",
- "Total ATK of your opponent's monsters": "ATK total de los monstruos de tu rival"
+ "Total ATK of your opponent's monsters": "ATK total de los monstruos de tu rival",
+ "Adaptive offers": "Ofertas adaptativas",
+ "Balanced": "Equilibrado",
+ "Strong": "Fuerte",
+ "Booster pulls, staple wheel spins and side rewards lean toward cards that fit your deck: named in its texts, of its archetypes, related to it, already owned or of its main Type. The shop lists those cards first.": "Los sobres, los giros de la ruleta de básicas y las recompensas secundarias favorecen cartas que encajan con tu Deck: nombradas en sus textos, de sus arquetipos, relacionadas con él, que ya tienes o de su Tipo principal. La tienda muestra esas cartas primero.",
+ "An offered card that does not fit your picks so far may give way to one that does, of the same kind and similar strength: named in your cards' texts, of their archetypes, related to them, a card you picked or of their main Type.": "Una carta ofrecida que no encaja con lo que has elegido puede dejar paso a una que sí, del mismo tipo y fuerza similar: nombrada en los textos de tus cartas, de sus arquetipos, relacionada con ellas, una carta que ya elegiste o de su Tipo principal.",
+ "Fits": "Encaja",
+ "Cards that fit your deck come first.": "Las cartas que encajan con tu Deck van primero.",
+ "Adaptive: Light": "Ofertas adaptativas: Ligero",
+ "Adaptive offers: Light": "Ofertas adaptativas: Ligero",
+ "Adaptive: Balanced": "Ofertas adaptativas: Equilibrado",
+ "Adaptive offers: Balanced": "Ofertas adaptativas: Equilibrado",
+ "Adaptive: Strong": "Ofertas adaptativas: Fuerte",
+ "Adaptive offers: Strong": "Ofertas adaptativas: Fuerte",
+ "adaptive: Off": "Ofertas adaptativas: Desactivado",
+ "adaptive: Light": "Ofertas adaptativas: Ligero",
+ "adaptive: Strong": "Ofertas adaptativas: Fuerte"
 }
