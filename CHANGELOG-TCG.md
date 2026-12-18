@@ -1,5 +1,17 @@
 # Rogue Duelist TCG Expansion: changelog
 
+## 1.0.9 (2026-12-18), on base game v0.2.64
+
+### Base game v0.2.64
+- The mod now runs on base game v0.2.64: Turkish, the new main menu cards and deck editor look, Paper and Ink duel looks, drag to attack from Main Phase 1, dual screens, fullscreen in browsers, music that keeps playing between screens, Damage Step relic blocks, mod loader updates and more (see the in-game patch notes). All TCG Expansion modes and fixes are kept.
+
+### Translations
+- All TCG Expansion text in all 11 game languages (German, Spanish, French, Italian, Portuguese, Japanese, Korean, Simplified and Traditional Chinese, Arabic, and Turkish, new in base v0.2.64): Locals Gauntlet, Table One, Draft Night, Labyrinth Run (cards, enemies, relics), Card Quiz, Duel Puzzles, TCG achievements and the mod's settings, about 5,600 texts each. Card, archetype, duelist, deck, set and format names stay as written.
+
+### Fixes
+- Locals Gauntlet, Free run: after a win the map went back to the first table, and the deck builder always checked the first table's banlist. The map now opens on the next table, and the deck builder checks the banlist of the table you select on the map.
+- Locals Gauntlet deck builder: with a big growing pool (about 1,000 cards), adding or removing a card could take minutes on a phone. The pool is now shown in pages (Cards per page: 60, 120, 240 or all), and a tap only updates the deck and that card.
+
 ## 1.0.8 (2026-12-15), on base game v0.2.62
 
 ### Fix
