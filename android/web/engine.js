@@ -93,6 +93,25 @@ export function loadDuelResources(){return Promise.all([loadEngineData(),loadScr
 // Rule 1, 2 is Master Rule 2, 'pendulum' Master Rule 3 and 'link' Master Rule 5. Speed duels add three columns and keep
 // separate Pendulum Zones (three columns have no Spell & Trap Zones 1 and 5).
 const RULE_ALIASES={1:'mr1',2:'mr2',pendulum:'mr3',link:'mr5'};
+// Read-only (total-atk.js): never changes the duel. EFFECT_EXTRA_ATTACK(_MONSTER) values may be functions (e,c).
+const attacksLeftProbe=`local out={}
+local ok=pcall(function()
+ local tp,ph=Duel.GetTurnPlayer(),Duel.GetCurrentPhase()
+ local function extra(c,code) local n=0 for _,e in ipairs({c:GetCardEffect(code)}) do local v=e:GetValue() if type(v)=='function' then v=v(e,c) end if type(v)=='number' and v>n then n=v end end return n end
+ for p=0,1 do for i=0,6 do
+  local c=Duel.GetFieldCard(p,LOCATION_MZONE,i)
+  if c and c:IsFaceup() and c:IsAttackPos() then
+   local n=1+math.max(extra(c,EFFECT_EXTRA_ATTACK),extra(c,EFFECT_EXTRA_ATTACK_MONSTER))
+   if c:IsHasEffect(EFFECT_CANNOT_ATTACK) or c:IsHasEffect(EFFECT_CANNOT_ATTACK_ANNOUNCE) then n=0 end
+   if p==tp then
+    n=math.max(0,n-c:GetAttackAnnouncedCount())
+    if ph>PHASE_BATTLE or (ph<PHASE_BATTLE_START and not Duel.IsAbleToEnterBP()) then n=0 end
+   end
+   out[#out+1]=p..":"..i..":"..n
+  end
+ end end
+end)
+if ok then Debug.Message("[attacks-left]"..table.concat(out,",")) end`;
 const RULE_MODES={goat:D=>D.MODE_GOAT,mr1:D=>D.MODE_MR1,mr2:D=>D.MODE_MR2,mr3:D=>D.MODE_MR3,mr4:D=>D.MODE_MR4,mr5:D=>D.MODE_MR5};
 // Link arrows (2026-12-07): the card database keeps a Link Monster's arrows in its DEF field and engine-data.json copies
 // that as defense, link_marker 0, so no Link Monster pointed anywhere (no linked zones, Decode Talker never gained ATK,
@@ -120,6 +139,20 @@ for(const c of Object.values(data))if(typeof c.race!=='bigint')c.race=BigInt(c.r
  // The same for a card not face-up on the field yet (hand, GY, Deck, Extra Deck, Set): what those effects would add once
  // it is Summoned face-up, for the window's "On the field" stats. [{key, atk, def}].
  relicForecast(player,location,sequence){return this.relicProbe(relicForecastProbe(player,location,sequence))}
+ // Attacks each face-up Attack Position monster has left (the Total ATK display, total-atk.js; user, 2026-12-18: "Total
+ // ATK mechanics should be copied" from the All-in-One mod, written anew here). [[p0 by zone 0-6], [p1 ...]]: the turn
+ // player's monsters count their allowed attacks (1 + extra-attack effects) minus those already declared, 0 after the
+ // Battle Phase or when no Battle Phase is possible; the other player's count what they could do on their turn. Read
+ // through a Lua probe like relicStats, once per prompt; null when the core cannot answer (the caller falls back to 1).
+ attacksLeft(){
+  if(!this.h||typeof this.core?.loadScript!=='function'||this.finished)return null;
+  const key=this.pending;if(this.atkLeftCache&&this.atkLeftCache.key===key&&this.atkLeftCache.turn===this.turn&&this.atkLeftCache.phase===this.phase)return this.atkLeftCache.values;
+  const lines=[];this.probe=lines;let values=null;
+  try{this.core.loadScript(this.h,'shadow-attacks-left.lua',attacksLeftProbe);const line=lines.map(String).find(l=>l.includes('[attacks-left]'));
+   if(line){values=[[],[]];for(const item of line.split('[attacks-left]')[1].split(',')){const [p,i,n]=item.split(':').map(Number);if((p===0||p===1)&&i>=0&&i<7&&Number.isInteger(n)&&n>=0)values[p][i]=n}}}
+  catch{values=null}finally{this.probe=null}
+  this.atkLeftCache={key,turn:this.turn,phase:this.phase,values};return values;
+ }
  relicProbe(code){
   if(!this.relicFx||!this.h||typeof this.core?.loadScript!=='function')return [];
   const lines=[];this.probe=lines;

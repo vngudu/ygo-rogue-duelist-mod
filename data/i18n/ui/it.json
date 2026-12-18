@@ -12188,5 +12188,10 @@
  "You start with a starter deck and {0} boosters of a focus you choose.": "Inizi con un Deck iniziale e {0} buste di un tema a tua scelta.",
  "Each win costs a table fee of random cards; then you exchange cards with the table's reward.": "Ogni vittoria costa una tassa del tavolo in carte casuali; poi scambi carte con la ricompensa del tavolo.",
  "Too many losses at one table end the run.": "Troppe sconfitte allo stesso tavolo terminano la partita.",
- "Presets and settings make a run shorter, easier or harder.": "Preimpostazioni e opzioni rendono una partita più breve, più facile o più difficile."
+ "Presets and settings make a run shorter, easier or harder.": "Preimpostazioni e opzioni rendono una partita più breve, più facile o più difficile.",
+ "TOTAL": "TOTALE",
+ "LEFT": "RESTA",
+ "Tap to show the total ATK of both sides": "Tocca per mostrare l'ATK totale di entrambi i lati",
+ "Total ATK of your monsters": "ATK totale dei tuoi mostri",
+ "Total ATK of your opponent's monsters": "ATK totale dei mostri dell'avversario"
 }

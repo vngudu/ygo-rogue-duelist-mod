@@ -12156,5 +12156,10 @@
  "You start with a starter deck and {0} boosters of a focus you choose.": "스타터 덱과 직접 고른 테마의 부스터 {0}팩으로 시작합니다.",
  "Each win costs a table fee of random cards; then you exchange cards with the table's reward.": "승리할 때마다 무작위 카드로 테이블 비용을 내고, 그다음 테이블 보상과 카드를 교환합니다.",
  "Too many losses at one table end the run.": "한 테이블에서 너무 많이 지면 런이 끝납니다.",
- "Presets and settings make a run shorter, easier or harder.": "프리셋과 설정으로 런을 더 짧게, 쉽게 또는 어렵게 만들 수 있습니다."
+ "Presets and settings make a run shorter, easier or harder.": "프리셋과 설정으로 런을 더 짧게, 쉽게 또는 어렵게 만들 수 있습니다.",
+ "TOTAL": "합계",
+ "LEFT": "남음",
+ "Tap to show the total ATK of both sides": "탭하여 양쪽의 총 공격력 표시",
+ "Total ATK of your monsters": "내 몬스터의 총 공격력",
+ "Total ATK of your opponent's monsters": "상대 몬스터의 총 공격력"
 }

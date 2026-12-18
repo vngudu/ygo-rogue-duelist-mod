@@ -71050,5 +71050,35 @@
   "en": "Presets and settings make a run shorter, easier or harder.",
   "kind": "exact",
   "ctx": "TCG Expansion: gauntlet-ui.js (hub)"
+ },
+ {
+  "group": "ui",
+  "en": "TOTAL",
+  "kind": "exact",
+  "ctx": "TCG Expansion: total-atk.js (Total ATK display)"
+ },
+ {
+  "group": "ui",
+  "en": "LEFT",
+  "kind": "exact",
+  "ctx": "TCG Expansion: total-atk.js (Total ATK display)"
+ },
+ {
+  "group": "ui",
+  "en": "Tap to show the total ATK of both sides",
+  "kind": "exact",
+  "ctx": "TCG Expansion: total-atk.js (Total ATK display)"
+ },
+ {
+  "group": "ui",
+  "en": "Total ATK of your monsters",
+  "kind": "exact",
+  "ctx": "TCG Expansion: total-atk.js (Total ATK display)"
+ },
+ {
+  "group": "ui",
+  "en": "Total ATK of your opponent's monsters",
+  "kind": "exact",
+  "ctx": "TCG Expansion: total-atk.js (Total ATK display)"
  }
 ]

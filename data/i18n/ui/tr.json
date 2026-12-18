@@ -12122,5 +12122,10 @@
  "Master Rule 5": "Ana Kural 5",
  "Draft Night · {0}": "Draft Night · {0}",
  "LINK-{0}": "LINK-{0}",
- "Table One · {0}": "Table One · {0}"
+ "Table One · {0}": "Table One · {0}",
+ "TOTAL": "TOPLAM",
+ "LEFT": "KALAN",
+ "Tap to show the total ATK of both sides": "İki tarafın toplam ATK'sını göstermek için dokun",
+ "Total ATK of your monsters": "Canavarlarının toplam ATK'sı",
+ "Total ATK of your opponent's monsters": "Rakibinin canavarlarının toplam ATK'sı"
 }

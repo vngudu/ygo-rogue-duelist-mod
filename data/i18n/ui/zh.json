@@ -12378,5 +12378,10 @@
  "You start with a starter deck and {0} boosters of a focus you choose.": "你从一副预组卡组和{0}包自选主题的补充包开始。",
  "Each win costs a table fee of random cards; then you exchange cards with the table's reward.": "每次胜利都要用随机卡片支付牌桌费用；之后你可以用卡片交换牌桌的奖励。",
  "Too many losses at one table end the run.": "在同一张牌桌输太多次，本轮挑战就会结束。",
- "Presets and settings make a run shorter, easier or harder.": "预设和设置可以让一轮挑战更短、更简单或更难。"
+ "Presets and settings make a run shorter, easier or harder.": "预设和设置可以让一轮挑战更短、更简单或更难。",
+ "TOTAL": "合计",
+ "LEFT": "剩余",
+ "Tap to show the total ATK of both sides": "点击显示双方的总攻击力",
+ "Total ATK of your monsters": "你的怪兽的总攻击力",
+ "Total ATK of your opponent's monsters": "对手怪兽的总攻击力"
 }
