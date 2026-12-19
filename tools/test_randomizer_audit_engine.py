@@ -6,7 +6,7 @@ limits, no Lua errors). Duels are seeded, so the result is the same each run. Ab
   python/python.exe -B tools/test_randomizer_audit_engine.py [count=80] [seed=20261213]
 
 The full audit is the same with count 500 (about 20 minutes)."""
-import subprocess, sys, tempfile
+import shutil, subprocess, sys, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -16,6 +16,7 @@ with tempfile.TemporaryDirectory() as tmp:
     out = Path(tmp) / 'cards.json'
     subprocess.run([sys.executable, '-B', str(ROOT / 'tools' / 'randomizer_audit_cards.py'), str(out), str(count), str(seed)], check=True)
     node = ROOT / 'runtime' / 'ai' / 'node.exe'
+    node = node if node.exists() else shutil.which('node')  # the desktop runtime is gone; the installed Node
     r = subprocess.run([str(node), str(ROOT / 'tools' / 'test_randomizer_audit.mjs'), str(out)], cwd=ROOT)
 print('all passed' if r.returncode == 0 else 'FAILED: a randomized card does not do what its text says (FAIL lines above)')
 sys.exit(r.returncode)

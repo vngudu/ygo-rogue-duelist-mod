@@ -235,7 +235,7 @@ G.finish(s3, 1)
 assert run['lp'] == 4000, 'a loss starts the next duel at full LP'
 # Without options nothing changes: 8000 LP, 40-card minimum, no relic, LP never carried.
 run = G.new_run(s3)
-assert run['options'] == dict(relic=False, carry=False, speed=False, free=False, no_side=False, no_elite=False, length='full', fee=3, pool='fixed', losses=3, wheel=False, preset='classic', start='lob-core', start_deck='') and run['lp'] == 8000 and run['relic'] is None and G.min_main(run) == 40
+assert run['options'] == dict(relic=False, carry=False, speed=False, free=False, no_side=False, no_elite=False, no_banlist=False, length='full', fee=3, pool='fixed', losses=3, shop=False, adaptive='off', preset='custom', start='lob-core', start_deck='') and run['lp'] == 8000 and run['relic'] is None and G.min_main(run) == 40
 # ---- Progressive tables (2026-11-29): one table after another, in level order ----
 s4 = G.load()
 run = G.new_run(s4)

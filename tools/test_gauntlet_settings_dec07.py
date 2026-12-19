@@ -12,9 +12,12 @@ D = G.data()
 ids = lambda run: [t['id'] for t in G.run_chain(run)]
 
 # Presets: the options say which preset they match, anything else is 'custom'.
-assert G.clean_options({})['preset'] == 'classic'
+# The Start screen always sends the shop switch (on in Classic, user 2026-12-08); a run saved before the shop existed
+# has none and keeps the shop off, so it reads as Custom.
+assert G.clean_options(dict(shop=True))['preset'] == 'classic'
+assert G.clean_options({})['shop'] is False and G.clean_options({})['preset'] == 'custom'
 assert G.clean_options(dict(length='year', fee=1))['preset'] == 'quick'
-assert G.clean_options(dict(fee=0, pool='growing', wheel=True))['preset'] == 'relaxed'
+assert G.clean_options(dict(fee=0, pool='growing', shop=True))['preset'] == 'relaxed'
 assert G.clean_options(dict(fee=5, losses=1))['preset'] == 'hardcore'
 assert G.clean_options(dict(fee=1))['preset'] == 'custom'
 # Bad values fall back to Classic; the start must be a core booster.
@@ -105,24 +108,10 @@ assert run['status'] == 'active'
 run['active'] = 'lob-core'; G.finish(s, 1)
 assert run['status'] == 'failed' and run['ended'].startswith('Three losses')
 
-# Staple wheel: after the last duel of a level (One per year: every table) and after elite duels.
-s, run = fresh(length='year', fee=0, pool='growing', wheel=True)
-tid = win(s, run)
-G.choose_focus(s, run['pending']['offers'][0])
-G.keep_cards(s, dict(indexes=[0]))
-p = run['pending']
-assert p and p['stage'] == 'wheel' and len(p['wheel']) == 3, p
-ban = G.table(tid)['banlist']
-assert all(G.limit_of(ban, c) > 0 for c in p['wheel'])
-pick = p['wheel'][2]
-n = G.pool_count(run, pick)
-G.choose_staple(s, 2)
-assert run['pending'] is None and G.pool_count(run, pick) == n + 1 and run['last_reward']['staple'] == pick
-# Full length: no wheel after a core booster that is not the last table of its level; the elite duel turns it.
+# Staple wheel: the Duel Points shop replaced it (user 2026-12-08), before the Gauntlet's first release, so the options
+# no longer keep it and it never turns, not even when asked for.
 s, run = fresh(fee=0, pool='growing', wheel=True)
-assert not G.wheel_after(run, 'lob-core') and G.wheel_after(run, 'lob-elite')
-# The wheel's staples are the strongest cards the Gauntlet has given up to that table.
-assert len(G.staples('lob-elite')) == 40 and G.power(G.staples('lob-elite')[0]) >= G.power(G.staples('lob-elite')[-1])
+assert 'wheel' not in run['options'] and not G.wheel_after(run, 'lob-core') and not G.wheel_after(run, 'lob-elite')
 # Without the wheel nothing extra is offered.
 s, run = fresh(length='year', fee=0)
 win(s, run)

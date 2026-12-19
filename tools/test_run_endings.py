@@ -50,7 +50,7 @@ e = G.view(s)['run']['ending']
 assert set(e) == KEYS, set(e)
 assert e['result'] == f"{G.chain()[1]['label']} cleared" and e['sub'].startswith('2 of 432 tables'), e['result']
 assert e['identity'] == dict(name='Rei', icon='v-vagabond')
-assert e['settings'][:3] == ['No relic', 'LP carry over', '8000 LP, standard field'] and 'Preset: Classic' in e['settings']
+assert e['settings'][:3] == ['No relic', 'LP carry over', '8000 LP, standard field'] and 'Preset: Custom' in e['settings']  # no shop switch: Classic has the shop on
 assert len(e['beaten']) == 2 and all(b['icon'].startswith('p-') and b['name'] for b in e['beaten'])
 assert e['activated'][0] == (POT, 10) or e['activated'][0] == [POT, 10], e['activated']
 assert any(c == POT and d >= 5 for c, d in e['up']), e['up']

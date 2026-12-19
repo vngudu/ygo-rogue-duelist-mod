@@ -50,16 +50,16 @@ for cb in D['cubes']:
         cards = [cb['_cards'][c] for c in offer]
         assert all(bool(c.get('extra')) == run['offer_extra'] for c in cards)
         taken = N._taken(run)
-        assert all(taken.get(c['id'], 0) < min(3, c['copies']) for c in cards)
+        assert all(taken.get(c['id'], 0) < N.limit(cb, N.settings(run), c['id']) for c in cards)  # Singleton/Multi setting, not the cube list
         if rounds == 0:
-            assert 'exactly three' in fails(N.pick, s, offer[:2])
-            assert 'exactly three' in fails(N.pick, s, [offer[0]] * 3)
+            assert 'exactly 3' in fails(N.pick, s, offer[:2])
+            assert 'exactly 3' in fails(N.pick, s, [offer[0]] * 3)
             assert fails(N.skip_extra, s) == 'Finish the Main Deck first.'
         N.pick(s, offer[:3])
         rounds += 1
     assert run['phase'] == 'review' and len(run['main']) == 45 and len(run['extra']) <= cb['extraRounds'] * 3, (cb['id'], len(run['extra']))
     taken = N._taken(run)
-    assert all(n <= min(3, cb['_cards'][c]['copies']) for c, n in taken.items()), cb['id']
+    assert all(n <= N.limit(cb, N.settings(run), c) for c, n in taken.items()), cb['id']
     N.confirm(s)
     assert not N.view(s)['run']['problems'], (cb['id'], N.view(s)['run']['problems'])
     print(cb['name'], rounds, 'rounds,', len(run['extra']), 'Extra picks')

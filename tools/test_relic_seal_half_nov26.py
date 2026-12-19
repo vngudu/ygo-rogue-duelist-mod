@@ -1,8 +1,10 @@
 """Relic Seal below Challenge Level 2 negates half of the relics, rounded up; from Level 2 on, all (user, Discord 2026-11-26).
 The duel (approved_relics.seal_pick) and the screen (feedback-ui.js sealPick) must pick the same relics."""
-import json, subprocess, sys
+import json, shutil, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
+# The desktop runtime's Node when present, else the installed one (the desktop version is gone).
+NODE = ROOT / 'runtime/ai/node.exe' if (ROOT / 'runtime/ai/node.exe').exists() else shutil.which('node')
 sys.path.insert(0, str(ROOT))
 import approved_relics as ar
 
@@ -19,6 +21,6 @@ for n in range(0, 9):
 assert ar.sealed_relics({'artifacts': ['a', 'b'], 'curses': []}) == []
 js = """import {sealPick} from './android/web/feedback-ui.js';const cases=JSON.parse(process.argv[1]);
 let bad=cases.filter(c=>JSON.stringify(sealPick(c.run))!==JSON.stringify(c.pick));console.log(bad.length?JSON.stringify(bad[0]):'same')"""
-out = subprocess.run([str(ROOT / 'runtime/ai/node.exe'), '--input-type=module', '-e', js, json.dumps(cases)], cwd=ROOT, capture_output=True, text=True)
+out = subprocess.run([str(NODE), '--input-type=module', '-e', js, json.dumps(cases)], cwd=ROOT, capture_output=True, text=True)
 assert out.stdout.strip() == 'same', out.stdout + out.stderr
 print(f'PASS relic seal half: {len(cases)} runs, Python and the screen pick the same relics; Level 2+ seals all')
