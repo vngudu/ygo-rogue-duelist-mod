@@ -266,8 +266,10 @@ def servers_and_signature():
   if key=='signalingUrl':origins.append(f'wss://{url.netloc}')
  index=WEB/'index.html';html=index.read_text(encoding='utf8')
  # Offline (data/mod-edition.json): the page may reach only its own files, so nothing can go online.
- # The update button (mod-update.js, user 2026-12-11) asks GitHub's API only after the player confirms.
- sources=["'self'",'blob:']+((['https://api.github.com'] if MOD.get('updates') else []) if MOD.get('offline') else [*dict.fromkeys(origins),'https://api.github.com','https://gh-proxy.org'])
+ # The update button (mod-update.js, user 2026-12-11) asks GitHub's API only after the player confirms. The base game's
+ # mod features (mod updates, Install from link) also need gh-proxy.org: the API's fallback and the only way to download a
+ # mod ZIP. Without it they showed "Failed to fetch" (user, 2026-12-19: "Yes, add").
+ sources=["'self'",'blob:']+((['https://api.github.com','https://gh-proxy.org'] if MOD.get('updates') else []) if MOD.get('offline') else [*dict.fromkeys(origins),'https://api.github.com','https://gh-proxy.org'])
  updated,count=re.subn(r"connect-src [^;\"]*",'connect-src '+' '.join(sources),html)
  if count!=1:raise RuntimeError('index.html: connect-src not found')
  if updated!=html:index.write_text(updated,encoding='utf8')
