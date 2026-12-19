@@ -71176,5 +71176,17 @@
   "en": "adaptive: Strong",
   "kind": "exact",
   "ctx": "TCG Expansion: adaptive offers (Gauntlet, Draft Night)"
+ },
+ {
+  "group": "ui",
+  "en": "Very strong",
+  "kind": "exact",
+  "ctx": "TCG Expansion: adaptive offers level (Draft Night)"
+ },
+ {
+  "group": "ui",
+  "en": "adaptive: Very strong",
+  "kind": "exact",
+  "ctx": "TCG Expansion: adaptive offers (Gauntlet, Draft Night)"
  }
 ]

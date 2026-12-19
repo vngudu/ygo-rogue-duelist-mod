@@ -259,7 +259,7 @@ import {CPUViewer} from './cpu-viewer.js';
 import {SandboxSetup,loadSandboxSetup,recordFreeTournamentDuel} from './sandbox-setup.js';
 import {GauntletUI,portraitPath} from './gauntlet-ui.js?v=13';
 import {TableOneUI} from './table-one-ui.js?v=8';
-import {DraftNightUI} from './draft-night-ui.js?v=12';
+import {DraftNightUI} from './draft-night-ui.js?v=14';
 import {trackCards} from './card-tracker.js';
 import {turnLimitResult,entryName as tournamentEntryName} from './cpu-tournament.js';
 import {shuffleCPUMainDecks} from './cpu-deck-model.js';

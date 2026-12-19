@@ -12133,5 +12133,7 @@
  "Adaptive offers: Strong": "Angepasste Angebote: Stark",
  "adaptive: Off": "Angepasste Angebote: Aus",
  "adaptive: Light": "Angepasste Angebote: Leicht",
- "adaptive: Strong": "Angepasste Angebote: Stark"
+ "adaptive: Strong": "Angepasste Angebote: Stark",
+ "Very strong": "Sehr stark",
+ "adaptive: Very strong": "Angepasste Angebote: Sehr stark"
 }

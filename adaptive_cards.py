@@ -8,7 +8,7 @@ another card fits it, the highest reason counting:
   3    related by text (relic_affinity: the card names one of yours, or an archetype yours belong to)
   2    you already have it
   1.5  a monster of a Type that a good share of your monsters have (at least 3, and 40% of them)
-A level (off, light, balanced, strong) sets how often a random pick that does not fit is swapped for one that does,
+A level (off, light, balanced, strong; Draft Night also maximum) sets how often a random pick that does not fit is swapped for one that does,
 drawn by score among the same candidates. The swaps roll on their own random stream keyed by the offer, so with the
 level off every pull is exactly what it was, and an offer is the same after a reload.
 """
@@ -16,16 +16,18 @@ import math, random, re
 from collections import Counter
 
 LEVELS = ('off', 'light', 'balanced', 'strong')
+DRAFT_LEVELS = LEVELS + ('max',)  # Draft Night has a fifth, Maximum (user, 2026-12-19: "add more choices")
 DEFAULT = 'balanced'
 # Chance to swap a non-fitting pick: single cards (shop, staple wheel, side rewards) and booster slots.
 RATES = dict(off=(0, 0), light=(.33, .35), balanced=(.85, .79), strong=(1.0, .93))
 # Draft Night swaps less: an offer of fitting cards only would leave nothing to decide.
-DRAFT_RATES = dict(off=0, light=.2, balanced=.4, strong=.7)
+# (chance, candidates): the swap draws from that many same-kind cards of the nearest strength.
+DRAFT_RATES = dict(off=(0, 8), light=(.2, 8), balanced=(.4, 8), strong=(.7, 12), max=(1.0, 24))
 QUOTED = re.compile(r'["“”]([^"“”]{2,60})["“”]')
 
 
-def level(value):
-    return value if value in LEVELS else 'off'
+def level(value, levels=LEVELS):
+    return value if value in levels else 'off'
 
 
 def _cards():

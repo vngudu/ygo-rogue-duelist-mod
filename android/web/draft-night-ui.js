@@ -2,7 +2,7 @@
 // draft_night.py (commands draftnight-*); this module draws the hub, the draft, the review, the run, the deck editor and
 // the records. It reuses the Locals Gauntlet's screen class (cards, reel, dialogs) and its duel path in mobile.js.
 import {GauntletUI,esc,portraitPath} from './gauntlet-ui.js?v=13';
-const ADAPTIVE_NAME={off:'Off',light:'Light',balanced:'Balanced',strong:'Strong'};  // adaptive offers (draft_night._adapt, 2026-12-18)
+const ADAPTIVE_NAME={off:'Off',light:'Light',balanced:'Balanced',strong:'Strong',max:'Very strong'};  // adaptive offers (draft_night._adapt, 2026-12-18)
 import {keepNamesIn} from './i18n.js';
 const TYPE_TABS=['All','Monster','Spell','Trap','Extra'];
 
@@ -90,7 +90,7 @@ export class DraftNightUI extends GauntletUI{
    <div class="g-actions dn-float">${extra?'<button data-g="skip">Skip Extra Deck</button>':''}<button class="primary" data-g="keep" ${n===this.keepN()?'':'disabled'}>Keep ${n} / ${this.keepN()}</button></div>`,'dn-draft-page');
  }
  keepN(){const r=this.view?.run;return Math.min(r?.keep||this.data.rules.keep,r?.offer?.length||99)}
- settingsSummary(c){const st=this.dnSet(c),d=this.dnDefaults(c);if(!this.dnChanged(c,st))return `Default · ${st.copies==='single'?'Singleton':'Multi'}${st.banlist?' · banlist':''} · ${st.offer} shown, ${st.keep} kept · ${st.rounds} rounds`;return [st.copies==='single'?'Singleton':'Multi',!st.repeat&&'no reappearing',st.banlist&&'banlist',`${st.offer} shown, ${st.keep} kept`,`${st.rounds} rounds`,st.archetype&&`archetype +${st.archetype}%`,st.adaptive!=='balanced'&&`adaptive: ${ADAPTIVE_NAME[st.adaptive]}`].filter(Boolean).join(' · ')}
+ settingsSummary(c){const st=this.dnSet(c),d=this.dnDefaults(c);if(!this.dnChanged(c,st))return `Default · ${st.copies==='single'?'Singleton':'Multi'}${st.banlist?' · banlist':''} · ${st.offer} shown, ${st.keep} kept · ${st.rounds} rounds`;return [st.copies==='single'?'Singleton':'Multi',!st.repeat&&'no reappearing',st.banlist&&'banlist',`${st.offer} shown, ${st.keep} kept`,`${st.rounds} rounds`,st.adaptive!=='balanced'&&`adaptive: ${ADAPTIVE_NAME[st.adaptive]}`].filter(Boolean).join(' · ')}
  copiesBadge(id){const r=this.view.run,have=[...r.main,...r.extra].filter(x=>x===id).length;return have?`<b class="g-owned">have ${have}</b>`:''}
  picksMarkup(r){const part=(title,ids)=>ids.length?`<h3 class="g-sub">${title} <small>${ids.length}</small></h3><div class="g-mini">${this.sorted([...new Set(ids)]).map(id=>this.cardTile(id,{count:ids.filter(x=>x===id).length})).join('')}</div>`:'';return part('Your Main Deck picks',r.main)+part('Your Extra Deck picks',r.extra)}
  sorted(ids){const k={Monster:0,Spell:1,Trap:2,Extra:3};return [...ids].sort((a,b)=>k[this.kind(a)]-k[this.kind(b)]||String(this.card(a)?.name).localeCompare(String(this.card(b)?.name)))}
@@ -149,11 +149,11 @@ export class DraftNightUI extends GauntletUI{
  destroy(){super.destroy();this.root.removeEventListener('change',this.onSpeed);this.root.removeEventListener('toggle',this.onToggle,true)}
  // ---- Draft settings (user, 2026-12-09: "restructure draft night, make it customizable"). The rules are in
  // draft_night.py (clean_settings, rounds_range); this mirrors them for the hub. The defaults are the draft as it was. ----
- dnDefaults(c,speed=!!this.speed&&!c.rush){const keep=this.data.rules.keep;return {copies:c.defaultCopies||'multi',repeat:true,banlist:!!c.banlist,offer:this.data.rules.offer,keep,rounds:Math.ceil((speed?(this.data.speedMain||24):c.mainTarget)/keep),archetype:0,adaptive:'balanced'}}
+ dnDefaults(c,speed=!!this.speed&&!c.rush){const keep=this.data.rules.keep;return {copies:c.defaultCopies||'multi',repeat:true,banlist:!!c.banlist,offer:this.data.rules.offer,keep,rounds:Math.ceil((speed?(this.data.speedMain||24):c.mainTarget)/keep),adaptive:'balanced'}}
  dnSet(c=this.cube()){const speed=!!this.speed&&!c.rush,d=this.dnDefaults(c,speed),own=this.dnSettings[c.id]||{},st={...d,...own};st.keep=Math.min(st.keep,st.offer);if(!own.roundsSet)st.rounds=Math.ceil((speed?(this.data.speedMain||24):c.mainTarget)/st.keep);const [lo,hi]=this.dnRange(c,st,speed);st.min=lo;st.max=hi;st.rounds=Math.max(lo,Math.min(hi,st.rounds));return st}
  dnLimit(c,st,id){let n=st.copies==='single'?1:3;if(st.banlist)n=Math.min(n,c.banlist?.limits?.[String(id)]??3);return n}
  dnRange(c,st,speed){const bad=new Set(speed?this.data.speedUnplayable||[]:[]),main=c.cards.filter(x=>!x.extra&&!bad.has(x.id)&&this.dnLimit(c,st,x.id)>0);const lo=Math.ceil((speed?20:this.data.rules.minMain)/st.keep);let hi=st.repeat?Math.floor(main.reduce((t,x)=>t+this.dnLimit(c,st,x.id),0)/st.keep):Math.floor(main.length/st.offer);hi=Math.max(0,Math.min(hi-1,Math.ceil(90/st.keep)));return [lo,hi]}
- dnChanged(c,st){const d=this.dnDefaults(c);return ['copies','repeat','banlist','offer','keep','archetype','adaptive'].some(k=>st[k]!==d[k])||!!this.dnSettings[c.id]?.roundsSet}
+ dnChanged(c,st){const d=this.dnDefaults(c);return ['copies','repeat','banlist','offer','keep','adaptive'].some(k=>st[k]!==d[k])||!!this.dnSettings[c.id]?.roundsSet}
  settingsMarkup(c){
   const st=this.dnSet(c),bl=c.banlist,on=(k,label,text,attr='')=>`<label class="g-option dn-speed${st[k]?' on':''}"><input type="checkbox" data-dns="${k}" ${st[k]?'checked':''} ${attr}><span><strong>${label}</strong><small>${text}</small></span></label>`;
   const num=(k,label,min,max,step=1,unit='')=>`<label class="dn-num"><span>${label}</span><input type="number" data-dns="${k}" min="${min}" max="${max}" step="${step}" value="${st[k]}" inputmode="numeric">${unit?`<i>${unit}</i>`:''}</label>`;
@@ -161,9 +161,9 @@ export class DraftNightUI extends GauntletUI{
   return `<div class="dn-seg" role="group" aria-label="Copies">${[['single','Singleton','each card once'],['multi','Multi','up to 3 of a card']].map(([k,l,t])=>`<button data-g="dns-copies" data-v="${k}" class="${st.copies===k?'active':''}"><b>${l}</b><small>${t}</small></button>`).join('')}</div>
    ${on('repeat','Cards reappear','A card already offered can be offered again, picked or not, until its copies are drafted. Off: every card is offered at most once.')}
    ${on('banlist',`Banlist${bl?.name?` · ${esc(bl.name)}`:''}`,bl?.name?`Cards are drafted only up to their limit on the ${esc(bl.name)} list (${Object.values(bl.limits||{}).filter(n=>n===0).length} Forbidden, ${Object.values(bl.limits||{}).filter(n=>n===1).length} Limited, ${Object.values(bl.limits||{}).filter(n=>n===2).length} Semi-Limited in this cube).`:'This cube has no banlist.','')}
-   <div class="dn-nums">${num('offer','Cards shown',2,10)}${num('keep','Cards kept',1,st.offer)}${num('rounds','Main Deck rounds',st.min,Math.max(st.min,st.max))}${num('archetype','Archetype bonus',0,300,25,'%')}</div>
-   <p class="g-meta">${bad?'<b class="g-problem">Too few cards for these settings: allow more copies, reappearing cards or fewer cards shown.</b>':`${st.rounds} rounds × ${st.keep} = ${picks} Main Deck picks (rounds ${st.min}–${st.max} possible) · deck ${this.speed&&!c.rush?20:this.data.rules.minMain}–${this.speed&&!c.rush?picks:Math.min(60,picks)} cards.`} Archetype bonus: cards of an archetype you already picked are offered ${st.archetype}% more often. Offers always group cards of similar strength.</p>
-   <div class="g-setting"><div><strong>Adaptive offers</strong><small>An offered card that does not fit your picks so far may give way to one that does, of the same kind and similar strength: named in your cards' texts, of their archetypes, related to them, a card you picked or of their main Type.</small></div><div class="g-seg">${[['off','Off'],['light','Light'],['balanced','Balanced'],['strong','Strong']].map(([v,l])=>`<button class="${st.adaptive===v?'on':''}" data-g="dns-adaptive" data-v="${v}">${l}</button>`).join('')}</div></div>
+   <div class="dn-nums">${num('offer','Cards shown',2,10)}${num('keep','Cards kept',1,st.offer)}${num('rounds','Main Deck rounds',st.min,Math.max(st.min,st.max))}</div>
+   <p class="g-meta">${bad?'<b class="g-problem">Too few cards for these settings: allow more copies, reappearing cards or fewer cards shown.</b>':`${st.rounds} rounds × ${st.keep} = ${picks} Main Deck picks (rounds ${st.min}–${st.max} possible) · deck ${this.speed&&!c.rush?20:this.data.rules.minMain}–${this.speed&&!c.rush?picks:Math.min(60,picks)} cards.`}</p>
+   <div class="g-setting"><div><strong>Adaptive offers</strong><small>An offered card that does not fit your picks so far may give way to one that does, of the same kind and similar strength: named in your cards' texts, of their archetypes, related to them, a card you picked or of their main Type.</small></div><div class="g-seg">${[['off','Off'],['light','Light'],['balanced','Balanced'],['strong','Strong'],['max','Very strong']].map(([v,l])=>`<button class="${st.adaptive===v?'on':''}" data-g="dns-adaptive" data-v="${v}">${l}</button>`).join('')}</div></div>
    ${this.dnChanged(c,st)?'<button data-g="dns-reset">Reset to the defaults</button>':''}`;
  }
  onSettingChange(e){const el=e.target.closest('[data-dns]');if(!el)return;const c=this.cube(),own=this.dnSettings[c.id]||={};const k=el.dataset.dns;
@@ -197,7 +197,7 @@ export class DraftNightUI extends GauntletUI{
    if(this.page==='run'&&r)this.cubeId=r.cube;
    if(this.live(r)&&!await askConfirm('Start a new draft? The current one ends.'))return;
    const st=this.dnSet(),own=this.dnSettings[this.cubeId]||{};if(st.max<st.min)return this.toast('Too few cards for these settings.');
-   const settings={copies:st.copies,repeat:st.repeat,banlist:st.banlist,offer:st.offer,keep:st.keep,archetype:st.archetype,adaptive:st.adaptive,...(own.roundsSet?{rounds:st.rounds}:{})};
+   const settings={copies:st.copies,repeat:st.repeat,banlist:st.banlist,offer:st.offer,keep:st.keep,adaptive:st.adaptive,...(own.roundsSet?{rounds:st.rounds}:{})};
    await this.run('new',{cube:this.cubeId,speed:!!this.speed&&!this.cube().rush,relics:!!this.relics,carry:!!this.carry,settings});if(['draft','relic'].includes(this.view.run?.phase)){this.picked=new Set();this.page=this.pageFor(this.view.run);this.render()}return}
   if(a==='dns-adaptive'){(this.dnSettings[this.cubeId]||={}).adaptive=el.dataset.v;this.hubKeepScroll();return}
   if(a==='dns-copies'){(this.dnSettings[this.cubeId]||={}).copies=el.dataset.v;this.hubKeepScroll();return}

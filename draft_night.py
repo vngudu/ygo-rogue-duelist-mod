@@ -12,7 +12,8 @@ any drafted Extra cards.
 Settings (user, 2026-12-09: "restructure draft night, make it customizable"): the cubes are singleton lists with their
 format's banlist. A draft chooses Singleton (each card once) or Multi (up to three), whether offered cards may reappear,
 whether the banlist limits the copies, cards offered and kept per round, the Main Deck rounds (their range follows the
-other settings) and a bonus for cards of an archetype already picked. Offers still group cards of similar power. The
+other settings) and how strongly offers lean toward cards that fit the picks (adaptive offers; the archetype bonus
+it replaced was removed, user 2026-12-19). Offers still group cards of similar power. The
 defaults are the draft as it was (5 offered, 3 kept, 15 rounds, the cube's old copy rule) with the banlist on (user,
 2026-12-09: "Banlist should be active by default").
 
@@ -220,7 +221,7 @@ OFFER_MIX = {2: (1, 1, 0), 3: (1, 1, 1), 4: (2, 1, 1), 5: (2, 2, 1), 6: (3, 2, 1
 def defaults(cb, speed=False):
     keep = data()['rules']['keep']
     return dict(copies=cb.get('defaultCopies', 'multi'), repeat=True, banlist=bool(cb.get('banlist')), offer=data()['rules']['offer'], keep=keep,
-                rounds=-(-(SPEED_MAIN if speed and not cb.get('rush') else cb['mainTarget']) // keep), archetype=0,
+                rounds=-(-(SPEED_MAIN if speed and not cb.get('rush') else cb['mainTarget']) // keep),
                 adaptive='balanced')
 
 
@@ -267,10 +268,9 @@ def clean_settings(cb, value, speed=False):
     num = lambda k, lo, hi: max(lo, min(hi, int(v[k]))) if isinstance(v.get(k), (int, float)) else st[k]
     st['offer'] = num('offer', 2, 10)
     st['keep'] = num('keep', 1, st['offer'])
-    st['archetype'] = num('archetype', 0, 300)
     if 'adaptive' in v:
         import adaptive_cards
-        st['adaptive'] = adaptive_cards.level(v['adaptive'])
+        st['adaptive'] = adaptive_cards.level(v['adaptive'], adaptive_cards.DRAFT_LEVELS)
     if 'rounds' not in v:  # the default rounds keep the default deck size when cards kept change
         st['rounds'] = -(-(SPEED_MAIN if speed and not cb.get('rush') else cb['mainTarget']) // st['keep'])
     else:
@@ -280,11 +280,6 @@ def clean_settings(cb, value, speed=False):
         raise ValueError(f"{cb['name']} has too few cards for these settings: allow more copies, reappearing cards or fewer cards offered.")
     st['rounds'] = max(low, min(high, st['rounds']))
     return st
-
-
-def _archetypes(cid):
-    """A card's archetypes (the low 12 bits of its set codes, so sub-archetypes count as their family)."""
-    return {int(x) & 0xfff for x in ((_card(cid) or {}).get('data') or {}).get('setcodes') or [] if int(x)}
 
 
 def relic_offer(run):
@@ -338,10 +333,9 @@ def make_offer(run):
     import gauntlet
     pw = lambda c: (gauntlet.power(c['id']), r.random())
     # Weighted sample without replacement: more copies left, likelier offered.
-    # Archetype bonus (user, 2026-12-09): a card sharing an archetype with a picked card is that many percent likelier.
-    mine = set().union(*[_archetypes(c) for c in set(run['main'] + run['extra'])]) if st['archetype'] else set()
-    bonus = lambda c: 1 + st['archetype'] / 100 if mine and _archetypes(c['id']) & mine else 1
-    weighted = lambda cs: sorted(cs, key=lambda c: -math.log(max(1e-300, r.random())) / (max(1, left(c)) * bonus(c)))
+    # (The archetype bonus of 2026-12-09 was removed on 2026-12-19, user: "Archetype Bonus in draft night seems redundant":
+    # adaptive offers lean toward fitting cards more, archetypes included. Its old setting in a saved draft is ignored.)
+    weighted = lambda cs: sorted(cs, key=lambda c: -math.log(max(1e-300, r.random())) / max(1, left(c)))
     window = max(OFFER_WINDOW, size + 3)
     if extra:
         ranked = sorted(eligible, key=pw)
@@ -373,7 +367,7 @@ def _adapt(run, st, offer, eligible, distance):
     does not fit the cards picked so far may give way to one that does, of the same kind (Monster, Spell, Trap) and the
     nearest strength (`distance`). Rolled on its own stream, so a draft with it off is offered exactly what it was."""
     import adaptive_cards
-    rate = adaptive_cards.DRAFT_RATES.get(st.get('adaptive', 'off'), 0)
+    rate, reach = adaptive_cards.DRAFT_RATES.get(st.get('adaptive', 'off'), (0, OFFER_WINDOW))
     picked = run['main'] + run['extra']
     if not rate or not picked:
         return offer
@@ -381,7 +375,7 @@ def _adapt(run, st, offer, eligible, distance):
     out = list(offer)
     for i, c in enumerate(out):
         taken = {x['id'] for x in out}
-        same = sorted((x for x in eligible if x['id'] not in taken and _kind(x['id']) == _kind(c['id'])), key=lambda x: distance(x, c))[:OFFER_WINDOW]
+        same = sorted((x for x in eligible if x['id'] not in taken and _kind(x['id']) == _kind(c['id'])), key=lambda x: distance(x, c))[:reach]
         out[i] = adaptive_cards.swap(prof, c, same, rate, (run['seed'], 'adapt', len(run['main']), len(run['extra']), i), cid=lambda x: x['id'])
     return out
 

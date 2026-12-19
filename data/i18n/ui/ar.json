@@ -11711,5 +11711,7 @@
  "Adaptive offers: Strong": "عروض متكيفة: قوي",
  "adaptive: Off": "عروض متكيفة: إيقاف",
  "adaptive: Light": "عروض متكيفة: خفيف",
- "adaptive: Strong": "عروض متكيفة: قوي"
+ "adaptive: Strong": "عروض متكيفة: قوي",
+ "Very strong": "قوي جدًا",
+ "adaptive: Very strong": "عروض متكيفة: قوي جدًا"
 }

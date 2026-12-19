@@ -12143,5 +12143,7 @@
  "Adaptive offers: Strong": "Uyarlanan teklifler: Güçlü",
  "adaptive: Off": "Uyarlanan teklifler: Kapalı",
  "adaptive: Light": "Uyarlanan teklifler: Hafif",
- "adaptive: Strong": "Uyarlanan teklifler: Güçlü"
+ "adaptive: Strong": "Uyarlanan teklifler: Güçlü",
+ "Very strong": "Çok güçlü",
+ "adaptive: Very strong": "Uyarlanan teklifler: Çok güçlü"
 }

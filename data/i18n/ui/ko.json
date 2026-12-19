@@ -12177,5 +12177,7 @@
  "Adaptive offers: Strong": "적응형 제안: 강하게",
  "adaptive: Off": "적응형 제안: 끄기",
  "adaptive: Light": "적응형 제안: 가볍게",
- "adaptive: Strong": "적응형 제안: 강하게"
+ "adaptive: Strong": "적응형 제안: 강하게",
+ "Very strong": "매우 강하게",
+ "adaptive: Very strong": "적응형 제안: 매우 강하게"
 }

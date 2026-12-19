@@ -12204,5 +12204,7 @@
  "Adaptive offers: Strong": "適応型の提供: 強め",
  "adaptive: Off": "適応型の提供: オフ",
  "adaptive: Light": "適応型の提供: 軽め",
- "adaptive: Strong": "適応型の提供: 強め"
+ "adaptive: Strong": "適応型の提供: 強め",
+ "Very strong": "とても強め",
+ "adaptive: Very strong": "適応型の提供: とても強め"
 }

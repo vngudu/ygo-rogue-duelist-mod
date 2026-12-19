@@ -1,7 +1,8 @@
 """Adaptive offers (adaptive_cards.py; user, 2026-12-18: "Build an adaptive Shop and add a setting, also use similar in
 draft night"). Gauntlet: a run's setting (old runs off), booster slots, staple wheel spins and side rewards lean toward
 cards that fit the deck; off leaves every pull exactly as before; the shop marks fitting cards. Draft Night: the same
-setting on its offers, old drafts off, off leaves offers as before."""
+setting on its offers, old drafts off, off leaves offers as before; a fifth level, Very strong (max), and no
+archetype bonus any more (2026-12-19)."""
 import random, sys, tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -63,6 +64,10 @@ cb = N.cube('duelist-kingdom')
 assert N.defaults(cb)['adaptive'] == 'balanced'
 assert N.settings({'cube': cb['id'], 'settings': {'copies': 'multi'}})['adaptive'] == 'off'  # an older draft
 assert N.clean_settings(cb, {'adaptive': 'strong'})['adaptive'] == 'strong'
+# Draft Night has a fifth level, and no archetype bonus any more (user, 2026-12-19).
+assert N.clean_settings(cb, {'adaptive': 'max'})['adaptive'] == 'max'
+assert G.clean_options({'adaptive': 'max'})['adaptive'] == 'off'  # the Gauntlet keeps four levels
+assert 'archetype' not in N.defaults(cb) and 'archetype' not in N.clean_settings(cb, {'archetype': 300})
 ds = N.load()
 picks = [c['id'] for c in cb['cards'] if not c.get('extra')][:12]
 
@@ -79,9 +84,15 @@ def offers(level, n=60):
 
 
 dprof = A.Profile(picks, N._card)
-d_off, d_strong = offers('off'), offers('strong')
+d_off, d_strong, d_max = offers('off'), offers('strong'), offers('max')
 fit = lambda os: sum(dprof.score(c) > 0 for o in os for c in o) / sum(len(o) for o in os)
-assert fit(d_strong) > fit(d_off), (fit(d_off), fit(d_strong))
+assert fit(d_max) > fit(d_strong) > fit(d_off), (fit(d_off), fit(d_strong), fit(d_max))
+assert all(len(o) == len(set(o)) == 5 for o in d_max)
+# A saved draft with the old archetype bonus plays as if it had none.
+r = N.new_draft(ds, dict(cube=cb['id'], settings=dict(adaptive='off')))
+r.update(seed=3, main=list(picks), extra=[]); N.make_offer(r); plain = r['offer']
+r['settings']['archetype'] = 300; N.make_offer(r); assert r['offer'] == plain
+ds['run'] = None
 assert all(len(o) == len(set(o)) == 5 for o in d_strong)
 assert offers('off') == d_off
-print('ok', round(share(off), 2), round(share(strong), 2), round(fit(d_off), 2), round(fit(d_strong), 2))
+print('ok', round(share(off), 2), round(share(strong), 2), round(fit(d_off), 2), round(fit(d_strong), 2), round(fit(d_max), 2))
