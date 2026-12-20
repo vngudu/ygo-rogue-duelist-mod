@@ -179,7 +179,13 @@ export async function applySkin(id){
 :root[data-skin-grid] .duel .mat::before,:root[data-skin-grid] .duel .mat::after{content:'';display:block!important;position:absolute;inset:auto;left:-4000px;width:calc(100% + 8000px);z-index:-1;margin:0;border:0;border-radius:0;box-shadow:none;transform:none;opacity:1;pointer-events:none;background:url("${bg}") no-repeat;background-size:var(--skg-w) var(--skg-h)}
 :root[data-skin-grid] .duel .mat::after{top:-4000px;height:calc(4000px + var(--skg-mid));background-position:calc(4000px + var(--skg-x)) calc(4000px + var(--skg-y1))}
 :root[data-skin-grid] .duel .mat::before{top:var(--skg-mid);height:4000px;background-position:calc(4000px + var(--skg-x)) calc(var(--skg-y0) - var(--skg-mid))}`);
- for(const [key,u] of Object.entries(tiles)){rules.push(`${selectors(key).map(s=>`:root[data-skin] .duel ${s}`).join(',')}{background:url("${u}") center/100% 100% no-repeat!important;border-color:transparent!important}`);
+ // With a pinned picture (grid: Master Duel fields, the Classic Playmat, flattened EDOPro skins) each tile keeps its own
+ // shape, centred in its zone, and the picture under it fills the rest: stretched to the zone, the square tiles were
+ // squeezed into the board's narrower zones and the tall Field Zone tile pulled wide (user, 2026-12-20: "the Classic
+ // playmat looks distorted. Just the single field overlay images"). A skin whose picture fills the screen instead has
+ // nothing lined up behind its zones, so its tiles still fill them.
+ const fit=grid?'contain':'100% 100%';
+ for(const [key,u] of Object.entries(tiles)){rules.push(`${selectors(key).map(s=>`:root[data-skin] .duel ${s}`).join(',')}{background:url("${u}") center/${fit} no-repeat!important;border-color:transparent!important}`);
  }
  const style=document.createElement('style');style.id='duel-skin-style';style.textContent=rules.join('\n');document.head.appendChild(style);
  document.documentElement.dataset.skin=id;shown=id;
