@@ -12618,5 +12618,20 @@
  "Table 75-F": "Masa 75-F",
  "Table 75-G": "Masa 75-G",
  "Table 75-H": "Masa 75-H",
- "Table 75-I": "Masa 75-I"
+ "Table 75-I": "Masa 75-I",
+ "Changed files:": "Değişen dosyalar:",
+ "Download size:": "İndirme boyutu:",
+ "Only the changed files are downloaded. The game then restarts by itself; your progress stays.": "Yalnızca değişen dosyalar indirilir. Ardından oyun kendiliğinden yeniden başlar; ilerlemen korunur.",
+ "Update now": "Şimdi güncelle",
+ "Updating": "Güncelleniyor",
+ "Downloading the update…": "Güncelleme indiriliyor…",
+ "Installing the update and restarting…": "Güncelleme kuruluyor ve yeniden başlatılıyor…",
+ "You still have the previous version.": "Önceki sürüm hâlâ yüklü.",
+ "Full download": "Tam indirme",
+ "This update changes the app itself, so the full APK is needed.": "Bu güncelleme uygulamanın kendisini değiştiriyor, bu yüzden tam APK gerekiyor.",
+ "The update is installed.": "Güncelleme kuruldu.",
+ "The update could not be installed. You still have the previous version.": "Güncelleme kurulamadı. Önceki sürüm hâlâ yüklü.",
+ "The update could not be downloaded. Please try again.": "Güncelleme indirilemedi. Lütfen tekrar dene.",
+ "The update could not be prepared.": "Güncelleme hazırlanamadı.",
+ "The update is installed. Close all other game windows and start the game again to finish it.": "Güncelleme kuruldu. Tamamlamak için diğer tüm oyun pencerelerini kapat ve oyunu yeniden başlat."
 }

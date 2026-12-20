@@ -12754,5 +12754,20 @@
  "Table 75-F": "Mesa 75-F",
  "Table 75-G": "Mesa 75-G",
  "Table 75-H": "Mesa 75-H",
- "Table 75-I": "Mesa 75-I"
+ "Table 75-I": "Mesa 75-I",
+ "Changed files:": "Archivos modificados:",
+ "Download size:": "Tamaño de la descarga:",
+ "Only the changed files are downloaded. The game then restarts by itself; your progress stays.": "Solo se descargan los archivos modificados. Después, el juego se reinicia solo; tu progreso se conserva.",
+ "Update now": "Actualizar ahora",
+ "Updating": "Actualizando",
+ "Downloading the update…": "Descargando la actualización…",
+ "Installing the update and restarting…": "Instalando la actualización y reiniciando…",
+ "You still have the previous version.": "Sigues teniendo la versión anterior.",
+ "Full download": "Descarga completa",
+ "This update changes the app itself, so the full APK is needed.": "Esta actualización cambia la propia app, así que se necesita el APK completo.",
+ "The update is installed.": "La actualización está instalada.",
+ "The update could not be installed. You still have the previous version.": "No se pudo instalar la actualización. Sigues teniendo la versión anterior.",
+ "The update could not be downloaded. Please try again.": "No se pudo descargar la actualización. Inténtalo de nuevo.",
+ "The update could not be prepared.": "No se pudo preparar la actualización.",
+ "The update is installed. Close all other game windows and start the game again to finish it.": "La actualización está instalada. Cierra las demás ventanas del juego y vuelve a iniciarlo para terminar."
 }

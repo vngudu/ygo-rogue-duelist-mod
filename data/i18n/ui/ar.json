@@ -12186,5 +12186,20 @@
  "Table 75-F": "الطاولة 75-F",
  "Table 75-G": "الطاولة 75-G",
  "Table 75-H": "الطاولة 75-H",
- "Table 75-I": "الطاولة 75-I"
+ "Table 75-I": "الطاولة 75-I",
+ "Changed files:": "الملفات المتغيرة:",
+ "Download size:": "حجم التنزيل:",
+ "Only the changed files are downloaded. The game then restarts by itself; your progress stays.": "يتم تنزيل الملفات المتغيرة فقط. ثم تُعاد تشغيل اللعبة تلقائيًا، ويبقى تقدمك محفوظًا.",
+ "Update now": "حدّث الآن",
+ "Updating": "جارٍ التحديث",
+ "Downloading the update…": "جارٍ تنزيل التحديث…",
+ "Installing the update and restarting…": "جارٍ تثبيت التحديث وإعادة التشغيل…",
+ "You still have the previous version.": "لا تزال لديك النسخة السابقة.",
+ "Full download": "تنزيل كامل",
+ "This update changes the app itself, so the full APK is needed.": "يغيّر هذا التحديث التطبيق نفسه، لذا يلزم ملف APK الكامل.",
+ "The update is installed.": "تم تثبيت التحديث.",
+ "The update could not be installed. You still have the previous version.": "تعذّر تثبيت التحديث. لا تزال لديك النسخة السابقة.",
+ "The update could not be downloaded. Please try again.": "تعذّر تنزيل التحديث. يُرجى المحاولة مرة أخرى.",
+ "The update could not be prepared.": "تعذّر تجهيز التحديث.",
+ "The update is installed. Close all other game windows and start the game again to finish it.": "تم تثبيت التحديث. أغلق جميع نوافذ اللعبة الأخرى وأعد تشغيل اللعبة لإكماله."
 }

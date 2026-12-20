@@ -12652,5 +12652,20 @@
  "Table 75-F": "테이블 75-F",
  "Table 75-G": "테이블 75-G",
  "Table 75-H": "테이블 75-H",
- "Table 75-I": "테이블 75-I"
+ "Table 75-I": "테이블 75-I",
+ "Changed files:": "변경된 파일:",
+ "Download size:": "다운로드 크기:",
+ "Only the changed files are downloaded. The game then restarts by itself; your progress stays.": "변경된 파일만 다운로드합니다. 그런 다음 게임이 자동으로 다시 시작되며, 진행 상황은 그대로 유지됩니다.",
+ "Update now": "지금 업데이트",
+ "Updating": "업데이트 중",
+ "Downloading the update…": "업데이트 다운로드 중…",
+ "Installing the update and restarting…": "업데이트를 설치하고 다시 시작하는 중…",
+ "You still have the previous version.": "이전 버전이 그대로 유지됩니다.",
+ "Full download": "전체 다운로드",
+ "This update changes the app itself, so the full APK is needed.": "이 업데이트는 앱 자체를 변경하므로 전체 APK가 필요합니다.",
+ "The update is installed.": "업데이트가 설치되었습니다.",
+ "The update could not be installed. You still have the previous version.": "업데이트를 설치하지 못했습니다. 이전 버전이 그대로 유지됩니다.",
+ "The update could not be downloaded. Please try again.": "업데이트를 다운로드하지 못했습니다. 다시 시도해 주세요.",
+ "The update could not be prepared.": "업데이트를 준비하지 못했습니다.",
+ "The update is installed. Close all other game windows and start the game again to finish it.": "업데이트가 설치되었습니다. 마치려면 다른 게임 창을 모두 닫고 게임을 다시 시작하세요."
 }

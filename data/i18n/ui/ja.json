@@ -12679,5 +12679,20 @@
  "Table 75-F": "テーブル75-F",
  "Table 75-G": "テーブル75-G",
  "Table 75-H": "テーブル75-H",
- "Table 75-I": "テーブル75-I"
+ "Table 75-I": "テーブル75-I",
+ "Changed files:": "変更されたファイル：",
+ "Download size:": "ダウンロードサイズ：",
+ "Only the changed files are downloaded. The game then restarts by itself; your progress stays.": "変更されたファイルだけをダウンロードします。その後ゲームは自動で再起動します。進行状況はそのまま残ります。",
+ "Update now": "今すぐ更新",
+ "Updating": "更新中",
+ "Downloading the update…": "アップデートをダウンロード中…",
+ "Installing the update and restarting…": "アップデートをインストールして再起動中…",
+ "You still have the previous version.": "以前のバージョンのままです。",
+ "Full download": "完全ダウンロード",
+ "This update changes the app itself, so the full APK is needed.": "このアップデートはアプリ自体を変更するため、APK全体が必要です。",
+ "The update is installed.": "アップデートがインストールされました。",
+ "The update could not be installed. You still have the previous version.": "アップデートをインストールできませんでした。以前のバージョンのままです。",
+ "The update could not be downloaded. Please try again.": "アップデートをダウンロードできませんでした。もう一度お試しください。",
+ "The update could not be prepared.": "アップデートを準備できませんでした。",
+ "The update is installed. Close all other game windows and start the game again to finish it.": "アップデートはインストールされました。完了するには、ほかのゲームウィンドウをすべて閉じてゲームを再起動してください。"
 }

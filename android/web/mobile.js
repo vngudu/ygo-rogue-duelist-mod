@@ -29,7 +29,8 @@ import {CREDITS_HTML} from './credits.js';
 import {replayVersion} from './replay-version.js';
 // This mod (data/mod-edition.json, 2026-12-02): "TCG Expansion" after the version number, and an offline game.
 import {EDITION,MOD_VERSION,OFFLINE,UPDATE_REPO} from './mod-edition.js';
-import {latestRelease,isNewer,versionLabel,sizeText} from './mod-update.js?v=2';
+import {latestRelease,isNewer,versionLabel,sizeText} from './mod-update.js?v=3';
+import {filesUpdater,runFilesUpdate,filesUpdateResult} from './files-update.js';
 import {displayModeSetting,modeSettings,applyEink} from './display-modes.js?v=1';
 // Learning logs (duel-log.js, learning_log.py, 2026-12-02): every duel a human plays goes to the duel logs.
 import {installDuelLog,setDuelLogSink} from './duel-log.js';
@@ -178,7 +179,7 @@ function cloudSaveNotice(){
 import {checkAndroidUpdate,startupAndroidUpdate} from './android-update.js';
 // The update window follows the game's language; Chinese also downloads through GitHub mirrors first (Discord, 2026-11-21).
 const updateLanguage=()=>savedLanguage()||browserLanguage();
-let modUpdateRelease=null;
+let modUpdateRelease=null,modUpdateFiles=null;
 function openAndroidUpdate(){const native=window.ShadowNative;if(native.openUpdateIn)native.openUpdateIn(updateLanguage());else native.openUpdate();}
 
 import {showNetStatus,hideNetStatus} from './net-status.js';
@@ -511,6 +512,10 @@ async function modStartup(){
  for(const problem of info.problems)toast(problem.split('\n')[0]);
  // "What's new" of mods updated since the last start, then the daily update check (mod-updates.js; never blocks).
  void startModUpdates({dialog,toast});
+ // After a differential update restarted the game (files-update.js): say whether it took.
+ const updated=filesUpdateResult(`${replayVersion}-tcg-${MOD_VERSION}`);
+ if(updated===true)toast(`${tr('The update is installed.')} ${versionLabel(`${replayVersion}-tcg-${MOD_VERSION}`)}`);
+ else if(updated===false)toast('The update could not be installed. You still have the previous version.');
  if(!modsActive())return;
  // Events, menus, main-menu entries, emotes and screen edits from mods (mod-events.js); the title shows new entries.
  setupModUI({toast,dialog,go,showText:showAdminText,playSound:(path,gain=1)=>juice.effectSound(path,gain),showBubble:(text,own,seconds)=>showSpeechBubble(text,own,seconds)||showAdminText(text,seconds),baseMenu,
@@ -4311,11 +4316,27 @@ if(a==='difficulty-mode'){confirmModeRun(content,el.dataset.mode,{dialog,btn});r
   try{
    const rel=await latestRelease(UPDATE_REPO,{android});modUpdateRelease=rel;
    if(!isNewer(rel.tag,installed)){dialog('Check for updates',`<p>No update available. You have the latest version, ${esc(versionLabel(installed))}.</p><div class="actions">${btn('OK','close','','primary')}</div>`);return}
+   // Differential update (files-update.js, user 2026-12-20): only the changed files, then the game restarts by itself.
+   const updater=rel.asset&&rel.files?filesUpdater():null;let fullNote='';modUpdateFiles=null;
+   if(updater&&await updater.available()){
+    try{
+     const plan=await updater.plan(rel.files.browser_download_url,rel.asset.browser_download_url);modUpdateFiles={updater,plan,tag:rel.tag};
+     dialog('Update available',`<p>Version ${esc(versionLabel(rel.tag))} is available. You have ${esc(versionLabel(installed))}.</p><p>Changed files: <b>${plan.files}</b></p><p>Download size: <b>${esc(sizeText(plan.bytes))}</b></p><p class="muted">Only the changed files are downloaded. The game then restarts by itself; your progress stays.</p><div class="actions">${btn('Update now','mod-update-files','','primary')}${btn('Not now','close')}</div>`);
+     return;
+    }catch(error){if(error?.native)fullNote=`<p class="muted">${esc(tr('This update changes the app itself, so the full APK is needed.'))}</p>`}
+   }
    const what=rel.asset?`${esc(sizeText(rel.asset.size))} will be downloaded${android?' and installed over this version. Your progress stays.':'. Unzip it and replace your game folder with it; your progress stays, because it is saved outside the folder.'}`:'The download for this device is not ready yet. Try again later.';
-   dialog('Update available',`<p>Version ${esc(versionLabel(rel.tag))} is available. You have ${esc(versionLabel(installed))}.</p><p>${what}</p>${rel.asset?'<p class="muted">Please confirm.</p>':''}<div class="actions">${rel.asset?btn('Download','mod-update-download','','primary'):''}${btn(rel.asset?'Not now':'OK','close')}</div>`);
+   dialog('Update available',`<p>Version ${esc(versionLabel(rel.tag))} is available. You have ${esc(versionLabel(installed))}.</p>${fullNote}<p>${what}</p>${rel.asset?'<p class="muted">Please confirm.</p>':''}<div class="actions">${rel.asset?btn('Download','mod-update-download','','primary'):''}${btn(rel.asset?'Not now':'OK','close')}</div>`);
   }catch(error){dialog('Check for updates',`<p>${esc(error?.message||'Could not check for updates.')}</p><div class="actions">${btn('OK','close','','primary')}</div>`)}
   return;
  }
+ if(a==='mod-update-files'){const job=modUpdateFiles;if(!job)return;
+  if(state)await persist();
+  const show=(done,total)=>dialog('Updating',done<0?`<p>Installing the update and restarting…</p>`:`<p>Downloading the update…</p><p><b>${esc(sizeText(done))} / ${esc(sizeText(total))}</b>${total?` (${Math.floor(done*100/total)}%)`:''}</p>`,false);
+  show(0,job.plan.bytes);
+  try{await runFilesUpdate(job.updater,job.tag,show)}
+  catch(error){dialog('Updating',`<p>${esc(error?.message||'The update could not be downloaded. Please try again.')}</p>${error?.installed?'':'<p class="muted">You still have the previous version.</p>'}<div class="actions">${modUpdateRelease?.asset&&!error?.installed?btn('Full download','mod-update-download'):''}${btn('OK','close','','primary')}</div>`)}
+  return}
  if(a==='mod-update-download'){const rel=modUpdateRelease;if(!rel?.asset)return;
   if(window.ShadowNative?.openUpdate){closeDialog();if(state)await persist();openAndroidUpdate();return}
   window.open(rel.asset.browser_download_url,'_blank','noopener');

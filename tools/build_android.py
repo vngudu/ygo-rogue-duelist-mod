@@ -309,6 +309,8 @@ def mod_updater(src,repo):
   ('if(zh)sources.addAll(0,Arrays.asList(UpdatePolicy.MIRRORS));else sources.addAll(Arrays.asList(UpdatePolicy.MIRRORS));',''),
   ('if("YGO-Rogue-Android.apk".equals(a.optString("name"))){asset=a;break;}','if(a.optString("name").endsWith("-Android.apk")){asset=a;break;}'),
  ])
+ # Differential updates (FileUpdate.java): file downloads only from this edition's releases.
+ patch('FileUpdate.java',[('static final String RELEASES="";','static final String RELEASES='+json.dumps(base)+';')])
  patch('UpdatePolicy.java',[
   # This edition's APK carries every picture and song (about 1.1 GB), past the original's 1 GiB limit.
   ('static final long MAX_APK_BYTES = 1024L * 1024 * 1024;','static final long MAX_APK_BYTES = 3L * 1024 * 1024 * 1024;'),
@@ -372,6 +374,18 @@ def build():
  for folder in res.rglob('*'):
   if folder.is_dir():(linked_resources/'res'/folder.relative_to(res)).mkdir(parents=True,exist_ok=True)
  run([bt/'aapt2.exe','link',*flat_resources,'-o',linked_resources,'--output-to-dir','--manifest',manifest,'-I',platform,'--replace-version','--version-code',str(code),'--version-name',version,*(['--rename-manifest-package',package] if package else [])])
+ # WebP images, only the card scripts/data a duel can reach, no unused textures (tools/package_assets.py).
+ from package_assets import packaged_files
+ import update_files
+ packaged=packaged_files(WEB,list(web_files(WEB)))
+ # Differential updates (tools/update_files.py, user 2026-12-20): the installed list of every web file, and "native",
+ # the app's own code and resources, which files alone cannot update (a change there needs the full APK).
+ native=hashlib.sha256()
+ for p in sorted(linked_resources.rglob('*')):
+  if p.is_file() and p.name!='AndroidManifest.xml':native.update(p.relative_to(linked_resources).as_posix().encode()+b'\0'+hashlib.sha256(p.read_bytes()).digest())
+ native.update(b'classes.dex\0'+hashlib.sha256((BUILD/'classes.dex').read_bytes()).digest())
+ native.update(b'manifest\0'+hashlib.sha256(manifest.read_bytes()).digest())
+ installed=update_files.installed_list(version,{r.as_posix():s for r,s in packaged},native.hexdigest())
  with zipfile.ZipFile(BUILD/'unsigned.apk','w',zipfile.ZIP_DEFLATED,compresslevel=6) as archive:
   for p in sorted(linked_resources.rglob('*')):
    if p.is_file():
@@ -380,9 +394,8 @@ def build():
     compression=zipfile.ZIP_STORED if name=='resources.arsc' else zipfile.ZIP_DEFLATED
     archive.write(p,name,compress_type=compression)
   archive.write(BUILD/'classes.dex','classes.dex')
-  # WebP images, only the card scripts/data a duel can reach, no unused textures (tools/package_assets.py).
-  from package_assets import packaged_files
-  for relative,source in packaged_files(WEB,list(web_files(WEB))):
+  archive.writestr('assets/web/'+update_files.NAME,installed)
+  for relative,source in packaged:
    name='assets/web/'+relative.as_posix()
    if relative.suffix.lower() in AUDIO:stored_aligned(archive,name,source)
    elif isinstance(source,bytes):archive.writestr(name,source)
@@ -415,7 +428,10 @@ def build():
   if archive.getinfo('resources.arsc').compress_type!=zipfile.ZIP_STORED:
    raise RuntimeError('Signed APK resource table is compressed; refusing to publish an un-installable APK')
  if not PERSONAL:(release/'build.json').write_text((WEB/'build.json').read_text())
- print('APK:',apk,'-',round(apk.stat().st_size/1024/1024,1),'MiB',flush=True)
+ # The release list, uploaded next to the APK: where each file's bytes sit in this signed APK.
+ files_list=apk.with_name(apk.stem+'-files.json.gz')
+ update_files.write_release_list(apk,installed,'assets/web/',files_list)
+ print('APK:',apk,'-',round(apk.stat().st_size/1024/1024,1),'MiB; file list:',files_list.name,round(files_list.stat().st_size/1024),'KiB',flush=True)
 
 if __name__=='__main__':
  sync()

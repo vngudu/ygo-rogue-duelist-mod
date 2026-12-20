@@ -12874,5 +12874,20 @@
  "Table 75-F": "第 75-F 桌",
  "Table 75-G": "第 75-G 桌",
  "Table 75-H": "第 75-H 桌",
- "Table 75-I": "第 75-I 桌"
+ "Table 75-I": "第 75-I 桌",
+ "Changed files:": "变更的文件：",
+ "Download size:": "下载大小：",
+ "Only the changed files are downloaded. The game then restarts by itself; your progress stays.": "只下载变更的文件。之后游戏会自动重新启动，你的进度会保留。",
+ "Update now": "立即更新",
+ "Updating": "正在更新",
+ "Downloading the update…": "正在下载更新…",
+ "Installing the update and restarting…": "正在安装更新并重新启动…",
+ "You still have the previous version.": "你仍在使用之前的版本。",
+ "Full download": "完整下载",
+ "This update changes the app itself, so the full APK is needed.": "此更新会更改应用本身，因此需要完整的 APK。",
+ "The update is installed.": "更新已安装。",
+ "The update could not be installed. You still have the previous version.": "无法安装更新。你仍在使用之前的版本。",
+ "The update could not be downloaded. Please try again.": "无法下载更新。请重试。",
+ "The update could not be prepared.": "无法准备更新。",
+ "The update is installed. Close all other game windows and start the game again to finish it.": "更新已安装。请关闭其他所有游戏窗口并重新启动游戏以完成更新。"
 }

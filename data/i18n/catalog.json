@@ -74014,5 +74014,95 @@
   "en": "Table 75-I",
   "kind": "exact",
   "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Changed files:",
+  "kind": "exact",
+  "ctx": "TCG Expansion: differential update (update button), 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Download size:",
+  "kind": "exact",
+  "ctx": "TCG Expansion: differential update (update button), 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Only the changed files are downloaded. The game then restarts by itself; your progress stays.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: differential update (update button), 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Update now",
+  "kind": "exact",
+  "ctx": "TCG Expansion: differential update (update button), 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Updating",
+  "kind": "exact",
+  "ctx": "TCG Expansion: differential update (update button), 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Downloading the update…",
+  "kind": "exact",
+  "ctx": "TCG Expansion: differential update (update button), 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Installing the update and restarting…",
+  "kind": "exact",
+  "ctx": "TCG Expansion: differential update (update button), 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "You still have the previous version.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: differential update (update button), 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Full download",
+  "kind": "exact",
+  "ctx": "TCG Expansion: differential update (update button), 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "This update changes the app itself, so the full APK is needed.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: differential update (update button), 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "The update is installed.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: differential update (update button), 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "The update could not be installed. You still have the previous version.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: differential update (update button), 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "The update could not be downloaded. Please try again.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: differential update (update button), 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "The update could not be prepared.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: differential update (update button), 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "The update is installed. Close all other game windows and start the game again to finish it.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: differential update (update button), 2026-12-20"
  }
 ]

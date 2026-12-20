@@ -2,6 +2,13 @@
 
 ## 1.0.10 (2026-12-20), on base game v0.2.64
 
+### Small updates (new)
+- The update button now downloads only the files that changed, not the whole 1 GB game. Skipped versions are fine: it goes straight to the newest version and fetches each changed file once.
+- PC (Windows, Linux, Steam Deck): the game installs the update and restarts by itself, without unzipping or replacing folders.
+- Android: the update installs inside the app, with no APK install prompt. A release that changes the app itself (not only game files) still downloads the full APK.
+- Every file is checked before it is used, and nothing changes until all have arrived. If an update fails, you keep the previous version.
+- From 1.0.9 or older, install 1.0.10 by hand once (as before); small updates start from there.
+
 ### Adaptive offers (new)
 - Settings for Locals Gauntlet and Draft Night: **Adaptive offers** Off, Light, Balanced or Strong (Draft Night also Very strong). Booster slots, staple spins, side rewards and draft picks lean toward cards that fit what you already have (named in your cards' texts, same archetype, related, owned, main monster Type). The Gauntlet shop's Buy tab marks fitting cards and lists them first. New runs and drafts start on Balanced; older ones stay off.
 - Draft Night: the archetype bonus setting is gone; adaptive offers cover it.

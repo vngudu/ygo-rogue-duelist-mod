@@ -30,55 +30,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PORT = 47120  # fixed: the browser keeps the save per address, so it must not change between starts
 
-SERVER = r'''# Serves "game files" on this PC only (http://localhost:PORT) for Rogue Duelist TCG. Started by Start Rogue Duelist.cmd.
-param([int]$Port = PORT)
-$root = $PSScriptRoot
-$types = @{ '.html'='text/html; charset=utf-8'; '.js'='text/javascript; charset=utf-8'; '.mjs'='text/javascript; charset=utf-8';
-  '.css'='text/css; charset=utf-8'; '.json'='application/json; charset=utf-8'; '.wasm'='application/wasm'; '.zip'='application/zip';
-  '.png'='image/png'; '.jpg'='image/jpeg'; '.jpeg'='image/jpeg'; '.webp'='image/webp'; '.gif'='image/gif'; '.svg'='image/svg+xml';
-  '.ico'='image/x-icon'; '.mp3'='audio/mpeg'; '.m4a'='audio/mp4'; '.ogg'='audio/ogg'; '.wav'='audio/wav'; '.mp4'='video/mp4';
-  '.webm'='video/webm'; '.ttf'='font/ttf'; '.otf'='font/otf'; '.woff'='font/woff'; '.woff2'='font/woff2'; '.txt'='text/plain; charset=utf-8';
-  '.webmanifest'='application/manifest+json'; '.lua'='text/plain; charset=utf-8'; '.py'='text/plain; charset=utf-8'; '.data'='application/octet-stream' }
-$listener = New-Object System.Net.HttpListener
-$listener.Prefixes.Add("http://localhost:$Port/")
-try { $listener.Start() } catch { Write-Host "The game could not start on port $Port. Is it already running?"; Start-Sleep 5; exit 1 }
-Write-Host "Rogue Duelist TCG is running on http://localhost:$Port/"
-Write-Host "Keep this window open while you play. Close it to stop the game."
-while ($listener.IsListening) {
-  try { $ctx = $listener.GetContext() } catch { break }
-  $req = $ctx.Request; $res = $ctx.Response
-  try {
-    $path = [Uri]::UnescapeDataString($req.Url.AbsolutePath.TrimStart('/'))
-    if ($path -eq '') { $path = 'index.html' }
-    $file = [IO.Path]::GetFullPath((Join-Path $root $path))
-    if (-not $file.StartsWith([IO.Path]::GetFullPath($root)) -or -not [IO.File]::Exists($file)) {
-      $res.StatusCode = 404
-    } else {
-      $ext = [IO.Path]::GetExtension($file).ToLower()
-      $res.ContentType = if ($types.ContainsKey($ext)) { $types[$ext] } else { 'application/octet-stream' }
-      $res.AddHeader('Cache-Control', 'no-cache')
-      $res.AddHeader('Accept-Ranges', 'bytes')
-      $stream = [IO.File]::OpenRead($file)
-      try {
-        $len = $stream.Length; $start = 0; $end = $len - 1
-        $range = $req.Headers['Range']
-        if ($range -and $range -match '^bytes=(\d*)-(\d*)$') {
-          if ($matches[1] -ne '') { $start = [int64]$matches[1] }
-          if ($matches[2] -ne '') { $end = [Math]::Min([int64]$matches[2], $len - 1) }
-          elseif ($matches[1] -eq '') { $start = [Math]::Max(0, $len - [int64]$matches[2]) }
-          $res.StatusCode = 206
-          $res.AddHeader('Content-Range', "bytes $start-$end/$len")
-        }
-        $res.ContentLength64 = [Math]::Max(0, $end - $start + 1)
-        if ($req.HttpMethod -ne 'HEAD' -and $res.ContentLength64 -gt 0) {
-          $stream.Position = $start; $left = $res.ContentLength64; $buf = New-Object byte[] 262144
-          while ($left -gt 0) { $n = $stream.Read($buf, 0, [Math]::Min($buf.Length, $left)); if ($n -le 0) { break }; $res.OutputStream.Write($buf, 0, $n); $left -= $n }
-        }
-      } finally { $stream.Close() }
-    }
-  } catch { } finally { try { $res.Close() } catch { } }
-}
-'''.replace('PORT', str(PORT))
+# The local servers (tools/friends/server.ps1 for Windows, server.py for Linux, Steam Deck and Docker) also install
+# differential updates from this edition's GitHub releases (tools/update_files.py, user 2026-12-20).
+REPO = json.loads((ROOT / 'data/mod-edition.json').read_text(encoding='utf8')).get('updates') or '@REPO@'
+SERVER = (ROOT / 'tools/friends/server.ps1').read_text(encoding='utf8').replace('@PORT@', str(PORT)).replace('@REPO@', REPO)
 
 STARTER = r'''@echo off
 rem Rogue Duelist TCG: starts the game on this PC (nothing to install, no internet needed) and opens it in your browser.
@@ -113,89 +68,7 @@ endlocal
 # address as Windows, and opens them in a Chrome / Chromium / Brave / Edge app window (installed or Flatpak, its own
 # profile so the window is its own program: closing it stops the game, which is what Steam's Game Mode expects).
 # Without one of those browsers it opens the default browser and keeps serving until the terminal is closed.
-LINUX_SERVER = r'''# Serves "game files" on this PC only (http://localhost:@PORT@) for Rogue Duelist TCG. Started by Start Rogue Duelist.sh.
-import http.server, os, re, signal, sys
-ROOT = os.path.dirname(os.path.abspath(__file__))
-PORT = int(sys.argv[1]) if len(sys.argv) > 1 else @PORT@
-# This PC only; the Docker image sets RD_HOST=0.0.0.0 so other devices on the network can play.
-HOST = os.environ.get('RD_HOST', '127.0.0.1')
-TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
-         '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.wasm': 'application/wasm', '.zip': 'application/zip',
-         '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml',
-         '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.mp4': 'video/mp4',
-         '.webm': 'video/webm', '.ttf': 'font/ttf', '.otf': 'font/otf', '.woff': 'font/woff', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
-         '.webmanifest': 'application/manifest+json', '.lua': 'text/plain; charset=utf-8', '.py': 'text/plain; charset=utf-8', '.data': 'application/octet-stream'}
-
-
-class Handler(http.server.SimpleHTTPRequestHandler):
-    def __init__(self, *a, **k):
-        super().__init__(*a, directory=ROOT, **k)
-
-    def guess_type(self, path):
-        return TYPES.get(os.path.splitext(path)[1].lower(), 'application/octet-stream')
-
-    def end_headers(self):
-        self.send_header('Cache-Control', 'no-cache')
-        self.send_header('Accept-Ranges', 'bytes')
-        super().end_headers()
-
-    def list_directory(self, path):
-        self.send_error(404)
-        return None
-
-    def log_message(self, *a):
-        pass
-
-    def send_head(self):  # byte ranges, so music and videos can seek
-        self.left = None
-        path, m = self.translate_path(self.path), re.match(r'bytes=(\d*)-(\d*)$', self.headers.get('Range') or '')
-        if not m or not os.path.isfile(path):
-            return super().send_head()
-        size, (a, b) = os.path.getsize(path), m.groups()
-        start, end = (max(0, size - int(b or 0)), size - 1) if a == '' else (int(a), min(int(b), size - 1) if b else size - 1)
-        if start > end:
-            self.send_error(416)
-            return None
-        f = open(path, 'rb')
-        f.seek(start)
-        self.send_response(206)
-        self.send_header('Content-Type', self.guess_type(path))
-        self.send_header('Content-Range', f'bytes {start}-{end}/{size}')
-        self.send_header('Content-Length', str(end - start + 1))
-        self.end_headers()
-        self.left = end - start + 1
-        return f
-
-    def copyfile(self, src, dst):
-        if self.left is None:
-            return super().copyfile(src, dst)
-        while self.left > 0:
-            data = src.read(min(262144, self.left))
-            if not data:
-                break
-            dst.write(data)
-            self.left -= len(data)
-
-
-class Server(http.server.ThreadingHTTPServer):
-    daemon_threads = True
-
-    def handle_error(self, request, client_address):
-        pass  # a closed tab mid-download is not an error
-
-
-try:
-    server = Server((HOST, PORT), Handler)
-except OSError:
-    print(f'The game could not start on port {PORT}. Is it already running?')
-    sys.exit(1)
-print(f'Rogue Duelist TCG is running on http://localhost:{PORT}/' + (' (open to this network)' if HOST != '127.0.0.1' else '') + ' - close this to stop the game.', flush=True)
-signal.signal(signal.SIGTERM, lambda *a: (_ for _ in ()).throw(KeyboardInterrupt))  # docker stop
-try:
-    server.serve_forever()
-except KeyboardInterrupt:
-    pass
-'''.replace('@PORT@', str(PORT))
+LINUX_SERVER = (ROOT / 'tools/friends/server.py').read_text(encoding='utf8').replace('@PORT@', str(PORT)).replace('@REPO@', REPO)
 
 LINUX_STARTER = r'''#!/bin/sh
 # Rogue Duelist TCG for Linux and Steam Deck: starts the game on this PC (no internet needed) and opens it in a window.
@@ -363,6 +236,14 @@ def main():
         (out / 'compose.yaml').write_text(COMPOSE, encoding='utf8', newline='\n')
         (out / '.dockerignore').write_text(DOCKERIGNORE, encoding='utf8', newline='\n')
         (out / 'README.txt').write_text(README.replace('VERSION', version).replace('@PORT@', str(PORT)).replace('\n', '\r\n'), encoding='utf8')
+        # Differential updates (tools/update_files.py): the installed list of every file in the folder, then, once the
+        # zip is written, the release list that says where each file's bytes sit in it.
+        sys.path.insert(0, str(ROOT / 'tools'))
+        import update_files
+        tag = (ROOT / 'VERSION').read_text().strip() + (f'-tcg-{mod}' if mod else '')
+        listed = game / update_files.NAME
+        installed = update_files.installed_list(tag, {p.relative_to(out).as_posix(): p for p in sorted(out.rglob('*')) if p.is_file()})
+        listed.write_bytes(installed)
         zip_path = out.parent / (out.name + '.zip')  # not with_suffix: the version's dots are not an extension
         if zip_path.exists():
             zip_path.unlink()
@@ -376,8 +257,9 @@ def main():
                         z.writestr(info, p.read_bytes())
                     else:
                         z.write(p, name)
+        files_list = update_files.write_release_list(zip_path, installed, out.name + '/', out.parent / (out.name + '-files.json.gz'))
         size = sum(p.stat().st_size for p in out.rglob('*') if p.is_file())
-        print(f'Friends version: {out} ({size / 2**20:.0f} MiB), zip: {zip_path} ({zip_path.stat().st_size / 2**20:.0f} MiB)')
+        print(f'Friends version: {out} ({size / 2**20:.0f} MiB), zip: {zip_path} ({zip_path.stat().st_size / 2**20:.0f} MiB), file list: {files_list.name}')
     finally:
         # Back to the full working copy (personal files included) for the user's own preview.
         subprocess.run([py, '-B', str(ROOT / 'tools/build_android.py'), '--sync-only'], cwd=ROOT, check=True)

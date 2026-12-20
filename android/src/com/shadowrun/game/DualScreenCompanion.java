@@ -245,7 +245,7 @@ public final class DualScreenCompanion implements DisplayManager.DisplayListener
                     headers.put("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");
                     try {
                         return new WebResourceResponse(mime == null ? "application/octet-stream" : mime,
-                            uiFile ? "UTF-8" : null, 200, "OK", headers, activity.getAssets().open("web/"+f));
+                            uiFile ? "UTF-8" : null, 200, "OK", headers, FileUpdate.open(activity, f));
                     } catch (IOException e) { return missing(); }
                 }
             });

@@ -146,7 +146,7 @@ public final class MainActivity extends Activity {
                     Map<String,String> headers=new HashMap<>();
                     headers.put("X-Content-Type-Options","nosniff");headers.put("Referrer-Policy","no-referrer");
                     if(ext.equals("html"))headers.put("Content-Security-Policy","frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");
-                    return new WebResourceResponse(mime,"UTF-8",200,"OK",headers,getAssets().open("web/"+path));
+                    return new WebResourceResponse(mime,"UTF-8",200,"OK",headers,FileUpdate.open(MainActivity.this,path));
                 } catch(IOException e) { return new WebResourceResponse("text/plain","UTF-8",404,"Not Found",Collections.emptyMap(),new ByteArrayInputStream(new byte[0])); }
             }
         });
@@ -447,6 +447,14 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void quit() {
             runOnUiThread(MainActivity.this::finishAndRemoveTask);
         }
+
+        // Differential updates (FileUpdate, user 2026-12-20): plan, download and switch to only the changed web files.
+        @JavascriptInterface public boolean filesUpdateAvailable() { return !FileUpdate.RELEASES.isEmpty(); }
+        @JavascriptInterface public void filesUpdatePlan(String list, String archive) { if(list!=null && archive!=null) FileUpdate.plan(getApplicationContext(), list, archive); }
+        @JavascriptInterface public void filesUpdateStart() { FileUpdate.start(getApplicationContext()); }
+        @JavascriptInterface public String filesUpdateStatus() { return FileUpdate.status(); }
+        /** After the switch: the game starts again from its new files. */
+        @JavascriptInterface public void filesUpdateRestart() { runOnUiThread(() -> { if(web!=null) web.loadUrl("https://"+HOST+"/index.html"); }); }
 
         @JavascriptInterface public void openUpdate() {
             runOnUiThread(() -> startActivity(new android.content.Intent(MainActivity.this, UpdateActivity.class)));

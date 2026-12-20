@@ -4,6 +4,8 @@
 // until they confirm again. Releases are tagged v<base VERSION>-tcg-<edition version> (v0.2.56-tcg-1.0.4) with the
 // Android APK ending in -Android.apk and the PC folder ending in -PC.zip (data/mod-edition.json "updates").
 
+import {filesAsset} from './files-update.js';
+
 // [base major, minor, patch, edition major, minor, patch]; an edition version missing counts as 0.0.0.
 export function versionParts(v){
  const m=/^v?(\d+)\.(\d+)\.(\d+)(?:-tcg-(\d+)\.(\d+)\.(\d+))?$/.exec(String(v||'').trim());
@@ -29,5 +31,5 @@ export async function latestRelease(repo,{android=false,fetcher=fetch}={}){
  if(!r.ok)throw Error('Could not check for updates. Please try again later.');
  const release=await r.json();
  if(release.draft||release.prerelease||!versionParts(release.tag_name))throw Error('No release has been published yet.');
- return {tag:release.tag_name,page:release.html_url||`https://github.com/${repo}/releases/latest`,asset:releaseAsset(release,android)};
+ return {tag:release.tag_name,page:release.html_url||`https://github.com/${repo}/releases/latest`,asset:releaseAsset(release,android),files:filesAsset(release,android)};
 }
