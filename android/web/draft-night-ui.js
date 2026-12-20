@@ -1,7 +1,7 @@
 // Draft Night screens (user, 2026-11-29): the Quick Draft mode of the user's Master Duel mod. The rules are in
 // draft_night.py (commands draftnight-*); this module draws the hub, the draft, the review, the run, the deck editor and
 // the records. It reuses the Locals Gauntlet's screen class (cards, reel, dialogs) and its duel path in mobile.js.
-import {GauntletUI,esc,portraitPath} from './gauntlet-ui.js?v=13';
+import {GauntletUI,esc,fillT,portraitPath} from './gauntlet-ui.js?v=14';
 const ADAPTIVE_NAME={off:'Off',light:'Light',balanced:'Balanced',strong:'Strong',max:'Very strong'};  // adaptive offers (draft_night._adapt, 2026-12-18)
 import {keepNamesIn} from './i18n.js';
 const TYPE_TABS=['All','Monster','Spell','Trap','Extra'];
@@ -62,7 +62,7 @@ export class DraftNightUI extends GauntletUI{
   const extra=c.extraRounds*this.dnSet(c).keep,mainCards=c.cards.filter(x=>!x.extra).length;
   this.root.innerHTML=this.shell('Draft Night',`<button data-g="records">Records</button><button data-g="exit">Back</button>`,`
    <div class="g-hub">
-    <p class="g-lead">Open a cube and draft: every round shows ${this.dnSet(c).offer} cards, you keep ${this.dnSet(c).keep}. After ${this.dnSet(c).rounds*this.dnSet(c).keep} Main Deck picks come the Extra Deck rounds. Build a deck from your picks, then duel the cube's duelists one by one. Every win counts; one loss ends the draft. Settings change the copies, the banlist, the cards per round and the rounds.</p>
+    <p class="g-lead">${fillT("Open a cube and draft: every round shows {0} cards, you keep {1}. After {2} Main Deck picks come the Extra Deck rounds. Build a deck from your picks, then duel the cube's duelists one by one. Every win counts; one loss ends the draft. Settings change the copies, the banlist, the cards per round and the rounds.",this.dnSet(c).offer,this.dnSet(c).keep,this.dnSet(c).rounds*this.dnSet(c).keep)}</p>
     ${runPanel}
     ${this.cubeTabs(c.id,'cube')}
     <div class="g-stats"><div><small>Best streak</small><strong>${st.bestStreak||0}</strong></div><div><small>Drafts</small><strong>${st.drafts||0}</strong></div><div><small>Clears</small><strong>${st.clears||0}</strong></div><div><small>Duelists</small><strong>${c.opponents.length}</strong></div><div><small>Cards</small><strong>${mainCards}${extra?' + '+(c.cards.length-mainCards):''}</strong></div></div>
@@ -91,7 +91,7 @@ export class DraftNightUI extends GauntletUI{
  }
  keepN(){const r=this.view?.run;return Math.min(r?.keep||this.data.rules.keep,r?.offer?.length||99)}
  settingsSummary(c){const st=this.dnSet(c),d=this.dnDefaults(c);if(!this.dnChanged(c,st))return `Default · ${st.copies==='single'?'Singleton':'Multi'}${st.banlist?' · banlist':''} · ${st.offer} shown, ${st.keep} kept · ${st.rounds} rounds`;return [st.copies==='single'?'Singleton':'Multi',!st.repeat&&'no reappearing',st.banlist&&'banlist',`${st.offer} shown, ${st.keep} kept`,`${st.rounds} rounds`,st.adaptive!=='balanced'&&`adaptive: ${ADAPTIVE_NAME[st.adaptive]}`].filter(Boolean).join(' · ')}
- copiesBadge(id){const r=this.view.run,have=[...r.main,...r.extra].filter(x=>x===id).length;return have?`<b class="g-owned">have ${have}</b>`:''}
+ copiesBadge(id){const r=this.view.run,have=[...r.main,...r.extra].filter(x=>x===id).length;return have?`<b class="g-owned">${fillT('have {0}',have)}</b>`:''}
  picksMarkup(r){const part=(title,ids)=>ids.length?`<h3 class="g-sub">${title} <small>${ids.length}</small></h3><div class="g-mini">${this.sorted([...new Set(ids)]).map(id=>this.cardTile(id,{count:ids.filter(x=>x===id).length})).join('')}</div>`:'';return part('Your Main Deck picks',r.main)+part('Your Extra Deck picks',r.extra)}
  sorted(ids){const k={Monster:0,Spell:1,Trap:2,Extra:3};return [...ids].sort((a,b)=>k[this.kind(a)]-k[this.kind(b)]||String(this.card(a)?.name).localeCompare(String(this.card(b)?.name)))}
 
@@ -242,7 +242,7 @@ export class DraftNightUI extends GauntletUI{
   this.page=this.view.run?.ending?'ending':'run';this.render();if(!res)return;
   const opp=this.cube(before.cube).byId.get(res.opponent)?.name||'your opponent';
   if(res.result==='cleared')this.dialog('Cube cleared!',`<p>You beat ${esc(opp)} and with them every duelist of ${esc(this.cube(before.cube).name)}: ${res.streak} in a row.</p>`);
-  else if(res.result==='win')this.dialog('Victory',`<p>You beat ${esc(opp)}. Duelists beaten with this draft: <b>${res.streak}</b>.${res.streak>best?' A new best for this cube!':''}</p>`);
+  else if(res.result==='win')this.dialog('Victory',`<p>You beat ${esc(opp)}. Duelists beaten with this draft: <b>${res.streak}</b>.${res.streak>best?` <span>${fillT('A new best for this cube!')}</span>`:''}</p>`);
   else if(res.result==='draw')this.dialog('Tie',`<p>Nothing changes: your deck and the duelists left stay as they are.</p>`);
   else this.dialog('Defeat',`<p>${esc(opp)} ends your draft after <b>${res.streak}</b> wins. Your records are saved.</p>`);
  }

@@ -1,7 +1,7 @@
 // Table One screens (user, 2026-11-29): the King of the Hill mode of the user's Master Duel mod. The rules are in
 // table_one.py (commands tableone-*); this module draws the hub, the roster, the run, the custom deck editor and the
 // records. It reuses the Locals Gauntlet's screen class (cards, reel, dialogs) and its duel path in mobile.js.
-import {GauntletUI,esc,portraitPath} from './gauntlet-ui.js?v=13';
+import {GauntletUI,esc,fillT,portraitPath} from './gauntlet-ui.js?v=14';
 import {keepNamesIn} from './i18n.js';
 import {parseYdk,saveYdk,pickText} from './deck-files.js';
 const TYPE_TABS=['All','Monster','Spell','Trap','Extra'];
@@ -21,9 +21,11 @@ export class TableOneUI extends GauntletUI{
  async open(){
   this.root.innerHTML=`<section class="loading"><h1>TABLE ONE</h1><p>Finding a seat…</p></section>`;
   if(!this.data){this.data=(await this.command('tableone-static')).result;keepNamesIn(this.data)}
-  if(!this.powers)await this.loadPowers();
+  // The formats before any other wait: a redraw meanwhile (an achievement notice after a Gauntlet win) can show the hub,
+  // and a tap on New run then needs them (smoke test, 2026-12-20: "Cannot read properties of undefined (reading 'get')").
   this.formats=new Map(this.data.formats.map(f=>[f.id,f]));
   for(const f of this.data.formats)f.byId=new Map(f.characters.map(c=>[c.id,c]));
+  if(!this.powers)await this.loadPowers();
   await this.run('state');
   const r=this.view.run;this.format=r?.format||this.format||this.data.formats[0].id;
   this.page=r&&r.phase!=='lost'?'run':'hub';this.render();
@@ -286,7 +288,7 @@ export class TableOneUI extends GauntletUI{
   await this.loadPowers();
   this.page=this.view.run?.ending?'ending':'run';this.render();if(!res)return;
   const opp=this.fmt(before.format).byId.get(res.opponent)?.name||'your opponent';
-  if(res.result==='win')this.dialog('Victory',`<p>You beat ${esc(opp)}. Streak: <b>${res.streak}</b>.${res.streak>best?' A new best for this format!':''}</p>`);
+  if(res.result==='win')this.dialog('Victory',`<p>You beat ${esc(opp)}. Streak: <b>${res.streak}</b>.${res.streak>best?` <span>${fillT('A new best for this format!')}</span>`:''}</p>`);
   else if(res.result==='draw')this.dialog('Tie',`<p>Your streak resets, but you keep your seat.</p>`);
   else this.dialog('Defeat',`<p>${esc(opp)} takes Table One. Your run ends with a streak of <b>${res.streak}</b>. Your records are saved.</p>`);
  }

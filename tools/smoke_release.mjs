@@ -3,9 +3,11 @@
 // taps through them, because the bugs of 1.0.6 only showed in play: every Gauntlet, Table One and Draft Night duel froze
 // at 0 LP (1.0.7), and the shop's Buy and Protect buttons did nothing (1.0.8). Static tests did not see either.
 //
-//   node tools/smoke_release.mjs [--web <folder>] [--headed] [--keep-open]
+//   node tools/smoke_release.mjs [--web <folder>] [--lang <code>] [--headed] [--keep-open]
 //
 // --web: the web build to test (default android/web; for the friends zip, its unpacked "game files" folder).
+// --lang: play in another game language (de, es, fr, it, pt, ja, ko, zh, zh-tw, ar, tr; default en) and list at the end
+// every text seen on screen that the language's dictionary leaves in English (user, 2026-12-20: "Yes fix").
 // It runs on a new, empty browser profile (nothing of the player's is read or changed) with Edge or Chrome from this PC.
 //
 // Steps: the main menu's version label (VERSION and mod-edition.js MOD_VERSION, AGENTS.md); Locals Gauntlet: a new run,
@@ -22,6 +24,7 @@ import {serve,launch} from './smoke_lib.mjs';
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const argv=process.argv.slice(2),flag=n=>argv.includes(n),opt=(n,d)=>{const i=argv.indexOf(n);return i>=0?argv[i+1]:d};
 const WEB=resolve(opt('--web',join(ROOT,'android','web')));
+const LANG=opt('--lang','en'),LOCALE=LANG==='en'?'en-US':LANG==='zh-tw'?'zh-TW':LANG;
 const VERSION=readFileSync(join(ROOT,'VERSION'),'utf8').trim();
 const MOD_VERSION=readFileSync(join(WEB,'mod-edition.js'),'utf8').match(/MOD_VERSION="([^"]+)"/)?.[1];
 
@@ -53,7 +56,8 @@ window.__smoke={
   if(!best)throw new Error('No '+kind+' button turned on for any card (1.0.6: they stayed off)');
   document.querySelectorAll('[data-g=shop-sel][data-kind='+kind+']')[best.i].click();await this.sleep(100);
   return await this.until(()=>{const b=document.querySelector(button);return b&&!b.disabled&&b},'an enabled '+kind+' button',5000)},
- points:()=>{const m=document.querySelector('#app').innerText.match(/Duel Points\s*(\d+)/);return m?+m[1]:null},
+ // The points left, from the shop's own number (.g-points), so the check reads the same in every language.
+ points:()=>{const e=document.querySelector('.g-points');const n=e?parseInt(e.textContent.replace(/\D/g,''),10):NaN;if(Number.isFinite(n))return n;const m=document.querySelector('#app').innerText.match(/Duel Points\s*(\d+)/);return m?+m[1]:null},
  // Starts the duel from the opponent's intro and wins it at 0 LP; answers the mode screen it returns to.
  async winDuel(home){
   await this.until(()=>{const s=document.querySelector('#modal[open] [data-g-start]');if(s)s.click();return shadowTest.screen()==='duel'},'duel start',90000);
@@ -159,9 +163,9 @@ console.log(`Smoke test: ${WEB}\nBrowser profile: ${b.profile} (new, empty)\n`);
 let failed=false;
 try{
  // English, so the step results read the same on every PC. Set before the page loads, and kept by the reload below.
- await page.send('Emulation.setLocaleOverride',{locale:'en-US'}).catch(()=>{});
- await page.send('Network.enable');await page.send('Network.setUserAgentOverride',{userAgent:(await page.eval('navigator.userAgent')),acceptLanguage:'en-US,en'});
- await page.send('Page.addScriptToEvaluateOnNewDocument',{source:"Object.defineProperty(navigator,'language',{get:()=>'en-US'});Object.defineProperty(navigator,'languages',{get:()=>['en-US','en']});"});
+ await page.send('Emulation.setLocaleOverride',{locale:LOCALE}).catch(()=>{});
+ await page.send('Network.enable');await page.send('Network.setUserAgentOverride',{userAgent:(await page.eval('navigator.userAgent')),acceptLanguage:LOCALE+','+LANG});
+ await page.send('Page.addScriptToEvaluateOnNewDocument',{source:`Object.defineProperty(navigator,'language',{get:()=>${JSON.stringify(LOCALE)}});Object.defineProperty(navigator,'languages',{get:()=>[${JSON.stringify(LOCALE)},${JSON.stringify(LANG)}]});`});
  await page.send('Page.navigate',{url:`http://127.0.0.1:${srv.port}/index.html`});
  const load=Date.now();
  // The loader asks once whether to preload music and art; "faster start" is the lighter choice.
@@ -171,6 +175,13 @@ try{
  }
  if(!(await page.eval(`!!window.shadowTest&&shadowTest.screen()==='title'`)))throw new Error('The game did not reach the main menu in 4 minutes');
  await page.eval(HELPERS);await page.eval(`(async()=>{await __smoke.sleep(1500);await __smoke.closeDialog()})()`);
+ // Another language: every 300 ms, the visible text runs the dictionary gives back unchanged (i18n.js t(), the same
+ // module the screens use). Text marked data-no-i18n (names kept as written) and runs without letters are skipped.
+ if(LANG!=='en')await page.eval(`(async()=>{const {t}=await import('./i18n.js');window.__untranslated=new Map();
+  const scan=()=>{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode,el=n.parentElement;
+   if(!el||el.closest('[data-no-i18n],script,style,#loading-status')||!el.getClientRects().length)continue;const s=n.textContent.replace(/\\s+/g,' ').trim();
+   if(!/[A-Za-z]{3}/.test(s)||t(s)!==s)continue;const where=shadowTest.screen();const k=s.slice(0,300);if(!__untranslated.has(k))__untranslated.set(k,where)}};
+  setInterval(scan,300);return true})()`);
  results.push(['Game loads to the main menu',true,((Date.now()-load)/1000).toFixed(0)+' s']);
  for(const s of steps){
   const st=Date.now(),before=errors.length;
@@ -187,6 +198,8 @@ finally{
  if(art.length)console.log(`\nNote: ${art.length} card picture(s) missing (shown blank): ${art.slice(0,8).map(p=>p.split('/').pop()).join(', ')}${art.length>8?' …':''}`);
  if(other.length)console.log(`Note: ${other.length} other file(s) not found: ${other.slice(0,8).join(', ')}${other.length>8?' …':''}`);
  if(errors.length)console.log('\nPage errors: '+errors.join(' / '));
+ if(LANG!=='en'){const list=await page.eval('JSON.stringify([...(window.__untranslated||[])])').then(JSON.parse).catch(()=>[]);
+  console.log(`\nLeft in English in "${LANG}" (${list.length}; may include names and words that are the same in both):`);for(const [text,where] of list)console.log(`  [${where}] ${text}`)}
  console.log(`\n${failed?'FAILED':'All steps passed'} in ${((Date.now()-t0)/1000).toFixed(0)} s`);
  if(!flag('--keep-open')){await b.close();await srv.close()}
  process.exit(failed?1:0);

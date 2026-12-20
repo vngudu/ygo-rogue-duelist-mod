@@ -257,9 +257,9 @@ import {installDesktopStorage} from './desktop-storage.js';
 
 import {CPUViewer} from './cpu-viewer.js';
 import {SandboxSetup,loadSandboxSetup,recordFreeTournamentDuel} from './sandbox-setup.js';
-import {GauntletUI,portraitPath} from './gauntlet-ui.js?v=13';
-import {TableOneUI} from './table-one-ui.js?v=8';
-import {DraftNightUI} from './draft-night-ui.js?v=14';
+import {GauntletUI,portraitPath} from './gauntlet-ui.js?v=14';
+import {TableOneUI} from './table-one-ui.js?v=9';
+import {DraftNightUI} from './draft-night-ui.js?v=15';
 import {trackCards} from './card-tracker.js';
 import {turnLimitResult,entryName as tournamentEntryName} from './cpu-tournament.js';
 import {shuffleCPUMainDecks} from './cpu-deck-model.js';
@@ -2442,7 +2442,7 @@ async function modeUI(name){
 async function startGauntletDuel({setup,table,opponent,self=null,ui=gauntletUI,musicKey='',foils=null}){
  const home=ui?.screen||'gauntlet';let mine=null;
  if(sandbox||lesson||tagUI||busy)return;busy=true;
- app.innerHTML=`<section class="loading"><img class="loading-wizard" src="assets/time-wizard.png" alt="Time Wizard"><h1>${esc(table.label.toUpperCase())}</h1><p>Loading the offline EDOPro core…</p><p class="loading-tip">${esc(loadingTip())}</p></section>`;
+ app.innerHTML=`<section class="loading"><img class="loading-wizard" src="assets/time-wizard.png" alt="Time Wizard"><h1>${esc(String(tr(table.label)).toUpperCase())}</h1><p>Loading the offline EDOPro core…</p><p class="loading-tip">${esc(loadingTip())}</p></section>`;
  const saved=state;
  try{
   const seed=(crypto.getRandomValues(new Uint32Array(1))[0]%2147483646)+1,first=crypto.getRandomValues(new Uint8Array(1))[0]&1;

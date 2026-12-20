@@ -71188,5 +71188,2831 @@
   "en": "adaptive: Very strong",
   "kind": "exact",
   "ctx": "TCG Expansion: adaptive offers (Gauntlet, Draft Night)"
+ },
+ {
+  "group": "ui",
+  "en": "Change",
+  "kind": "exact",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "On",
+  "kind": "exact",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Fee: {0}",
+  "kind": "pattern",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Fixed pool",
+  "kind": "exact",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "{0} losses",
+  "kind": "pattern",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "1 loss",
+  "kind": "exact",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "1 loss per table",
+  "kind": "exact",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "{0} losses per table",
+  "kind": "pattern",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "{0} plays in every duel of this run. Every opponent plays their own relic too.",
+  "kind": "pattern",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "A random relic, picked when the run starts, plays in every duel. Every opponent plays their own relic too.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "{0} duelists sit at this table. Fate picks one.",
+  "kind": "pattern",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "You start with your starter deck and {0} boosters of {1}.",
+  "kind": "pattern",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "You start with your starter deck and {0} boosters of {1} with a focus you choose.",
+  "kind": "pattern",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "You start with a random duelist's deck and {0} boosters of {1}.",
+  "kind": "pattern",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "You start with a random duelist's deck and {0} boosters of {1} with a focus you choose.",
+  "kind": "pattern",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "You start with {2}'s deck and {0} boosters of {1}.",
+  "kind": "pattern",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "You start with {2}'s deck and {0} boosters of {1} with a focus you choose.",
+  "kind": "pattern",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Your duel earned {0} Duel Points. You have {1} to spend.",
+  "kind": "pattern",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "1 card gained here: retire 1 more after the reward.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "{0} cards gained here: retire {0} more after the reward.",
+  "kind": "pattern",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Next: your reward.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Next: the table fee (1 card, never a protected one), then your reward.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Next: the table fee ({0} cards, never protected ones), then your reward.",
+  "kind": "pattern",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Next: the table fee, then your reward.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Your table fee is 1 card.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Your table fee is {0} cards.",
+  "kind": "pattern",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "The card you got from the shop counts as kept.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "The {0} cards you got from the shop count as kept.",
+  "kind": "pattern",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Every card you keep beyond {0} means retiring one more card from your pool.",
+  "kind": "pattern",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Every card you keep beyond {0} (less the {1} from the shop) means retiring one more card from your pool.",
+  "kind": "pattern",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Tap to choose · hold to read.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Cards in your deck are marked.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Cards in your deck are marked, protected ones carry a shield.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Your pool returns to its size: choose 1 card to give up.",
+  "kind": "exact",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Your pool returns to its size: choose {0} cards to give up.",
+  "kind": "pattern",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "new",
+  "kind": "exact",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "deck",
+  "kind": "exact",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Open a cube and draft: every round shows {0} cards, you keep {1}. After {2} Main Deck picks come the Extra Deck rounds. Build a deck from your picks, then duel the cube's duelists one by one. Every win counts; one loss ends the draft. Settings change the copies, the banlist, the cards per round and the rounds.",
+  "kind": "pattern",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "{0} new TCG achievements. New cosmetics are unlocked.",
+  "kind": "pattern",
+  "ctx": "TCG Expansion: found by the release smoke test in German, 2026-12-20"
+ },
+ {
+  "group": "ui",
+  "en": "Table 1-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 1-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 1-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 1-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 1-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 2-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 2-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 2-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 2-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 2-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 3-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 3-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 3-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 3-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 3-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 4-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 4-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 4-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 4-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 4-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 5-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 5-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 5-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 5-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 5-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 5-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 6-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 6-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 6-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 6-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 6-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 7-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 7-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 7-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 7-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 7-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 8-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 8-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 8-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 8-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 8-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 8-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 8-G",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 9-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 9-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 9-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 9-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 9-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 10-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 10-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 10-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 10-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 10-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 10-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 10-G",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 11-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 11-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 11-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 11-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 11-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 11-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 11-G",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 11-H",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 12-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 12-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 12-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 12-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 12-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 12-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 13-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 13-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 13-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 13-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 13-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 14-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 14-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 14-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 14-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 14-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 15-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 15-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 15-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 15-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 15-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 16-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 16-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 16-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 16-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 16-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 17-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 17-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 17-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 17-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 17-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 18-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 18-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 18-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 18-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 18-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 19-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 19-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 19-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 19-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 19-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 20-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 20-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 20-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 20-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 20-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 21-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 21-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 21-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 21-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 21-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 22-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 22-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 22-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 22-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 22-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 23-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 23-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 23-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 23-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 23-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 24-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 24-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 24-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 24-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 24-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 25-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 25-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 25-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 25-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 25-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 26-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 26-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 26-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 26-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 26-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 27-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 27-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 27-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 27-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 27-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 28-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 28-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 28-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 28-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 28-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 29-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 29-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 29-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 29-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 29-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 30-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 30-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 30-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 30-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 30-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 31-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 31-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 31-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 31-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 31-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 32-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 32-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 32-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 32-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 32-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 33-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 33-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 33-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 33-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 33-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 34-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 34-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 34-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 34-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 34-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 35-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 35-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 35-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 35-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 35-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 36-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 36-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 36-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 36-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 36-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 37-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 37-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 37-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 37-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 37-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 38-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 38-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 38-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 38-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 38-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 39-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 39-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 39-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 39-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 39-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 40-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 40-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 40-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 40-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 40-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 41-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 41-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 41-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 41-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 41-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 42-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 42-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 42-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 42-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 42-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 43-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 43-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 43-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 43-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 43-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 44-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 44-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 44-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 44-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 44-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 45-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 45-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 45-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 45-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 45-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 46-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 46-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 46-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 46-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 46-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 47-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 47-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 47-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 47-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 47-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 48-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 48-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 48-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 48-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 48-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 49-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 49-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 49-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 49-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 49-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 50-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 50-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 50-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 50-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 50-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 51-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 51-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 51-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 51-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 51-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 52-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 52-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 52-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 52-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 52-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 53-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 53-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 53-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 53-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 53-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 54-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 54-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 54-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 54-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 54-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 54-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 55-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 55-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 55-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 55-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 55-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 55-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 56-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 56-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 56-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 56-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 56-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 57-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 57-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 57-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 57-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 57-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 57-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 58-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 58-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 58-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 58-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 58-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 58-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 58-G",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 59-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 59-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 59-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 59-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 59-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 59-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 60-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 60-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 60-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 60-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 60-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 60-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 60-G",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 60-H",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 60-I",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 60-J",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 61-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 61-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 61-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 61-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 61-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 61-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 62-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 62-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 62-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 62-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 62-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 62-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 62-G",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 62-H",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 63-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 63-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 63-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 63-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 63-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 63-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 64-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 64-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 64-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 64-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 64-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 64-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 64-G",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 64-H",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 65-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 65-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 65-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 65-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 65-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 65-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 66-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 66-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 66-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 66-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 66-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 66-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 66-G",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 67-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 67-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 67-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 67-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 67-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 68-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 68-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 68-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 68-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 68-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 68-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 68-G",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 68-H",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 68-I",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 68-J",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 69-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 69-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 69-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 69-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 69-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 69-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 69-G",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 69-H",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 70-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 70-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 70-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 70-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 70-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 70-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 70-G",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 70-H",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 71-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 71-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 71-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 71-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 71-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 72-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 72-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 72-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 72-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 72-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 72-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 72-G",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 72-H",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 72-I",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 72-J",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 72-K",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 73-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 73-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 73-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 73-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 73-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 73-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 73-G",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 73-H",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 74-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 74-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 74-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 74-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 74-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 74-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 74-G",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 75-A",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 75-B",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 75-C",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 75-D",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 75-E",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 75-F",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 75-G",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 75-H",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Table 75-I",
+  "kind": "exact",
+  "ctx": "TCG Expansion: Locals Gauntlet table label (data/gauntlet.json)"
  }
 ]
