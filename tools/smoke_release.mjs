@@ -38,7 +38,8 @@ window.__smoke={
  head:()=>document.querySelector('#app').innerText.replace(/\s+/g,' ').slice(0,160),
  // The first visible, enabled match (screens keep hidden copies of some buttons, e.g. a second Continue).
  vis:sel=>[...document.querySelectorAll(sel)].find(e=>e.offsetParent!==null||e.getClientRects().length),
- async tap(sel,label=sel,ms=60000){const el=await this.until(()=>{const e=this.vis(sel+':not([disabled])');return e},label,ms);el.click();await this.sleep(120);return el},
+ // Waits for a randomizer wheel or reel to finish first: it covers the screen, so a player cannot tap under it.
+ async tap(sel,label=sel,ms=60000){const el=await this.until(()=>{if(document.querySelector('.g-wheel-overlay,.g-reel'))return null;const e=this.vis(sel+':not([disabled])');return e},label,ms);el.click();await this.sleep(120);return el},
  // The main menu opens a mode from its card carousel; this is the same action (data-do) through the game's own handler.
  async openMode(mode){const b=document.createElement('button');b.dataset.do=mode;b.hidden=true;document.querySelector('#app').append(b);b.click();b.remove();
   await this.until(()=>shadowTest.screen()===mode,'open '+mode);await this.until(()=>document.querySelector('[data-g]'),mode+' screen')},

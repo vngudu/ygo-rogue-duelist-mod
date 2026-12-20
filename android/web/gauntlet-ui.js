@@ -75,8 +75,12 @@ export class GauntletUI{
   this.onInput=e=>{const el=e.target.closest('[data-g-name]');if(el)this.nameDraft=el.value;const f=e.target.closest('input[data-f]');if(f)this.setFilter(f.dataset.f,f.value);const q=e.target.closest('input[data-col-q]');if(q){this.colQuery=q.value;this.refreshFilters()}};root.addEventListener('input',this.onInput);
   this.onChange=e=>{const sp=e.target.closest('select[data-duel-speed]');if(sp){document.dispatchEvent(new CustomEvent('mode-duel-speed',{detail:Number(sp.value)}));return}const f=e.target.closest('select[data-f]');if(f){this.setFilter(f.dataset.f,f.value);return}const gs=e.target.closest('select[data-g-sel]');if(gs){this.runOptions[gs.dataset.gSel]=gs.value;if(gs.dataset.gSel==='start')this.runOptions.start_deck='';const sc=this.root.querySelector('.g-scroll'),top=sc?.scrollTop||0;this.renderSetup();const sc2=this.root.querySelector('.g-scroll');if(sc2)sc2.scrollTop=top;return}const el=e.target.closest('[data-g-option]');if(!el)return;this.runOptions[el.dataset.gOption]=el.checked;el.closest('.g-option')?.classList.toggle('on',el.checked);const sum=this.root.querySelector('[data-options-sum]');if(sum)sum.textContent=this.optionsSummary(this.runOptions)};root.addEventListener('change',this.onChange);
   this.onMenu=e=>{const el=e.target.closest('[data-card]');if(el){e.preventDefault();this.inspect(+el.dataset.card)}};root.addEventListener('contextmenu',this.onMenu);
+  // A closed mode never draws again: all modes share #app, and a step still running when the player left (Leave shop
+  // waits for the fee and focus wheels, then redraws) put this mode's page over the next one (smoke test, 2026-12-20:
+  // the Locals Gauntlet hub appeared over Table One and its run could not go on). Wraps each mode's own render.
+  const draw=this.render;this.render=(...a)=>this.closed?undefined:draw.apply(this,a);
  }
- destroy(){this.unkeep?.();for(const [t,f] of [['input',this.onInput],['change',this.onChange],['click',this.onClick],['pointerdown',this.onDown],['pointerup',this.onUp],['pointercancel',this.onUp],['pointerleave',this.onUp],['contextmenu',this.onMenu]])this.root.removeEventListener(t,f);clearTimeout(this.holdTimer)}
+ destroy(){this.closed=true;this.unkeep?.();for(const [t,f] of [['input',this.onInput],['change',this.onChange],['click',this.onClick],['pointerdown',this.onDown],['pointerup',this.onUp],['pointercancel',this.onUp],['pointerleave',this.onUp],['contextmenu',this.onMenu]])this.root.removeEventListener(t,f);clearTimeout(this.holdTimer)}
  async open(){
   this.root.innerHTML=`<section class="loading"><h1>LOCALS GAUNTLET</h1><p>Shuffling the tables…</p></section>`;
   if(!this.data){this.data=(await this.command('gauntlet-static')).result;keepNamesIn(this.data)}
