@@ -1,5 +1,22 @@
 # Rogue Duelist TCG Expansion: changelog
 
+## 1.0.10 (2026-12-20), on base game v0.2.64
+
+### Adaptive offers (new)
+- Settings for Locals Gauntlet and Draft Night: **Adaptive offers** Off, Light, Balanced or Strong (Draft Night also Very strong). Booster slots, staple spins, side rewards and draft picks lean toward cards that fit what you already have (named in your cards' texts, same archetype, related, owned, main monster Type). The Gauntlet shop's Buy tab marks fitting cards and lists them first. New runs and drafts start on Balanced; older ones stay off.
+- Draft Night: the archetype bonus setting is gone; adaptive offers cover it.
+
+### Total ATK display (new)
+- Tap TURN (or hold the middle mouse button) in a duel to see TOTAL (the ATK of your face-up Attack Position monsters) and LEFT (what you can still swing this turn, extra attacks included), for both sides.
+
+### Fixes
+- With the All-in-One mod installed, Locals Gauntlet, Table One, Draft Night and Duel Puzzles duels got Extra Monster Zones under rules without them (GOAT, Master Rule 1-3, Speed, Rush). These duels keep their own rules now.
+- Mod checks, mod updates and Install from link failed with "Failed to fetch" in the offline TCG build. They work again.
+- Classic Playmat (and other skins with a picture pinned to the board): zone frames were stretched out of shape. Each tile now keeps its own shape.
+- Locals Gauntlet: leaving the Gauntlet right after the shop's fee and focus wheels could draw the Gauntlet map over the next mode (for example Table One), which then could not go on.
+- Table One: "New run" could fail right after opening it.
+- More TCG Expansion texts translated in all 11 languages (Locals Gauntlet table names, shop and reward sentences with numbers, "losses per table").
+
 ## 1.0.9 (2026-12-18), on base game v0.2.64
 
 ### Base game v0.2.64
