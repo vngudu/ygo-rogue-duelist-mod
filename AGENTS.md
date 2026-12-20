@@ -8,6 +8,8 @@ The native Windows desktop version is permanently deprecated by the user. Never 
 
 Every release must verify the main-menu bottom-left version label against `VERSION` in both Android and web candidates. The label uses generated `replay-version.js`; `tools/build_android.py` refreshes it, so never hard-code a version in the UI. Keep this check in release verification.
 
+Before every TCG Expansion release, run the play-through smoke test on both candidates: `node tools/smoke_release.mjs` (the Android web files) and `node tools/smoke_release.mjs --web "releases/Rogue-Duelist-TCG/game files"` (the webapp/PC zip's folder). It loads the game in a headless Edge or Chrome on an empty profile, checks the version label, and wins a duel in Locals Gauntlet (with the shop's Buy and Protect), Table One and Draft Night. Release only when it ends with "All steps passed".
+
 When publishing itch.io updates, hide the previous ZIP and select the new ZIP as playable. Retain old uploads for recovery. The user has authorized this for all future releases.
 
 # Report review cutoff
