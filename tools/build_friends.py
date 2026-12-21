@@ -43,6 +43,13 @@ set "RD_DIR=%~dp0"
 set "RD_CMD=%~f0"
 rem The "Rogue Duelist" shortcut beside this file, with the game's icon (made again on every start, so it follows the folder).
 powershell -NoProfile -Command "try{$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:RD_DIR+'Rogue Duelist.lnk');$s.TargetPath=$env:RD_CMD;$s.WorkingDirectory=$env:RD_DIR;$s.IconLocation=$env:RD_DIR+'game files\rogue-duelist.ico,0';$s.WindowStyle=7;$s.Description='Rogue Duelist TCG';$s.Save()}catch{}" >nul 2>nul
+rem Started from inside the ZIP (Windows copies only this file to a temporary folder) or without the "game files" folder.
+if not exist "%~dp0game files\server.ps1" (
+ echo The "game files" folder is missing next to this file.
+ echo Unzip the whole Rogue-Duelist-TCG.zip first: right-click it, "Extract All...", then start the game from the unzipped folder.
+ pause
+ exit /b 1
+)
 cd /d "%~dp0game files"
 set URL=http://localhost:PORT/
 powershell -NoProfile -Command "try{(Invoke-WebRequest -UseBasicParsing -Uri '%URL%index.html' -TimeoutSec 2)|Out-Null;exit 0}catch{exit 1}" >nul 2>nul
