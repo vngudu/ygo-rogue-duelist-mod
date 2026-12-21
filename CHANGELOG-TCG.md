@@ -1,5 +1,14 @@
 # Rogue Duelist TCG Expansion: changelog
 
+## 1.0.11 (2026-12-21), on base game v0.2.65
+
+### Base game v0.2.65
+- The mod now runs on base game v0.2.65: the Blindfold boss curse, Double-Click to Play (Settings › Gameplay), double tap to activate a card's only effect, card lookup from the run screens, shiny cards, real pull rates for the real sets, quick restart (hold R), Endless Mode via the deck editor, Draft hosting and tournament rules, Mod Maker dependencies and subtypes, many CPU fixes and more (see the in-game patch notes). All TCG Expansion modes and fixes are kept; the new features were checked against them (Total ATK leaves Blindfold's hidden monsters out).
+
+### Fixes
+- Locals Gauntlet deck builder: the card count (Main, Extra, banlist, what's missing) stays at the top while you scroll again. It had scrolled away since 1.0.9.
+- PC: `Start Rogue Duelist.cmd` explains what to do when the "game files" folder or `server.ps1` is missing (started from inside the ZIP, or removed by an antivirus) instead of Windows' "The system cannot find the path specified". It also finds PowerShell on PCs where it is not on the PATH.
+
 ## 1.0.10 (2026-12-20), on base game v0.2.64
 
 ### Small updates (new)
