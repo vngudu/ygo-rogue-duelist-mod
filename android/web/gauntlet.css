@@ -83,10 +83,13 @@
 .g-deck-head{margin:0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 /* The card count stays in view while the deck and the pool scroll (user, 2026-12-08: "during deck building you have to scroll
    a lot ... add a fixed card count"). Sticky at the top of the page's scroll area, in every mode's deck screen. */
-.g-scroll>.g-deck-sticky{position:sticky;top:0;z-index:8;padding:7px 10px;border-radius:0 0 8px 8px;background:#0c1a22;border:1px solid #ffffff1f;border-top:0;box-shadow:0 6px 14px #0008}
+/* The Gauntlet deck page wraps the count in .g-deck-top (its quick redraw, 1.0.9); the wrapper steps aside so the count
+   still sticks to the scroll area, not just to the wrapper (user, Dec 21: "The Deck Info scrolls again"). */
+.g-scroll>.g-deck-top{display:contents}
+.g-scroll>.g-deck-sticky,.g-scroll>.g-deck-top>.g-deck-sticky{position:sticky;top:0;z-index:8;padding:7px 10px;border-radius:0 0 8px 8px;background:#0c1a22;border:1px solid #ffffff1f;border-top:0;box-shadow:0 6px 14px #0008}
 /* Covers the scroll area's top padding above it, so no scrolled card shows between the header and the count. */
 .g-deck-head .g-nw{white-space:nowrap}
-.g-scroll>.g-deck-sticky::before{content:"";position:absolute;left:-1px;right:-1px;bottom:100%;height:24px;background:#0c1a22}
+.g-scroll>.g-deck-sticky::before,.g-scroll>.g-deck-top>.g-deck-sticky::before{content:"";position:absolute;left:-1px;right:-1px;bottom:100%;height:24px;background:#0c1a22}
 .g-tabs{display:flex;gap:6px;flex-wrap:wrap}
 .g-tabs button.active{background:#946539;border-color:#f2cf83}
 
