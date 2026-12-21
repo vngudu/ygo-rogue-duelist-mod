@@ -1,6 +1,6 @@
-import {draftPool,draftOffer,openBooster,minDeckFor,RANDOM_PACK,randomSeed,DRAFT_RELICS,randomizedLoadout,loadout} from './draft-pool.mjs';
+import {draftPool,draftOffer,openBooster,minDeckFor,RANDOM_PACK,randomSeed,DRAFT_RELICS,randomizedLoadout,loadout,fuseDraftRelics} from './draft-pool.mjs';
 import {draftStarter,loadoutStarter,dealStarter} from '../../android/web/draft-starters.js';
-import {validateDeck,validateDraftDeck,deckCards,rankFor,randomAllowance,roomSize,teamOf,teamSeats,duelOrder,teamsFromSlots,moveSlot} from '../../android/web/collector-rules.js';
+import {validateDeck,validateDraftDeck,deckCards,rankFor,randomAllowance,roomSize,teamOf,teamSeats,duelOrder,teamsFromSlots,moveSlot,tournamentRules,hasTournamentRules,autoDraftDeck,DECK_TIME_GRACE} from '../../android/web/collector-rules.js';
 import cards from './collector-cards.json' with {type:'json'};
 import {isDuelAdmin,isShowAdmin} from '../../android/web/room-admin.js';
 import {cleanRoomName,LIST_LIMIT,parsePlace,estimatePing,ROOM_AWAY_HIDE} from './registry.mjs';
@@ -14,7 +14,8 @@ const headers={'Content-Type':'application/json','Access-Control-Allow-Origin':'
 const gameVersion=v=>typeof v.version==='string'&&/^\d[\w.+-]{0,23}$/.test(v.version)?v.version:null;
 // Draft client protocol: 2 = draft loop (2026-11-13), 3 = also knows "No relics" rooms (2026-11-15), 4 = builds Random
 // Pack boosters from seeds and plays second loadouts (2026-11-16), 5 = also 2v2 rooms of four players (room.size 4,
-// 2026-11-26), 6 = also "Starter relics" rooms (room.starterRelics, 2026-12-01). Older clients send none.
+// 2026-11-26), 6 = also "Starter relics" rooms (room.starterRelics, 2026-12-01), 7 = also tournament rules (deckTime,
+// turnLimit, allowance, timeoutDuel; collector-rules.js tournamentRules, 2026-12-19). Older clients send none.
 const draftProtocol=v=>Number.isInteger(v.draft)?v.draft:0;
 // Shuffle once on the server at each game boundary. Both clients and reconnects
 // receive the same persisted order; editor order and prize snapshots stay intact.
@@ -30,6 +31,9 @@ export function shuffleCollectorDeck(deck,randomWord=()=>crypto.getRandomValues(
 // Card sleeve (android/web/sleeves.js, 2026-11-12): a cosmetic the opponent's client draws on this player's face-down
 // cards. Kept to its key and the one unlock that proves it (the client checks it like a Tag partner's); never trusted
 // for anything else. Older clients send none and keep the standard back.
+// Shiny cards (android/web/shiny-cards.js, 2026-12-19): the passcodes the opponent's client draws with a foil. Only
+// positive whole numbers, at most 300.
+export function shinyOf(list){if(!Array.isArray(list))return [];const out=[];for(const v of list){if(Number.isInteger(v)&&v>0&&v<1e10&&!out.includes(v))out.push(v);if(out.length>=300)break}return out}
 export function sleeveOf(s){
  if(!s||typeof s!=='object')return null;const key=s.key;
  if(Number.isInteger(key)&&key>=0&&key<1000)return Number(s.proof?.character_levels?.[key])>=6?{key,proof:{character_levels:{[key]:6}}}:null;
@@ -50,7 +54,7 @@ const watchable=r=>!!r&&r.phase!=='complete'&&!r.cancelled&&!!r.hub;
 // else changes: the room, its seats and joins with the code stay as they were. `away` rides in the small timing row.
 const TIMING=['seen','charged','disconnectLeft','turnLeft','clockAt','away'];
 const deadRoom=(r,now)=>!!r.hub&&!!r.away&&now-r.away>=ROOM_AWAY_HIDE;
-const WATCH_FIELDS=['code','phase','game','score','first','seed','size','slots','teams','loop','relics','starters','noRelics','starterRelics','randomPack','round','target','winner','reason','ended','games','listed','name'];
+const WATCH_FIELDS=['code','phase','game','score','first','seed','size','slots','teams','loop','relics','starters','noRelics','starterRelics','randomPack','deckTime','draftUntil','turnLimit','allowance','timeoutDuel','round','target','winner','reason','ended','games','listed','name'];
 export class CollectorRegistry {
  constructor(ctx,env){this.validate=validateDeck;this.ctx=ctx;this.env=env;this.tail=Promise.resolve();this.liveAt=new Map();this.cache=new Map();this.timingCache=new Map();this.alarmAt=null;ctx.blockConcurrencyWhile(async()=>{
  this.data={players:{},rooms:{}};const stored=await ctx.storage.list({prefix:'collector:'});
@@ -93,6 +97,9 @@ export class CollectorRegistry {
  for(const row of changes)this.cache.set(row.base,row);
  for(const row of timingChanges)this.timingCache.set(row.id,row.text);
  if(Object.values(this.data.rooms).some(r=>!r.hub&&r.phase!=='complete'&&r.players.length===2)&&!this.alarmAt){const at=Date.now()+10000;await this.ctx.storage.setAlarm(at);this.alarmAt=at;}
+ // Deck-building time (tournament rule): wake when the first deadline's grace ends (deckTimeUp).
+ const deckAt=Math.min(Infinity,...Object.values(this.data.rooms).filter(r=>r.phase==='drafting'&&r.draftUntil).map(r=>r.draftUntil+DECK_TIME_GRACE));
+ if(Number.isFinite(deckAt)&&this.ctx.storage.setAlarm&&!(this.alarmAt&&this.alarmAt<=deckAt)){const at=Math.max(deckAt,Date.now()+1000);await this.ctx.storage.setAlarm(at);this.alarmAt=at;}
  }
  finish(room,loser,reason){if(room.phase==='complete')return;room.phase='complete';room.winner=1-loser;room.reason=reason;const win=this.data.players[room.players[room.winner]],loss=this.data.players[room.players[loser]];loss.defeatedDeck=structuredClone(room.decks?.[loser]||room.startDecks[loser]);loss.defeatedAt=Date.now();loss.defeatReason=reason;loss.status='eliminated';loss.pool=[];loss.deck={main:[],side:[],extra:[]};win.wins++;room.prizes=deckCards(room.startDecks[loser]);const entry={room:room.code,at:Date.now(),score:room.score,reason,cards:[]};win.history.push({...entry,won:true,opponent:loss.name,games:(room.games||[]).map(g=>({...g,result:g.winner===2?'Draw':g.winner===room.winner?'Won':'Lost'}))});loss.history.push({...entry,won:false,opponent:win.name,games:(room.games||[]).map(g=>({...g,result:g.winner===2?'Draw':g.winner===loser?'Won':'Lost'}))});}
  finishDuel(room,winner,reason){if(room.phase!=='duel')return;room.games??=[];room.games.push({game:room.game,winner,turns:room.turn,at:Date.now(),...(reason?{reason}:{})});if(winner!==2)room.score[winner]++;if(winner!==2&&room.score[winner]>=2)this.finish(room,1-winner,'Match defeat');else{room.phase='siding';room.chooser=winner===2?room.first:1-winner;room.ready=[false,false];room.nextFirst=null;}room.votes={};}
@@ -111,14 +118,15 @@ export class CollectorRegistry {
  else if(room.phase==='duel'&&room.turnLeft?.some(t=>t<=0)){const seat=room.turnLeft[0]<=0?0:1;if(this.draftMode)this.finish(room,seat,'Turn timer expired');else this.finishDuel(room,1-seat,'Turn timer expired');}
  }
  expireBoth(room,now=Date.now()){room.phase='complete';room.winner=null;room.reason='Both disconnect allowances expired';for(const id of room.players){const p=this.data.players[id],seat=room.players.indexOf(id);p.defeatedDeck=structuredClone(room.decks?.[seat]||room.startDecks?.[seat]||p.deck);p.defeatedAt=now;p.defeatReason=room.reason;p.status='eliminated';p.pool=[];p.deck={main:[],side:[],extra:[]};p.history.push({room:room.code,at:now,won:false,reason:room.reason,cards:[]});}}
- expire(){for(const room of Object.values(this.data.rooms))this.tick(room);}
+ expire(now=Date.now()){for(const room of Object.values(this.data.rooms)){this.tick(room);if(this.draftMode&&this.deckTimeUp(room,now)&&room.hub)this.notifyHub(room);}}
  async alarm(){const job=this.tail.then(async()=>{this.alarmAt=null;this.expire();await this.persist();});this.tail=job.catch(()=>{});await job;}
  fetch(request){const socket=request.headers.get('Upgrade')?.toLowerCase()==='websocket',report=request.headers.get('X-Hub-Report'),admin=this.draftMode&&new URL(request.url).pathname==='/v3/admin';const job=this.tail.then(()=>socket?this.connectHub(request):admin?this.admin(request):report?this.hubReport(request):this.handle(request));this.tail=job.catch(()=>{});return job;}
  deckErrors(deck,p){return this.validate(deck,p.pool,cards)}
  hubKind(){return this.draftMode?'draft':'collector'}
  hubStub(code){const hub=this.env?.MATCH_HUB;return hub?.get(hub.idFromName(this.hubKind()+':'+code))}
- // A 2v2 room also tells its hub the teams (seat -> team), for team chat (hub.mjs MatchHub.chat, user 2026-12-08).
- hubSummary(room){const size=roomSize(room);return {kind:this.hubKind(),code:room.code,phase:room.phase,game:room.game||0,players:room.players.length,size,actor:room.actor??null,...(size===4?{teams:[0,1,2,3].map(seat=>teamOf(room,seat))}:{})}}
+ // A 2v2 room also tells its hub the teams (seat -> team), for team chat (hub.mjs MatchHub.chat, user 2026-12-08), and a
+ // room with tournament rules its turn limit, reconnect time and timeout rule (hub.mjs MatchHub.apply).
+ hubSummary(room){const size=roomSize(room);return {kind:this.hubKind(),code:room.code,phase:room.phase,game:room.game||0,players:room.players.length,size,actor:room.actor??null,...(size===4?{teams:[0,1,2,3].map(seat=>teamOf(room,seat))}:{}),...(room.turnLimit?{turnLimit:room.turnLimit}:{}),...(room.allowance?{allowance:room.allowance}:{}),...(room.timeoutDuel?{timeoutDuel:true}:{})}}
  hubState(room){return room?.hub?JSON.stringify([this.hubSummary(room),room.ready,room.chooser,room.nextFirst,room.score,room.winner]):null}
  // A missed nudge only delays a player until their next slow poll, so nothing here waits on the hub.
  notifyHub(room){const stub=this.hubStub(room.code);if(!stub)return;const sent=stub.fetch('https://internal/sync',{method:'POST',headers:{'X-Hub-Sync':'1'},body:JSON.stringify({...this.hubSummary(room),nudge:this.hubState(room)})}).catch(()=>{});this.ctx.waitUntil?.(sent);}
@@ -139,10 +147,11 @@ export class CollectorRegistry {
  const v=await request.json(),room=this.data.rooms[v.code];if(!room?.hub||room.phase==='complete')return this.reply({ok:true});
  // Every seat left the match hub at v.at. A report older than a player's latest connect is late and ignored.
  if(v.type==='away'){if(!room.away&&Number.isFinite(v.at)&&(this.liveAt.get(room.code)||0)<v.at){room.away=Date.now();await this.persist();}return this.reply({ok:true});}
- if(v.type==='game'){if(room.phase==='duel'&&v.game===room.game){room.turn=v.turns;this.finishDuel(room,v.winner);}}
+ // A duel that went past the room's turn limit ended on LP (tournament rule turnLimit).
+ if(v.type==='game'){if(room.phase==='duel'&&v.game===room.game){room.turn=v.turns;this.finishDuel(room,v.winner,room.turnLimit&&v.turns>room.turnLimit?'Turn limit':undefined);}}
  else if(v.type==='forfeit')this.finish(room,teamOf(room,v.seat),v.reason);
  // A Collector player out of turn time loses that duel; the match goes on (hub.mjs enforce, 2026-11-24).
- else if(v.type==='timeout'&&Number.isInteger(v.seat)&&v.seat>=0&&v.seat<roomSize(room)){if(this.draftMode)this.finish(room,teamOf(room,v.seat),'Turn timer expired');else if(room.phase==='duel'&&v.game===room.game){room.turn=v.turns;this.finishDuel(room,1-v.seat,'Turn timer expired');}}
+ else if(v.type==='timeout'&&Number.isInteger(v.seat)&&v.seat>=0&&v.seat<roomSize(room)){if(this.draftMode&&room.timeoutDuel){if(room.phase==='duel'&&v.game===room.game){room.turn=v.turns;this.finishDuel(room,1-teamOf(room,v.seat),'Turn timer expired');}}else if(this.draftMode)this.finish(room,teamOf(room,v.seat),'Turn timer expired');else if(room.phase==='duel'&&v.game===room.game){room.turn=v.turns;this.finishDuel(room,1-v.seat,'Turn timer expired');}}
  else if(v.type==='both')this.expireBoth(room);
  await this.persist();this.notifyHub(room);return this.reply({ok:true});
  }
@@ -162,6 +171,7 @@ export class CollectorRegistry {
  if(!p){let q=v.duelist;if(this.draftMode){const modern=draftProtocol(v)>=4,generated=draftPool(q?.character,undefined,draftProtocol(v)>=2,modern&&q?.variant===1?1:0);q={...q,...generated};v.duelist=q;}if(!q||typeof v.id!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(v.id)||(!this.draftMode&&[37].includes(q.character))||q.id!==v.id||!Array.isArray(q.pool)||q.pool.length>30000||q.pool.some(id=>!cards.some(c=>c.id===id))||typeof q.name!=='string'||!q.name.trim()||q.name.length>32||typeof v.token!=='string'||v.token.length<40)throw Error('Invalid Collector.');p=this.data.players[v.id]={id:v.id,token:v.token,name:q.name,character:q.character,pool:q.pool,deck:{main:[],side:[],extra:[]},wins:0,status:'alive',history:[],room:null,...(this.draftMode?{created:Date.now(),packs:q.packs,packIds:q.packIds,...(draftProtocol(v)>=2?{loop:true}:{}),...(q.randomBoosters?.length?{randomBoosters:q.randomBoosters}:{}),...(q.variant===1?{variant:1}:{})}: {})};}
  }
  if(!p||p.token!==v.token)throw Error('Invalid Collector credentials.');
+ if('shiny' in v){const s=shinyOf(v.shiny);if(JSON.stringify(s)!==JSON.stringify(p.shiny??[])){if(s.length)p.shiny=s;else delete p.shiny}}
  if('sleeve' in v){const s=sleeveOf(v.sleeve);if(JSON.stringify(s)!==JSON.stringify(p.sleeve??null)){if(s)p.sleeve=s;else delete p.sleeve}}
  let room=p.room?this.data.rooms[p.room]:null,seat=room?.players.indexOf(p.id);const hubBefore=this.hubState(room);
  if(op==='join'&&v.watch===true&&!(room&&room.phase!=='complete')){const target=this.data.rooms[String(v.code||'').toUpperCase()];if(watchable(target)&&!target.players.includes(p.id)&&(target.phase!=='waiting'||target.players.length>=roomSize(target)))return this.reply(await this.watchTicket(target,v));}
@@ -175,16 +185,16 @@ export class CollectorRegistry {
  if(op==='deck'){if(room&&room.phase!=='complete'&&!(this.draftMode&&room.phase==='drafting'&&!room.ready?.[seat]))throw Error('Finish your active match first.');const errors=this.deckErrors(v.deck,p,room);if(errors.length)throw Error(errors.join(' '));p.deck=v.deck;}
  if(op==='host'||op==='join'){
  if(room&&room.phase!=='complete')throw Error('Reconnect to your existing room.');if(!this.draftMode){const errors=this.validate(p.deck,p.pool,cards);if(errors.length)throw Error(errors.join(' '));}
- if(op==='host'){let code;do{code=Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('')}while(this.data.rooms[code]);room={code,players:[p.id],phase:'waiting',score:[0,0],seen:[Date.now()],events:[],game:0,version:gameVersion(v),...(v.net===3?{hub:true,away:Date.now()}:{}),...(v.listed===true&&cleanRoomName(v.name)?{listed:true,name:cleanRoomName(v.name),listedAt:Date.now(),...(parsePlace(request.headers.get('X-Place'))?{place:request.headers.get('X-Place')}:{})}:{}),...(this.draftMode&&p.loop?{loop:true}:{}),...(this.draftMode&&p.loop&&v.noRelics===true&&draftProtocol(v)>=3?{noRelics:true}:{}),...(this.draftMode&&p.loop&&v.starterRelics===true&&v.noRelics!==true&&draftProtocol(v)>=6?{starterRelics:true}:{}),...(this.draftMode&&p.loop&&draftProtocol(v)>=4?{randomPack:true}:{}),...(this.draftMode&&p.loop&&v.size===4&&v.net===3&&draftProtocol(v)>=5?{size:4,slots:[0,null,null,null],teams:teamsFromSlots([0,null,null,null])}:{})};this.data.rooms[code]=room;p.room=code;seat=0;}
- else{room=this.data.rooms[String(v.code).toUpperCase()];if(!room||room.phase!=='waiting'||room.players.length>=roomSize(room)||room.players.includes(p.id))throw Error(room?.size===4&&room.phase==='waiting'&&room.players.length>=4?'This 2v2 room already has four players.':'Room unavailable.');if(room.size===4&&draftProtocol(v)<5)throw Error('This is a 2v2 room. Update or refresh the game to join it.');if(!!room.hub!==(v.net===3)||(room.version??null)!==gameVersion(v)||!!room.loop!==!!(this.draftMode&&p.loop))throw Error(`This room is on ${room.version?'version '+room.version:'an older version'} of the game. Both players need the same version: update or refresh the game.`);if(room.noRelics&&draftProtocol(v)<3)throw Error('This room is played without relics. Update or refresh the game to join it.');if(room.randomPack&&draftProtocol(v)<4)throw Error('This room offers Random Packs. Update or refresh the game to join it.');if(room.starterRelics&&draftProtocol(v)<6)throw Error('This room gives starter relics. Update or refresh the game to join it.');room.players.push(p.id);p.room=room.code;seat=room.players.length-1;if(room.size===4){room.seen=room.players.map((_,i)=>i===seat?Date.now():room.seen?.[i]??Date.now());room.ready=Array(4).fill(false);room.slots??=[0,null,null,null];room.slots[room.slots.indexOf(null)]=seat;room.teams=teamsFromSlots(room.slots);}else{room.seen=[Date.now(),Date.now()];room.startDecks=room.players.map(id=>structuredClone(this.data.players[id].deck));room.decks=room.startDecks.map(deck=>shuffleCollectorDeck(deck));room.first=crypto.getRandomValues(new Uint8Array(1))[0]%2;room.seed=crypto.getRandomValues(new Uint32Array(1))[0];room.phase='duel';room.game=1;room.votes={};room.disconnectLeft=[300000,300000];room.charged=[0,0];room.turnLeft=[180000,180000];room.clockAt=Date.now();room.actor=room.first;room.turn=1;room.clockVotes={};if(this.draftMode){room.phase='waiting';room.game=0;room.ready??=[false,false];room.actor=null;}}}
+ if(op==='host'){let code;do{code=Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('')}while(this.data.rooms[code]);room={code,players:[p.id],phase:'waiting',score:[0,0],seen:[Date.now()],events:[],game:0,version:gameVersion(v),...(v.net===3?{hub:true,away:Date.now()}:{}),...(v.listed===true&&cleanRoomName(v.name)?{listed:true,name:cleanRoomName(v.name),listedAt:Date.now(),...(parsePlace(request.headers.get('X-Place'))?{place:request.headers.get('X-Place')}:{})}:{}),...(this.draftMode&&p.loop?{loop:true}:{}),...(this.draftMode&&p.loop&&v.noRelics===true&&draftProtocol(v)>=3?{noRelics:true}:{}),...(this.draftMode&&p.loop&&v.starterRelics===true&&v.noRelics!==true&&draftProtocol(v)>=6?{starterRelics:true}:{}),...(this.draftMode&&p.loop&&draftProtocol(v)>=4?{randomPack:true}:{}),...(this.draftMode&&p.loop&&v.net===3&&draftProtocol(v)>=7?tournamentRules(v):{}),...(this.draftMode&&p.loop&&v.size===4&&v.net===3&&draftProtocol(v)>=5?{size:4,slots:[0,null,null,null],teams:teamsFromSlots([0,null,null,null])}:{})};this.data.rooms[code]=room;p.room=code;seat=0;}
+ else{room=this.data.rooms[String(v.code).toUpperCase()];if(!room||room.phase!=='waiting'||room.players.length>=roomSize(room)||room.players.includes(p.id))throw Error(room?.size===4&&room.phase==='waiting'&&room.players.length>=4?'This 2v2 room already has four players.':'Room unavailable.');if(room.size===4&&draftProtocol(v)<5)throw Error('This is a 2v2 room. Update or refresh the game to join it.');if(!!room.hub!==(v.net===3)||(room.version??null)!==gameVersion(v)||!!room.loop!==!!(this.draftMode&&p.loop))throw Error(`This room is on ${room.version?'version '+room.version:'an older version'} of the game. Both players need the same version: update or refresh the game.`);if(room.noRelics&&draftProtocol(v)<3)throw Error('This room is played without relics. Update or refresh the game to join it.');if(room.randomPack&&draftProtocol(v)<4)throw Error('This room offers Random Packs. Update or refresh the game to join it.');if(room.starterRelics&&draftProtocol(v)<6)throw Error('This room gives starter relics. Update or refresh the game to join it.');if(hasTournamentRules(room)&&draftProtocol(v)<7)throw Error('This room uses tournament rules. Update or refresh the game to join it.');room.players.push(p.id);p.room=room.code;seat=room.players.length-1;if(room.size===4){room.seen=room.players.map((_,i)=>i===seat?Date.now():room.seen?.[i]??Date.now());room.ready=Array(4).fill(false);room.slots??=[0,null,null,null];room.slots[room.slots.indexOf(null)]=seat;room.teams=teamsFromSlots(room.slots);}else{room.seen=[Date.now(),Date.now()];room.startDecks=room.players.map(id=>structuredClone(this.data.players[id].deck));room.decks=room.startDecks.map(deck=>shuffleCollectorDeck(deck));room.first=crypto.getRandomValues(new Uint8Array(1))[0]%2;room.seed=crypto.getRandomValues(new Uint32Array(1))[0];room.phase='duel';room.game=1;room.votes={};room.disconnectLeft=[300000,300000];room.charged=[0,0];room.turnLeft=[180000,180000];room.clockAt=Date.now();room.actor=room.first;room.turn=1;room.clockVotes={};if(this.draftMode){room.phase='waiting';room.game=0;room.ready??=[false,false];room.actor=null;}}}
  }
  if(room&&room.phase!=='complete'){
  room.seen[seat]=Date.now();room.charged??=[0,0];room.charged[seat]=0;
- if(this.draftMode&&op==='open-ready'&&room.phase==='waiting'){const n=roomSize(room);room.ready??=Array(n).fill(false);room.ready[seat]=true;if(room.players.length===n&&room.ready.every(Boolean)){room.phase='drafting';room.ready=Array(n).fill(false);if(room.loop){Object.assign(room,{round:0,minDeck:minDeckFor(0),target:3,relics:Array.from({length:n},()=>[])});if(room.starterRelics)this.dealStarters(room);}}}
+ if(this.draftMode&&op==='open-ready'&&room.phase==='waiting'){const n=roomSize(room);room.ready??=Array(n).fill(false);room.ready[seat]=true;if(room.players.length===n&&room.ready.every(Boolean)){room.phase='drafting';room.ready=Array(n).fill(false);if(room.loop){Object.assign(room,{round:0,minDeck:minDeckFor(0),target:3,relics:Array.from({length:n},()=>[])});if(room.starterRelics)this.dealStarters(room);}this.deckClock(room);}}
  // 2v2 lobby (user, 2026-11-26): the host drags a player from one slot to another (slots 1-2 Team A, 3-4 Team B). A move
  // that changes the teams asks everyone to be ready again.
  if(this.draftMode&&op==='move'){if(room.size!==4||seat!==0||room.phase!=='waiting')throw Error('Only the host can change teams, before the draft starts.');const slots=room.slots||[0,1,2,3];if(![0,1,2,3].includes(v.from)||![0,1,2,3].includes(v.to)||v.from===v.to||slots[v.from]==null)throw Error('Drag a player to another slot.');room.slots=moveSlot(slots,v.from,v.to);const teams=teamsFromSlots(room.slots);if(JSON.stringify(teams)!==JSON.stringify(room.teams)){room.teams=teams;room.ready=Array(4).fill(false);}}
- if(this.draftMode&&op==='ready'&&room.phase==='drafting'){const errors=this.deckErrors(p.deck,p,room);if(errors.length)throw Error(errors.join(' '));const n=roomSize(room);room.ready??=Array(n).fill(false);room.ready[seat]=true;if(room.players.length===n&&room.ready.every(Boolean)){room.startDecks=room.players.map(id=>structuredClone(this.data.players[id].deck));room.decks=room.startDecks.map(deck=>shuffleCollectorDeck(deck));room.first=room.loop&&room.nextFirst!=null?room.nextFirst:crypto.getRandomValues(new Uint8Array(1))[0]%2;room.nextFirst=null;room.seed=crypto.getRandomValues(new Uint32Array(1))[0];room.phase='duel';room.game=(room.game||0)+1;room.events=[];room.votes={};room.turnLeft=Array(n).fill(180000);room.actor=room.size===4?duelOrder(room)[0][0]:room.first;room.turn=1;room.clockAt=Date.now();room.clockVotes={};}}
+ if(this.draftMode&&op==='ready'&&room.phase==='drafting'){const errors=this.deckErrors(p.deck,p,room);if(errors.length)throw Error(errors.join(' '));const n=roomSize(room);room.ready??=Array(n).fill(false);room.ready[seat]=true;if(room.players.length===n&&room.ready.every(Boolean))this.beginDuel(room);}
  if(this.draftMode&&room.loop&&room.game>0&&room.phase!=='duel')this.draftOp(op,v,room,seat,p);
  else if(op==='leave'&&(room.phase==='waiting'||this.draftMode&&room.phase==='drafting')){room.phase='complete';room.winner=null;if(this.draftMode){room.cancelled=true;room.reason='Room cancelled';for(const id of room.players)this.data.players[id].room=null;}else p.room=null;}
  if(op==='surrender'&&room.players.length===roomSize(room)&&room.phase==='duel'){if(v.game!==undefined&&v.game!==room.game)throw Error('That surrender is for a previous duel.');if(room.hub&&Number.isInteger(v.turn))room.turn=v.turn;this.finishDuel(room,1-teamOf(room,seat),'Surrender');}
@@ -202,12 +212,12 @@ export class CollectorRegistry {
  }
  if(op==='prizes'){if(!room||room.phase!=='complete'||room.winner!==seat)throw Error('No prizes available.');if(!room.claimed){if(!Array.isArray(v.indices)||v.indices.length!==Math.min(5,room.prizes.length)||new Set(v.indices).size!==v.indices.length||v.indices.some(i=>!Number.isInteger(i)||i<0||i>=room.prizes.length))throw Error('Choose five prize copies.');const earned=v.indices.map(i=>room.prizes[i]);p.pool.push(...earned);p.history.find(h=>h.room===room.code).cards=earned;room.claimed=true;}}
  }
- await this.persist();if(room?.hub&&this.hubState(room)!==hubBefore)this.notifyHub(room);const {token,...record}=p;return this.reply({record,seat,room:room?{...room,players:room.players.map(id=>{const x=this.data.players[id];return {id:x.id,name:x.name,character:x.character,...(x.sleeve?{sleeve:x.sleeve}:{}),...(x.variant?{variant:x.variant}:{}),...(x.randomBoosters?.length?{random:x.randomBoosters}:{})}})}:null,now:Date.now()});
+ await this.persist();if(room?.hub&&this.hubState(room)!==hubBefore)this.notifyHub(room);const {token,...record}=p;return this.reply({record,seat,room:room?{...room,players:room.players.map(id=>{const x=this.data.players[id];return {id:x.id,name:x.name,character:x.character,...(x.sleeve?{sleeve:x.sleeve}:{}),...(x.shiny?{shiny:x.shiny}:{}),...(x.variant?{variant:x.variant}:{}),...(x.randomBoosters?.length?{random:x.randomBoosters}:{})}})}:null,now:Date.now()});
  }catch(e){await this.persist();return this.reply({error:e.message},400);}}
  reply(data,status=200){return new Response(JSON.stringify(data),{status,headers})}
  // What a spectator's client needs to replay the duel as the players' clients do: the room's public fields, each player's
  // name, duelist, sleeve and Random Pack seeds, and during a duel the decks the room shuffled. Never a token or a pool.
- watchRoom(room){const out=Object.fromEntries(WATCH_FIELDS.filter(k=>room[k]!==undefined).map(k=>[k,structuredClone(room[k])]));out.hub=true;out.players=room.players.map(id=>{const x=this.data.players[id];return x?{name:x.name,character:x.character,...(x.sleeve?{sleeve:x.sleeve}:{}),...(x.variant?{variant:x.variant}:{}),...(x.randomBoosters?.length?{random:x.randomBoosters}:{})}:{name:'',character:null}});if(room.phase==='duel'&&room.decks)out.decks=structuredClone(room.decks);return out;}
+ watchRoom(room){const out=Object.fromEntries(WATCH_FIELDS.filter(k=>room[k]!==undefined).map(k=>[k,structuredClone(room[k])]));out.hub=true;out.players=room.players.map(id=>{const x=this.data.players[id];return x?{name:x.name,character:x.character,...(x.sleeve?{sleeve:x.sleeve}:{}),...(x.shiny?{shiny:x.shiny}:{}),...(x.variant?{variant:x.variant}:{}),...(x.randomBoosters?.length?{random:x.randomBoosters}:{})}:{name:'',character:null}});if(room.phase==='duel'&&room.decks)out.decks=structuredClone(room.decks);return out;}
  async watchTicket(room,v){
  if(!watchable(room))throw Error(room?.phase==='complete'||room?.cancelled?'This match has ended.':room?'This match started on an older version and cannot be watched.':'Room unavailable.');
  if((room.version??null)!==gameVersion(v)||v.net!==3)throw Error(`This room is on ${room.version?'version '+room.version:'an older version'} of the game. Spectators need the same version: update or refresh the game.`);
@@ -236,6 +246,26 @@ export class DraftRegistry extends CollectorRegistry {
  dealStarters(room,random=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296){
   room.starters=room.players.map(id=>{const x=this.data.players[id];if(!x)return null;let c;try{c=loadout(x.character,x.variant===1?1:0);}catch{return null;}const key=draftStarter(x.character,x.variant===1?1:0,loadoutStarter(c,0));return key?dealStarter(key,random):null;});
   room.starters.forEach((key,seat)=>{if(key)room.relics[seat].push(key);});
+  this.fuseRelics(room);
+ }
+ // Relic fusion (2026-12-19, draft-pool.mjs fuseDraftRelics): a player holding every piece of a set gets its fused relic,
+ // as in solo runs. room.fusions lists each fusion once, so that player's client can show the reveal.
+ fuseRelics(room){room.relics?.forEach((list,seat)=>{for(const m of fuseDraftRelics(list,room.version))(room.fusions??=[]).push({...m,seat,round:room.round??0});});}
+ // Everyone is ready: the duel starts with the decks as they are now.
+ beginDuel(room){const n=roomSize(room);room.startDecks=room.players.map(id=>structuredClone(this.data.players[id].deck));room.decks=room.startDecks.map(deck=>shuffleCollectorDeck(deck));room.first=room.loop&&room.nextFirst!=null?room.nextFirst:crypto.getRandomValues(new Uint8Array(1))[0]%2;room.nextFirst=null;room.seed=crypto.getRandomValues(new Uint32Array(1))[0];room.phase='duel';room.game=(room.game||0)+1;room.events=[];room.votes={};room.turnLeft=Array(n).fill(180000);room.actor=room.size===4?duelOrder(room)[0][0]:room.first;room.turn=1;room.clockAt=Date.now();room.clockVotes={};delete room.draftUntil;}
+ // Deck-building time (tournament rule deckTime, 2026-12-19). Each deck-building phase ends at room.draftUntil. At 0:00
+ // the client readies itself with its deck, filled up from its pool if it is short (draft-ui.js). DECK_TIME_GRACE later
+ // the Worker does the same for anyone still not ready (a closed tab, a frozen client): the saved deck, filled from the
+ // pool (autoDraftDeck). A deck that still is not legal then loses the match for that player's team.
+ deckClock(room,now=Date.now()){if(room.deckTime&&room.phase==='drafting')room.draftUntil=now+room.deckTime;else delete room.draftUntil;}
+ deckTimeUp(room,now=Date.now()){
+  if(room.phase!=='drafting'||!room.draftUntil||now<room.draftUntil+DECK_TIME_GRACE||room.players.length!==roomSize(room))return false;
+  room.ready??=Array(roomSize(room)).fill(false);
+  for(let seat=0;seat<room.players.length;seat++){if(room.ready[seat])continue;const p=this.data.players[room.players[seat]];if(!p)continue;
+   const deck=autoDraftDeck(p.deck,p.pool,cards,room.loop?room.minDeck:40,randomAllowance(seat,(p.randomBoosters||[]).length));
+   if(this.deckErrors(deck,p,room).length){this.finish(room,teamOf(room,seat),'Deck building time ran out');return true;}
+   p.deck=deck;room.ready[seat]=true;}
+  this.beginDuel(room);return true;
  }
  // Every player of the winning team counts the match win.
  teamWin(room,team){for(const [seat,id] of room.players.entries())if(teamOf(room,seat)===team)this.data.players[id].wins++;}
@@ -266,7 +296,8 @@ export class DraftRegistry extends CollectorRegistry {
      // three seeds; the clients build the cards (empty booster lists here).
      if(id===RANDOM_PACK){x.randomBoosters=[...(x.randomBoosters||[]),randomSeed(),randomSeed(),randomSeed()];x.packs=[[],[],[]];x.packIds=[id,id,id];}
      else{const boosters=[openBooster(id),openBooster(id),openBooster(id)];x.packs=boosters;x.packIds=[id,id,id];x.pool.push(...boosters.flat());}if(!room.noRelics)room.relics[s].push(room.offer.relics[room.picks[s].relic]);}
-    Object.assign(room,{phase:'drafting',minDeck:minDeckFor(room.round),ready:Array(roomSize(room)).fill(false)});
+    if(!room.noRelics)this.fuseRelics(room);
+    Object.assign(room,{phase:'drafting',minDeck:minDeckFor(room.round),ready:Array(roomSize(room)).fill(false)});this.deckClock(room);
    }
    return;
   }

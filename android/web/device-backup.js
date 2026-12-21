@@ -38,16 +38,36 @@ export function pruneReplacedSave(storage=localStorage,now=Date.now()){
 export function storeWithRoom(storage,key,text){try{storage.setItem(key,text)}catch(error){if(!dropReplacedSave(storage))throw error;storage.setItem(key,text)}}
 // What decides whether a save is worth re-sending (2026-11-11): the save files and extras, minus the play-time
 // counter that ticks every minute. Kept on the device, so restarting the app does not force an upload.
-export function backupFingerprint(backup){
+// legacy: as saves compared before device settings stayed local (Dec 2026), device settings included (runCheck matches the hash both sides last agreed on).
+export function backupFingerprint(backup,legacy=false){
  const extras={...backup.extras};
+ const files=!legacy&&typeof backup.files?.['settings.json']==='string'?{...backup.files,'settings.json':sharedSettingsText(backup.files['settings.json'])}:backup.files;
  if(extras['ygo-global-stats-v1']){try{const v=JSON.parse(extras['ygo-global-stats-v1']);if(v?.counts){const {seconds,...counts}=v.counts;const {playUntil,...rest}=v;extras['ygo-global-stats-v1']=JSON.stringify({...rest,counts})}}catch{}}
- return JSON.stringify({files:backup.files,extras});
+ return JSON.stringify({files,extras});
 }
 // .bak files are last-known-good copies the game only reads when a save file is damaged; a restore writes fresh
 // files and the game makes new .bak copies on its next save, so they are not uploaded (about half the size).
 // The device link (device-sync.json) belongs to this device: a backup restored elsewhere must not move that device to this
 // one's link, or unlink it (Sir Renity, 2026-11-26).
-export const backupFiles=files=>Object.fromEntries(Object.entries(files).filter(([name])=>!name.endsWith('.bak')&&name!=='device-sync.json'));
+export const backupFiles=files=>Object.fromEntries(Object.entries(files).filter(([name])=>!name.endsWith('.bak')&&name!=='device-sync.json').map(([name,text])=>[name,name==='settings.json'?sharedSettingsText(text):text]));
+// Display, graphics and effects settings belong to the device (itch.io, MIC132, 2026-12-19: effects lowered on the
+// phone, everything maxed on the PC, and the cloud save kept swapping them). They never go into a backup, a backup
+// compares without them, and a restore keeps this device's own values (or the defaults) even from an older backup that
+// still carries them. Gameplay settings, music, sleeves and character settings still travel with the save.
+export const DEVICE_SETTINGS=['performanceMode','fasterAnimations','skipPackAnimations','spinEffects','effectsOff','reduceMotion','simpleBackgrounds','fpsCap','duelTheme','textSize','uiScale','deckColumns','deckSplit','deckSplitSet','notchSpace','compatibilityMode','orientation','resolution','fullscreen'];
+// settings.json is storage.py's envelope {payload,schema,sha256} (or plain JSON, which storage.read also takes); the
+// changed file is written as plain JSON with sorted keys, so the same settings always give the same text.
+function settingsPayload(text){try{const v=JSON.parse(text);if(!v||typeof v!=='object'||Array.isArray(v))return null;const p='payload' in v?v.payload:v;return p&&typeof p==='object'&&!Array.isArray(p)?p:null}catch{return null}}
+const sortedText=value=>JSON.stringify(Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])));
+export function sharedSettingsText(text){const p=settingsPayload(text);if(!p)return text;const out={...p};for(const k of DEVICE_SETTINGS)delete out[k];return sortedText(out)}
+// The settings.json a restore writes: the incoming save's settings with this device's own display settings (own: this
+// device's settings.json text, if it has one). undefined: neither side has settings.
+export function keepDeviceSettings(incoming,own){
+ const mine=own==null?{}:settingsPayload(own)||{},theirs=incoming==null?null:settingsPayload(incoming);
+ if(incoming!=null&&!theirs)return incoming;
+ const out={...theirs};for(const k of DEVICE_SETTINGS){if(k in mine)out[k]=mine[k];else delete out[k]}
+ return theirs||Object.keys(out).length?sortedText(out):undefined;
+}
 
 // Cloud save code (2026-10-29): 10 characters without look-alikes (no 0/O, 1/I/L), shown as K7QXM-4TB9R.
 // PBKDF2 turns it into an AES-GCM key, a lookup id and a write password. The save is encrypted on the device,
@@ -60,7 +80,15 @@ const ALPHABET='ABCDEFGHJKMNPQRSTUVWXYZ23456789',SALT='ygo-rogue-cloud-save-v1',
 // the server sees one more unrelated save, and a modded save can never overwrite or be read as the normal cloud save.
 // The normal save has no slot ('') and the same keys as before.
 export function newCloudCode(random=n=>crypto.getRandomValues(new Uint8Array(n))){let out='';while(out.length<10)for(const b of random(16))if(b<248&&out.length<10)out+=ALPHABET[b%31];return out.slice(0,5)+'-'+out.slice(5)}
-export function normalizeCloudCode(text){const raw=String(text??'').toUpperCase().replace(/[^A-Z0-9]/g,'');return raw.length===10&&[...raw].every(c=>ALPHABET.includes(c))?raw.slice(0,5)+'-'+raw.slice(5):null}
+// Typed or pasted codes (Discord Dec 17-19, iPhone players): full-width letters from Asian keyboards (NFKC), any dash or
+// space, and a whole pasted line from the saved text file ("...cloud save code: K7QXM-4TB9R") all find the code.
+const validCode=raw=>raw.length===10&&[...raw].every(c=>ALPHABET.includes(c))?raw.slice(0,5)+'-'+raw.slice(5):null;
+export function normalizeCloudCode(text){
+ const up=String(text??'').normalize('NFKC').toUpperCase(),whole=validCode(up.replace(/[^A-Z0-9]/g,''));if(whole)return whole;
+ const parts=up.match(/[A-Z0-9]+/g)||[];
+ for(let i=parts.length-1;i>=0;i--){const one=validCode(parts[i]);if(one)return one;if(i>0&&parts[i].length===5&&parts[i-1].length===5){const two=validCode(parts[i-1]+parts[i]);if(two)return two}}
+ return null;
+}
 const hexOf=bytes=>[...bytes].map(b=>b.toString(16).padStart(2,'0')).join('');
 const toBase64=bytes=>{let s='';for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(s)};
 const fromBase64=text=>Uint8Array.from(atob(text),c=>c.charCodeAt(0));
@@ -100,6 +128,10 @@ export function syncSummary(backup){
  const p=unwrap(backup?.files?.['profile.json']),a=p.achievements;let bets=null;try{bets=JSON.parse(backup?.extras?.[DUEL_BETS_SAVE]||'null')}catch{}
  return {...saveSummary(backup),achievements:Array.isArray(a)?a.length:a&&typeof a==='object'?Object.keys(a).length:0,coins:Number.isFinite(Number(bets?.coins))?Number(bets.coins):null,platform:String(backup?.platform||'')};
 }
+// Wins and runs only ever go up in play; fewer than the cloud save means a reset or wiped save (Discord Dec 17-19: a fresh
+// save went up over a full cloud save). Such a save never replaces the cloud save without asking the player.
+const progressOf=backup=>{const s=saveSummary(backup);return {wins:s.wins,runs:s.runs}};
+const behindCloud=(local,cloud)=>!!cloud&&(local.wins<(Number(cloud.wins)||0)||local.runs<(Number(cloud.runs)||0));
 // Anything a player would miss: an unlock, a finished run or a run in progress.
 const worthSaving=files=>!!files['profile.json']&&('run.json' in files||hasEarnedUnlock(unwrap(files['profile.json']))||Number(unwrap(files['profile.json']).runs)>0);
 
@@ -146,14 +178,16 @@ export function createBackupClient({storage=localStorage,online=()=>navigator.on
  const GAP=60000;   // at most one cloud upload a minute (user, 2026-12-08)
  function schedule(delay=GAP){if(!enabled||!optedIn()||closed||!latest||timer!==null||decision)return;timer=setTimer(()=>{timer=null;void flush()},delay)}
  // A modded save is marked with its mods (name and version) and which save they play on; it carries no extras.
- function collect(text=latest){
+ // raw: with this device's display settings (only for the hash an older version agreed on, runCheck).
+ function collect(text=latest,raw=false){
   const info=slot()?slotInfo():null,extras={};
   if(!info)for(const k of EXTRAS){const v=storage.getItem(k);if(v!==null){JSON.parse(v);extras[k]=v}}
-  const backup={schema:1,files:backupFiles(JSON.parse(text)),extras,version,platform:platform()};
+  const parsed=JSON.parse(text),backup={schema:1,files:raw?{...backupFiles(parsed),...('settings.json' in parsed?{'settings.json':parsed['settings.json']}:{})}:backupFiles(parsed),extras,version,platform:platform()};
   if(info)backup.modded={save:info.own?'own':'normal',mods:(info.mods||[]).map(m=>({name:String(m?.name||''),version:String(m?.version||'')}))};
   return backup;
  }
- function markSynced(current,hash,savedAt){storage.setItem(own(SENT),JSON.stringify({code:current,hash}));storage.removeItem(own(PENDING));if(savedAt)storage.setItem(own(STATE),JSON.stringify({updatedAt:savedAt}))}
+ // progress: the agreed save's wins and runs, so a later upload that has fewer checks with the cloud first (upload).
+ function markSynced(current,hash,savedAt,progress=null){storage.setItem(own(SENT),JSON.stringify({code:current,hash,...(progress?{progress:{wins:Number(progress.wins)||0,runs:Number(progress.runs)||0}}:{})}));storage.removeItem(own(PENDING));if(savedAt)storage.setItem(own(STATE),JSON.stringify({updatedAt:savedAt}))}
  // Out of sync (2026-12-01): one load at the start compares this device's save with the cloud save by content (the same
  // fingerprint uploads use). SENT is the save both last agreed on. Same content: nothing to do. Only this device changed
  // since: upload as before. Only the cloud changed (another device saved): download. Both changed, or no common point:
@@ -174,9 +208,17 @@ export function createBackupClient({storage=localStorage,online=()=>navigator.on
   if(!files||typeof files!=='object'||!worthSaving(files))return {action:'none'};
   const local=collect(text),localHash=await digest(backupFingerprint(local)),cloudHash=await digest(backupFingerprint(cloud));
   if(code()!==current||!optedIn())return {action:'offline'};
-  const base=sent(),synced=base?.code===current?base.hash:null,pending=readJSON(own(PENDING)),at=Number(savedAt)||0;
-  if(localHash===cloudHash){markSynced(current,cloudHash,at);checked=true;return {action:'same'}}
-  if(cloudHash===synced||pending?.code===current&&pending.hash===cloudHash){markSynced(current,cloudHash,at);checked=true;return {action:'upload'}}
+  const base=sent(),pending=readJSON(own(PENDING)),at=Number(savedAt)||0;let synced=base?.code===current?base.hash:null;
+  // The hash both sides last agreed on may come from a version that still compared display settings: matched the old way,
+  // it counts as this cloud save or this device's save, so an update alone never asks which save to keep.
+  if(synced&&synced!==cloudHash&&synced!==localHash){
+   if(await digest(backupFingerprint(cloud,true))===synced)synced=cloudHash;
+   else if(await digest(backupFingerprint(collect(text,true),true))===synced)synced=localHash;
+  }
+  const cloudProgress=progressOf(cloud);
+  if(localHash===cloudHash){markSynced(current,cloudHash,at,cloudProgress);checked=true;return {action:'same'}}
+  // Only this device changed: upload, unless this save has fewer wins or runs than the cloud save (then the player picks).
+  if(!behindCloud(progressOf(local),cloudProgress)&&(cloudHash===synced||pending?.code===current&&pending.hash===cloudHash)){markSynced(current,cloudHash,at,cloudProgress);checked=true;return {action:'upload'}}
   return {action:localHash===synced?'download':'ask',code:current,slot:slot(),savedAt:at,blob,cloudHash,local,recovery:recoveryOf(cloud),
    cloud:{...syncSummary(cloud),savedAt:at},device:{...syncSummary(local),savedAt:Number(storage.getItem(LOCAL_AT))||0}};
  }
@@ -202,6 +244,9 @@ export function createBackupClient({storage=localStorage,online=()=>navigator.on
  async function flush(hidden=false){if(busy)return uploading;if(!enabled||!optedIn()||closed||!latest||decision)return;const paused=quotaPausedUntil('backup',{storage,now:now()});if(paused){schedule(Math.min(paused-now(),3600000));return}if(!online()||!hidden&&!visible()||!uploadGuard()){schedule(30000);return;}const elapsed=now()-last;if(last&&elapsed<GAP){schedule(GAP-elapsed);return}busy=true;return uploading=upload();}
  async function upload(){const queued=latest;try{
   const backup=collect();if(!worthSaving(backup.files))return;
+  // A save with fewer wins or runs than the last one both sides agreed on (Reset Progress, or the save was wiped while the
+  // code stayed) compares with the cloud save again first, which asks the player instead of overwriting it.
+  {const agreed=sent();if(checked&&agreed?.code===code()&&behindCloud(progressOf(backup),agreed.progress))checked=false}
   if(!checked){await syncCheck();if(!checked)return}
   const text=JSON.stringify(backup),current=migrate(),hash=await digest(backupFingerprint(backup)),previous=sent();if(previous?.code===current&&previous.hash===hash){if(latest===queued)latest=null;return;}if(new TextEncoder().encode(text).length>15*1024*1024)throw Error('Backup too large');
   const {id,auth}=await cloudKeys(current,slot()),blob=await sealSave(current,backup,slot());
@@ -209,7 +254,7 @@ export function createBackupClient({storage=localStorage,online=()=>navigator.on
   // Another save already uses this code (about a one-in-a-quadrillion chance): pick a new one and show it.
   if(r.status===409){assignCode('changed');throw Error('Code in use')}
   if(!r.ok){const detail=await r.json().catch(()=>null);if(retryLater(r.status,detail)){rateLimited=true;return}if(quotaExhausted(r.status,detail?.error,detail))pauseForQuota('backup',{storage,now:now()});throw Error('Backup unavailable')}const result=await r.json();clearQuotaPause('backup',{storage});
-  storage.setItem(own(SENT),JSON.stringify({code:current,hash}));storage.removeItem(own(PENDING));if(latest===queued)latest=null;failures=0;lastError='';storage.setItem(own(STATE),JSON.stringify({updatedAt:result.updatedAt}));
+  storage.setItem(own(SENT),JSON.stringify({code:current,hash,progress:progressOf(backup)}));storage.removeItem(own(PENDING));if(latest===queued)latest=null;failures=0;lastError='';storage.setItem(own(STATE),JSON.stringify({updatedAt:result.updatedAt}));
   await forgetLegacy().catch(()=>{});
  }catch(error){failures++;lastError=error.message}finally{busy=false;if(!closed)schedule(rateLimited?SERVER_GAP:failures?Math.min(300000,30000*2**Math.min(failures,4)):60000);rateLimited=false}}
  const state=()=>{try{return JSON.parse(storage.getItem(own(STATE))||'{}')}catch{return {}}};
@@ -227,7 +272,7 @@ export function createBackupClient({storage=localStorage,online=()=>navigator.on
    const found=decision;if(!found||(choice!=='cloud'&&choice!=='device'))return false;
    await keepReplaced(choice==='cloud'?'device':'cloud',found);
    // The save queued before the choice is the replaced one: it must never go up after the download.
-   if(choice==='cloud'){if(apply)await apply(found);markSynced(found.code,found.cloudHash,found.savedAt);latest=null;clearTimer(timer);timer=null;decision=null;checked=true;return true}
+   if(choice==='cloud'){if(apply)await apply(found);markSynced(found.code,found.cloudHash,found.savedAt,found.cloud);latest=null;clearTimer(timer);timer=null;decision=null;checked=true;return true}
    storage.removeItem(own(PENDING));forgetSent();decision=null;checked=true;clearTimer(timer);timer=null;last=0;schedule(1000);return true;
   },
   syncPending(){return decision},
@@ -281,7 +326,7 @@ export function createBackupClient({storage=localStorage,online=()=>navigator.on
   },
   // After a restore this device keeps backing up to the same code. found (fetchSave's result): the restored save is the
   // point both sides agree on, so the next start does not ask which save to keep.
-  adopt(text,found){const normal=normalizeCloudCode(text);if(!normal)throw Error('Invalid cloud save code.');storage.setItem(CODE,normal);storage.setItem(OPT_IN,'true');storage.removeItem(NOTICE);storage.removeItem(own(STATE));forgetSent();if(found?.hash)markSynced(normal,found.hash,Number(found.savedAt)||0)},
+  adopt(text,found){const normal=normalizeCloudCode(text);if(!normal)throw Error('Invalid cloud save code.');storage.setItem(CODE,normal);storage.setItem(OPT_IN,'true');storage.removeItem(NOTICE);storage.removeItem(own(STATE));forgetSent();if(found?.hash)markSynced(normal,found.hash,Number(found.savedAt)||0,found.summary)},
   async deleteCloud(){
    // Deleting removes the normal cloud save and, while mods are on, this mods' cloud copy too.
    const current=code();if(!current)return false;
@@ -308,6 +353,9 @@ export async function restoreRecovery(value,{loadSave,storeSave,storage=localSto
  // The current save is read only to put it back if the import fails: an unreadable one must not block the import
  // (v0.2.44 web: an empty save made this throw "This backup is empty.", so Settings › Devices & App imports failed).
  const {files,extras}=validateRecovery(value),before=await Promise.resolve().then(loadSave).catch(()=>null),previous=Object.fromEntries(EXTRAS.map(k=>[k,storage.getItem(k)]));
- try{if(!value.keepExtras)for(const key of EXTRAS){if(key in extras)storage.setItem(key,extras[key]);else if(key!==DUEL_BETS_SAVE)storage.removeItem(key)}let own=null;try{own=before&&JSON.parse(before)['device-sync.json']}catch{}const restored={...files};delete restored['device-sync.json'];if(own)restored['device-sync.json']=own;await storeSave(JSON.stringify(restored));}
+ try{if(!value.keepExtras)for(const key of EXTRAS){if(key in extras)storage.setItem(key,extras[key]);else if(key!==DUEL_BETS_SAVE)storage.removeItem(key)}let mine={};try{mine=before&&JSON.parse(before)||{}}catch{}const own=mine['device-sync.json'],restored={...files};delete restored['device-sync.json'];if(own)restored['device-sync.json']=own;
+  // This device's display settings stay (DEVICE_SETTINGS), whatever the restored save carries.
+  const settings=keepDeviceSettings(files['settings.json'],typeof mine['settings.json']==='string'?mine['settings.json']:null);if(settings===undefined)delete restored['settings.json'];else restored['settings.json']=settings;
+  await storeSave(JSON.stringify(restored));}
  catch(error){for(const [key,text] of Object.entries(previous)){try{if(text===null)storage.removeItem(key);else storage.setItem(key,text)}catch{}}if(before!==null)try{await storeSave(before)}catch{}throw error}
 }

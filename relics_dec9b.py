@@ -12,17 +12,19 @@ Fusion Chamber slot (restock's bonus stock).
 # key, name, price, rules text, illustration (card name), Type/Attribute filter, tag
 ROWS=[
  ('substitution_jutsu','Substitution Jutsu',95,'Once per turn, when a card or effect your opponent activates targets a "Ninja" monster you control: You can return that monster to the hand, then Special Summon 1 "Ninja" monster with a different name from your hand or Deck in face-down Defense Position.','Ninjitsu Art of Decoy','','defense'),
- ('feral_instinct','Feral Instinct',90,'If a Beast, Beast-Warrior or Winged Beast monster you control attacks a Defense Position monster, inflict piercing battle damage to your opponent. Those monsters gain 300 ATK during your Battle Phase only.',"Wild Nature's Release",'','offense'),
+ ('feral_instinct','Feral Instinct',90,'If a Beast, Beast-Warrior, or Winged Beast monster you control attacks a Defense Position monster, inflict piercing battle damage to your opponent. Those monsters gain 300 ATK during your Battle Phase only.',"Wild Nature's Release",'','offense'),
  ('territory','Territory',90,'While you control 2 or more face-up Beast monsters, each monster your opponent Normal or Special Summons loses 500 ATK/DEF.','Sogen','Beast','defense'),
- ('court_audience','Court Audience',90,'During your Main Phase, you can Normal Summon 1 "Queen\'s Knight", "King\'s Knight" or "Jack\'s Knight" in addition to your Normal Summon or Set. (You can only gain this effect once per turn.) Once per turn, "Jack\'s Knight" can be Normal Summoned without Tributing.',"King's Knight",'','offense'),
+ ('court_audience','Court Audience',90,'During your Main Phase, you can Normal Summon 1 "Queen\'s Knight", "King\'s Knight", or "Jack\'s Knight" in addition to your Normal Summon or Set. (You can only gain this effect once per turn.) Once per turn, "Jack\'s Knight" can be Normal Summoned without Tributing.',"King's Knight",'','offense'),
  ('crump_card','Crump Card',120,"Each time a monster on the field is returned to its owner's hand, monsters you control gain 500 ATK/DEF.",'Compulsory Evacuation Device','','offense'),
+ # Fusion Rescue (user, 2026-12-19): takes Fusion Time's place in Oblivion Fusion Destruction's recipe.
+ ('fusion_rescue','Fusion Rescue',90,'Once per turn, when a Fusion Monster you control is destroyed and sent to the GY: Target the monsters in your GY and/or banishment that were used as Fusion Material for its Fusion Summon; add them to your hand.','De-Fusion','','summoning'),
  ('tainted_goddess_blessing','Tainted Goddess Blessing',120,'Monsters you control gain this effect.\n● Once per turn, during your Main Phase: You can reveal 1 Fusion Monster in your Extra Deck, then target 2 monsters you control; until the end of this turn, they are treated as the Fusion Materials listed on the revealed monster.','Goddess with the Third Eye','','summon'),
  ('resupply','Resupply',110,"Your shop's boosted single-card category stays when you reroll the shop, instead of becoming general stock.",'Exchange','','economy'),
  ('structured_approach','Structured Approach',90,'Each shop has at least a 20% chance to offer a Starter or Structure Deck.','Card of Sanctity','','economy'),
  ('silent_rite','Silent Rite',100,'Once per turn, you can Ritual Summon 1 Ritual Monster from your hand without a Ritual Spell Card, by Tributing monsters from your hand or field whose total Levels equal or exceed its Level.','Paladin of White Dragon','','summon'),
  ('ritual_archive','Ritual Archive',90,'Ritual Spell Cards you activate can Ritual Summon their Ritual Monster from your Deck, as well as from your hand.','Black Luster Ritual','','summon'),
- ('divine_knowledge','The Divine Knowledge from Agents',150,'Once per turn, when you Normal or Special Summon an "Agent" monster: You can add 1 "The Sanctuary in the Sky", or 1 "Agent" monster with a different name, from your Deck to your hand.','The Agent of Wisdom - Mercury','','draw'),
- ('blessing_of_mars','Blessing of Mars',100,'While "The Sanctuary in the Sky" is face-up on the field, "Agent" monsters you control are unaffected by Spell and Trap Cards other than "The Sanctuary in the Sky".','The Agent of Force - Mars','','defense'),
+ ('divine_knowledge','The Divine Knowledge from Agents',150,'Once per turn, when you Normal or Special Summon a "The Agent" monster: You can add 1 "The Sanctuary in the Sky", or 1 "The Agent" monster with a different name, from your Deck to your hand.','The Agent of Wisdom - Mercury','','draw'),
+ ('blessing_of_mars','Blessing of Mars',100,'While "The Sanctuary in the Sky" is face-up on the field, "The Agent" monsters you control are unaffected by Spell and Trap Cards other than "The Sanctuary in the Sky".','The Agent of Force - Mars','','defense'),
 ]
 # Shadow relics (approved_relics.CURSED rows: number, key, name, text, illustration). Each splits after its first sentence
 # on the shadow relic screen (upside, then drawback), except Set It Up (CURSED_PARTS below).
@@ -39,11 +41,11 @@ CURSED_PARTS={
 # key, name, rules text, illustration, pieces (relic_fusions.FUSED rows; the price is the sum of the pieces)
 FUSED=[
  ('apex_predator','Apex Predator','Beast and Beast-Warrior monsters you control gain 500 ATK. While you control a face-up Beast monster, each monster your opponent Normal or Special Summons loses 800 ATK/DEF. Once per turn, if a Beast monster you control destroys one of those monsters by battle: Gain LP equal to its original ATK.','Behemoth the King of All Animals',('fang','territory')),
- ('oblivion_fusion_destruction','Oblivion Fusion Destruction','Once per Duel, you can Fusion Summon 1 Fusion Monster from your Extra Deck by banishing its Fusion Materials from your Deck. Once per Duel, you can Fusion Summon 1 Fusion Monster from your Extra Deck by banishing its Fusion Materials from your GY. Each time a Fusion Monster you control leaves the field: Special Summon the Fusion Materials used for its Fusion Summon from your GY or banishment, if possible. Every shop and reroll offers one additional random card from this pool: Fusion support cards, and Fusion Monsters you own at least one Fusion Material for.','Re-Fusion',('soul_fusion','fusion_chamber','fusion_time')),
- ('unbound_rite','Unbound Rite','You can Ritual Summon 1 Ritual Monster from your hand or Extra Deck without a Ritual Spell Card, by Tributing monsters from your hand or field whose total Levels equal or exceed its Level. Ritual Spell Cards you activate can Ritual Summon any Ritual Monster from your hand, Deck or Extra Deck, without Tributing.','Contract with the Abyss',('silent_rite','ritual_archive')),
+ ('oblivion_fusion_destruction','Oblivion Fusion Destruction','Once per Duel, you can Fusion Summon 1 Fusion Monster from your Extra Deck by banishing its Fusion Materials from your Deck. Once per Duel, you can Fusion Summon 1 Fusion Monster from your Extra Deck by banishing its Fusion Materials from your GY. Each time a Fusion Monster you control leaves the field: Special Summon the Fusion Materials used for its Fusion Summon from your GY or banishment, if possible. Every shop and reroll offers 1 additional random card from this pool: Fusion support cards, and Fusion Monsters you own at least 1 Fusion Material for.','Re-Fusion',('soul_fusion','fusion_chamber','fusion_rescue')),
+ ('unbound_rite','Unbound Rite','You can Ritual Summon 1 Ritual Monster from your hand or Extra Deck without a Ritual Spell Card, by Tributing monsters from your hand or field whose total Levels equal or exceed its Level. Ritual Spell Cards you activate can Ritual Summon any Ritual Monster from your hand, Deck, or Extra Deck, without Tributing.','Contract with the Abyss',('silent_rite','ritual_archive')),
  ('overwhelming_power','Overwhelming Power',"Once per Duel, during your first Standby Phase: Special Summon 1 Level 7 or higher monster from your Deck. Once per turn, when your opponent activates a card or effect that targets 1 or more Level 7 or higher monsters you control: Negate that effect, and if you do, destroy that card, then the targeted monster(s) gain 500 ATK. Each time a Level 7 or higher monster you control destroys an opponent's monster by battle: Inflict damage to your opponent equal to the destroyed monster's original ATK, then Level 7 or higher monsters you control gain 500 ATK.",'Ultimate Obedient Fiend',('titans_charge','boss_monster','dragon_lords_decree')),
  ('lucky_loot','Lucky Loot',"After each victory, choose 1 card from your opponent's Deck; add 3 copies of it to your card pool. Does not apply to Copycat or Dueling Engine.",'Secret Pass to the Treasures',('satchel','cursed_collectors_burden','carbon_copy')),
- ('agents_of_heaven','Agents of Heaven','Once per turn, when you activate a Field Spell Card: You can Special Summon up to 3 "Agent" monsters from your Deck. Each time you Normal Summon an "Agent" monster: Add 1 "The Sanctuary in the Sky" from your Deck to your hand. While "The Sanctuary in the Sky" is face-up on the field, "Agent" monsters you control are unaffected by your opponent\'s Spell and Trap effects.','The Agent of Judgment - Saturn',('divine_knowledge','blessing_of_mars')),
+ ('agents_of_heaven','Agents of Heaven','Once per turn, when you activate a Field Spell Card: You can Special Summon up to 3 "The Agent" monsters from your Deck. Each time you Normal Summon a "The Agent" monster: Add 1 "The Sanctuary in the Sky" from your Deck to your hand. While "The Sanctuary in the Sky" is face-up on the field, "The Agent" monsters you control are unaffected by your opponent\'s Spell and Trap effects.','The Agent of Judgment - Saturn',('divine_knowledge','blessing_of_mars')),
 ]
 KEYS=frozenset(k for k,*_ in ROWS)
 CURSED_KEYS=frozenset('cursed_'+r[1] for r in CURSED)
@@ -133,22 +135,42 @@ def crump_card():
  back='eg:IsExists(function(c) return c:IsMonster() and c:IsPreviousLocation(LOCATION_MZONE) and c:IsLocation(LOCATION_HAND) end,1,nil)'
  return event('EVENT_TO_HAND','--[[relic-hint]] '+_boost(MINE,500),f'{back} and Duel.IsExistingMatchingCard(Card.IsFaceup,0,LOCATION_MZONE,0,1,nil)')
 
+def fusion_rescue():
+ """Fusion Rescue: once per turn, a Fusion Summoned monster of yours destroyed and sent to the GY returns its Fusion
+ Materials from the GY and face-up banishment to the hand. The materials are noted as it leaves the field (Oblivion Fusion
+ Destruction's way); they go to the hand once the chain is over."""
+ return '''do local used=-1 local fused={} local waiting=nil
+local p=Effect.GlobalEffect() p:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) p:SetCode(EVENT_LEAVE_FIELD_P)
+p:SetOperation(function(e,tp,eg) for c in eg:Iter() do if c:IsControler(0) and c:IsLocation(LOCATION_MZONE) and c:IsSummonType(SUMMON_TYPE_FUSION) then
+ local m=c:GetMaterial() if m and #m>0 then local list={} for x in m:Iter() do table.insert(list,x) end fused[c]=list end end end end) Duel.RegisterEffect(p,0)
+local g=Effect.GlobalEffect() g:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) g:SetCode(EVENT_TO_GRAVE)
+g:SetOperation(function(e,tp,eg) for c in eg:Iter() do local list=fused[c] fused[c]=nil
+ if list and not waiting and used~=Duel.GetTurnCount() and c:IsReason(REASON_DESTROY) and c:IsPreviousControler(0) and c:IsPreviousLocation(LOCATION_MZONE) then waiting=list end end end) Duel.RegisterEffect(g,0)
+local a=Effect.GlobalEffect() a:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) a:SetCode(EVENT_ADJUST)
+a:SetCondition(function() return waiting~=nil and Duel.GetCurrentChain()==0 end)
+a:SetOperation(function(e) local list=waiting waiting=nil local back=Group.CreateGroup()
+ for _,x in ipairs(list) do if (x:IsLocation(LOCATION_GRAVE) or (x:IsLocation(LOCATION_REMOVED) and x:IsFaceup())) and x:IsControler(0) and x:IsAbleToHand() then back:AddCard(x) end end
+ if #back==0 then return end used=Duel.GetTurnCount() --[[relic-hint]] Duel.SendtoHand(back,0,REASON_EFFECT) Duel.ConfirmCards(1,back) end) Duel.RegisterEffect(a,0) end'''
+
 def tainted_goddess():
  """An Ignition Effect on each face-up monster you control (Maelstrom's way), so it is offered with your other actions.
  The first monster chosen becomes the first Fusion Material named on the revealed monster, the second the second.
  Only Fusion Monsters that name exactly 2 materials can be revealed (flag 2e2289b1, Dec 14: XYZ-Dragon Cannon names 3, so
- 2 targets could never make it)."""
+ 2 targets could never make it). flag Dec 20 (3e23c417): a Fusion Monster of 2 copies of one name (Twin-Headed Thunder Dragon,
+ "Thunder Dragon" + "Thunder Dragon") lists that name once in c.material, so it was never offered; it counts by its
+ 2 materials now (min_material_count), and both targets take that name. A Fusion of 3 materials with 2 names
+ ("A" + "B" + "B") is no longer offered either."""
  from approved_relic_effects import each_card
  start,finish=each_card('c','Duel.GetMatchingGroup(Card.IsMonster,0,LOCATION_HAND|LOCATION_DECK|LOCATION_EXTRA|LOCATION_GRAVE|LOCATION_REMOVED|LOCATION_MZONE,LOCATION_HAND|LOCATION_DECK|LOCATION_EXTRA|LOCATION_GRAVE|LOCATION_REMOVED|LOCATION_MZONE,nil)')
  return f'''do local used=-1
-local function fus(c) return c:IsType(TYPE_FUSION) and type(c.material)=='table' and #c.material==2 end
+local function fus(c) return c:IsType(TYPE_FUSION) and type(c.material)=='table' and (#c.material==2 or #c.material==1) and (c.min_material_count or #c.material)==2 end
 {start}
  local s=Effect.CreateEffect(c) s:SetDescription(1150) s:SetType(EFFECT_TYPE_IGNITION) s:SetProperty(EFFECT_FLAG_UNCOPYABLE|EFFECT_FLAG_CARD_TARGET) s:SetRange(LOCATION_MZONE)
  s:SetCondition(function(e,tp) local h=e:GetHandler() return tp==0 and used~=Duel.GetTurnCount() and h:IsControler(0) and h:IsFaceup() end)
  s:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk,chkc) if chkc then return false end
   if chk==0 then return Duel.IsExistingMatchingCard(fus,tp,LOCATION_EXTRA,0,1,nil) and Duel.IsExistingTarget(Card.IsFaceup,tp,LOCATION_MZONE,0,2,nil) end
   used=Duel.GetTurnCount() Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_CONFIRM) local fc=Duel.SelectMatchingCard(tp,fus,tp,LOCATION_EXTRA,0,1,1,nil):GetFirst()
-  Duel.ConfirmCards(1-tp,fc) e:SetLabel(fc.material[1],fc.material[2])
+  Duel.ConfirmCards(1-tp,fc) e:SetLabel(fc.material[1],fc.material[2] or fc.material[1])
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TARGET) local a=Duel.SelectTarget(tp,Card.IsFaceup,tp,LOCATION_MZONE,0,1,1,nil):GetFirst()
   Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TARGET) local b=Duel.SelectTarget(tp,Card.IsFaceup,tp,LOCATION_MZONE,0,1,1,a):GetFirst()
   e:SetLabelObject(a) end)
@@ -298,6 +320,7 @@ def effect(kind):
  if key=='court_audience':return court_audience()
  if key=='crump_card':return crump_card()
  if key=='tainted_goddess_blessing':return tainted_goddess()
+ if key=='fusion_rescue':return fusion_rescue()
  if key=='silent_rite':return silent_rite()
  if key=='ritual_archive':return ritual_archive(False)
  if key=='divine_knowledge':return agent_search()
@@ -335,7 +358,9 @@ Duel.RegisterEffect(e,0) end'''
  return None
 
 def fusion_banish(where):
- """Soul Fusion's procedure with the materials banished from the Deck or the GY, each once per Duel."""
+ """Soul Fusion's procedure with the materials banished from the Deck or the GY, each once per Duel.
+ Discord Dec 19 #29 (GreenZanbato): only a monster that can be Fusion Summoned (official rulings): XYZ-Dragon Cannon and
+ other "must first be Special Summoned by banishing" monsters are not, like with Fusion Gate."""
  from approved_relic_effects import each_card
  start,finish=each_card('fc','Duel.GetMatchingGroup(Card.IsType,0,LOCATION_EXTRA,0,nil,TYPE_FUSION)')
  return f'''do local used=false
@@ -343,10 +368,10 @@ local function mats(tp) return Duel.GetMatchingGroup(function(c) return c:IsMons
 {start}
  local e=Effect.CreateEffect(fc) e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_SPSUMMON_PROC) e:SetProperty(EFFECT_FLAG_UNCOPYABLE) e:SetRange(LOCATION_EXTRA) e:SetValue(SUMMON_TYPE_FUSION)
  e:SetCondition(function(e,c) if c==nil then return true end if used then return false end local tp=c:GetControler()
-  return Duel.GetLocationCountFromEx(tp,tp,nil,c)>0 and c:CheckFusionMaterial(mats(tp),nil,tp) end)
+  return Duel.GetLocationCountFromEx(tp,tp,nil,c)>0 and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_FUSION,tp,false,false) and c:CheckFusionMaterial(mats(tp),nil,tp) end)
  e:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk,c)
   if chk==0 then return c:CheckFusionMaterial(mats(tp),nil,tp) end
-  local sg=Duel.SelectFusionMaterial(tp,c,mats(tp),nil,tp)
+  local sg=Duel.SelectFusionMaterial(tp,c,mats(tp),nil,tp|FUSPROC_CANCELABLE)
   if not sg or #sg==0 then return false end sg:KeepAlive() e:SetLabelObject(sg) return true end)
  e:SetOperation(function(e,tp,eg,ep,ev,re,r,rp,c)
   local sg=e:GetLabelObject() if not sg then return end used=true --[[relic-hint]]
@@ -369,12 +394,14 @@ a:SetOperation(function(e) local list=waiting waiting={} local g=Group.CreateGro
  --[[relic-hint]] Duel.SpecialSummon(g,0,0,0,false,false,POS_FACEUP) end) Duel.RegisterEffect(a,0) end'''
 
 def overwhelming_power():
- from approved_relic_effects import event,phase
+ from approved_relic_effects import event,phase,TEAM_ONCE
  big='function(c,e) return c:IsMonster() and c:IsLevelAbove(7) and c:IsCanBeSpecialSummoned(e,0,0,false,false) end'
- # The first Standby Phase of yours, whether or not anything could be summoned then.
- first=f'''do local seen=false local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_STANDBY)
-e:SetCondition(function() return not seen and Duel.GetTurnPlayer()==0 end)
-e:SetOperation(function(e) seen=true if Duel.GetLocationCount(0,LOCATION_MZONE)<=0 then return end local g=Duel.GetMatchingGroup({big},0,LOCATION_DECK,0,nil,e) if #g==0 then return end
+ # The first Standby Phase of yours, whether or not anything could be summoned then. In a Tag Duel each member's first
+ # one, once per team (TEAM_ONCE): it resolves for the first member with a free zone and a Level 7+ in their Deck (Discord
+ # Dec 19 #18, Unlucky_Alby: it summoned only when the first duelist's Deck had one).
+ first=f'''do {TEAM_ONCE} local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_STANDBY)
+e:SetCondition(function() return not done and seen<Duel.GetPlayersCount(0) and Duel.GetTurnPlayer()==0 end)
+e:SetOperation(function(e) seen=seen+1 if Duel.GetLocationCount(0,LOCATION_MZONE)<=0 then return end local g=Duel.GetMatchingGroup({big},0,LOCATION_DECK,0,nil,e) if #g==0 then return end done=true
  --[[relic-ask]] Duel.Hint(HINT_SELECTMSG,0,HINTMSG_SPSUMMON) local s=g:Select(0,1,1,nil) --[[relic-hint]] Duel.SpecialSummon(s,0,0,0,false,false,POS_FACEUP) end)
 Duel.RegisterEffect(e,0) end'''
  # Boss Monster's negation, once per turn, then the targeted monsters gain 500 ATK.

@@ -21,6 +21,8 @@ export const ACTIVATION_REASONS={
  zonesFull:'Your Spell & Trap Zones are full.',
  counter:'Counter Traps can only be activated in response to the specific action they name.',
  generic:'This card’s activation conditions aren’t met right now.',
+ // activationSuspects (Discord Dec 19): the generic line plus the curses and relics that may be the cause. {0} is their names.
+ suspects:'This card’s activation conditions aren’t met right now. It may be stopped by {0}.',
 };
 // Spell Sanctuary (shadow relic, 2026-11-19): your Spells are activated only once Set, from the next turn on. {0} is the relic.
 const SANCTUARY={hand:'{0}: Spells must be Set before they can be activated.',setTurn:'{0}: Spells can’t be activated the turn they’re Set.'};
@@ -33,7 +35,7 @@ const own=(c,loc,seq)=>c&&(c.controller??c.player??0)===0&&c.location===loc&&c.s
 
 // Returns the reason text, or '' when no greyed Activate belongs in the menu (the card is not your Spell/Trap in hand
 // or Set, or the engine already lists an activation for it).
-// info: {type, desc, loc, seq, faceDown, status, pending, turnPlayer, phase, lp, spells, modifiers, relicName, curseName, M, L}
+// info: {type, desc, loc, seq, faceDown, status, pending, turnPlayer, phase, lp, spells, modifiers, relicName, relicText, curseName, M, L}
 export function activationBlock(info){
  const {type=0,desc='',loc,seq,pending:m,M,L}=info,T=Number(type)||0;
  const spell=!!(T&TYPE_SPELL),trap=!!(T&TYPE_TRAP);
@@ -50,11 +52,14 @@ export function activationBlock(info){
  const sanctuary=spell&&(info.modifiers?.activeRelics?.[0]||[]).includes('cursed_spell_sanctuary'),sanctuaryName=()=>info.relicName?.('cursed_spell_sanctuary')||'Spell Sanctuary';
  if(sanctuary&&loc===L.HAND)return SANCTUARY.hand.replace('{0}',sanctuaryName());
  if(sanctuary&&(Number(info.status)&STATUS_SET_TURN))return SANCTUARY.setTurn.replace('{0}',sanctuaryName());
- const quick=spell&&(!!(T&TYPE_QUICKPLAY)||sanctuary),R=ACTIVATION_REASONS;
+ // Spell Ambush (relics_dec10_a.py): Set Spells have Quick-Play speed in the opponent's turn, the turn they were Set too
+ // (Discord Dec 19 #8: a Set Cold Wave read "It's your opponent's turn ... only in your Main Phase" under it).
+ const ambush=spell&&set&&info.turnPlayer!==0&&(info.modifiers?.activeRelics?.[0]||[]).includes('spell_ambush');
+ const quick=spell&&(!!(T&TYPE_QUICKPLAY)||sanctuary||ambush),R=ACTIVATION_REASONS;
  // Card rules first: they hold whatever the timing. A card whose own text makes an exception falls through.
  if(trap&&loc===L.HAND&&!/activate (this card )?(from|in) (your|the) hand/i.test(text))return R.trapInHand;
  // setTurnException: a face-up card of yours lets cards be activated the turn they are Set (Temple of the Kings).
- if(set&&(trap||quick)&&(Number(info.status)&STATUS_SET_TURN)&&!info.setTurnException&&!SET_TURN_TEXT.test(text))return trap?R.trapSetTurn:R.quickSetTurn;
+ if(set&&(trap||quick)&&(Number(info.status)&STATUS_SET_TURN)&&!info.setTurnException&&!ambush&&!SET_TURN_TEXT.test(text))return trap?R.trapSetTurn:R.quickSetTurn;
  const myTurn=info.turnPlayer===0,main=info.phase===PHASE_MAIN1||info.phase===PHASE_MAIN2;
  if(spell&&!quick){
   if(!myTurn)return R.spellOpponentTurn;
@@ -72,7 +77,24 @@ export function activationBlock(info){
  const cost=activationCost(info,spell);
  if(cost)return cost;
  if(trap&&(T&TYPE_COUNTER))return R.counter;
- return R.generic;
+ const suspects=activationSuspects(info,text,trap);
+ return suspects.length?R.suspects.replace('{0}',suspects.join(', ')):R.generic;
+}
+
+// Discord Dec 19 (TheLarvi: "If a card effect is disabled by a relic there should be some feedback e.g. dark magic curtain
+// being disabled by a boss effect"; user: "Fair point"): when only the generic line is left, it names the curses and relics
+// whose rule matches what the card itself does. "May": the engine never says why it offers no activation.
+// No Specials Allowed (neither player can Special Summon): a card that would Special Summon (not "when ... Special Summoned").
+// Ashen Droll and shadow relics such as Mulligan's Offer (no adding from the Deck except by drawing): a card that adds from
+// the Deck. An opponent's relic that stops your Traps in their Battle Phase (My Pride and Soul).
+const SPECIAL_SUMMON_TEXT=/Special Summon(?!ed|s\b|ing)/i,DECK_ADD_TEXT=/\badd\b[^.]{0,80}\bfrom (your|the) Deck to your hand/i,BATTLE_PHASES=0x08|0x10|0x20|0x40|0x80;
+export function activationSuspects(info,text,trap){
+ const mods=info.modifiers||{},curses=mods.activeCurses||[],mine=mods.activeRelics?.[0]||[],theirs=mods.activeRelics?.[1]||[],relicText=k=>String(info.relicText?.(k)||''),out=[];
+ const curse=k=>{if(curses.includes(k))out.push(info.curseName?.(k)||k)},relics=(keys,re)=>{for(const k of keys)if(re.test(relicText(k)))out.push(info.relicName?.(k)||k)};
+ if(SPECIAL_SUMMON_TEXT.test(text))curse('no_specials');
+ if(DECK_ADD_TEXT.test(text)){curse('ashen_droll');relics(mine,/You cannot add cards from your Deck to your hand/i)}
+ if(trap&&info.turnPlayer!==0&&(Number(info.phase)&BATTLE_PHASES))relics(theirs,/Your opponent cannot activate Trap Cards during your Battle Phase/i);
+ return [...new Set(out)];
 }
 
 // LP costs that our own relics and curses add to activating a card (passives.py, approved_relic_effects.py). Each cost
@@ -100,8 +122,12 @@ export const ATTACK_REASONS={
  // flag Dec 15 (09948721, 2647fbb2): Shield Bash lets Defense Position monsters attack and stops Attack Position ones, so the
  // Defense Position reason above was wrong for it, and the Attack Position monsters got only the generic one. {0} is the card or relic.
  attackPosition:'{0}: monsters in Attack Position can’t attack. Defense Position monsters can.',
- blockers:' A card your opponent controls may be stopping it: {0}.',
+ // flag Dec 20 (330ef6a7, 14030e30, 1d9e7ed2, 35c9099d, 604c9add): the stoppers were monsters (2 Marauding Captain,
+ // Thousand-Eyes Restrict, the player's own Gora Turtle) or Gravekeeper's Servant with an empty Deck, none of which the
+ // note named. Face-up cards on both fields whose text matches ATTACK_BLOCK_TEXT are listed now.
+ blockers:' A card on the field may be stopping it: {0}.',
 };
+export const ATTACK_BLOCK_TEXT=/cannot (declare an )?attack|cannot change their battle positions or attack|cannot target [^.]{0,60}for attacks|to declare an attack/i;
 // info: {loc, seq, position, pending, opponentMonsters, modifiers, relicName, relicText, M, L}
 export function attackBlock(info){
  const {loc,seq,pending:m,M,L}=info;
@@ -114,6 +140,6 @@ export function attackBlock(info){
   const key=find(/cannot attack directly/i);
   if(key)return ATTACK_REASONS.noDirect.replace('{0}',info.relicName?.(key)||key);
  }
- // info.blockers: names of the opponent's face-up cards that stop attacks ("cannot declare an attack"), which mobile.js lists.
+ // info.blockers: names of the face-up cards on the field whose text stops attacks (ATTACK_BLOCK_TEXT), which mobile.js lists.
  return ATTACK_REASONS.generic+(info.blockers?.length?ATTACK_REASONS.blockers.replace('{0}',info.blockers.join(', ')):'');
 }

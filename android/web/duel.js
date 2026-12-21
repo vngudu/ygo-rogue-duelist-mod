@@ -8,6 +8,7 @@ import {warlordsKeep} from './warlords-policy.js';
 import {effectMessageCue,effectChoiceCue} from './effect-feedback.js';
 import {planBattle} from './battle-planner.js';
 import {FieldKnowledge} from './field-knowledge.js';
+import {MaskedMonsters,maskedChance} from './masked-monsters.js';
 import {smartContext,exodiaPieces,egyptianGods,preferredSelectionCount,swapParity,diceJarOdds} from './smart_policy.js';
 import {DuelEngine,M,R,I,B,L,P} from './engine.js';
 import {humanPosition} from './human-priors.js';
@@ -74,6 +75,10 @@ export class MobileDuel extends DuelEngine {
  // Special Summoned onto its zone and not flipped since (The Seal of Orichalcos destroys these; Cats deck review, 2026-12-08).
  specialSummoned(c){return !!c&&this.specialMonsters?.get(this.fieldKnowledge.key(c))===c.code}
  returnsAtEnd(c){if(!c)return false;const k=this.fieldKnowledge.key(c);return this.scientistMonsters?.get(k)===c.code||this.rescueCatMonsters?.get(k)===c.code}
+ // flag Dec 20b (13f6e103): a Spirit monster Normal Summoned or flipped face-up this turn returns to the hand at this End Phase
+ // (spiritUpTurn, set in onMessage). Flint went on their Susa Soldier in Main Phase 2, which then went back to the hand.
+ // Kept apart from returnsAtEnd, whose callers treat such a monster as borrowed (Mirror of Yata must still go on our Spirit).
+ spiritReturns(c){if(!c)return false;const s=this.spiritUpTurn?.get(`${c.controller}:${c.sequence}`);return !!s&&s.turn===this.turn&&s.code===c.code&&c.location===L.MZONE&&!!(c.position&5)&&!c.is_disabled&&!!((this.data?.[c.code]?.type||0)&0x200)&&![0,1].some(p=>this.query(p,L.SZONE).some(x=>x&&(x.position&5)&&!x.is_disabled&&this.name(x.code)==='Spiritual Energy Settle Machine'));}
  trackReborn(m){
   const key=c=>this.fieldKnowledge.key(c);
   if(m.type===M.CHAIN_SOLVING){const link=this.activeChain?.find(c=>c.link===m.chain_size);this.resolvingChain=link&&!link.inactive?link.code:0;if(link&&!link.inactive)this.effect={code:link.code,player:link.player};}
@@ -157,9 +162,11 @@ export class MobileDuel extends DuelEngine {
    for(const z of xyzs){const s=info(z.code);if(s.atk>top&&x.level===z.level&&field.filter(f=>f.level===z.level).length+1>=z.count){pick=i;top=s.atk}}});
   return pick;
  }
- start(...args){this.selfReturns=null;this.zeroBlows=null;this.metalmorphShields=null;this.effectShieldUsed=new Map();this.solvingMoves=null;this.ritualScarSummons=0;this.finalCountdowns=[];this.normalSummonTurn=null;this.ordealKnown=[[],[]];this.handSeen=null;this.handNameGuesses=0;this.misprintedHandStats=[new Map(),new Map()];this.misprintedHands=[new Set(),new Set()];this.cancelledAttacks=new Map();this.tributeSets=new Set();this.releasedForSet=[0,0];this.piercingTurn={};this.piercingCards=new Map();this.feedbackStats=new Map();this.orDealGuesses=0;this.hiddenAttackGuesses=[0,0];this.reasoningSeed=Number(args[5])>>>0;this.questionGuesses=0;this.summoningPlayer=null;this.summonAsk=null;this.expertTarget=null;this.attackLocks=new Map();this.cardTargets=new Map();this.limiterDoom=new Set();this.cardTurnCounts=new Map();this.activationCounts=new Map();this.disabledField=0;this.trapMonsterZones=[new Map(),new Map()];this.declaredRaces=new Map();this.rebornMonsters=new Map();this.summonedMonsters=new Map();this.specialMonsters=new Map();this.resolvingChain=0;this.forcedSource=0;this.fieldKnowledge=new FieldKnowledge();this.exodiaPlan=[false,false];this.fieldToGraveTurn=[0,0];this.aiModifiers=JSON.parse(String(args[8]||'').match(/^-- SHADOW_RUN_AI (.+)$/m)?.[1]||'{}');this.relicGrants=relicGrants(args[8]);this.fusionSupport={};this.fusionMaterialCandidates=[];this.fusionMaterialCandidateKeys=new Set();this.pendingSummons=[];this.events=[];this.visuals=[];this.selectionHint=null;this.peak={peak_attack:0,peak_defense:0,peak_field:0,turns:0};this.sleeveMetrics=null;this.effect=null;this.materialSubject=null;this.attacker=null;this.chainDepth=0;this.battleOpen=false;this.chainedSinceAttack=false;this.activeChain=[];this.effectTargets=[];this.battleProtected=[false,false];this.attackCard=null;this.attackTarget=null;this.inDamageStep=false;this.lastSummoned=[];this.revealedHands=[{},{}];this.resolutionSource=0;
+ start(...args){this.selfReturns=null;this.zeroAtkUsed=null;this.zeroBlows=null;this.metalmorphShields=null;this.effectShieldUsed=new Map();this.solvingMoves=null;this.ritualScarSummons=0;this.finalCountdowns=[];this.normalSummonTurn=null;this.ordealKnown=[[],[]];this.handSeen=null;this.handNameGuesses=0;this.misprintedHandStats=[new Map(),new Map()];this.misprintedHands=[new Set(),new Set()];this.cancelledAttacks=new Map();this.tributeSets=new Set();this.releasedForSet=[0,0];this.piercingTurn={};this.piercingCards=new Map();this.feedbackStats=new Map();this.orDealGuesses=0;this.hiddenAttackGuesses=[0,0];this.reasoningSeed=Number(args[5])>>>0;this.questionGuesses=0;this.summoningPlayer=null;this.summonAsk=null;this.expertTarget=null;this.attackLocks=new Map();this.cardTargets=new Map();this.limiterDoom=new Set();this.cardTurnCounts=new Map();this.activationCounts=new Map();this.disabledField=0;this.trapMonsterZones=[new Map(),new Map()];this.declaredRaces=new Map();this.rebornMonsters=new Map();this.summonedMonsters=new Map();this.specialMonsters=new Map();this.resolvingChain=0;this.forcedSource=0;this.fieldKnowledge=new FieldKnowledge();this.exodiaPlan=[false,false];this.fieldToGraveTurn=[0,0];this.aiModifiers=JSON.parse(String(args[8]||'').match(/^-- SHADOW_RUN_AI (.+)$/m)?.[1]||'{}');this.relicGrants=relicGrants(args[8]);this.fusionSupport={};this.fusionMaterialCandidates=[];this.fusionMaterialCandidateKeys=new Set();this.pendingSummons=[];this.events=[];this.visuals=[];this.selectionHint=null;this.peak={peak_attack:0,peak_defense:0,peak_field:0,turns:0};this.sleeveMetrics=null;this.effect=null;this.materialSubject=null;this.attacker=null;this.chainDepth=0;this.battleOpen=false;this.chainedSinceAttack=false;this.activeChain=[];this.effectTargets=[];this.battleProtected=[false,false];this.attackCard=null;this.attackTarget=null;this.inDamageStep=false;this.lastSummoned=[];this.revealedHands=[{},{}];this.resolutionSource=0;
   // Secret (time-wizard-growth.js): only for human seats (humanSeats) holding a Time Wizard; recorded with the duel.
   if(this.humanSeats?.length)args[8]=withGrowth(args[8],args,this.humanSeats,this.data);
+  // Blindfold, the boss curse (masked-monsters.js): which of the opponent's monsters you see as face-down cards.
+  this.maskedMonsters=new MaskedMonsters(maskedChance(args[8]),args[5]);
   return super.start(...args)}
  // flag Dec 7 (40302b26c6): Pandemonium's waiver is not optional ("Neither player pays LP for the Standby Phase of "Archfiend"
  // monsters."). EDOPro asks the paying player whether to use it instead of paying (EFFECT_LPCOST_REPLACE, system string 218);
@@ -179,7 +186,11 @@ export class MobileDuel extends DuelEngine {
   if(m.type===M.MOVE&&m.from?.location===L.HAND&&known[m.from.controller]?.length){
    const side=m.from.controller,to=m.to||{};
    const seen=[L.GRAVE,L.REMOVED,L.MZONE,L.SZONE].includes(to.location)&&!!(to.position&5)||to.location===L.GRAVE;
-   if(!seen)known[side]=[];
+   // flag Dec 20b (342e60a4): a card Set face-down in the Spell & Trap Zone is no Monster, and one Set in the Monster Zone is
+   // a Monster: the known codes of the other kind stay. Robbin' Goblin Set in the S/T Zone wiped the known Shinato.
+   const setKind=to.location===L.SZONE?1:to.location===L.MZONE?6:0;
+   if(!seen&&setKind)known[side]=known[side].filter(code=>(this.data?.[code]?.type||0)&setKind);
+   else if(!seen)known[side]=[];
    else{const i=known[side].indexOf(m.card);if(i>=0)known[side].splice(i,1);}
   }
  }
@@ -270,6 +281,30 @@ export class MobileDuel extends DuelEngine {
   let hash=(this.reasoningSeed^Math.imul(this.turn,2654435761)^Math.imul(this.handNameGuesses=(this.handNameGuesses||0)+1,2246822519))>>>0;
   hash=Math.imul(hash^(hash>>>16),0x7feb352d);hash=(hash^(hash>>>15))>>>0;
   return allowed.get(Number(pool[hash%pool.length][0]));
+ }
+ // Discord Dec 19 #7 (TricMagic, Dec 17): the duel log names cards that reach a hand in the open: a draw or an add while that
+ // hand is kept revealed (Ceremonial Bell, Eye of Truth) or the drawn card was face-up on the Deck, and a hand card revealed
+ // to the other player (a searched card). Only public cards: both human seats read this log (tag-duel.js seatLogs).
+ logOpenHand(m){
+  const who=p=>p===0?'You · ':'Opponent · ',open=c=>!!(c&&(c.isPublic||c.is_public));
+  const list=codes=>codes.map(code=>this.name(code)).join(', ');
+  if(m.type===M.DRAW){
+   const hand=this.query(m.player,L.HAND).filter(Boolean);
+   const shown=(m.drawn||[]).filter(d=>Number(d.code)&&((d.position&5)||hand.some(c=>c.code===Number(d.code)&&open(c)))).map(d=>Number(d.code));
+   if(shown.length)this.logs.unshift(who(m.player)+'Drew '+list(shown)+' (revealed)');
+  }
+  if(m.type===M.MOVE&&m.to?.location===L.HAND&&m.from?.location!==L.HAND&&Number(m.card)){
+   const hand=this.query(m.to.controller,L.HAND),at=hand[m.to.sequence],code=Number(m.card);
+   if(at?.code===code?open(at):hand.some(c=>c?.code===code&&open(c)))this.logs.unshift(who(m.to.controller)+'Added '+this.name(code)+' to the hand (revealed)');
+  }
+  if(m.type===M.CONFIRM_CARDS&&this.name(this.effect?.code)!=='Ordeal of a Traveler'){
+   // A card already kept revealed was logged when it arrived.
+   for(const side of [0,1]){
+    if(side===m.player)continue;
+    const hand=this.query(side,L.HAND),shown=(m.cards||[]).filter(c=>c.location===L.HAND&&c.controller===side&&c.code&&!open(hand[c.sequence])).map(c=>c.code);
+    if(shown.length)this.logs.unshift(who(side)+'Revealed '+list(shown));
+   }
+  }
  }
  handRevealed(viewer,c){return !!c?.code&&(!!c.isPublic||!!c.is_public||this.revealedHands?.[viewer]?.[c.controller+':'+c.sequence]===c.code);}
  // A relic's prompt names its relic, whatever the motion settings (Discord, Deds, 2026-11-21: several relics asked at
@@ -390,6 +425,8 @@ export class MobileDuel extends DuelEngine {
   // flag Nov 30: remember a face-up monster just turned face-down (Royal Keeper), so Shadow of Eyes can tell it is a FLIP monster.
   if(m.type===M.POS_CHANGE)this.lastTurnedSet=((m.prev_position??m.previous_position??0)&5)&&((m.position??m.current_position??0)&10)?{code:m.code,controller:m.controller,turn:this.turn}:null;
   if(m.type===M.SET||m.type===M.SPSUMMONED)this.lastTurnedSet=null;
+  // flag Dec 20b (13f6e103): Normal Summoned, Flip Summoned or flipped face-up (by battle too) this turn: a Spirit returns at the End Phase.
+  if(m.type===M.SUMMONING||m.type===M.FLIPSUMMONING||m.type===M.POS_CHANGE&&((m.prev_position??m.previous_position??0)&10)&&((m.position??m.current_position??0)&5))(this.spiritUpTurn??=new Map()).set(`${m.controller}:${m.sequence}`,{code:m.code,turn:this.turn});
   if(m.type===M.SWAP){const a=counterKey(m.card1),b=counterKey(m.card2),ra=this.declaredRaces.get(a),rb=this.declaredRaces.get(b);this.declaredRaces.delete(a);this.declaredRaces.delete(b);if(ra!==undefined)this.declaredRaces.set(b,ra);if(rb!==undefined)this.declaredRaces.set(a,rb);}
   if(m.type===M.CARD_HINT&&m.card_hint===1)this.cardTurnCounts.set(counterKey(m),Number(m.description));
   if(m.type===M.MOVE){
@@ -403,6 +440,7 @@ export class MobileDuel extends DuelEngine {
   if(m.type===M.MOVE&&this.inDamageStep&&m.from?.location===L.MZONE&&m.to?.location===L.GRAVE)
    (this.battleLosses??=[]).push({code:m.card,controller:m.from.controller,graveController:m.to.controller});
   this.fieldKnowledge.message(m,M,L);
+  this.maskedMonsters?.message(m,M,L);
   this.revealedHands??=[{},{}];
   if([M.CONFIRM_DECKTOP,M.CONFIRM_EXTRATOP].includes(m.type)){
    const cards=(m.cards||[]).filter(c=>c.code).map(c=>({...c}));
@@ -417,6 +455,7 @@ export class MobileDuel extends DuelEngine {
   }
   this.ordealMemory(m);
   this.handMemory(m);
+  this.logOpenHand(m);
   if(m.type===M.SHUFFLE_HAND||m.type===M.TAG_SWAP||m.type===M.MOVE&&[m.from?.location,m.to?.location].includes(L.HAND)){
    const sides=[M.SHUFFLE_HAND,M.TAG_SWAP].includes(m.type)?[m.player]:[m.from?.controller,m.to?.controller];
    for(const known of this.revealedHands)for(const key of Object.keys(known))if(sides.includes(Number(key.split(':')[0])))delete known[key];
@@ -475,6 +514,10 @@ export class MobileDuel extends DuelEngine {
   // (smart_policy effectShieldSpent) so it aims at the card again only once the count is gone. Keyed by zone; a card
   // leaving or entering the zone clears it.
   if(m.type===M.CHAIN_SOLVING)this.solvingMoves=[];
+  // flag Dec 20 (699a123a): Kazejin, Suijin and Sanga of the Thunder use their ATK-0 effect once while face-up. Keyed by
+  // zone, cleared when a card leaves or enters it; smart_policy (zeroAtkGuard) attacks them only once it is spent.
+  if(m.type===M.CHAINING&&m.location===L.MZONE&&['Kazejin','Suijin','Sanga of the Thunder'].includes(this.name(m.code)))(this.zeroAtkUsed??=new Set()).add(`${m.controller}:${m.sequence}`);
+  if(m.type===M.MOVE&&this.zeroAtkUsed?.size)for(const z of [m.from,m.to])if(z?.location===L.MZONE)this.zeroAtkUsed.delete(`${z.controller}:${z.sequence}`);
   if(m.type===M.MOVE){if(this.solvingMoves)this.solvingMoves.push(m.from);for(const z of [m.from,m.to])if(z)this.effectShieldUsed?.delete(`${z.controller}:${z.location}:${z.sequence}`);}
   if(m.type===M.CHAIN_SOLVED){const x=this.activeChain?.find(c=>c.link===m.chain_size);
    // flag Dec 1 (29270e1e4d): smart_policy now also reads a record as "this card survives destroy effects", so only a
@@ -523,7 +566,7 @@ export class MobileDuel extends DuelEngine {
   if(m.type===M.TOSS_COIN)this.visuals.push({kind:'coin',results:m.results,player:m.player,wheel:this.name(this.effect?.code)==='Time Wizard'});
   // Jester's Coin: your Standby Phase toss sets the stat forecast, heads +300, tails -300.
   if(m.type===M.TOSS_COIN&&m.player===0&&this.phase===2&&(this.aiModifiers?.activeRelics?.[0]||[]).includes('cursed_jesters_coin')){this.jesterCall=m.results?.[0]?1:-1;const cue=this.visuals.at(-1);if(cue?.kind==='coin')cue.relic=true}
-  if(m.type===M.POS_CHANGE){const previous=m.prev_position??m.previous_position??0,current=m.position??m.current_position??0,flippedFaceUp=!!(previous&10)&&!!(current&5);if(flippedFaceUp)this.visuals.push({kind:'flip-reveal',card:{controller:m.controller,location:m.location,sequence:m.sequence},code:Number(m.code)||this.fieldKnowledge.seats[0]?.get(this.fieldKnowledge.key(m))||0});
+  if(m.type===M.POS_CHANGE){const previous=m.prev_position??m.previous_position??0,current=m.position??m.current_position??0,flippedFaceUp=!!(previous&10)&&!!(current&5);if(flippedFaceUp)this.visuals.push(this.maskCue({kind:'flip-reveal',card:{controller:m.controller,location:m.location,sequence:m.sequence},code:Number(m.code)||this.fieldKnowledge.seats[0]?.get(this.fieldKnowledge.key(m))||0}));
    // Acid Trap Hole and similar effects flip a card up and back down in one resolution.
    if(!!(previous&5)&&!!(current&10))this.visuals.push({kind:'flip-hide',card:{controller:m.controller,location:m.location,sequence:m.sequence}});this.visuals.push({kind:'set',card:{controller:m.controller,location:m.location,sequence:m.sequence},text:(m.controller===0?'Your monster':'Opponent’s monster')+' changes position'});}
   if((m.type===M.SUMMONING||m.type===M.SET&&m.location===L.MZONE)&&m.controller!==undefined)(this.normalSummonTurn??=[0,0])[m.controller]=this.turn;
@@ -534,7 +577,7 @@ export class MobileDuel extends DuelEngine {
   // it shows as it lands rather than at the redraw after the step (Dec 12 hand audit).
   if(m.type===M.MOVE&&(m.from.location||m.to.location===L.HAND)){const reason=m.reason??(m.wire?.length>=29?new DataView(Uint8Array.from(m.wire).buffer).getUint32(25,true):0);
    // A token leaving the field has no destination; only its destruction or Tribute is shown.
-   if(m.to.location||(m.from.location===L.MZONE&&(reason&3))){if(m.card&&(reason&0x8)&&[L.HAND,L.MZONE,L.GRAVE,L.REMOVED].includes(m.from.location)&&[L.GRAVE,L.REMOVED,L.EXTRA,L.DECK].includes(m.to.location))this.trackFusionMaterial({code:Number(m.card),controller:m.from.controller,location:m.from.location,sequence:m.from.sequence},{moved:true});this.visuals.push({kind:'move',reason,from:m.from,to:m.to,code:((m.from.location&&m.from.controller===0)||m.to.controller===0||((m.from.location&12)&&(m.from.position&5))||((m.to.location&12)&&(m.to.position&5))||m.to.location===L.GRAVE)?m.card:0});if(m.from.location===L.EXTRA&&m.to.location===L.MZONE&&m.to.controller===0&&(Number(this.data[Number(m.card)]?.type)&0x40)){const moved=this.fusionMaterialCandidates.filter(c=>c.moved),selected=moved.filter(c=>c.selected),materialCards=(selected.length>=2?selected:moved).slice(0,5).map(({code,controller,location,sequence})=>({code,controller,location,sequence}));this.visuals.push({kind:'fusion-summon',code:Number(m.card),materials:materialCards.map(c=>Number(c.code)),materialCards,card:{controller:m.to.controller,location:m.to.location,sequence:m.to.sequence}});this.fusionMaterialCandidates=[];this.fusionMaterialCandidateKeys.clear();}}}
+   if(m.to.location||(m.from.location===L.MZONE&&(reason&3))){if(m.card&&(reason&0x8)&&[L.HAND,L.MZONE,L.GRAVE,L.REMOVED].includes(m.from.location)&&[L.GRAVE,L.REMOVED,L.EXTRA,L.DECK].includes(m.to.location))this.trackFusionMaterial({code:Number(m.card),controller:m.from.controller,location:m.from.location,sequence:m.from.sequence},{moved:true});this.visuals.push(this.maskCue({kind:'move',reason,from:m.from,to:m.to,code:((m.from.location&&m.from.controller===0)||m.to.controller===0||((m.from.location&12)&&(m.from.position&5))||((m.to.location&12)&&(m.to.position&5))||m.to.location===L.GRAVE)?m.card:0}));if(m.from.location===L.EXTRA&&m.to.location===L.MZONE&&m.to.controller===0&&(Number(this.data[Number(m.card)]?.type)&0x40)){const moved=this.fusionMaterialCandidates.filter(c=>c.moved),selected=moved.filter(c=>c.selected),materialCards=(selected.length>=2?selected:moved).slice(0,5).map(({code,controller,location,sequence})=>({code,controller,location,sequence}));this.visuals.push({kind:'fusion-summon',code:Number(m.card),materials:materialCards.map(c=>Number(c.code)),materialCards,card:{controller:m.to.controller,location:m.to.location,sequence:m.to.sequence}});this.fusionMaterialCandidates=[];this.fusionMaterialCandidateKeys.clear();}}}
   // One cue per draw message, which can draw several cards (Pot of Greed 2, Card Destruction 5): count says how many, so
   // the hand row (mobile.js patchHand) gains each of them (Dec 12 hand audit). Your own cards' codes ride along
   // non-enumerable, so they never reach another seat (Tag cues are copied or sent as JSON).
@@ -542,7 +585,7 @@ export class MobileDuel extends DuelEngine {
   if(m.type===M.NEW_TURN)this.visuals.push({kind:'turn',player:m.player});
   if(m.type===M.NEW_PHASE)this.visuals.push({kind:'phase',phase:m.phase,cpuBattleEntry:this.player===1&&this.phase===4&&m.phase===8});
   if(m.type===M.ATTACK)this.visuals.push({kind:'attack',card:m.card,target:m.target,text:m.target?'ATTACK!':'DIRECT ATTACK!'});
-  if([M.SUMMONING,M.SPSUMMONING,M.FLIPSUMMONING].includes(m.type))this.visuals.push({kind:'summon',code:m.code,method:m.type===M.SUMMONING?'normal':m.type===M.SPSUMMONING?'special':'flip',card:{controller:m.controller,location:m.location,sequence:m.sequence},text:(m.controller===0?'You summon ':'Opponent summons ')+this.name(m.code)});
+  if([M.SUMMONING,M.SPSUMMONING,M.FLIPSUMMONING].includes(m.type))this.visuals.push(this.maskCue({kind:'summon',code:m.code,method:m.type===M.SUMMONING?'normal':m.type===M.SPSUMMONING?'special':'flip',card:{controller:m.controller,location:m.location,sequence:m.sequence},text:(m.controller===0?'You summon ':'Opponent summons ')+this.name(m.code)}));
   // Activations per card this turn, for the CPU's cap of 3 (behaviour flag 792f816d, 2026-11-23: Magical Scientist paid
   // 1000 LP 16 times in one turn under Reversed Remedy, gaining LP each time while Skill Drain negated it). Created here
   // when missing: tests and tools build a MobileDuel without start().
@@ -572,11 +615,14 @@ export class MobileDuel extends DuelEngine {
    for(const v of blow.visuals){if(v.kind==='lp')v.survived=true;else{const i=this.visuals.indexOf(v);if(i>=0)this.visuals.splice(i,1)}}
   }
  }
+ // Blindfold (masked-monsters.js): a cue about a monster you see face-down carries no card, so no name, picture or cut-in.
+ maskCue(cue){const at=cue.kind==='move'?cue.to:cue.card;if(!this.maskedMonsters?.isMasked(at,L))return cue;return {...cue,code:0,...(cue.kind==='summon'?{text:'Opponent summons a monster'}:{})}}
  snapshot(){const s=super.snapshot();s.effectTargets=(this.effectTargets||[]).map(t=>({...t}));
+  if(this.maskedMonsters?.active)for(const c of s.players[1]?.monsters||[])if(c&&this.maskedMonsters.isMasked({...c,location:L.MZONE},L))c.masked=true;
   // players[p].locked: that player's locked zones as bits, Monster Zones 0-4 and Spell & Trap Zones 8-13 (mobile.js zone()).
   s.players.forEach((side,p)=>{let bits=((this.disabledField||0)>>>(16*p))&0xffff;for(const z of this.trapMonsterZones?.[p]?.values()||[])bits|=1<<(8+z);side.locked=bits});
   const currentStats=new Map(),changes=[],changedCards=[];
-  for(const side of s.players)for(const c of side.monsters)if(c&&(c.position&5)){
+  for(const side of s.players)for(const c of side.monsters)if(c&&(c.position&5)&&!c.masked){
    const key=`${c.controller}:${c.location}:${c.sequence}:${c.code}`,old=this.feedbackStats?.get(key);currentStats.set(key,{attack:c.attack,defense:c.defense,level:c.level});
    if(old){const diff=[['attack','ATK'],['defense','DEF'],['level','Level']].filter(([k])=>old[k]!==undefined&&c[k]!==undefined&&old[k]!==c[k]).map(([k,label])=>k==='level'?`${label} ${old[k]} → ${c[k]}`:`${label} ${statText(old[k])} → ${statText(c[k])}`);if(diff.length){changes.push(this.name(c.code)+': '+diff.join(', '));changedCards.push({...c});}}
   }
@@ -713,6 +759,14 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
    // first, so its reveal tells the stronger attacks what to call (user, 2026-11-10).
    if(m?.type===M.SELECT_BATTLECMD&&r?.action===B.SELECT_BATTLE)r=this.ordealProbeFirst(m,r);
    if(m?.type===M.SELECT_BATTLECMD&&r?.action===B.SELECT_BATTLE)r=this.strawDollProbeFirst(m,r);
+   // flag Dec 20 (0a3733cb): Asura Priest attacked a Set Spear Cretin 36 times in one Battle Phase: each Cretin destroyed came
+   // back face-down by its own effect, a new monster it could attack again. No attacker battles more than 5 monsters a turn by
+   // right, so one that has attacked 6 times stops when the turn can move on; the others still attack.
+   if(m?.type===M.SELECT_BATTLECMD&&r?.action===B.SELECT_BATTLE&&(m.to_m2||m.to_ep)&&this.attackLooping(m.player,m.attacks[r.index])){
+    const keep=m.attacks.map((_,i)=>i).filter(i=>!this.attackLooping(m.player,m.attacks[i]));
+    const next=keep.length?this.chooseDecision({...m,attacks:keep.map(i=>m.attacks[i])}):null;
+    r=next?.action===B.SELECT_BATTLE?{...next,index:keep[next.index]}:next||{type:R.SELECT_BATTLECMD,action:m.to_m2?B.TO_M2:B.TO_EP,index:null};
+   }
    // Kuriboh is worth more in the hand, where its discard stops lethal battle damage (Discord 2026-11-08: summoned at
    // 1100 LP beside Destiny Board, then pierced). It still comes out with Multiply ready.
    if(m?.type===M.SELECT_IDLECMD&&[I.SELECT_SUMMON,I.SELECT_MONSTER_SET].includes(r?.action)&&this.keptInHand(r.action===I.SELECT_SUMMON?m.summons[r.index]:m.monster_sets[r.index],m.player)){
@@ -724,6 +778,17 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
    // (and above 800 LP, see mushroomKept) it is handed over at this End Phase, so it is Normal Summoned face-up instead.
    if(m?.type===M.SELECT_IDLECMD&&r?.action===I.SELECT_MONSTER_SET&&this.name(m.monster_sets[r.index]?.code)==='Mushroom Man #2'&&this.cpuReviewRules?.mushroom!==false&&this.query(m.player,L.MZONE).some(x=>x&&this.name(x.code)!=='Mushroom Man #2')){
     const index=m.summons.findIndex(c=>this.name(c.code)==='Mushroom Man #2');if(index>=0)r={...r,action:I.SELECT_SUMMON,index};
+   }
+   // flag Dec 20b (1ce1895d): a card played from the hand that drops our face-up Slifer the Sky Dragon (or Muka Muka) to or
+   // below their strongest face-up monster is held: choose again without the hand cards (smart_policy handFloor).
+   if(m?.type===M.SELECT_IDLECMD&&r?.index!=null){
+    const keys={[I.SELECT_SUMMON]:'summons',[I.SELECT_SPECIAL_SUMMON]:'special_summons',[I.SELECT_MONSTER_SET]:'monster_sets',[I.SELECT_SPELL_SET]:'spell_sets',[I.SELECT_ACTIVATE]:'activates'},key=keys[r.action];
+    const smart=key?smartContext(this,m.player,L,m):null;
+    if(key&&smart.handFloor?.(m[key][r.index],key==='activates')){
+     const sub={...m};for(const k of Object.values(keys))sub[k]=(m[k]||[]).filter(c=>!smart.handFloor(c,k==='activates'));
+     const next=this.chooseDecision(sub),nk=keys[next?.action];
+     r=nk&&next.index!=null?{...next,index:m[nk].indexOf(sub[nk][next.index])}:next;
+    }
    }
    if(m?.type===M.SELECT_IDLECMD)r=this.potOfGreedFirst(m,r);
    if(m?.type===M.SELECT_IDLECMD&&r?.action===I.SELECT_ACTIVATE)r=this.negateBaitFirst(m,r);
@@ -803,6 +868,7 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
   const ours=mine.length-handed;
   return ours>=1&&ours+1>theirs+handed&&this.query(1-p,L.HAND).some(Boolean);
  }
+ attackLooping(p,c){return !!c&&(this.attacksThisTurn?.get(`${p}:${c.sequence}`)||0)>=6}
  destroyedOnNormalSummon(c){return !!c&&/If this (?:card|monster) is Normal Summoned, destroy this card/i.test(this.cards.get(c.code)?.desc||'')}
  chooseDecision(m){
   if(m.type===M.SELECT_PLACE){
@@ -823,15 +889,17 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
   const visible=c=>!!(c.position&5),strength=c=>visible(c)?(c.position&1?atk(c):def(c)):smart.hiddenDefense(c);
   // flag Dec 15 (035397ef): a monster revived behind a stronger attacker of theirs is a wall, so it counts by its DEF when that is
   // the larger stat: Monster Reborn took Wandering Mummy (1500/1500) over the 1300/2000 Giant Soldier of Stone and the 1600 attacker killed it.
-  const reviveBody=c=>{const a=atk(c),d=stat(c).defense??0,top=Math.max(0,...enemy.filter(visible).map(x=>atk(x)));return a<top&&d>a?d:a;};
+  // flag Dec 20 (11fa4dc1): only Monster Reborn may choose Defense Position; Call of the Haunted, Premature Burial and
+  // Re-Fusion revive in Attack Position, so their pick is by ATK (Hex-Sealed Fusion's 1600 DEF beat a 1500 ATK Ragnarok).
+  const reviveBody=c=>{const a=atk(c),d=stat(c).defense??0,top=Math.max(0,...enemy.filter(visible).map(x=>atk(x)));return this.name(this.effect?.code)==='Monster Reborn'&&a<top&&d>a?d:a;};
   const threat=Math.max(0,...enemy.map(strength));
   const fodder=own.map(c=>Math.max(0,atk(c))+(stat(c).type&0x4000?-1500:0)).sort((a,b)=>a-b);
   // Once the Tributes can no longer attack this turn (Main Phase 2), their combined ATK is no reason to keep
   // them; tributeWorth has already required a real upgrade (deck-sim, 2026-11-04).
   // Against an empty field the monsters already out attack directly: Tributing them is only worth a clearly stronger monster
   // (flag dd0bd09e, 2026-11-26, user: Flying Penguin was Tributed in Main Phase 2 to Set Rude Kaiser).
-  const worthwhile=(c,setting=false)=>{const level=this.cards.get(c.code)?.level||0,n=level>6?2:level>4?1:0;if(n&&own.length>=n&&!enemy.length&&!/^(Obelisk the Tormentor|Slifer the Sky Dragon|The Winged Dragon of Ra)$/.test(this.name(c.code))&&own.some(x=>(x.position&1)&&atk(x)>0)&&smart.projectedAttack(c)<fodder.slice(0,n).reduce((a,b)=>a+b,0)+1000)return false;const limit=smart.tributeWorth(c,setting);if(limit!==null)return limit;return !n||own.length<n||!(this.phase===4&&m.to_bp)||smart.projectedAttack(c)>fodder.slice(0,n).reduce((a,b)=>a+b,0)||smart.projectedAttack(c)>threat&&own.every(x=>atk(x)<=threat)};
-  const safeCost=c=>{const cost=/pay ([\d,]+) (?:LP|Life Points)/i.exec(this.cards.get(c.code)?.desc||'');return !cost||this.lp[p]-Number(cost[1].replaceAll(',',''))>Math.max(500,enemy.length&&!own.length?threat:0)};
+  const worthwhile=(c,setting=false)=>{const level=this.cards.get(c.code)?.level||0,n=level>6?2:level>4?1:0;if(n&&own.length>=n&&!enemy.length&&!/^(Obelisk the Tormentor|Slifer the Sky Dragon|The Winged Dragon of Ra)$/.test(this.name(c.code))&&!smart.tributeForEffect?.(c)/* flag Dec 20b (52c3267c) */&&own.some(x=>(x.position&1)&&atk(x)>0)&&smart.projectedAttack(c)<fodder.slice(0,n).reduce((a,b)=>a+b,0)+1000)return false;const limit=smart.tributeWorth(c,setting);if(limit!==null)return limit;return !n||own.length<n||!(this.phase===4&&m.to_bp)||smart.projectedAttack(c)>fodder.slice(0,n).reduce((a,b)=>a+b,0)||smart.projectedAttack(c)>threat&&own.every(x=>atk(x)<=threat)};
+  const safeCost=c=>{const cost=/pay ([\d,]+) (?:LP|Life Points)/i.exec(this.cards.get(c.code)?.desc||'');return !cost||this.lp[p]-Number(cost[1].replaceAll(',',''))>Math.max(500,enemy.length&&!own.length?threat:0)||!!smart.costSaves?.(c)/* flag Dec 20b (2012e108) */};
   const desc=c=>this.cards.get(c.code)?.desc?.toLowerCase()||'';
   const text=this.cards.get(this.effect?.code)?.desc?.toLowerCase()||'';
   const hostileEquip=['Snatch Steal','Mask of the Accursed'].includes(this.name(this.effect?.code));
@@ -1118,7 +1186,7 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
    // Synchro planning (Locals Gauntlet levels 27+, 2026-11-29): Normal Summon the piece that makes a stronger Synchro
    // reachable; the Special Summon step above takes the Synchro once the engine offers it.
    const synchroPiece=this.synchroSetup(m,p);if(synchroPiece>=0)return idle(I.SELECT_SUMMON,synchroPiece);
-   const summon=ranked(m.summons).filter(x=>(!(stat(x.c).type&0x200000)||smart.saferPosition(x.c)===true||!smart.preferSet(x.c))&&!smart.preferSet(x.c)&&smart.summonScore(x.c)>=0).sort((a,b)=>(smart.summonScore(b.c)-smart.summonScore(a.c))||(atk(b.c)-atk(a.c))).find(x=>(usefulAttacker(x.c)||smart.summonUtility(x.c)||smart.saferPosition(x.c)===true&&!flipAnswer)&&worthwhile(x.c));
+   const summon=ranked(m.summons).filter(x=>(!(stat(x.c).type&0x200000)||smart.saferPosition(x.c)===true||!smart.preferSet(x.c))&&!smart.preferSet(x.c)&&smart.summonScore(x.c)>=0).sort((a,b)=>(smart.summonScore(b.c)-smart.summonScore(a.c))||(atk(b.c)-atk(a.c))).find(x=>(usefulAttacker(x.c)||smart.summonUtility(x.c)||smart.lockedWall?.(x.c)/* flag Dec 20b (780a1f8c) */||smart.saferPosition(x.c)===true&&!flipAnswer)&&worthwhile(x.c));
    const summonIsLethal=x=>!!x&&m.to_bp&&!smart.openingTurn&&!enemy.length&&!this.battleProtected?.[1-p]&&!smart.attackBlocked(x.c,p,true)&&smart.attackAllowed(x.c,true)&&smart.battleDamage(smart.projectedAttack(x.c))>=this.lp[1-p];
    if(summon&&(!firstMove||smart.projectedAttack(summon.c)>1500||smart.summonUtility(summon.c)||summonIsLethal(summon)))return idle(I.SELECT_SUMMON,summon.i);
 
@@ -1179,7 +1247,10 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
   if(m.type===M.SELECT_BATTLECMD){const expert=!!this.aiModifiers?.expertOpponent,lethalReach=m.attacks.length>1&&smart.battleDamage(own.reduce((n,c)=>n+Math.max(0,atk(c))*(smart.attacksAll(c)?Math.max(1,enemy.length):smart.swings(c)),0))>=this.lp[1-p];if(p===1&&(expert||lethalReach)&&!theyPickTargets){const plan=planBattle(this,p,L,m,smart);if(plan&&(expert||plan.lethal)&&!this.attackWasCancelled(p,m.attacks[plan.index])){this.expertTarget={...plan,turn:this.turn};return {type:R.SELECT_BATTLECMD,action:B.SELECT_BATTLE,index:plan.index}}}if((m.to_m2||m.to_ep)&&this.battleProtected?.[1-p]&&!enemy.some(t=>!visible(t)))return {type:R.SELECT_BATTLECMD,action:m.to_m2?B.TO_M2:B.TO_EP,index:null};const boosts=(m.chains||[]).map((c,index)=>({index,score:smart.activation(c,true)})).filter(x=>x.score!==null&&x.score>=0).sort((a,b)=>b.score-a.score);if(boosts.length)return {type:R.SELECT_BATTLECMD,action:B.SELECT_CHAIN,index:boosts[0].index};if(!theyPickTargets){const ready=m.attacks.map(c=>own.find(x=>x.sequence===c.sequence)).filter(Boolean),line=smart.battleLine(ready),index=line?m.attacks.findIndex(c=>c.sequence===line.card.sequence):-1;if(index>=0&&!this.attackWasCancelled(p,m.attacks[index])){this.expertTarget={attacker:line.card.sequence,target:line.target.sequence,turn:this.turn};return {type:R.SELECT_BATTLECMD,action:B.SELECT_BATTLE,index}}}/* flag Dec 13 (0b1d5725): their lone face-up Defense Position monster is cleared by our weakest attacker that destroys it, so the strongest attacks directly: Gemini Elf (1900) took the 0 DEF White Magician Pikeru and Little D (1100) hit directly, 800 short. */if(!theyPickTargets&&!this.battleProtected?.[1-p]&&enemy.length===1&&m.attacks.length>1&&visible(enemy[0])&&!(enemy[0].position&1)){const t=enemy[0],ready=m.attacks.map((c,i)=>({c,i,a:own.find(x=>x.sequence===c.sequence)})).filter(x=>x.a&&!((m.to_m2||m.to_ep)&&this.attackWasCancelled(p,x.c)));const clear=ready.some(x=>smart.pierce(x.a))?null:ready.filter(x=>smart.attackAllowed(x.a,false)&&smart.combatPower(x.a,t)>strength(t)&&!smart.battleProof(t,x.a)&&smart.attackScore(x.a,t,{dmg:0})>-99999).sort((a,b)=>smart.combatPower(a.a,t)-smart.combatPower(b.a,t))[0];if(clear&&ready.some(x=>x!==clear&&smart.attackAllowed(x.a,true)&&smart.combatPower(x.a)>smart.combatPower(clear.a,t)))return {type:R.SELECT_BATTLECMD,action:B.SELECT_BATTLE,index:clear.i};}let best=null;const oppDeck=this.query(1-p,L.DECK).length;for(let i=0;i<m.attacks.length;i++){const c=m.attacks[i];if((m.to_m2||m.to_ep)&&this.attackWasCancelled(p,c))continue;const a=own.find(x=>x.sequence===c.sequence)||this.query(p,L.MZONE)[c.sequence],power=smart.combatPower(a||c),an=a||c,nm=this.name(an.code);const direct=!this.battleProtected?.[1-p]&&(c.can_direct||!enemy.length);if(!smart.attackAllowed(an,direct))continue;/* flag/Discord Nov 30b (flag 06172016): a 0-ATK monster's direct attack deals nothing and only uses up its position change (Ojama Yellow stayed in Attack Position and took 1,500 for lethal); skip it unless the card does something when it attacks. */if(direct&&power<=0&&!/(declares an attack|this card attacks|attacks directly|when this card is attacking)/i.test(desc(an)))continue;const noPoke=(nm==='Goblin Attack Force'||nm==='Panther Warrior');const _hd=x=>smart.halfDamage?.(an)?Math.floor(x/2):x;/* flag Dec 15 (8a4d3e21): halved battle damage counts halved */let score=direct?_hd(smart.battleDamage(power))+(_hd(smart.battleDamage(power))>=this.lp[1-p]?100000000:0):-Infinity;let bt=null,bd=0,cands=[];if(direct)bd=_hd(smart.battleDamage(power));for(const t of enemy){if(this.battleProtected?.[1-p]&&visible(t))continue;const v=strength(t);if(!(power>v))continue;const atkPos=visible(t)&&(t.position&1);const over=atkPos?power-v:0;const edef=visible(t)?(t.defense??this.data[t.code]?.defense??0):v;const dmg=smart.battleDamage(atkPos?over:((!atkPos&&smart.pierce(an))?Math.max(0,power-edef):0));if(dmg<=0&&noPoke)continue;const cand=2000+v+over+(visible(t)&&dmg>0&&dmg>=this.lp[1-p]?100000000:0);cands.push({cand,t,dmg});if(cand>score){score=cand;bt=t;bd=dmg;}}if(theyPickTargets&&!direct){const open=enemy.filter(t=>!(this.battleProtected?.[1-p]&&visible(t)));if(cands.length<open.length||cands.some(x=>smart.attackScore(an,x.t,{dmg:x.dmg,deckOut:oppDeck<=2})<=-99999))continue;const worst=cands.reduce((w,x)=>x.cand<w.cand?x:w);score=worst.cand;bt=worst.t;bd=worst.dmg;}let fb=false;if(score===-Infinity&&(nm==='Goblin Attack Force'||nm==='Panther Warrior')){for(const t of enemy){if(this.battleProtected?.[1-p]&&visible(t))continue;const v2=strength(t);if(power>v2){const cand=2000+v2;if(cand>score){score=cand;bt=t;bd=0;fb=true;}}}}if(score>-Infinity){let adj=smart.attackScore(an,bt,{dmg:bd,deckOut:oppDeck<=2});if(adj<=-99999){cands.sort((a,b)=>b.cand-a.cand);let fixed=false;for(const q of cands){if(q.t===bt)continue;const a2=smart.attackScore(an,q.t,{dmg:q.dmg,deckOut:oppDeck<=2});if(a2<=-99999)continue;bt=q.t;bd=q.dmg;score=q.cand;adj=a2;fixed=true;break;}if(!fixed){if(!direct)continue;bt=null;bd=_hd(smart.battleDamage(power));score=bd+(bd>=this.lp[1-p]?100000000:0);adj=smart.attackScore(an,null,{dmg:bd,deckOut:oppDeck<=2});if(adj<=-99999)continue;}}score+=adj;const _pw=power,_bw=best?best.power:0;
     /* flag Dec 15 (8a4d3e21): at equal scores an attacker whose battle damage is halved (Shadowknight Archfiend, Susa Soldier) clears the way and the full-damage ones go direct afterwards. */const _half=!direct&&!!smart.halfDamage?.(an);if(!best||score>best.score||(score===best.score&&(_half!==!!best.half?_half:((_pw>=1400)?(_bw<1400||_pw<_bw):(_bw<1400&&_pw>_bw)))))best={score,i,power:_pw,half:_half};}}
    // Only trade after exhausting every existing winning/direct attack option.
-   if(!best&&!theyPickTargets){for(let i=0;i<m.attacks.length;i++){const c=m.attacks[i];if((m.to_m2||m.to_ep)&&this.attackWasCancelled(p,c))continue;const a=own.find(x=>x.sequence===c.sequence)||c,power=atk(a);if(!smart.attackAllowed(a,false))continue;if(enemy.some(t=>tradeTarget(power,t,a))&&(!best||power>best.power))best={i,power};}}
+   // Discord Dec 20 (Matticus Finch 3rd, #cpu-improvement: "if the attacking monster is the only monster left on their side
+   // of the field, they cannot sacrifice their last monster for an equal trade"): not while they keep another monster,
+   // which would then attack an empty field. A Battle Ox traded itself for a Battle Ox beside Summoned Skull.
+   if(!best&&!theyPickTargets){for(let i=0;i<m.attacks.length;i++){const c=m.attacks[i];if((m.to_m2||m.to_ep)&&this.attackWasCancelled(p,c))continue;const a=own.find(x=>x.sequence===c.sequence)||c,power=atk(a);if(!smart.attackAllowed(a,false))continue;if(enemy.length>1&&own.every(x=>x.sequence===a.sequence))continue;if(enemy.some(t=>tradeTarget(power,t,a))&&(!best||power>best.power))best={i,power};}}
    // flag Dec 7 (02dc080dda, 13dbdf01f3): a probe into an unseen Set monster (smart.probeAttack decides from public facts
    // only: our attacker's ATK and our LP, never a DEF figure for the hidden card), with the strongest such attacker.
    if(!best&&!theyPickTargets){for(let i=0;i<m.attacks.length;i++){const c=m.attacks[i];if((m.to_m2||m.to_ep)&&this.attackWasCancelled(p,c))continue;const a=own.find(x=>x.sequence===c.sequence)||c,power=atk(a);if(enemy.some(t=>smart.probeAttack(a,t))&&(!best||power>best.power))best={i,power};}}
@@ -1260,7 +1331,7 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
     if(m.type===M.SELECT_TRIBUTE)x.score=c.controller!==p?(unseenFoe(field)?1000:smart.expendable(field||c)):-smart.expendable(field||c)+(stat(c).type&0x4000?5000:0)+smart.tributeAdj(field||c);
     // flag Dec 7 (99a2ba0d81, 4a139cc3a1): an ATK aura (Command Knight) counts beside the ATK, and a monster that must attack
     // into stronger monsters only (Berserk Gorilla) comes last.
-    else if(['Monster Reborn','Premature Burial','Call of the Haunted','Re-Fusion'].includes(this.name(this.effect?.code)))x.score=reviveBody(c)+(smart.auraValue?.(c)||0)-(smart.forcedLoser?.(c)?5000:0)+(smart.fusionReviveMaterial?.(c)?10000:0);/* flag Dec 7 (b24f411497): the Fusion Material the revive-fusion line is for */
+    else if(['Monster Reborn','Premature Burial','Call of the Haunted','Re-Fusion'].includes(this.name(this.effect?.code)))x.score=reviveBody(c)+(smart.auraValue?.(c)||0)-(smart.forcedLoser?.(c)?5000:0)+(smart.fusionReviveMaterial?.(c)?10000:0)+(smart.revivePickBonus?.(c)||0);/* flag Dec 7 (b24f411497): the Fusion Material the revive-fusion line is for */ /* flag Dec 20b (3d4ffe0a): revivePickBonus */
     else if(m.selects.every(x=>x.controller===p&&x.location===L.HAND)&&/discard/.test(text))x.score=-(smart.expendable(c)+(stat(c).type&6?1600:0)+(this.name(c.code)==='Raigeki'?5000:0)+(this.name(c.code).includes('Forbidden One')?100000:0));
     else if(targetAttack){const power=field?strength(field):900;const fAtk=field?(field.attack??this.data[field.code]?.attack??0):0,fDef=field?(field.defense??this.data[field.code]?.defense??0):0;if(field&&visible(field)&&this.battleProtected?.[1-p])x.score=-Infinity;else if(field&&visible(field)&&!(field.position&1)&&fAtk>this.attacker.attack&&fDef<this.attacker.attack)x.score=20000+fAtk;else x.score=power<this.attacker.attack?10000+power:-power}
     // hidden info Dec 1: a Set monster of theirs that the CPU has not seen counts as 1000, not its real ATK.
@@ -1268,6 +1339,10 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
     else if((hostileEquip||/destroy|banish|return.*hand|take control/.test(text))&&[L.MZONE,L.SZONE].includes(c.location))x.score=(c.controller!==p?10000:-10000)+(field&&visible(field)?atk(field):800)+(c.controller!==p&&field&&visible(field)&&!hostileEquip&&!/take control/.test(text)?smart.targetValue(field)/1000-(smart.battleFodder(field)?2000:0):0); // flag Dec 7 (89f178004a, 30e268f94c): ties go to the bigger threat; battle fodder last
     else x.score=(unseenFoe(field)?1000:atk(c))+(c.controller===p?200:0);
    }
+   // Discord Dec 19 #45 (real birb): a monster of theirs our effect cannot touch (Normal Barrier...) goes below every one of
+   // theirs it can, but stays above our own cards.
+   if(m.type===M.SELECT_CARD&&!targetAttack&&smart.unaffectedTarget){const foes=candidates.filter(x=>x.c.controller!==p),wasted=foes.filter(x=>smart.unaffectedTarget(fxN,x.c)),hit=foes.filter(x=>!wasted.includes(x)&&Number.isFinite(x.score));
+    if(wasted.length&&hit.length){const floor=Math.min(...hit.map(x=>x.score));for(const x of wasted)x.score=Math.min(x.score,floor-1);}}
    candidates.sort(rank);if(targetAttack&&m.can_cancel&&this.attacker.canStop!==false&&candidates.every(x=>x.score===-Infinity))return {type:R.SELECT_CARD,indicies:null};
    // flag Dec 11 (556a5b17): a forced attack (Barbarian's Rage, Gaia's Bulwark) where every target wins went into the 2150 ATK
    // Crass Clown, not the 1600 ATK Mystic Tomato: the cheapest loss then, a Defense Position target first (our monster lives).
@@ -1382,7 +1457,9 @@ for(const side of s.players)for(const c of [...side.monsters,...side.spells])if(
   if(m.type===M.SELECT_YESNO&&this.phase===2&&m.description!==undefined&&smart.releaseUpkeep(Number(BigInt(m.description)>>20n)))return {type:R.SELECT_YESNO,yes:false};
   if(m.type===M.SELECT_EFFECTYN&&this.name(m.code)==='Second Coin Toss'){const yes=smart.coinRedo(this.lastCoin,this.coinCall?.player===p?this.coinCall:null);if(yes)this.coinRedoTurn={...this.coinRedoTurn,[p]:this.turn};return {type:R.SELECT_EFFECTYN,yes}}
   if(m.type===M.SELECT_EFFECTYN){if(this.effectYesRepeats(m))return {type:R.SELECT_EFFECTYN,yes:false};const value=smart.activation(m,true);return {type:R.SELECT_EFFECTYN,yes:value===null||value>=0}}
-  if(m.type===M.SELECT_POSITION){const _forecast={code:m.code,controller:p,location:L.HAND},_pos=smart.position(this.name(m.code),_forecast)??smart.betterPosition(_forecast)??(smart.attackNowSummon(_forecast)||null)??humanPosition(this,m.code,p)??cpuPosition(this,m.code,p);const attack=_pos!==null?_pos:(this.cpuReviewRules?.positionForecast===false?(this.data[m.code]?.attack||0):smart.projectedAttack({code:m.code,controller:p,location:L.HAND}))>threat;const flip=_pos!==true&&!!(this.data[m.code]?.type&0x200000)&&(this.data[m.code]?.attack||0)<1000;const order=flip?[8,4,1,2]:attack?[1,4,8,2]:[4,8,1,2];return {type:R.SELECT_POSITION,position:order.find(x=>m.positions&x)}}
+  // flag Dec 20 (46a8131c): a position prompt comes from a Special Summon (a Normal Summon has none), so the forecast says so
+  // (special): Monster Reborn put Fusilier Dragon in Defense as if Normal Summoned without Tributes (halved to 1400).
+  if(m.type===M.SELECT_POSITION){const _forecast={code:m.code,controller:p,location:L.HAND,special:true},_pos=smart.position(this.name(m.code),_forecast)??smart.betterPosition(_forecast)??(smart.attackNowSummon(_forecast)||null)??humanPosition(this,m.code,p)??cpuPosition(this,m.code,p);const attack=_pos!==null?_pos:(this.cpuReviewRules?.positionForecast===false?(this.data[m.code]?.attack||0):smart.projectedAttack({code:m.code,controller:p,location:L.HAND,special:true}))>threat;const flip=_pos!==true&&!!(this.data[m.code]?.type&0x200000)&&(this.data[m.code]?.attack||0)<1000;const order=flip?[8,4,1,2]:attack?[1,4,8,2]:[4,8,1,2];return {type:R.SELECT_POSITION,position:order.find(x=>m.positions&x)}}
   return super.auto(m);
  }
 }

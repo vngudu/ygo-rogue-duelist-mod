@@ -9,34 +9,39 @@ import approved_relics as ar
 
 # key, name, rules text, illustration (card name, or a custom image in data/relic-custom-art.json), pieces
 FUSED=[
- ('chaos_orb','Chaos Orb','LIGHT and DARK monsters you control gain 400 ATK.','Black Luster Soldier - Envoy of the Beginning',('light','dark')),
- ('four_elements','Four Elements','Monsters you control gain 200 ATK for each different Attribute among monsters you control.','Doriado',('ember','tide','gale','earth')),
+ # Discord Dec 19 #2 (Staruniva; user: "the ones coming from orbs should"): Chaos Orb and Four Elements boost DEF too, as
+ # their Orb pieces (200 ATK and DEF) do.
+ ('chaos_orb','Chaos Orb','LIGHT and DARK monsters you control gain 400 ATK/DEF.','Black Luster Soldier - Envoy of the Beginning',('light','dark')),
+ ('four_elements','Four Elements','Monsters you control gain 200 ATK/DEF for each different Attribute among monsters you control.','Doriado',('ember','tide','gale','earth')),
  # Harpie's Call joined the set (user, 2026-12-01): its starting-hand Harpie Ladies plus a Harpie's Pet Dragon from the Deck.
- ('harpie_nest',"Harpie Lady Sisters' Nest",'Add up to 3 random "Harpie Lady" from your Deck to your starting hand. At the start of the Duel: Special Summon 1 "Harpie\'s Pet Dragon" from your Deck in Attack Position. Your Harpie monsters gain 800 ATK. The first time each turn that one or more of your Harpie monsters would be destroyed by battle or card effect, they are not destroyed.','Harpie Girl',('harpie_feather','harpies_of_a_feather','harpies_call')),
- ('zaloog_hideout',"Don Zaloog's Hideout",'Your Dark Scorpion monsters and Don Zaloog gain 800 ATK and can attack your opponent directly.','Don Zaloog',('scorpion_emblem','dark_scorpion_squad')),
- ('amazoness_village','Amazoness Village','Your Amazoness monsters gain 800 ATK and inflict piercing battle damage.','Amazoness Village',('amazoness_standard','amazoness_hunters')),
+ ('harpie_nest',"Harpie Lady Sisters' Nest",'Add up to 3 random "Harpie Lady" from your Deck to your starting hand. Once per Duel, during either player\'s Standby Phase, if you have "Harpie\'s Pet Dragon" in your Deck: Special Summon it in Attack Position. Your "Harpie" monsters gain 800 ATK. The first time each turn that one or more of your "Harpie" monsters would be destroyed by battle or card effect, they are not destroyed.','Harpie Girl',('harpie_feather','harpies_of_a_feather','harpies_call')),
+ ('zaloog_hideout',"Don Zaloog's Hideout",'Your "Dark Scorpion" monsters and "Don Zaloog" gain 800 ATK and can attack your opponent directly.','Don Zaloog',('scorpion_emblem','dark_scorpion_squad')),
+ ('amazoness_village','Amazoness Village','Your "Amazoness" monsters gain 800 ATK and inflict piercing battle damage.','Amazoness Village',('amazoness_standard','amazoness_hunters')),
  # Necrovalley Throne adds Necrovalley to the starting hand (user, 2026-12-13), as Machine King's Coating's Metalmorph.
- ('necrovalley_throne','Necrovalley Throne','Add 1 "Necrovalley" to your starting hand. Your Gravekeeper\'s monsters gain 800 ATK/DEF. Your Field Spell cannot be destroyed.','Necrovalley',('necrovalley_tablet','gravekeepers_union')),
+ ('necrovalley_throne','Necrovalley Throne','Add 1 "Necrovalley" to your starting hand. Your "Gravekeeper\'s" monsters gain 800 ATK/DEF. Your Field Spell cannot be destroyed.','Necrovalley',('necrovalley_tablet','gravekeepers_union')),
  # Fusion Gate (user, 2026-12-13): +500 ATK and any monster as any Fusion Material; Fusion Weapon (fusion_insignia) left the
- # game and its recipe the same day.
- ('fusion_gate','Fusion Gate','Fusion Monsters you control gain 500 ATK. Any monster can be used as any Fusion Material for your Fusion Summons. During your Standby Phase, if you control no monsters, Special Summon 1 monster from your Fusion Deck.','Fusion Gate',('fusion_chamber','fusion_time','machine_foundry')),
+ # game and its recipe the same day. Its pieces (user, 2026-12-19): Fusion Chamber, Tainted Goddess Blessing (in place of
+ # Fusion Time) and Machine Foundry. Fusion Time's own effect, kept since Discord Dec 19 #41 while it was a piece, left with it;
+ # Tainted Goddess Blessing's needs nothing kept: any monster already is any Fusion Material.
+ ('fusion_gate','Fusion Gate','Fusion Monsters you control gain 500 ATK. Any monster can be used as any Fusion Material for your Fusion Summons. During your Standby Phase, if you control no monsters, Special Summon 1 monster from your Fusion Deck.','Fusion Gate',('fusion_chamber','tainted_goddess_blessing','machine_foundry')),
  ('jar_of_greed','Jar of Greed','Gain 1 free reroll in each shop and 1 additional reroll for each shadow relic choice. Gain 1 free opponent reveal per encounter and 1 free boss reroll per boss encounter. Shop rerolls restock your character booster pack. Draw 1 additional card during your first turn. 1 relic in each shop costs 0 coins.','Jar Robber',('dice_jar','cyber_jar','morphing_jar_2')),
  ('second_coin_toss','Divine Gambler','You choose the results of all your coin tosses and dice rolls.','Lucky Chance',('lets_go_gambling','weighted_coins','weighted_dice','cursed_jesters_coin')),
  # Divine Gambler: Jester's Coin added as a 4th piece (Thronior, Discord 2026-11-21: built by Duel 2 too easily).
- ('scapegoat_pasture','Scapegoat Pasture',"During your opponent's Standby Phase, Special Summon 1 Sheep Token in Defense Position. Once per turn, during your Standby Phase, select 1 face-up monster on either side of the field. All Tokens you control receive the same Type, Level, Attribute, name, and original ATK and DEF as that monster until the End Phase.",'Sogen',('token_defender','token_martyrs','token_regiment','token_resonance')),
+ ('scapegoat_pasture','Scapegoat Pasture',"During your opponent's Standby Phase, Special Summon 1 \"Sheep Token\" in Defense Position. Once per turn, during your Standby Phase, select 1 face-up monster on either side of the field. All Tokens you control receive the same Type, Level, Attribute, name, and original ATK and DEF as that monster until the End Phase.",'Sogen',('token_defender','token_martyrs','token_regiment','token_resonance')),
  ('sacred_phoenix','Sacred Phoenix','Once per Duel, if your LP become 0, your LP become 1,000 instead and you do not lose the Duel for having 0 LP. If you win a Duel in which this saved you, earn 40 additional coins.','Sacred Phoenix of Nephthys',('phoenix_rebirth','phoenix_debt','second_wind')),
  ('gold_sarcophagus',"Pharaoh's Hoard",'Shop prices are reduced by 50%. Earn 50 additional coins after each victory.',"Pharaoh's Treasure",('bargain','urn','receipt','interest')),
  # User request 2026-11-09: all three Union relics.
  ('union_buster','Union Buster','Monsters you control gain 400 ATK for each monster equipped to them. When you Normal Summon a monster whose name is listed on a Union monster in your hand or Deck: Equip 1 of those Union monsters to that monster.','XYZ-Dragon Cannon',('union_dock','union_hangar','unionize')),
  ('attribute_mutation','Attribute Mutation','All your monsters are treated as having every Attribute.','DNA Transplant',tuple('attribute_'+a for a in ('light','dark','fire','water','wind','earth'))),
  # Eriko's design (Discord 2026-11-21, built as written at the user's choice): DNA Rewrite + Kindred Bond + any 1 Surgery relic.
- ('unstable_dna','Unstable DNA',"At the start of each Duel, select one Type and one Attribute. All of both players' monsters everywhere become the selected Type and Attribute. Monsters you control gain 100 ATK for every face-up monster on the field with the selected Type and Attribute.",'Swamp Mirrorer',('dna_rewrite','kindred_bond')+tuple('attribute_'+a for a in ('light','dark','fire','water','wind','earth'))),
+ ('unstable_dna','Unstable DNA',"At the start of each Duel, select 1 Type and 1 Attribute. All of both players' monsters everywhere become the selected Type and Attribute. Monsters you control gain 100 ATK for every face-up monster on the field with the selected Type and Attribute.",'Swamp Mirrorer',('dna_rewrite','kindred_bond')+tuple('attribute_'+a for a in ('light','dark','fire','water','wind','earth'))),
  # The user's design (2026-11-24): the first fusion of two fused relics. It fuses once both are made (ORDER keeps it after
  # them), and while it is owned they count as owned, so their pieces are not offered again (have()).
  ('genetic_override','Genetic Override',"All your monsters are treated as having every Type and Attribute. Monsters you control gain 300 ATK for each monster on the field. At the start of each Duel, select 1 Type and 1 Attribute. All of your opponent's monsters everywhere become the selected Type and Attribute.",'DNA Surgery',('attribute_mutation','unstable_dna')),
+ # Bottomless Purse also keeps Champion Trophy's shadow relic picks, up to 3 per boss (user, 2026-12-21; cursed_relics.choose).
  # Cursed fusions (2026-11-04): one shadow relic and its regular partners. A relic may belong to several sets;
  # the set completed first uses it up, and the shop keeps offering it while another set still needs it.
- ('bottomless_purse','Bottomless Purse','Earn 80 additional coins after each victory, and 80 more after each boss victory.','Gold Sarcophagus',('cursed_loaded_purse','champion_trophy','urn')),
+ ('bottomless_purse','Bottomless Purse','Earn 80 additional coins after each victory, and 80 more after each boss victory. You can select up to 3 shadow relics after each boss fight.','Gold Sarcophagus',('cursed_loaded_purse','champion_trophy','urn')),
  ('gaia_plate','Gaia Plate','Monsters you control gain 1,500 DEF. Once per turn, a Defense Position monster you control cannot be destroyed by battle.','Big Shield Gardna',('cursed_brittle_armor','buckler')),
  ('masterwork_blade','Masterwork Blade','Monsters you control gain 800 ATK.','Legendary Sword',('cursed_cracked_sword','blade','sword')),
  ('endless_archive','Divine Archive','Draw 1 additional card for your normal draw during your Draw Phase. Your hand size limit is 8.','Graceful Charity',('cursed_starving_library','deep_pockets','inkwell')),
@@ -54,23 +59,23 @@ FUSED=[
  # The starting-hand Stronghold (user, 2026-11-30), as the old Gadget Stronghold relic gave it.
  ('gadget_gadget','Gadget Gadget','Add 1 "Stronghold the Moving Fortress" to your starting hand. "Gadget" monsters you control gain 500 ATK. Each time you Normal Summon a "Gadget" monster, Special Summon 2 "Gadget" monsters with different names from your Deck, then add 1 "Stronghold the Moving Fortress" from your Deck to your hand.','Gadget Soldier',('gadget_call','gadget_stronghold')),
  ('spell_counter_engine','Spell Counter Engine','During your Standby Phase, place up to 2 Spell Counters on cards you control that can hold them. Monsters you control gain 200 ATK for each Spell Counter on your field.','Tower of Babel',('spell_provider','counterweight','arcane_resonance')),
- ('level_up_chain','Level Up Chain','Start each Duel with a random Level 1–4 LV monster from your Deck and a copy of "Level Up!" in your hand. Your LV monsters gain 500 ATK and are unaffected by your opponent\'s monster effects.','Horus the Black Flame Dragon LV8',('level_one','level_up_relic','swordsman_oath')),
- ('terrorking_magnus','Terrorking Magnus','Whenever you pay LP for an Archfiend card, recover twice the amount paid. If "Pandemonium" prevents an Archfiend monster’s Standby Phase cost, recover twice the prevented amount. Each Archfiend monster you control gains 400 ATK for each Archfiend monster you control, including itself.','Archfiend Soldier',('archfiend_contract','demonic_pact','all_for_one_terrorking')),
- ('spirit_sanctuary','Spirit Sanctuary','Spirit monsters you control gain 500 ATK and may stay on the field during the End Phase. You can Tribute Summon Spirit monsters by banishing monsters from your GY in place of Tributes. Whenever a monster returns from the field to your hand, gain 500 LP.','Spring of Rebirth',('good_spirits','spiritual_retribution')),
- ('living_traps','Living Traps',"At the start of the Duel, add 1 random Trap Monster card from your Deck to your hand. Trap Monsters you control gain 600 ATK/DEF and cannot be destroyed by your opponent's Spell/Trap effects. The first time each Duel you Special Summon a Trap Monster, you may Set a different Trap Monster directly from your Deck.",'Zoma the Spirit',('cursed_trapbound_idol','trap_weaver')),
- ('scorched_hourglass','Scorched Hourglass','At the start of your Standby Phase, inflict 500 damage to your opponent. Whenever you inflict effect damage to your opponent from another source, inflict 500 additional damage. This bonus applies once per originating damage event. Damage caused by this relic cannot trigger the bonus.','Dark Room of Nightmare',('cursed_scorched_clock','flame','static_coil')),
- ('guardians_armory',"Guardian’s Armory","Start each Duel with a random Guardian monster and its corresponding Equip Spell in your hand. Equipped monsters you control gain 500 ATK. A Guardian monster you control cannot be targeted or destroyed by your opponent's card effects while its corresponding Equip Spell is face-up on the field.",'Gravity Axe - Grarl',('guardian_arsenal','armory_aid','armory_crest')),
+ ('level_up_chain','Level Up Chain','Start each Duel with 1 random Level 1–4 "LV" monster from your Deck and a copy of "Level Up!" in your hand. Your "LV" monsters gain 500 ATK and are unaffected by your opponent\'s monster effects.','Horus the Black Flame Dragon LV8',('level_one','level_up_relic','swordsman_oath')),
+ ('terrorking_magnus','Terrorking Magnus','Each time you pay LP for an "Archfiend" card, recover twice the amount paid. If "Pandemonium" prevents an "Archfiend" monster\'s Standby Phase cost, recover twice the prevented amount. Each "Archfiend" monster you control gains 400 ATK for each "Archfiend" monster you control, including itself.','Archfiend Soldier',('archfiend_contract','demonic_pact','all_for_one_terrorking')),
+ ('spirit_sanctuary','Spirit Sanctuary','Spirit monsters you control gain 500 ATK and may stay on the field during the End Phase. You can Tribute Summon Spirit monsters by banishing monsters from your GY in place of Tributes. Each time a monster returns from the field to your hand, gain 500 LP.','Spring of Rebirth',('good_spirits','spiritual_retribution')),
+ ('living_traps','Living Traps',"At the start of the Duel, add 1 random Trap Monster card from your Deck to your hand. Trap Monsters you control gain 600 ATK/DEF and cannot be destroyed by your opponent's Spell/Trap effects. The first time each Duel you Special Summon a Trap Monster, you can Set a different Trap Monster directly from your Deck.",'Zoma the Spirit',('cursed_trapbound_idol','trap_weaver')),
+ ('scorched_hourglass','Scorched Hourglass','At the start of your Standby Phase, inflict 500 damage to your opponent. Each time you inflict effect damage to your opponent from another source, inflict 500 additional damage. This bonus applies once per originating damage event. Damage caused by this relic cannot trigger the bonus.','Dark Room of Nightmare',('cursed_scorched_clock','flame','static_coil')),
+ ('guardians_armory',"Guardian’s Armory","Start each Duel with 1 random \"Guardian\" monster and its corresponding Equip Spell in your hand. Equipped monsters you control gain 500 ATK. A \"Guardian\" monster you control cannot be targeted or destroyed by your opponent's card effects while its corresponding Equip Spell is face-up on the field.",'Gravity Axe - Grarl',('guardian_arsenal','armory_aid','armory_crest')),
  # The user's design, 2026-11-18: Jin Trio and Gate Calling. The text spells the effects out because no relic text names its pieces.
- ('ultimate_gate_combination','Ultimate Gate Combination','At the start of each Duel, add 1 "Sanga of the Thunder", 1 "Kazejin" and 1 "Suijin" from your Deck to your hand, except any already in your hand. Your "Gate Guardian", "Sanga of the Thunder", "Kazejin" and "Suijin" gain these effects, whatever else you control.\n● When this card attacks an opponent\'s monster, that monster\'s ATK becomes 0 in the Damage Step, until the End Phase.\n● Once per turn, during your opponent\'s turn, when your opponent activates a monster effect or a Spell, you can negate that effect, then return that card to the hand.\n● Once per turn, you can Special Summon "Gate Guardian" from your Deck, ignoring its Summoning conditions.','Sanga of the Thunder',('jin_trio','gate_calling')),
+ ('ultimate_gate_combination','Ultimate Gate Combination','At the start of each Duel, add 1 "Sanga of the Thunder", 1 "Kazejin", and 1 "Suijin" from your Deck to your hand, except any already in your hand. Your "Gate Guardian", "Sanga of the Thunder", "Kazejin", and "Suijin" gain these effects, whatever else you control.\n● When this card attacks an opponent\'s monster, that monster\'s ATK becomes 0 in the Damage Step, until the End Phase.\n● Once per turn, during your opponent\'s turn, when your opponent activates a Trap Card or monster effect: You can negate the activation, and if you do, destroy that card.\n● Once per turn, you can Special Summon "Gate Guardian" from your Deck, ignoring its Summoning conditions.','Sanga of the Thunder',('jin_trio','gate_calling')),
  # The user's design, 2026-11-19 (TRUANT's Discord list): the four Dark Magician relics. Dark Magic Attack art is mine.
  ('immortal_dark_magic','Immortal Dark Magic','Spellcaster and "Dark Magician" monsters you control gain 600 ATK. When you Normal Summon a Spellcaster monster: You can Special Summon 1 "Dark Magician" monster from your Deck, and add 1 card that mentions "Dark Magician" from your Deck to your hand. When a "Dark Magician" monster you control is destroyed and sent to the GY: Special Summon 1 monster that mentions "Dark Magician" from your Deck or Extra Deck, ignoring its Summoning conditions.','Dark Magic Attack',('mage','magicians_bond','master_and_apprentice','black_chaos_rite')),
  # The user's design, 2026-11-21: the four Blue-Eyes relics (Dragon Crest, Blue-Eyes Radiance, Twin Eyes, Dragon's Claws).
  # Burst Stream of Destruction art is mine (Blue-Eyes White Dragon, Ultimate and Shining are the pieces' and Dragon Blood Fusion's).
- ('my_pride_and_soul','My Pride and Soul','Dragon monsters you control gain 800 ATK/DEF. Your opponent cannot activate Trap Cards during your Battle Phase. At the start of the Duel: Special Summon 1 "Blue-Eyes" monster from your Deck in Attack Position, then add 1 card that mentions "Blue-Eyes White Dragon" from your Deck to your hand. Once per turn, when a "Blue-Eyes" monster you control is destroyed: You can Special Summon 1 LIGHT Dragon monster from your hand, Deck or Extra Deck, ignoring its Summoning conditions.','Burst Stream of Destruction',('dragon','blue_eyes_radiance','twin_eyes','dragon_triumph')),
+ ('my_pride_and_soul','My Pride and Soul','Dragon monsters you control gain 800 ATK/DEF. Your opponent cannot activate Trap Cards during your Battle Phase. Once per Duel, during either player\'s Standby Phase, if you have a "Blue-Eyes" monster in your Deck: Special Summon 1 in Attack Position, then add 1 card that mentions "Blue-Eyes White Dragon" from your Deck to your hand. Once per turn, when a "Blue-Eyes" monster you control is destroyed: You can Special Summon 1 LIGHT Dragon monster from your hand, Deck, or Extra Deck, ignoring its Summoning conditions.','Burst Stream of Destruction',('dragon','blue_eyes_radiance','twin_eyes','dragon_triumph')),
  # The user's pick, 2026-11-23 (Discord suggestion for Pegasus' Toons): Toon World with Toon Premiere. Toon Dark Magician art is mine.
- ('toon_kingdom','Toon Kingdom','At the start of each Duel, place 1 "Toon World" from your Deck face-up in your Spell & Trap Zone. "Toon World" you control cannot be destroyed by card effects. Toon monsters you control gain 500 ATK and can attack the turn they are Summoned.','Toon Dark Magician',('toon_world','toon_premiere')),
+ ('toon_kingdom','Toon Kingdom','Once per Duel, during either player\'s Standby Phase, if you have "Toon World" in your Deck: Place it face-up in your Spell & Trap Zone. "Toon World" you control cannot be destroyed by card effects. Toon monsters you control gain 500 ATK and can attack the turn they are Summoned.','Toon Dark Magician',('toon_world','toon_premiere')),
  # The user's design (2026-11-23): all three Sphinx relics. Its Summon replaces Bond of Egypt's search.
- ('chimera_sphinx','Chimera Sphinx','At the start of each Duel, place 1 "Pyramid of Light" face-up in your Spell & Trap Zone. "Pyramid of Light" you control cannot be destroyed by card effects. If you Normal or Tribute Summon a "Sphinx" monster: Special Summon 1 "Sphinx" monster, or 1 monster that mentions "Sphinx" in its text, from your Deck, ignoring its Summoning conditions. "Sphinx" monsters in your hand become Level 4.','Theinen the Great Sphinx',('pyramid_of_lightning','bond_of_egypt','shadow_of_anubis')),
+ ('chimera_sphinx','Chimera Sphinx','Once per Duel, during either player\'s Standby Phase, if you have "Pyramid of Light" in your Deck: Place it face-up in your Spell & Trap Zone. "Pyramid of Light" you control cannot be destroyed by card effects. If you Normal or Tribute Summon a "Sphinx" monster: Special Summon 1 "Sphinx" monster, or 1 monster that mentions "Sphinx" in its text, from your Deck, ignoring its Summoning conditions. "Sphinx" monsters in your hand become Level 4.','Theinen the Great Sphinx',('pyramid_of_lightning','bond_of_egypt','shadow_of_anubis')),
  # The user's design (2026-11-24, after CITYDRIVER on Discord): both Destiny Board relics. When made, it adds the
  # missing Destiny Board pieces at once (dev on Discord, Dec 13: "I'll make it give you the full set on fusion
  # instead"), campaign_expansion.fusion_cards.
@@ -97,7 +102,7 @@ FUSED=[
  ('overkill_streak','XxOverkillstreak420xX',"If you win the Duel, earn a random 20–100 additional coins for each 1,000 damage the final blow dealt beyond your opponent's remaining LP.",'Goblin Thief',('bounty_list','overkill_bounty')),
  ('duelist_kingdom_rules','Duelist Kingdom Rules','Add 1 random Field Spell from your Deck to your starting hand. While you control a face-up Field Spell, monsters you control gain ATK/DEF equal to 30% of their original ATK/DEF. You can Normal Summon or Set Level 5 or higher monsters without Tributing.','Wasteland',('cursed_anime_rule_3','terraforming_relic','field_amplifier')),
  # Also keeps Ocean Relic's Umi cards weighted in the shop, unannounced (FUSED_STOCK in archetype_relics.py; user's ask).
- ('ocean_dominion','Ocean Dominion','At the start of each Duel, place 1 "Umi" or "A Legendary Ocean" from your Deck face-up in your Field Zone. Field Spells you control cannot be destroyed by card effects. Aqua, Fish and Sea Serpent monsters you control gain 600 ATK.','The Legendary Fisherman',('shell','ocean_relic')),
+ ('ocean_dominion','Ocean Dominion','Once per Duel, during either player\'s Standby Phase, if you have "Umi" or "A Legendary Ocean" in your Deck: Place 1 of them face-up in your Field Zone. Field Spells you control cannot be destroyed by card effects. Aqua, Fish, and Sea Serpent monsters you control gain 600 ATK.','The Legendary Fisherman',('shell','ocean_relic')),
  ('labyrinth_bastion','Labyrinth Bastion','Defense Position monsters you control can attack, using their DEF for damage calculation. You can Normal Summon monsters in face-up Defense Position. Monsters you control gain 600 DEF. During your End Phase, gain LP equal to half the battle damage you inflicted to your opponent this turn.','Labyrinth Wall',('cursed_shield_bash','patient_guardian','anime_rule')),
  ('vampires_feast',"Vampire's Feast",'Each time a monster you control destroys an opponent\'s monster by battle, gain LP equal to half the destroyed monster\'s original ATK. Each time you gain LP by an effect other than "Vampire\'s Feast", gain 200 additional LP.','Vampire Genesis',('healing_echo','cursed_vampiric_contact','scarab')),
  # Rex Raptor's rework (user, 2026-12-08): one fused relic for Dinosaurs and one for Reptiles. Recipes are secret.
@@ -245,8 +250,8 @@ def effect(kind):
  from approved_relic_effects import stat,phase,event,player_rule,STRONGHOLD
  key=kind[6:]
  both=lambda v,t='true':stat('EFFECT_UPDATE_ATTACK',v,t)+'\n'+stat('EFFECT_UPDATE_DEFENSE',v,t)
- if key=='chaos_orb':return stat('EFFECT_UPDATE_ATTACK',400,'c:IsAttribute(ATTRIBUTE_LIGHT|ATTRIBUTE_DARK)')
- if key=='four_elements':return stat('EFFECT_UPDATE_ATTACK','''function(e,c) local seen,n=0,0
+ if key=='chaos_orb':return both(400,'c:IsAttribute(ATTRIBUTE_LIGHT|ATTRIBUTE_DARK)')  # Discord Dec 19 #2: ATK/DEF
+ if key=='four_elements':return both('''function(e,c) local seen,n=0,0
  for m in Duel.GetMatchingGroup(Card.IsFaceup,0,LOCATION_MZONE,0,nil):Iter() do seen=seen|m:GetAttribute() end
  while seen>0 do n=n+(seen&1) seen=seen>>1 end return 200*n end''')
  if key=='harpie_nest':return stat('EFFECT_UPDATE_ATTACK',800,'c:IsSetCard(0x64)')+'''
@@ -411,8 +416,11 @@ if #g>0 then Duel.SpecialSummon(g,0,0,0,true,false,POS_FACEUP) end''',
   # Restless Dead's Standby revive kept, without its empty-field condition and in Attack Position (Uby on Discord: fusing
   # lost the revive; user, 2026-11-20).
   fallen='function(c) return c:IsPreviousControler(0) and c:IsLocation(LOCATION_GRAVE) and c:IsRace(RACE_ZOMBIE) end'
+  # "All LP you gain are halved": one handler for every copy (Copycat Mirror, Magic Mirror), halving once per copy, so 2 copies
+  # keep 1/4 like heal_scale between duels. Each copy used to take half of the whole gain, and 2 copies took all of it
+  # (real birb, Discord 2026-12-20). passives.script writes the count over UNDYING_LEGION_HALVINGS (0 for later copies).
   return stat('EFFECT_UPDATE_ATTACK',1200,'c:IsRace(RACE_ZOMBIE)')+f'''
-do local fallen,turn=nil,-1
+do local fallen,turn=nil,-1 local halvings=UNDYING_LEGION_HALVINGS or 1
 local d=Effect.GlobalEffect() d:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) d:SetCode(EVENT_BATTLE_DESTROYED)
 d:SetCondition(function(e,tp,eg) return turn~=Duel.GetTurnCount() and eg:IsExists({fallen},1,nil) end)
 d:SetOperation(function(e,tp,eg) turn=Duel.GetTurnCount() fallen=eg:Filter({fallen},nil):GetFirst() end) Duel.RegisterEffect(d,0)
@@ -423,8 +431,8 @@ local s=Effect.GlobalEffect() s:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS
 s:SetCondition(function() return fallen~=nil end)
 s:SetOperation(function(e) local c=fallen fallen=nil if c:IsLocation(LOCATION_GRAVE) and Duel.GetLocationCount(0,LOCATION_MZONE)>0 and c:IsCanBeSpecialSummoned(e,0,0,false,false) then Duel.SpecialSummon(c,0,0,0,false,false,POS_FACEUP) end end) Duel.RegisterEffect(s,0)
 local h=Effect.GlobalEffect() h:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) h:SetCode(EVENT_RECOVER)
-h:SetCondition(function(e,tp,eg,ep,ev) return ep==0 and ev>1 end)
-h:SetOperation(function(e,tp,eg,ep,ev) Duel.SetLP(0,Duel.GetLP(0)-math.floor(ev/2)) end) Duel.RegisterEffect(h,0) end'''
+h:SetCondition(function(e,tp,eg,ep,ev) return ep==0 and ev>1 and halvings>0 end)
+h:SetOperation(function(e,tp,eg,ep,ev) Duel.SetLP(0,Duel.GetLP(0)-math.floor(ev*(1-0.5^halvings))) end) Duel.RegisterEffect(h,0) end'''
  if key=='grand_ritual_altar':
   # Shares Ritual Scar's run-long count (RITUAL_SCAR_COUNT from passives.py, carried over by its 1900000051 hints).
   return 'do local n=RITUAL_SCAR_COUNT '+stat('EFFECT_UPDATE_ATTACK','function() return 200*n end')+' '+event('EVENT_SPSUMMON_SUCCESS','local g=eg:Filter(function(c) return c:IsControler(0) and c:IsSummonType(SUMMON_TYPE_RITUAL) end,nil) n=n+#g for c in g:Iter() do Duel.Hint(HINT_MESSAGE,c:GetControler(),1900000051) end if #g>0 then Duel.Draw(0,1,REASON_EFFECT) end')+' end'
@@ -618,14 +626,12 @@ def _harpie_call_and_dragon():
  Special Summon by effect in face-up Attack Position that the card's own rules allow (it has no Summoning condition, so it
  counts as properly summoned); with none in the Deck, or no free zone, nothing is summoned. EVENT_STARTUP happens once, and
  the effect is not reset before it summons (My Pride and Soul, Dark Lotus: a reset effect cannot summon)."""
- from approved_relic_effects import effect as approved,HARPIES_PET_DRAGON
+ # The Pet Dragon: once per Duel, during either player's Standby Phase (user, 2026-12-19; Discord Dec 18, a Tag partner's Deck).
+ from approved_relic_effects import effect as approved,HARPIES_PET_DRAGON,standby_once
  return '\n'+approved('approved_harpies_call')+f'''
-do local s=Effect.GlobalEffect() s:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) s:SetCode(EVENT_STARTUP)
-s:SetOperation(function(e,tp)
- local tc=Duel.GetMatchingGroup(function(c) return c:IsCode({HARPIES_PET_DRAGON}) and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK) end,0,LOCATION_DECK,0,nil):GetFirst()
- if not tc or Duel.GetLocationCount(0,LOCATION_MZONE)<=0 then return end
- --[[relic-hint]] Duel.SpecialSummon(tc,0,tp,tp,false,false,POS_FACEUP_ATTACK) Duel.ShuffleDeck(0) end)
-Duel.RegisterEffect(s,0) end'''
+do local function pet(c,e,tp) return c:IsCode({HARPIES_PET_DRAGON}) and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK) end
+'''+standby_once('Duel.GetLocationCount(0,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard(pet,0,LOCATION_DECK,0,1,nil,e,tp)',
+ 'local tc=Duel.GetFirstMatchingCard(pet,0,LOCATION_DECK,0,nil,e,tp) --[[relic-hint]] Duel.SpecialSummon(tc,0,tp,tp,false,false,POS_FACEUP_ATTACK) Duel.ShuffleDeck(0)')+' end'
 
 def _metalmorph_monsters():
  """Monsters whose text mentions "Metalmorph" (Machine King's Coating): Zoa, Metalzoa, Red-Eyes Black Metal Dragon."""
@@ -639,7 +645,9 @@ def nov29(key):
  both=lambda v,t='true':stat('EFFECT_UPDATE_ATTACK',v,t)+'\n'+stat('EFFECT_UPDATE_DEFENSE',v,t)
  if key=='grimoire_of_greed':
   # Asked at the first Draw Phase of the Duel, whoever goes first, like Unstable DNA's choice (prompts need a running Duel).
-  return '''do local done=false local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_DRAW)
+  # EVENT_PHASE (later in the Draw Phase), not EVENT_PHASE_START: triggers of the discarded cards (Dandylion's Fluff
+  # Tokens) were lost at the start of the Draw Phase (flag 428d4d48, 2026-12-20).
+  return '''do local done=false local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE|PHASE_DRAW)
 e:SetCondition(function() return not done end)
 e:SetOperation(function(e) done=true e:Reset() --[[relic-hint]] Duel.Draw(0,6,REASON_EFFECT)
  local k=math.min(5,Duel.GetFieldGroupCount(0,LOCATION_HAND,0))
@@ -712,10 +720,10 @@ a:SetOperation(function(e) pending=false if used==Duel.GetTurnCount() or Duel.Ge
     stat('EFFECT_UPDATE_DEFENSE','function(e,c) return math.floor(math.max(0,c:GetBaseDefense())*3/10) end',field)))
  if key=='ocean_dominion':
   # The Field Zone must be empty and the Deck must hold one of them; with both in the Deck, one at random.
-  return f'''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
-e:SetOperation(function(e) e:Reset() if Duel.GetFieldCard(0,LOCATION_FZONE,0) then return end
- local g=Duel.GetMatchingGroup(Card.IsCode,0,LOCATION_DECK,0,nil,{UMI},{LEGENDARY_OCEAN}) if #g==0 then return end
- --[[relic-hint]] Duel.MoveToField(g:RandomSelect(0,1):GetFirst(),0,0,LOCATION_FZONE,POS_FACEUP,true) end) Duel.RegisterEffect(e,0) end
+  # Once per Duel, during either player's Standby Phase, when both hold (user, 2026-12-19).
+  from approved_relic_effects import standby_once
+  return standby_once(f'not Duel.GetFieldCard(0,LOCATION_FZONE,0) and Duel.IsExistingMatchingCard(Card.IsCode,0,LOCATION_DECK,0,1,nil,{UMI},{LEGENDARY_OCEAN})',
+   f'local g=Duel.GetMatchingGroup(Card.IsCode,0,LOCATION_DECK,0,nil,{UMI},{LEGENDARY_OCEAN}) --[[relic-hint]] Duel.MoveToField(g:RandomSelect(0,1):GetFirst(),0,0,LOCATION_FZONE,POS_FACEUP,true)')+f'''
 do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_INDESTRUCTABLE_EFFECT) e:SetTargetRange(LOCATION_SZONE,0)
 e:SetTarget(function(e,c) return c:IsFaceup() and c:IsType(TYPE_FIELD) end) e:SetValue(1) Duel.RegisterEffect(e,0) end
 '''+stat('EFFECT_UPDATE_ATTACK',600,'c:IsRace(RACE_AQUA|RACE_FISH|RACE_SEASERPENT)')

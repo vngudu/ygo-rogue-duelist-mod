@@ -38,6 +38,10 @@ NOT_IN_DUEL=frozenset({
  'cursed_speed_duelist',           # victory coins
 })
 
+# Relics left out of online PvP on purpose. Zombie's Bargain (+800 ATK, you cannot gain LP) made Draft matches
+# unwinnable for the player facing it (Virus, Discord 2026-12-20; user: "will ban from that pool"). Solo runs keep it.
+PVP_BANNED=frozenset({'cursed_zombies_bargain'})
+
 def eligible():
  """Every relic that changes a duel: no shop/coin relics, removed relics or relics that ask for a campaign choice.
  Shadow relics are included (the user's choice, 2026-11-13); fused relics are not (user, 2026-11-15: they made
@@ -46,9 +50,26 @@ def eligible():
  strip=lambda s:re.sub(r'-- SHADOW_RUN_AI .*','',s)
  base=_base(0);plain=strip(passives.multiplayer_script(base,1));keys=[]
  for key,info in content.ART_INFO.items():
-  if key in ar.REMOVED or key in ar.CHOICE_RELICS or key in relic_fusions.KEYS or key in NOT_IN_DUEL or info.get('tag')=='economy':continue
+  if key in ar.REMOVED or key in ar.CHOICE_RELICS or key in relic_fusions.KEYS or key in NOT_IN_DUEL or key in PVP_BANNED or info.get('tag')=='economy':continue
   if key in OPENING or info.get('effect')=='opening' or strip(passives.multiplayer_script(dict(base,artifacts=[key]),1))!=plain:keys.append(key)
  return keys
+
+def fusions():
+ """Relic sets that fuse in Draft Duels (2026-12-19), for the Worker's draft-fusions.json. Fused relics are still never
+ offered (eligible), but a player who drafts every piece of a set gets its fused relic, as relic_fusions.fuse does in
+ solo runs. Only sets whose fused relic changes the duel; relic_fusions.ORDER, NEEDED and REQUIRED come along so the
+ Worker fuses in the same order with the same counts."""
+ import re
+ strip=lambda s:re.sub(r'-- SHADOW_RUN_AI .*','',s)
+ base=_base(0);plain=strip(passives.multiplayer_script(base,1));rows=[]
+ for key in relic_fusions.ORDER:
+  if key not in content.ART_INFO or key in ar.REMOVED or key in NOT_IN_DUEL:continue
+  if content.ART_INFO[key].get('effect')!='opening' and strip(passives.multiplayer_script(dict(base,artifacts=[key]),1))==plain:continue
+  row={'key':key,'pieces':list(relic_fusions.RECIPES[key])}
+  if key in relic_fusions.NEEDED:row['needed']=relic_fusions.NEEDED[key]
+  if key in relic_fusions.REQUIRED:row['required']=list(relic_fusions.REQUIRED[key])
+  rows.append(row)
+ return rows
 
 # Rarity (user, 2026-11-15): offers stay random, but stronger relics come up less often. The tier follows the shop
 # price; shadow relics cost nothing in the shop and count as Uncommon. archetype_relics.RARITY (relics rare by design)

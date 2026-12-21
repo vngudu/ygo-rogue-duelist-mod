@@ -110,6 +110,8 @@ def _deck_eligible(run,key):
  # Deck Assembler still cannot buy cards, but he edits his deck, so a lower minimum helps him.
  if (copies_deck(run) or character.get('engine_deck')) and effect in FIXED_DECK_UNUSED_SHOP_EFFECTS and (fixed_deck(run) or effect!='approved_deck_thinning'):return False
  if not archetype_relics.has_member(key,run):return False
+ # Relics the Dueling Engine's first loadout cannot use (Deck editing, Deck size; user 2026-12-19).
+ if archetype_relics.engine_unusable(run,key):return False
  # Gate Calling only shows up while the current Deck holds Sanga of the Thunder, Kazejin or Suijin (user, 2026-11-14).
  if key in ('gate_calling','jin_trio') and not {run['pool'][i] for i in run.get('selected',[]) if i<len(run.get('pool',[]))}.intersection(GATE_TRIO):return False
  # Likewise Magician's Bond needs a "Dark Magician" monster in the Deck, Blue-Eyes Radiance a Blue-Eyes White Dragon (user, 2026-11-15).
@@ -321,7 +323,8 @@ def install(g):
   common,rare,basic=unique(common),unique(rare),unique(basic)
   all_cards=unique(common+rare+basic)
   if len(all_cards)<9:raise ValueError('Booster needs at least nine different cards.')
-  premium=card_rarity.choose(rare or common,rng,p.get('rarity_weights'));used={g.print_identity(premium)}
+  # A real set's rare slot follows its real pull rates (card_rarity.premium_weights, docs/PULL-RATES.md).
+  premium=(card_rarity.choose_premium(rare,rng,p) if rare else card_rarity.choose(common,rng,p.get('rarity_weights')));used={g.print_identity(premium)}
   starters=[cid for cid in basic if g.print_identity(cid) not in used]
   count=max(0,min(3,len(basic))-int(g.normal_starter(premium)))
   pulls=card_rarity.sample(starters,min(count,len(starters)),rng)
@@ -903,7 +906,7 @@ def install(g):
   run['last_boss_heal']=0
   if 'bounty_list' in run.get('artifacts',[]):ensure_bounty(run,rng)
   active_bounty=dict(run.get('bounty_objective') or {}) if 'bounty_list' in run.get('artifacts',[]) else None
-  run['shop_rerolls']=0
+  run['shop_rerolls']=0;run['shop_visit_rerolls']=0
   # Curses end with this encounter, including defeats and the final boss.
   run['curses']=run.get('persistent_curses',[])[:] if run.get('challenge_level',0)>=6 else [];run['boss_curse']=None
   if not won:
@@ -1047,9 +1050,40 @@ def install(g):
   options=[p['id'] for p in PACKS if (not p.get('draft_only') or ar.has(run,'duelist_catalogue')) and p['id'] not in current and shop_rewards.pack_offered(p,rng) and unlocks.available('pack',p['id'],profile) and mod_shop.pack_for(relic_affinity.team(run),p)]
   # Copycat's Randomizer sells Random Packs only.
   if random_cards.has_pool(run):options=[random_cards.RANDOM_PACK]*count
-  for pid in (options if random_cards.has_pool(run) else rng.sample(options,min(count,len(options)))):run['shop'].append(dict(kind='pack',id=pid,price=pack_price(run,pid),sold=False,opponent_pack=False))
+  for pid in (options if random_cards.has_pool(run) else weighted_packs(run,options,min(count,len(options)),rng)):run['shop'].append(dict(kind='pack',id=pid,price=pack_price(run,pid),sold=False,opponent_pack=False))
   settle_lp_refunds(run)
   return bool(options)
+ # Booster packs on offer lean slightly toward the Deck and the chosen shop category (Sheoldred, Nori, Discord Dec 16-17:
+ # "weight the booster packs shown in the shop by your deck"; user, Dec 19: "yes but only slightly, also weigh them based
+ # on the shop boost category"). A pack's weight is 1, plus up to 0.5 for how much its cards fit the Deck (the singles'
+ # Deck weighting, relic_affinity.card_multipliers) and up to 0.5 for its share of cards in the chosen category. Only
+ # which packs are offered changes; what a pack holds and its pulls never do.
+ # Every pack's parts are worked out once per Deck, category and relics (0.16 s on a desktop), so a reroll is free.
+ _pack_parts_memo={}
+ def pack_weight_parts(run,options):
+  pool=run.get('pool') or []
+  key=(tuple(sorted(pool[i] for i in run.get('selected',[]) if i<len(pool))),run.get('bias',''),tuple(sorted(map(str,run.get('artifacts',[])))))
+  if _pack_parts_memo.get('key')!=key:
+   cards_of=lambda p:[g.BY_ID[i] for i in (p.get('common',[])+p.get('rare',[])) if i in g.BY_ID]
+   packs={p['id']:cards_of(p) for p in PACKS}
+   union=list({c['id']:c for cs in packs.values() for c in cs}.values())
+   mult=relic_affinity.card_multipliers(union,run,{}) if union else {}
+   bias=run.get('bias','');parts={}
+   for pid,cs in packs.items():
+    if not cs:continue
+    deck=sum(min(1.0,max(0.0,mult.get(c['id'],1)-1)) for c in cs)/len(cs)
+    cat=sum(1 for c in cs if shop_rewards.matches(c,bias))/len(cs) if bias else 0.0
+    parts[pid]=(deck,cat)
+   _pack_parts_memo.clear();_pack_parts_memo.update(key=key,parts=parts)
+  parts=_pack_parts_memo['parts']
+  return {pid:parts.get(pid,(0.0,0.0)) for pid in options}
+ def weighted_packs(run,options,k,rng=random):
+  try:parts=pack_weight_parts(run,options)
+  except Exception:return rng.sample(options,k)
+  pool=list(options);weights=[1+.5*min(1.0,parts[p][0]*4)+.5*parts[p][1] for p in pool];out=[]
+  for _ in range(k):
+   i=rng.choices(range(len(pool)),weights=weights,k=1)[0];out.append(pool.pop(i));weights.pop(i)
+  return out
  def pack_price(run,pid=None):
   """A booster pack's coin price under the relics owned now (same steps as restock: discount, then ar.price)."""
   import mod_shop
@@ -1096,14 +1130,22 @@ def install(g):
   affinity_memo={}
   # 50K survey, Dec 10: Polymerization x3 in every single slot for a fusion-heavy Deck (shop_rewards.polymerization_boost).
   poly=shop_rewards.polymerization_boost(run)
+  # User, Dec 20: each shop reroll in this visit (free ones too) raises the weight of singles that remove Spells/Traps
+  # (shop_rewards.removes_backrow) by one step: x2 after the first reroll, x3 after the second, and so on.
+  # shop_visit_rerolls counts the rerolls and resets after every duel (finish).
+  backrow_boost=1+max(0,int(run.get('shop_visit_rerolls',0) or 0))+(1 if reroll else 0)
+  backrow_ids={c['id'] for c in removal_pool if shop_rewards.removes_backrow(c)} if backrow_boost>1 else set()
   def stock_sample(cards,count,affinity=None,focus=''):
    # General stock uses the run's deck weighting (relic_affinity.card_multipliers, 2026-11-13); featured stock keeps its theme.
    boost=archetype_relics.fused_stock_boost(relic_affinity.card_multipliers(cards,run,affinity_memo),cards,run) if affinity else {}
    # Mods' card rules (weights.json "card_category" / "single", mod_hooks.card_factors); {} without mods.
    modded=mod_hooks.card_factors(cards,run)
-   return sorted(cards,key=lambda c:rng.random()**(1/((4 if c['id'] in like else 1)*card_rarity.weight(c['id'])*boost.get(c['id'],1.0)*modded.get(c['id'],1.0)*poly.get(c['id'],1.0)*shop_rewards.focus_weight(c,focus))),reverse=True)[:count]
+   return sorted(cards,key=lambda c:rng.random()**(1/((4 if c['id'] in like else 1)*card_rarity.weight(c['id'])*boost.get(c['id'],1.0)*modded.get(c['id'],1.0)*poly.get(c['id'],1.0)*(backrow_boost if c['id'] in backrow_ids else 1)*shop_rewards.focus_weight(c,focus))),reverse=True)[:count]
   themed=[c for c in eligible if c['id'] not in custom_cards.IDS]
   pool=preferred or themed
+  # Discord Dec 19 #24: the shop heading reads "General stock" only when this restock really is general stock (a reroll
+  # with Resupply keeps the boosted category and its name). mobile.js / tag-ui.js shop headings.
+  run['shop_general']=bool(general_stock)
   if general_stock:
    top=stock_sample(eligible,5,affinity=True)
   elif run.get('history_mode')=='tag' and len(run.get('tag_shop_rewards',[]))==2:
@@ -1335,6 +1377,7 @@ def install(g):
   payment.pay(run,price,'a reroll')
   mod_hooks.relic_moment(run,'shop_rerolled',rng)
   run['sleeve_rerolls']=int(run.get('sleeve_rerolls',0) or 0)+1  # Morphing Jar sleeve (sleeve_progress.py)
+  run['shop_visit_rerolls']=int(run.get('shop_visit_rerolls',0) or 0)+1  # every reroll, free or paid (restock's backrow_boost)
   if price==0 and ar.free_use(run,'dice_jar','shop'):ar.use_free(run,'shop')
   elif price==0:ar.use_restock_free(run)
   else:run['shop_rerolls']=int(run.get('shop_rerolls',0) or 0)+1

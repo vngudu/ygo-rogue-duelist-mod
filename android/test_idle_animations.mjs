@@ -13,7 +13,8 @@ const COMPOSITED=new Set(['transform','translate','rotate','scale','opacity']);
 // Fast movers on the clock's half-ticks: at 20 Hz they would jump 3-9 px per tick.
 const HALF_TICK=new Set(['pack-spark','pack-dust','pack-foil-loop','tag-arrow-shine']);
 // Endless loops still smooth, on screens a player rarely sees. Do not add idle-screen loops here.
-const KNOWN_SMOOTH={'badge-rainbow':'challenge level 6 badge'};
+// badge-rainbow (challenge level 6 badge) is stepped at 20 Hz since Dec 20 and checked like the rest.
+const KNOWN_SMOOTH={};
 const limit=name=>(HALF_TICK.has(name)?2*HZ:HZ)*1.001;
 // The game's global presentation slowdown (animation-speed.js), which stretches element animations on screen.
 const SCALE=Number(read('animation-speed.js').match(/const scale=([\d.]+)/)[1]);
@@ -108,7 +109,9 @@ for(const name of CLOCKED){
 assert.match(css,/\.zone\.pile\.selectable\{animation-name:rim-pile;animation-timing-function:step-end\}/,'piles keep their rim flip');
 assert.equal(rate({name:'rim-pile',duration:'1s',timing:'step-end'})<=4,true,'the pile flip changes a few times a second at most');
 // The shop's ultra loops pause behind an open pack.
-assert.match(css,/:root:has\(dialog\.pack-theatre\[open\]\) :is\(\.shop-product\.shop-ultra,\.shop-ultra \.product-art\)\{animation-play-state:paused\}/);
+assert.match(css,/:root\.pack-theatre-open :is\(\.shop-product\.shop-ultra,\.shop-ultra \.product-art\)\{animation-play-state:paused\}/);assert.match(read('pack-opening.js'),/classList\.add\('pack-theatre-open'\)/,'the pack theatre marks <html> while open (perf Dec 19: no :root:has)');
+// Perf (Dec 19): a :has() on body or :root re-checks the whole page for every effect a duel appends to <body>. Use a class.
+assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g,''),/(?:^|[},\s])(?:body|html|:root(?:\[[^\]]*\])*):has\(/,'no body/html/:root :has() rules');
 
 // 4. A loop whose own rule pins an animated property with !important can never show (important declarations win
 // over animations), yet it still runs every frame: the Duel Looks' selectable rim did exactly that.

@@ -562,7 +562,13 @@
       91152256,
       95952802
     ],
-    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist"
+    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 12,
+      "Secret Rare": 24
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-MRD",
@@ -1205,7 +1211,13 @@
       98434877,
       190000051
     ],
-    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist"
+    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 12,
+      "Secret Rare": 24
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-MRL",
@@ -1678,7 +1690,13 @@
       95956346,
       97017120
     ],
-    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist"
+    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 12,
+      "Secret Rare": 24
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-PSV",
@@ -2155,7 +2173,13 @@
       97687912,
       98139712
     ],
-    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist"
+    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 12,
+      "Secret Rare": 24
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-LON",
@@ -2632,7 +2656,13 @@
       94772232,
       95286165
     ],
-    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist"
+    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 12,
+      "Secret Rare": 24
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-LOD",
@@ -3093,7 +3123,13 @@
       95281259,
       98239899
     ],
-    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist"
+    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 12,
+      "Secret Rare": 24
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-PGD",
@@ -3582,7 +3618,13 @@
       93382620,
       98745000
     ],
-    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist"
+    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 12,
+      "Secret Rare": 24
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-MFC",
@@ -4071,7 +4113,13 @@
       98502113,
       99724761
     ],
-    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist"
+    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 12,
+      "Secret Rare": 24
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-DCR",
@@ -4564,7 +4612,13 @@
       89041555,
       97642679
     ],
-    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist"
+    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 12,
+      "Secret Rare": 24
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-IOC",
@@ -5069,7 +5123,13 @@
       95472621,
       99050989
     ],
-    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist"
+    "rarity_source": "Original North American TCG set printing; YGOJSON / published set checklist",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 12,
+      "Secret Rare": 24
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "EN-TP4",
@@ -7618,7 +7678,8 @@
       93671934,
       94793422,
       95515060,
-      95638658
+      95638658,
+      55761792
     ],
     "rare": [
       2851070,
@@ -7811,6 +7872,9 @@
         "Common"
       ],
       "95638658": [
+        "Common"
+      ],
+      "55761792": [
         "Common"
       ]
     },
@@ -23622,8 +23686,6 @@
       6850209,
       6967870,
       8471389,
-      8581705,
-      9603356,
       10992251,
       11384280,
       11761845,
@@ -23631,14 +23693,11 @@
       16475472,
       20858318,
       21598948,
-      22796548,
       24094653,
       25119460,
-      28601770,
       30655537,
       32015116,
       33784505,
-      35798491,
       36562627,
       36708764,
       37313786,
@@ -23649,16 +23708,11 @@
       41949033,
       43061293,
       46986414,
-      48675364,
       48766543,
       48768179,
       49511705,
-      49881766,
-      50287060,
       50593156,
       52768103,
-      56246017,
-      59907935,
       61587183,
       64500000,
       65622692,
@@ -23666,15 +23720,11 @@
       66927994,
       67959180,
       68191243,
-      69313735,
       70781052,
-      72192100,
-      73219648,
       73414375,
       74137509,
       74153887,
       75559356,
-      75889523,
       76446915,
       76895648,
       76922029,
@@ -23685,7 +23735,6 @@
       84397023,
       89718302,
       93220472,
-      94463200,
       94773007,
       96420087,
       97687912,
@@ -23728,7 +23777,10 @@
       90876561,
       3797883,
       27340877,
-      15552258
+      15552258,
+      97169186,
+      71044499,
+      56120475
     ],
     "rare": [
       3280747,
@@ -23736,13 +23788,10 @@
       7572887,
       23171610,
       25551951,
-      32919136,
       33508719,
       34124316,
-      35975813,
       46303688,
       55144522,
-      61370518,
       71625222,
       78706415,
       79106360,
@@ -23752,13 +23801,15 @@
       87751584,
       91998119,
       92377303,
-      94585852,
       97642679,
       38723936,
       28566710,
       41482598,
       86767655,
-      6150044
+      6150044,
+      5318639,
+      97077563,
+      44095762
     ],
     "rare_display": [
       55144522,
@@ -23778,17 +23829,16 @@
       97642679,
       87751584,
       91998119,
-      61370518,
-      35975813,
-      94585852,
       79106360,
       71625222,
-      32919136,
       38723936,
       28566710,
       41482598,
       86767655,
-      6150044
+      6150044,
+      5318639,
+      97077563,
+      44095762
     ],
     "rarities": {
       "126218": [
@@ -23815,12 +23865,6 @@
       "8471389": [
         "Common"
       ],
-      "8581705": [
-        "Common"
-      ],
-      "9603356": [
-        "Common"
-      ],
       "10992251": [
         "Common"
       ],
@@ -23842,9 +23886,6 @@
       "21598948": [
         "Common"
       ],
-      "22796548": [
-        "Common"
-      ],
       "24094653": [
         "Common"
       ],
@@ -23854,26 +23895,14 @@
       "25551951": [
         "Rare"
       ],
-      "28601770": [
-        "Common"
-      ],
       "30655537": [
         "Common"
       ],
       "32015116": [
         "Common"
       ],
-      "32919136": [
-        "Rare"
-      ],
       "33784505": [
         "Common"
-      ],
-      "35798491": [
-        "Common"
-      ],
-      "35975813": [
-        "Rare"
       ],
       "36562627": [
         "Common"
@@ -23908,9 +23937,6 @@
       "46986414": [
         "Common"
       ],
-      "48675364": [
-        "Common"
-      ],
       "48766543": [
         "Common"
       ],
@@ -23920,26 +23946,11 @@
       "49511705": [
         "Common"
       ],
-      "49881766": [
-        "Common"
-      ],
-      "50287060": [
-        "Common"
-      ],
       "50593156": [
         "Common"
       ],
       "52768103": [
         "Common"
-      ],
-      "56246017": [
-        "Common"
-      ],
-      "59907935": [
-        "Common"
-      ],
-      "61370518": [
-        "Rare"
       ],
       "61587183": [
         "Common"
@@ -23962,20 +23973,11 @@
       "68191243": [
         "Common"
       ],
-      "69313735": [
-        "Common"
-      ],
       "70781052": [
         "Common"
       ],
       "71625222": [
         "Rare"
-      ],
-      "72192100": [
-        "Common"
-      ],
-      "73219648": [
-        "Common"
       ],
       "73414375": [
         "Common"
@@ -23987,9 +23989,6 @@
         "Common"
       ],
       "75559356": [
-        "Common"
-      ],
-      "75889523": [
         "Common"
       ],
       "76446915": [
@@ -24042,12 +24041,6 @@
       ],
       "93220472": [
         "Common"
-      ],
-      "94463200": [
-        "Common"
-      ],
-      "94585852": [
-        "Rare"
       ],
       "94773007": [
         "Common"
@@ -24216,26 +24209,44 @@
       ],
       "6150044": [
         "Rare"
+      ],
+      "5318639": [
+        "Rare"
+      ],
+      "97077563": [
+        "Rare"
+      ],
+      "44095762": [
+        "Rare"
+      ],
+      "97169186": [
+        "Common"
+      ],
+      "71044499": [
+        "Common"
+      ],
+      "56120475": [
+        "Common"
       ]
     },
     "rarity_weights": {
       "24094653": 2,
       "89718302": 2,
       "16135253": 2,
-      "81480460": 2,
+      "81480460": 3,
       "32015116": 2,
-      "25551951": 2,
+      "25551951": 3,
       "76895648": 2,
       "97642679": 2,
-      "3549275": 2,
-      "83241722": 2,
+      "3549275": 3,
+      "83241722": 3,
       "21598948": 2,
       "81172176": 2,
       "43061293": 2,
       "37313786": 2,
-      "87751584": 2,
+      "87751584": 3,
       "67959180": 2,
-      "74137509": 2,
+      "74137509": 3,
       "94773007": 2,
       "82642348": 2,
       "84397023": 2,
@@ -24243,14 +24254,14 @@
       "38299233": 2,
       "4483989": 2,
       "49511705": 2,
-      "46303688": 2,
-      "36708764": 2,
+      "46303688": 3,
+      "36708764": 3,
       "50593156": 2,
       "64538655": 2,
-      "3280747": 2,
-      "126218": 2,
-      "84290642": 2,
-      "71625222": 2,
+      "3280747": 3,
+      "126218": 3,
+      "84290642": 3,
+      "71625222": 3,
       "70050374": 2,
       "37812118": 2,
       "96012004": 2,
@@ -24736,7 +24747,9 @@
       55144522,
       54447022,
       15013468,
-      51402177
+      51402177,
+      68007326,
+      31447217
     ],
     "rare_display": [
       83764718,
@@ -24747,7 +24760,9 @@
       62473983,
       54447022,
       15013468,
-      51402177
+      51402177,
+      68007326,
+      31447217
     ],
     "rarities": {
       "16135253": [
@@ -24995,6 +25010,12 @@
       ],
       "79852326": [
         "Common"
+      ],
+      "68007326": [
+        "Rare"
+      ],
+      "31447217": [
+        "Rare"
       ]
     },
     "rarity_weights": {
@@ -25961,7 +25982,6 @@
       92084010,
       12174035,
       95515060,
-      24094653,
       59364406,
       49563947
     ],
@@ -26213,9 +26233,6 @@
       ],
       "63120904": [
         "Rare"
-      ],
-      "24094653": [
-        "Common"
       ]
     }
   },
@@ -27695,7 +27712,8 @@
       39552864,
       12174035,
       29267084,
-      24857466
+      24857466,
+      56433456
     ],
     "rare": [
       4031928,
@@ -27939,7 +27957,13 @@
       ],
       "24857466": [
         "Common"
+      ],
+      "56433456": [
+        "Common"
       ]
+    },
+    "rarity_weights": {
+      "56433456": 3
     }
   },
   {
@@ -35033,7 +35057,12 @@
       55256016
     ],
     "rarity_source": "Original set printings; YGOJSON",
-    "source_set": "803064a6-5420-4fb6-bc27-9ad50f8a7eed"
+    "source_set": "803064a6-5420-4fb6-bc27-9ad50f8a7eed",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 8
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: not published for this set; taken from its Japanese twin series Beginner's / Expert Edition (Super Rare 1:4, Ultra Rare 1:8)"
   },
   {
     "id": "EN-DB1",
@@ -36117,7 +36146,12 @@
       83746708
     ],
     "rarity_source": "Original set printings; YGOJSON",
-    "source_set": "1cfd0a12-ab9b-4872-aca9-92e2eff2fc68"
+    "source_set": "1cfd0a12-ab9b-4872-aca9-92e2eff2fc68",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 8
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: not published for this set; taken from its Japanese twin series Beginner's / Expert Edition (Super Rare 1:4, Ultra Rare 1:8)"
   },
   {
     "id": "EN-FET",
@@ -36426,7 +36460,13 @@
       97806240
     ],
     "rarity_source": "Original set printings; YGOJSON",
-    "source_set": "a5cc866a-c006-47a0-bf36-4c06d1e7d71f"
+    "source_set": "a5cc866a-c006-47a0-bf36-4c06d1e7d71f",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 24,
+      "Ultimate Rare": 12
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 1 Rare-or-better per pack; Super Rare 1:4 (Core Booster table), Ultra Rare 1:24 (Yugipedia, Ultra Rare), Ultimate Rare about 1:12 (player box reports, not official)"
   },
   {
     "id": "EN-RDS",
@@ -36735,7 +36775,13 @@
       74458486
     ],
     "rarity_source": "Original set printings; YGOJSON",
-    "source_set": "bb2a585a-a3ab-4bf9-b8e4-7aa61e9b643f"
+    "source_set": "bb2a585a-a3ab-4bf9-b8e4-7aa61e9b643f",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 24,
+      "Ultimate Rare": 12
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 1 Rare-or-better per pack; Super Rare 1:4 (Core Booster table), Ultra Rare 1:24 (Yugipedia, Ultra Rare), Ultimate Rare about 1:12 (player box reports, not official)"
   },
   {
     "id": "EN-SOD",
@@ -37044,7 +37090,13 @@
       88789641
     ],
     "rarity_source": "Original set printings; YGOJSON",
-    "source_set": "b1a60552-e024-4348-99ea-1a1dd5454d1d"
+    "source_set": "b1a60552-e024-4348-99ea-1a1dd5454d1d",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 24,
+      "Ultimate Rare": 12
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 1 Rare-or-better per pack; Super Rare 1:4 (Core Booster table), Ultra Rare 1:24 (Yugipedia, Ultra Rare), Ultimate Rare about 1:12 (player box reports, not official)"
   },
   {
     "id": "EN-AST",
@@ -37553,7 +37605,13 @@
     "source_set": "cbc0889a-3443-4230-bac2-950cea6d6f79",
     "rarity_weights": {
       "56433456": 3
-    }
+    },
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 12,
+      "Secret Rare": 24
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: 8 Commons + 1 Rare-or-better per pack; Super Rare 1:4, Ultra Rare 1:12, Secret Rare 1:24 replace the Rare (Yugipedia, Core Booster pull-rate table)"
   },
   {
     "id": "JP-BE2",
@@ -38637,7 +38695,12 @@
       48579379
     ],
     "rarity_source": "Original set printings; YGOJSON",
-    "source_set": "000f0093-1847-4db7-a315-5bd07f055c7a"
+    "source_set": "000f0093-1847-4db7-a315-5bd07f055c7a",
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 8
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: Super Rare 1:4, Ultra Rare 1:8, Rare otherwise (2005 Japanese box analysis, protan.michikusa.jp; not official)"
   },
   {
     "id": "JP-EE2",
@@ -39620,7 +39683,12 @@
     "source_set": "09c0ba40-bd01-4556-ada4-b599917b2557",
     "rarity_weights": {
       "56433456": 3
-    }
+    },
+    "pull_rates": {
+      "Super Rare": 4,
+      "Ultra Rare": 8
+    },
+    "pull_rates_source": "Real pull rates, docs/PULL-RATES.md: Super Rare 1:4, Ultra Rare 1:8, Rare otherwise (2005 Japanese box analysis, protan.michikusa.jp; not official)"
   },
   {
     "id": "JP-LEC",

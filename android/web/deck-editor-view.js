@@ -3,9 +3,10 @@
 // wide-screen Deck + Collection split. The editor object holds its state in deckFilter, deckSort, deckStatus,
 // deckSplit, deckOrder and deckOrderKey; Sort and Deck status are remembered per device (deck-sort-preference.js).
 import {frameLevelName,deckCardMarkup,deckStats,attributeOrder,statOrder,deckStatsKey} from './feedback-ui.js';
+import {shinyFoil} from './shiny-cards.js';
 import {searches,matchesSearch,openSearch,clearSearch,DECK_STATUS_OPTIONS,deselectIcon,deckSearchButtons,splitDeckMarkup,splitStyle,deckSplitColumns,isExtraDeckCard,splitCounts} from './card-search.js';
 import {DEFAULT_DECK_SORT,DEFAULT_DECK_STATUS,rememberDeckSort} from './deck-sort-preference.js';
-import {stacksOn,groupStacks,stackButton} from './deck-stacks.js';
+import {stacksOn,groupStacks,stackButton,steadyStackOrder} from './deck-stacks.js';
 import {pagedGrid} from './deck-paging.js';
 import {cardMarkVersion,noMarksLast,yesMarksFirst} from './card-marks.js';
 import {deckBarRow,deckBarFiltered,deckBarHost,deckPaneClear,deckQuickTypes} from './deck-bar.js';
@@ -17,12 +18,16 @@ export const deckFiltered=ed=>ed.deckFilter!=='All'||ed.deckSort!==DEFAULT_DECK_
 // After a duel only the type tab and the search reset; the reset button (all) also restores the default Sort and Deck status.
 export function resetDeckFilters(ed,searchKey,all=true){ed.deckFilter='All';clearSearch(searchKey);if(all){ed.deckSort=DEFAULT_DECK_SORT;ed.deckStatus=DEFAULT_DECK_STATUS;rememberDeckSort({sort:ed.deckSort,status:ed.deckStatus})}}
 
-// Pool indices in display order. A tap keeps every card in place; the order refreshes only when type, sort, status,
-// search, the pool or the split changes.
+// Pool indices in display order. A tap keeps every card in place (only the In/Out filters drop or add the tapped card);
+// otherwise the order refreshes only when type, sort, status, search, the pool or the split changes.
 export function deckOrder(ed,{pool,selected,lookup,run,info,searchKey}){
  // Checked first, so a tap on a 9,000-card collection doesn't filter and sort it all again.
  // Card marks (card-marks.js) reorder the cards but keep the page count (deck-paging.js), so they key only the order.
- const base=JSON.stringify([ed.deckFilter,ed.deckSort,ed.deckStatus,searches[searchKey]||null,pool.length,!!ed.deckSplit]),key=base+'|'+cardMarkVersion(run);
+ // In/Out filter by the deck, so there the deck is part of the key, as solo (mobile.js draftSorted): a tapped card left
+ // the In or Out view only when the dropdown was picked again (snailfeet, Discord 2026-12-19, Tag). Deck first and the
+ // sorts stay steady on a tap (Nori, Rhythm, 2026-12-20).
+ const filtering=!ed.deckSplit&&(ed.deckStatus==='In'||ed.deckStatus==='Out');
+ const base=JSON.stringify([ed.deckFilter,ed.deckSort,ed.deckStatus,searches[searchKey]||null,pool.length,!!ed.deckSplit]),key=base+'|'+cardMarkVersion(run)+(filtering?'|'+selected.join(','):'');
  ed.deckPageKey=base;ed.deckExtraView=searches[searchKey]?.frame==='fusion';
  // The split's Extra Deck pane (deckCardsArea) reads the pool through this.
  ed.deckIsExtra=i=>isExtraDeckCard(lookup(pool[i]));
@@ -71,7 +76,8 @@ export function deckCardsArea(ed,order,selected,cardMarkup,stack=null){
  // Big collections draw in pages (deck-paging.js); the page count holds while the order does.
  const inDeck=new Set(selected),on=stack&&stacksOn(),page={id:'shared-editor',key:`${ed.deckPageKey??ed.deckOrderKey}|${!!on}`,deckTools:deckPaneClear};
  if(ed.deckSplit){let deckSide=order.filter(i=>inDeck.has(i)),rest=order.filter(i=>!inDeck.has(i)),markup=cardMarkup;const isExtra=ed.deckIsExtra||null,counts=isExtra?splitCounts(deckSide,rest,isExtra):{'deck-pane':deckSide.length,'collection-pane':rest.length};
-  if(on){const a=groupStacks(deckSide,stack.run,selected,stack.limit),b=groupStacks(rest,stack.run,selected,stack.limit);deckSide=a.order;rest=b.order;markup=i=>stackButton(cardMarkup(i),a.stack(i)||b.stack(i),{...stack,pane:inDeck.has(i)?'deck':'collection'})}
+  // A stack keeps its place in each pane when one copy moves across (Discord Dec 20, steadyStackOrder).
+  if(on){const a=groupStacks(steadyStackOrder(deckSide,order,stack.run),stack.run,selected,stack.limit),b=groupStacks(steadyStackOrder(rest,order,stack.run),stack.run,selected,stack.limit);deckSide=a.order;rest=b.order;markup=i=>stackButton(cardMarkup(i),a.stack(i)||b.stack(i),{...stack,pane:inDeck.has(i)?'deck':'collection'})}
   return `<div class="draft-card-scroll deck-split" ${splitStyle(ed.deckSplit)}>${splitDeckMarkup(deckSide,rest,markup,ed.deckFilter==='Extra'||!!ed.deckExtraView,page,counts,isExtra)}</div>`}
  let cards;if(on){const s=groupStacks(order,stack.run,selected,stack.limit);cards=pagedGrid(page.id,page.key,s.order,i=>stackButton(cardMarkup(i),s.stack(i),stack))}else cards=pagedGrid(page.id,page.key,order,cardMarkup);
  return `<div class="draft-card-scroll"><div class="cardgrid">${cards||(ed.deckFilter==='Extra'||ed.deckExtraView?'<p class="muted">No Extra Deck cards yet. Fusion Monsters you get will appear here.</p>':'')}</div></div>`;
@@ -79,7 +85,7 @@ export function deckCardsArea(ed,order,selected,cardMarkup,stack=null){
 
 // One card button with its ATK/DEF (relic-aware, like solo) and NEW marker. `attrs` carries the host's tap action.
 export function deckCardButton({id,index,card,run,info,image,selected,attrs,extra=''}){
- return deckCardMarkup(`<button class="cardbtn ${selected?'selected':''}" ${attrs} data-index="${index}" data-id="${id}" aria-pressed="${selected}"><img src="${image(id)}" draggable="false" loading="lazy" alt=""><span>${esc(card?.name||'')}</span>${extra}</button>`,card,run,index,info);
+ return deckCardMarkup(`<button class="cardbtn ${selected?'selected':''}" ${attrs} data-index="${index}" data-id="${id}" aria-pressed="${selected}"><img src="${image(id)}" draggable="false" loading="lazy" alt="">${shinyFoil(id)}<span>${esc(card?.name||'')}</span>${extra}</button>`,card,run,index,info);
 }
 
 // Search, reset and the two menus; render() redraws the editor.

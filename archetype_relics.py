@@ -1,18 +1,18 @@
 """Curated bonus-stock relics; weights are relative to an ordinary relic."""
 import re
 DEFINITIONS=[
- ('fusion_chamber','Fusion Chamber','Fusion support cards, and Fusion Monsters you own at least one Fusion Material for','Polymerization'),
- ('amazoness_standard','Amazoness Standard','Amazoness cards and support','Amazoness Archers'),
- ('necrovalley_tablet','Necrovalley Tablet',"Gravekeeper’s cards and Necrovalley support",'Necrovalley'),
- ('harpie_feather','Harpie Feather','Harpie cards and support',"Harpie's Feather Duster"),
- ('scorpion_emblem','Scorpion Emblem','Dark Scorpion cards and Don Zaloog','Mustering of the Dark Scorpions'),
- ('ninja_scroll','Ninja Scroll','Ninja monsters and Ninjitsu support','Ninjitsu Art of Transformation'),
- ('guardian_arsenal','Guardian Arsenal','Guardian monsters and their dedicated equipment','Arsenal Summoner'),
+ ('fusion_chamber','Fusion Chamber','Fusion support cards, and Fusion Monsters you own at least 1 Fusion Material for','Polymerization'),
+ ('amazoness_standard','Amazoness Standard','"Amazoness" cards and support','Amazoness Archers'),
+ ('necrovalley_tablet','Necrovalley Tablet','"Gravekeeper\'s" cards and "Necrovalley" support','Necrovalley'),
+ ('harpie_feather','Harpie Feather','"Harpie" cards and support',"Harpie's Feather Duster"),
+ ('scorpion_emblem','Scorpion Emblem','"Dark Scorpion" cards and "Don Zaloog"','Mustering of the Dark Scorpions'),
+ ('ninja_scroll','Ninja Scroll','"Ninja" monsters and "Ninjitsu Art" support','Ninjitsu Art of Transformation'),
+ ('guardian_arsenal','Guardian Arsenal','"Guardian" monsters and their dedicated equipment','Arsenal Summoner'),
  ('union_dock','Union Dock','Union monsters, Union support, and XYZ Fusion Monsters','Union Rider'),
- ('ocean_relic','Ocean Relic','Umi cards and dedicated support','A Legendary Ocean'),
- ('evolution_tablet','Evolution Tablet','LV monsters and dedicated support','Level Up!'),
- ('destiny_hourglass','Destiny Hourglass','Destiny Board, Spirit Messages, or Final Countdown','Final Countdown'),
- ('ritual_dagger','Ritual Dagger','Ritual monsters and Ritual Spells','Curse of the Masked Beast'),
+ ('ocean_relic','Ocean Relic','"Umi" cards and dedicated support','A Legendary Ocean'),
+ ('evolution_tablet','Evolution Tablet','"LV" monsters and dedicated support','Level Up!'),
+ ('destiny_hourglass','Destiny Hourglass','"Destiny Board", "Spirit Message" cards, or "Final Countdown"','Final Countdown'),
+ ('ritual_dagger','Ritual Dagger','Ritual Monsters and Ritual Spells','Curse of the Masked Beast'),
 ]
 NEW_IDS={x[0] for x in DEFINITIONS}
 # The six Guardians' dedicated Equip Spells, shared with the Guardian shop category (shop_rewards.py).
@@ -29,14 +29,17 @@ STARTER_CARD={'ninja_scroll','destiny_hourglass','guardian_arsenal','scorpion_em
 PRICES={'fusion_chamber':80,'ritual_dagger':80}|{key:60 for key in STARTER_CARD}
 def install(artifact):
  for key,name,label,art in DEFINITIONS:
-  text=f'Every shop and reroll offers one additional random card from this pool: {label}.'
+  text=f'Every shop and reroll offers 1 additional random card from this pool: {label}.'
   if key in STARTER_CARD:text+=' When acquired, add 1 random card from this pool to your card pool.'
   if key=='destiny_hourglass':text+=' "Destiny Board" and "Spirit Message" cards your card pool is missing come first.'
   artifact(key,name,PRICES.get(key,85),text,art,'archetype_stock',1,'economy')
 # Family relics (user, 2026-11-18): never offered before the card pool holds one of their cards (has_member, in
 # campaign_expansion.shop_relic_eligible); after that FAMILY_BASE plus FAMILY_PER_CARD for every matching Deck card (a Yes
 # mark on an owned card outside the Deck counts as relic_affinity.MARK_YES_COPIES cards), up to FAMILY_CAP.
-FAMILY_BASE,FAMILY_PER_CARD,FAMILY_CAP=.25,1.0,10.0
+# Weight cleanup (user, 2026-12-19): the per-card climb (up to x10) counted the Deck's archetype cards a second time, on top
+# of the archetype's theme roll, which already grows with every card. Now x0.25 with none of their cards in the Deck and x1
+# from the first one; the theme roll alone follows how many you play. Mods can still tune all three.
+FAMILY_BASE,FAMILY_PER_CARD,FAMILY_CAP=.25,.75,1.0
 # Fused relics that took in a bonus-stock relic (Eriko and Lexi, Discord 2026-11-22; user's call): no extra slot, but their
 # pool's cards weigh FUSED_STOCK_BOOST times more in general stock, multiplied on top of the deck weighting
 # (relic_affinity.card_multipliers), the product capped at FUSED_STOCK_CAP.
@@ -248,17 +251,61 @@ def offer_weights(options,run,favored=(),favor=1,prices=None,shop=False):
  family=[k for k in mine if k in FAMILY]
  if family:
   m,t=relic_affinity.details(family,run),relic_affinity.details(family,other)
-  share={k:(.5*family_weight(m[k][1])+.5*family_weight(t[k][1]))/family_weight(m[k][1]) for k in family}
+  # A fixed-Deck player (flat_weights) adds no family weight of its own: x1 for its half.
+  fw=lambda r,d,k:1.0 if flat_weights(r) else family_weight(d[k][1])
+  share={k:(.5*fw(run,m,k)+.5*fw(other,t,k))/fw(run,m,k) for k in family}
  # The card pool's factors (named cards missing, Broken Limiter's copies) likewise take half from each player (DwayneHardt on
  # itch, user 2026-12-07: they were the host's alone).
- pool={k:(.5*pool_factor(k,run)+.5*pool_factor(k,other))/pool_factor(k,run) for k in mine if k not in SHOP_RELICS}
+ pf=lambda k,r:1.0 if flat_weights(r) else pool_factor(k,r)
+ pool={k:(.5*pf(k,run)+.5*pf(k,other))/pf(k,run) for k in mine if k not in SHOP_RELICS}
  return mod_hooks.relic_weights({k:(mine[k][0]*(share[k] if k in FAMILY else 1)*pool.get(k,1),1+.5*(mine[k][1]-1)+.5*(theirs[k][1]-1),mine[k][2] or theirs[k][2]) for k in mine},run)
 def pool_factor(key,run):
  """The weight factors that follow one player's card pool: NOT_OWNED for missing named cards, and copies_factor."""
  return (1.0 if owns_named_cards(key,run) else NOT_OWNED)*copies_factor(key,run)
 
+# Fixed-Deck loadouts (user, 2026-12-19, Nazz on Discord): Copycat and the Dueling Engine's first loadout play a Deck they
+# cannot edit, so the Deck-based weighting only pushed relics for a Deck they are about to lose. For them every relic weighs 1
+# except: the "appears less often" RARITY (kept, user's call), archetype and named-card relics x FLAT_ARCHETYPE (rare, not
+# gone), the shop category picked after a Duel, and the fused relic set boosts (FUSION_PIECE_BOOST, LAST_PIECE_BOOST). No
+# Deck themes, loadout lists, shop relic x2, economy, low LP, skips, prices or card pool factors. Deck Assembler and Copycat's
+# Randomizer build their Decks and keep the normal weights.
+FLAT_ARCHETYPE=.4
+FLAT_NAMED_TAGS=frozenset({'gate_trio','guardian','chaos','gadget','toon','destiny'})
+def flat_weights(run):
+ """True for a fixed-Deck run (content.fixed_deck): Copycat and the Dueling Engine's first loadout."""
+ try:
+  from content import fixed_deck
+  return 'character' in run and fixed_deck(run)
+ except (IndexError,KeyError,TypeError,ValueError):return False
+def archetype_relic(key,run):
+ """Whether a relic is for one archetype or named cards: an archetype list, named cards, or a rule on named cards."""
+ test=member_test(key,run)
+ if test is True:return False
+ if test is not None or key in SPECIFIC_CARDS:return True
+ import relic_affinity
+ rule=relic_affinity.RULES.get(key)
+ return bool(rule and set(rule[0])&FLAT_NAMED_TAGS)
+# The Dueling Engine's first loadout swaps his whole Deck after every Duel and never edits it (user, 2026-12-19: "take out
+# any relic that can't be used effectively since it in some way involves editing your deck or having a specific number of
+# cards in your deck"; Nazz named Final Hour). campaign_expansion.shop_relic_eligible and approved_relics.eligible skip them.
+ENGINE_UNUSABLE=frozenset({'final_hour','broken_limiter','structured_approach','razor','cursed_set_it_up','cursed_singleton_pact'})
+def engine_unusable(run,key):
+ """True for a relic the Dueling Engine's first loadout cannot use (ENGINE_UNUSABLE)."""
+ if key not in ENGINE_UNUSABLE:return False
+ from content import CHARACTERS
+ return bool(CHARACTERS[run.get('character',0)].get('engine_deck')) and not run.get('variant')
+def _flat_weights_one(options,run,favored,favor):
+ tiers=favor_tiers(favored);wanted=wanted_pieces(run);out={}
+ for key in options:
+  base=RARITY.get(key,1.0)*(FLAT_ARCHETYPE if archetype_relic(key,run) else 1.0)
+  boost=min(BOOST_CAP,tier_boost(tiers[key],favor)) if key in tiers else 1.0
+  if last_piece(key,run):base*=LAST_PIECE_BOOST
+  if key in wanted and boost<=1:base*=FUSION_PIECE_BOOST
+  out[key]=(base,boost,key in tiers)
+ return out
 def _offer_weights_one(options,run,favored=(),favor=1,prices=None,shop=False):
  """{key:(base,boost,giver)}: base is rarity, hold-backs and shop modifiers; boost is the capped weight-giver multiplier."""
+ if flat_weights(run):return _flat_weights_one(list(options),run,favored,favor)
  import relic_affinity,shop_rewards
  options=list(options);detail=relic_affinity.details(options,run)
  mapped=set().union(*shop_rewards.CATEGORY_RELICS.values())
@@ -300,10 +347,22 @@ def _offer_weights_one(options,run,favored=(),favor=1,prices=None,shop=False):
 def team_theme_chances(run):
  """relic_affinity.theme_chances for the run; in Tag each Deck adds half of its chance."""
  import relic_affinity as ra
- chances=ra.theme_chances(run);other=ra.tag_partner(run)
+ # Fixed-Deck players roll no Deck themes (flat_weights); in Tag their half is empty.
+ chances={} if flat_weights(run) else ra.theme_chances(run);other=ra.tag_partner(run)
  if other is None:return chances
- theirs=ra.theme_chances(other)
+ theirs={} if flat_weights(other) else ra.theme_chances(other)
  return {gid:(.5*chances.get(gid,(0,))[0]+.5*theirs.get(gid,(0,))[0],(chances.get(gid) or theirs[gid])[1],max(chances.get(gid,(0,0,0))[2],theirs.get(gid,(0,0,0))[2]),(chances.get(gid) or theirs[gid])[3]) for gid in set(chances)|set(theirs)}
+# A relic in two or more Deck themes (Sword and Shield: walls and high DEF; Ritual Dagger: the Ritual tag and the Ritual card
+# list) used to roll in each of them. Since 2026-12-19 (user, weight cleanup after GNiko on Discord) it belongs to the theme
+# with the highest chance for this Deck (ties: the more specific theme, the order themed_picks rolls in); the themes
+# themselves stay apart (relic-categories-overlap rule: never merge themes).
+def theme_owners(order):
+ """{relic key: the theme id that may offer it} for themed_picks' sorted (theme id, chance tuple) list."""
+ owner,best={},{}
+ for gid,(p,members,x,rank) in order:
+  for k in members:
+   if k not in owner or p>best[k]:owner[k],best[k]=gid,p
+ return owner
 def themed_picks(remaining,count,run,rng,w,favored=()):
  """Theme chances (relic_affinity.theme_chances): each group the Deck fits rolls its chance that one of its relics is
  offered; the chance a stock already gives a group without help is taken off, so the total stays on target. A group sharing
@@ -313,9 +372,13 @@ def themed_picks(remaining,count,run,rng,w,favored=()):
  chances=team_theme_chances(run)
  tiers=favor_tiers(favored);lifts={'strong':ra.THEME_CATEGORY,'medium':ra.THEME_CATEGORY_MEDIUM}
  picks=[];total=len(remaining);n=min(count,total)
+ order=sorted(chances.items(),key=lambda item:(item[1][3],-item[1][0],str(item[0])))
+ owner=theme_owners(order)
  # Most specific themes roll first (archetypes, then gambling/burn-style themes, then Levels, then Attributes and Types).
- for gid,(p,members,x,rank) in sorted(chances.items(),key=lambda item:(item[1][3],-item[1][0],str(item[0]))):
+ for gid,(p,members,x,rank) in order:
   if len(picks)>=n:break
+  # A relic in several themes rolls only in the one the Deck fits best (user, 2026-12-19, weight cleanup).
+  members=[k for k in members if owner[k]==gid]
   candidates=[k for k in members if k in remaining]
   if not candidates:continue
   if tiers:
@@ -467,7 +530,7 @@ def weight_test(key,run):
  if test is None or test is True:return test
  import relic_affinity
  ids=relic_affinity.theme_card_lists().get(key)
- return (lambda c:c['id'] in ids) if ids else test
+ return (lambda c:relic_affinity.in_list(c['id'],ids)) if ids else test
 def has_member(key,run):
  """False for an archetype relic whose cards are missing from the run's pool; True for every other relic."""
  test=member_test(key,run)

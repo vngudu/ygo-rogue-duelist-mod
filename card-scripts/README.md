@@ -25,7 +25,7 @@ here or moving the submodule.
 | File | Card | Change |
 |---|---|---|
 | `official/c17078030.lua` | Wall of Revealing Light | Large LP amounts are picked in two steps: the core's number prompt holds at most 255 choices, so 999 wrapped and huge LP left no choice (2026-11-17). |
-| `official/c24096228.lua` | Double Spell | Curtain, Scapegoat, Stray Lambs and Fires of Doomsday keep their own "except by this effect" lock when copied, so the tokens still come (Discord 2026-11-26). |
+| `official/c24096228.lua` | Double Spell | Curtain, Scapegoat, Stray Lambs and Fires of Doomsday keep their own "except by this effect" lock when copied, so the tokens still come (Discord 2026-11-26). A Double Spell in the opponent's GY is not a target: checking it ran its CheckActivateEffect inside this one and crashed the duel engine (flag 1447b3cb, 2026-12-20). |
 | `official/c29389368.lua` | Nutrient Z | Its 2000 damage check uses the battle damage after relics and curses scale it (`SR_BATTLE_SCALE`). |
 | `official/c49511705.lua` | Proton Blast | A re-tossed coin no longer reports twice. |
 | `official/c53119267.lua` | Magical Thorn | Only triggers when a card it counts was discarded, and deals no 0 damage. |
@@ -37,6 +37,7 @@ here or moving the submodule.
 | `official/c85562745.lua` | Dark Room of Nightmare | Damage Echo's bonus damage cannot retrigger it. |
 | `official/c87880531.lua` | Diffusion Wave-Motion | Needs the "If your opponent controls a monster" condition of its text, so its 1000 LP is never paid without one (flag bd58c14a5436, 2026-12-13). |
 | `official/c28566710.lua` | Last Turn | Activated in answer to an attack, the Summoned monster battles the selected one by a damage calculation (then cannot attack again this turn) instead of `Duel.ForceAttack`, whose forced battle inside the running attack froze the duel engine (Discord 2026-12-16). |
+| `official/c11448373.lua` | Grave Protector | Shuffles the Deck the returned monsters go to itself: the core's later LOCATION_DECKSHF shuffle is lost when any continuous effect answers the same event, so they stayed on top (flag 15a4c523, 2026-12-20). |
 | `official/c93599951.lua` | Dark Spirit of the Silent | After its forced damage calculation, the negated attacker cannot attack again; a monster that attacks every opponent's monster only loses that one target (flag 2026-12-07). |
 | `official/c64631466.lua`, `official/c63519819.lua`, `goat/c504700106.lua`, `goat/c504700102.lua` | Relinquished, Thousand-Eyes Restrict | Official ruling: the ATK/DEF *become* the equipped monster's when it is equipped, so earlier changes (Slifer the Sky Dragon's -2000) are replaced and later ones still count. Upstream's continuous SET_ATTACK kept every earlier change, so Relinquished summoned into Slifer showed 0 ATK with a 1400 monster equipped. The "become" is registered at the equip (SET_ATTACK_FINAL, newest timestamp) (Discord 2026-12-15). |
 | `official/c94585852.lua`, `goat/c504700165.lua` | Pandemonium | Counts the monster's previous controller, raises the Level event for the right group, and reports when it is checked. |

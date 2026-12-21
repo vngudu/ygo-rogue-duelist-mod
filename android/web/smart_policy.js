@@ -168,6 +168,11 @@ export function smartContext(e,p,L,prompt=null){
   if(n==='Darklord Marie'&&healingAllowed(p))return e.lp[p]<4000?800:400;
   return 0;
  }
+ // flag Dec 20b (1a78798a): Salvage in hand (or Set) returns 2 WATER monsters with 1500 or less ATK from the GY: a discarded
+ // one comes back. Graceful Charity threw away Mobius the Frost Monarch beside Mermaid Knight and Penguin Soldier.
+ function salvageBack(c){if(!(data(c).type&1)||(data(c).attack??0)>1500||!effectsEnabled(p)||!hasAttribute(c,'WATER'))return 0;
+  if([...back,...theirBack].some(x=>face(x)&&!x.is_disabled&&['Necrovalley','Macro Cosmos','Dimensional Fissure'].includes(name(x))))return 0;
+  return [...hand,...back].some(x=>name(x)==='Salvage'&&!same(x,c)&&!(x.location===L.SZONE&&face(x)))?900:0;}
  // Daedalus deck review, 2026-11-30 (Araw): Abyss Soldier discards Levia-Dragon - Daedalus so Premature Burial or Call of the
  // Haunted brings it back without a Tribute. True while one is ready (Premature Burial in hand, or a Set Call) and Daedalus
  // cannot be Normal Summoned right now.
@@ -176,7 +181,12 @@ export function smartContext(e,p,L,prompt=null){
  // discard was whichever Spell came first (a Heavy Storm as easily as a spare Terraforming). While Monk pays, the Spells
  // that win games on their own are kept.
  const MONK_KEEP=new Set(['Pot of Greed','Graceful Charity','Heavy Storm',"Harpie's Feather Duster",'Raigeki','Dark Hole','Monster Reborn','Premature Burial','Change of Heart','Snatch Steal','Brain Control','Lightning Vortex','Mystical Space Typhoon','Swords of Revealing Light','Delinquent Duo','Confiscation','Limiter Removal','Megamorph']);
- function monkSpellLoss(c){return handLossBase(c)+(MONK_KEEP.has(name(c))?1500:0)}
+ // flag Dec 20b (49c3b50c): a battle trick that lets one of our attackers destroy their monster this turn is kept too:
+ // Summoner Monk discarded the only Shrink, which let A Man with Wdjat (1600) beat Hieracosphinx (2600 -> 1300).
+ function monkBattleTrick(c){const n=name(c),boost={'Rush Recklessly':700,'Shrink':0,'Fairy Meteor Crush':0}[n];if(boost===undefined||e.player!==p||e.turn<2||e.phase>=256)return 0;
+  const hitters=own.filter(a=>face(a)&&(a.position&1)&&!a.attack_count&&!attackBlocked(a,p)&&!same(a,c)).map(atk);if(!hitters.length)return 0;
+  return enemy.some(t=>face(t)&&(t.position&1)&&!resilient(t)&&hitters.some(h=>h<=atk(t)&&(n==='Shrink'?h>Math.floor(atk(t)/2):h+boost>atk(t))))?2500:0;}
+ function monkSpellLoss(c){return handLossBase(c)+(MONK_KEEP.has(name(c))?1500:0)+monkBattleTrick(c)}
  function handLoss(c){const v=handLossBase(c)-rejuvenationRefund(c)+costDiscardKeep(c);return (data(c).type&2)&&MONK_KEEP.has(name(c))&&e.name(e.effect?.code)==='Summoner Monk'?v+1500:v}
  // cpu-decks forum review 2026-12-14 (ryou group): Cost Down's discard took the very Van'Dalgyon it was played for (Yako
  // Tenma sim): a monster it makes summonable with our bodies now is discarded last. Double Spell discarded Snatch Steal for
@@ -273,7 +283,7 @@ export function smartContext(e,p,L,prompt=null){
   // would have let Chaos Sorcerer out that turn (D.D. Warrior Lady deck review, 2026-12-08, T1 games 20 and 45).
   if((type&1)&&chaosPairDiscard(c))return Math.min(legacy,150);
   // Change established rankings only for a verified recovery plan.
-  const benefit=['Night Assailant','Sinister Serpent'].includes(name(c))?discardBenefit(c):0;
+  const benefit=['Night Assailant','Sinister Serpent'].includes(name(c))?discardBenefit(c):salvageBack(c)/* flag Dec 20b (1a78798a) */;
   // Pharaoh deck (Badaaron, 2026-11-28): The First Sarcophagus takes the Second, the Third and then Spirit of the Pharaoh
   // from the hand or Deck, and Great Dezard takes Fushioh Richie from there: discarded, those lines are dead. While Spirit
   // of the Pharaoh can still come, a Level 2 or lower Zombie Normal Monster in the GY is one it brings back: discard those first.
@@ -469,6 +479,12 @@ export function smartContext(e,p,L,prompt=null){
  // Off the field the core's Type already includes DNA Rewrite (a Type change for every location; Discord, Nori,
  // 2026-11-23: Dragon Crest showed only on printed Dragons in hand).
  const statRace=c=>(c.location===L.MZONE&&face(c)&&raceName(c.race))||(c.location!==L.MZONE&&(data(c).type&1)&&surgeryRace())||(c.location!==L.MZONE&&raceName(c.race))||race(c);
+ // Discord Dec 19 #49 (Deds): Genetic Override gives our monsters every Type (core race 0x3ffffff). raceName only reads one
+ // Type, so a monster with several fell back to its printed Type: the core gave Jinzo Insect Swarm's +800, but the
+ // inspection chips and the forecasts left out every Insect and Beast-Warrior relic. isRace reads each Type the core gives.
+ const raceLists=new Map(),raceList=bits=>{const k=String(bits||0);let v=raceLists.get(k);if(!v){v=[];try{const b=BigInt(bits||0);RACE_LABELS.forEach((x,i)=>{if(b&(1n<<BigInt(i)))v.push(x)})}catch{}raceLists.set(k,v)}return v};
+ const statRaces=c=>{const live=raceList(c.race);if(c.location===L.MZONE)return face(c)&&live.length?live:[race(c)];const s=(data(c).type&1)&&surgeryRace();return s?[s]:live.length?live:[race(c)]};
+ const isRace=(c,label)=>{const single=statRace(c);return single===label||raceList(c.race).length>1&&statRaces(c).includes(label)};
  const firePrincess=effectsEnabled(p)&&own.some(c=>face(c)&&name(c)==='Fire Princess'&&!c.is_disabled);
  // Fire Princess only burns face-up: show her when one of our locks guards her, or when nothing face-up out-attacks her 1300 ATK (user, 2026-11-04).
  const firePrincessSafe=()=>effectsEnabled(p)&&(back.some(x=>face(x)&&['Gravity Bind','Messenger of Peace','Swords of Revealing Light'].includes(name(x)))||!enemy.some(x=>face(x)&&(x.position&1)&&atk(x)>1300));
@@ -533,6 +549,10 @@ export function smartContext(e,p,L,prompt=null){
   return (isRemoval(n)||['Mystical Space Typhoon','Dust Tornado','Breaker the Magical Warrior','De-Spell','Remove Trap','Old Vindictive Magician'/* flag Dec 11 (dc3cfe46) */].includes(n))&&(link.targets||[]).some(t=>t.controller===c.controller&&t.location===c.location&&t.sequence===c.sequence);
  })}
  const attackStops=new Set(['Sakuretsu Armor','Magic Cylinder','Negate Attack','Mirror Force','Widespread Ruin','Draining Shield','Waboku','Threatening Roar']);
+ // flag Dec 20 (R1, one answer per attack): cards whose only use on their turn is the attack in progress, and the targeted
+ // answers that end that attack when aimed at the attacker.
+ const ATTACK_ONLY_ANSWERS=new Set(['Sakuretsu Armor','Magic Cylinder','Negate Attack','Widespread Ruin','Draining Shield','Waboku','Attack Guidance Armor','Enemy Controller','Book of Moon','Compulsory Evacuation Device','Shrink','Ready for Intercepting','Enchanted Javelin']);
+ const ATTACKER_ANSWERS=new Set(['Enemy Controller','Book of Moon','Compulsory Evacuation Device','Ready for Intercepting','Shrink','Kunai with Chain']);
  function castleWallsDefender(){
   const a=e.attackCard,t=e.attackTarget;
   if(!a||!t||a.controller===p||a.location!==L.MZONE||t.controller!==p||t.location!==L.MZONE)return null;
@@ -652,6 +672,15 @@ export function smartContext(e,p,L,prompt=null){
    if(target.location===L.MZONE&&opponentSource&&effectKind==='monster'&&relic(targetController,'level_up_chain')&&setMatch(target,0x41))return false;
    return true;
   }
+  // Discord Dec 19 #45 (real birb): a face-up monster of theirs that the effect we are resolving cannot touch (Normal Barrier,
+  // Tyrant's Throne, Level Up Chain, Commoner's Crown, "unaffected" text...). The decision to activate already read these, but
+  // the pick among several targets did not: Book of Moon, Shrink or Stop Defense went on a Normal Monster under Normal Barrier.
+  function unaffectedTarget(fxN,c){
+   const code=e.effect?.player===p?e.effect.code:0;
+   if(!code||!c||c.controller===p||c.location!==L.MZONE)return false;
+   const live=enemy.find(x=>same(x,c));
+   return !!live&&face(live)&&!removalAffects({code,controller:p},live,fxN,{destroy:destructionNames.has(fxN),targeting:false});
+  }
   // CPU sees the new relics (Dec 12): protections a relic gives a face-up monster that its card text does not show.
   // Overwhelming Power negates the first effect each turn that targets its owner's Level 7+ monsters (and destroys our card);
   // Substitution Jutsu swaps a targeted "Ninja" out; while "The Sanctuary in the Sky" is face-up, Blessing of Mars leaves
@@ -687,7 +716,9 @@ export function smartContext(e,p,L,prompt=null){
   // "Unaffected by your opponent's Spell effects" (Silent Swordsman LV5): their Messenger of Peace or Swords of Revealing
   // Light does not stop it attacking (outside network benchmark, 2026-11-28: answers 407 and 442 skipped LV5's attack).
   if(data(lock).type&2&&lock.controller!==side&&c.location===L.MZONE&&face(c)&&/unaffected/i.test(e.cards.get(c.code)?.desc||'')&&!removalAffects(lock,c,n,{destroy:false,targeting:false}))return false;
-  if(n==='Messenger of Peace')return attack>=1500;
+  // flag Dec 20b (1a6c86c0): a Summon is judged without the Equip Spells in hand (they are optional): Mage Power in hand made
+  // Blast Magician (1400) read 3400, "stopped by our Messenger", and it was Set.
+  if(n==='Messenger of Peace')return (c.location===L.MZONE?attack:projectedAttack(c,{equips:false}))>=1500;
   if(n==='Swords of Revealing Light')return lock.controller!==side;
   if(n==="Nightmare's Steelcage")return true;
   if(n==='Stumbling')return future;
@@ -740,6 +771,9 @@ export function smartContext(e,p,L,prompt=null){
   // Juragedo Special Summons itself from the hand in a Battle Step (ours or theirs) and gains 1000 LP: keep the
   // Normal Summon for another monster. With two in hand, one may still be summoned (user, 2026-11-06).
   if(n==='Juragedo'&&c.location===L.HAND&&effectsEnabled(p)&&own.length<4&&hand.filter(x=>name(x)==='Juragedo').length===1)return false;
+  // flag Dec 20b (4b35f7e8): a monster whose paid second attack (Gray Wing) we activated this turn is not Tributed: Gray Wing
+  // discarded a card for its second attack, then went as the Tribute for Summoned Skull.
+  {const x2=e.cpuSecondAttack;if(x2&&x2.turn===e.turn&&x2.player===p&&e.player===p){const body=own.find(x=>x.sequence===x2.seq&&x.code===x2.code&&face(x));const others=own.filter(x=>!same(x,body)&&!noTributeSummon(x)).length;if(body&&c.location===L.HAND&&tributeNeed(c)>others)return false;}}
   // Without a Temple of the Kings a Set Serket is a 2000 DEF wall that destroys itself once flipped: worth a spent flip
   // monster (Mask of Darkness, Man-Eater Bug), not an 1800 DEF Embodiment of Apophis it was Tribute-Set for (deck trace, 2026-11-08).
   if(n==='Mystical Beast of Serket'&&effectsEnabled(p)&&!back.some(x=>name(x)==='Temple of the Kings')&&!own.some(x=>!noTributeSummon(x)&&Math.max(atk(x),def(x))<=1200))return false;
@@ -752,7 +786,9 @@ export function smartContext(e,p,L,prompt=null){
    // A borrowed monster (Brain Control, Change of Heart, Snatch Steal) is paid first: it costs us nothing (flag c9299a1c2a, 2026-11-07).
    const eligible=own.filter(x=>!(effectsEnabled(p)&&(name(x)==='Relinquished'||face(x)&&name(x)==='Reaper on the Nightmare'||face(x)&&name(x)===BATTLEGUARD_PARTNER[n]))&&!doomTarget(x)&&!noTributeSummon(x)).sort((a,b)=>(borrowedMonster(b)-borrowedMonster(a))||Math.max(atk(a),a.defense??0)-Math.max(atk(b),b.defense??0));
    if(eligible.length<required)return false;
-   const paid=eligible.slice(0,required),newAtk=projectedAttack(c),newDef=projectedDefense(c),free=paid.every(borrowedMonster);
+   // flag Dec 20b (2fb74fcf): the new monster is compared without the Equip Spells in hand: they could go on the Tribute just
+   // as well, and United We Stand counted the Tribute still on the field (Axe Raider at 2400 was Tributed for a 1400 Bolt Escargot).
+   const paid=eligible.slice(0,required),newAtk=projectedAttack(c,{equips:false}),newDef=projectedDefense(c),free=paid.every(borrowedMonster);
    // Daedalus deck review, 2026-11-30 (Araw: "the CPU always offers Daedalus as the Tribute for Daedalus"): the copy on the
    // field already does everything the new one would, so a face-up Levia-Dragon - Daedalus never pays for another.
    if(n==='Levia-Dragon - Daedalus'&&paid.some(x=>face(x)&&name(x)===n))return false;
@@ -903,7 +939,11 @@ export function smartContext(e,p,L,prompt=null){
  // One cached check with no hints in the duel data.
  const theirHint=c=>{if(!c||!hasCpuHints(e.data))return null;const t=enemy.find(x=>same(x,c));return t&&face(t)&&e.data[t.code]?.cpu||null};
  function targetValue(c){const v=printedTargetValue(c),h=theirHint(c)?.remove_it;return !h?v:h==='never'?0:v+4000}
- function printedTargetValue(c){c=[...own,...enemy,...back,...theirBack].find(x=>same(x,c))||c;if(burningGolem(c))return attackBlocked(c,1-p)||e.lp[1-p]<=2000?300:Math.max(600,power(c)-1000);return !known(c)?1000:Math.max(power(c),(face(c)?atk(c):power(c))*(c.location===L.MZONE&&attackBlocked(c,c.controller)? .3:.8),600)+effectThreat(c)+(resilient(c)?2500:0)+(name(c)==='Relinquished'&&enabled(c)&&!relinquishedEquipped(c)?5000:0)+((c.equip_cards?.length||0)*450);}
+ // flag Dec 20b (0e685ee3): their monster held by our own lock Equip (Mask of the Accursed, Flint...) cannot attack: it is
+ // worth little as a removal target, and Mask's 500 burn a turn is lost with it. Tribute to the Doomed discarded our only card
+ // to destroy a Helping Robo for Combat under our Mask of the Accursed.
+ const OWN_LOCK_EQUIPS=new Set(['Mask of the Accursed','Flint','Paralyzing Potion','Ekibyo Drakmord']);
+ function printedTargetValue(c){c=[...own,...enemy,...back,...theirBack].find(x=>same(x,c))||c;if(c.controller===1-p&&c.location===L.MZONE&&face(c)&&back.some(x=>face(x)&&!x.is_disabled&&OWN_LOCK_EQUIPS.has(name(x))&&same(x.equipCard||x.equip_card,c))&&attackBlocked(c,1-p))return 200;/* flag Dec 20b (13f6e103): their monster that leaves at this End Phase (a Spirit summoned or flipped this turn) once it can no longer attack */if(c.controller===1-p&&c.location===L.MZONE&&(e.player===p||e.phase>=0x100)&&e.spiritReturns?.(c))return 200;if(burningGolem(c))return attackBlocked(c,1-p)||e.lp[1-p]<=2000?300:Math.max(600,power(c)-1000);return !known(c)?1000:Math.max(power(c),(face(c)?atk(c):power(c))*(c.location===L.MZONE&&attackBlocked(c,c.controller)? .3:.8),600)+effectThreat(c)+(resilient(c)?2500:0)+(name(c)==='Relinquished'&&enabled(c)&&!relinquishedEquipped(c)?5000:0)+((c.equip_cards?.length||0)*450);}
  // During the opponent's Battle Phase: damage this monster can still deal this turn, from
  // public information (attacks already declared and resolved "attack twice" effects).
  function remainingBattleDamage(c){
@@ -965,6 +1005,23 @@ export function smartContext(e,p,L,prompt=null){
   const strikers=activeAttackers(1-p).filter(a=>!a.attack_disabled&&(!(a.attack_count>0)||same(a,e.attackCard))).map(atk).sort((a,b)=>a-b);
   const blockers=[...own.map(c=>({v:power(c),atk:face(c)&&!!(c.position&1)})),...(extra===null?[]:[{v:extra,atk:true}])].sort((a,b)=>b.v-a.v);
   let damage=0;
+  for(const t of blockers){const i=strikers.findIndex(v=>v>t.v);if(i<0)return damage;if(t.atk)damage+=battleDamage(strikers[i]-t.v,1-p);strikers.splice(i,1)}
+  return damage+strikers.reduce((v,x)=>v+battleDamage(x,1-p),0);
+ }
+ // flag Dec 20 (5afa706a): the battle damage still to come this turn with `removed` gone, the attack in progress kept on
+ // its declared target (it cannot switch): it hits that target first, then their other attackers take our blockers as in
+ // incomingBattleDamage.
+ function damageAfterAttack(removed){
+  if(e.battleProtected?.[p])return 0;
+  const cur=e.attackCard&&enemy.find(x=>same(x,e.attackCard));let damage=0;
+  let blockers=own.map(c=>({c,v:power(c),atk:face(c)&&!!(c.position&1)}));
+  if(cur&&!same(cur,removed)){
+   const t=e.attackTarget&&own.find(x=>same(x,e.attackTarget)),a=atk(cur);
+   if(!t)damage+=battleDamage(a,1-p);
+   else{const v=power(t);if(a>v){if(face(t)&&(t.position&1))damage+=battleDamage(a-v,1-p);blockers=blockers.filter(b=>!same(b.c,t));}}
+  }
+  const strikers=activeAttackers(1-p).filter(a=>!a.attack_disabled&&!(a.attack_count>0)&&!(cur&&same(a,cur))&&!same(a,removed)).map(atk).sort((a,b)=>a-b);
+  blockers.sort((a,b)=>b.v-a.v);
   for(const t of blockers){const i=strikers.findIndex(v=>v>t.v);if(i<0)return damage;if(t.atk)damage+=battleDamage(strikers[i]-t.v,1-p);strikers.splice(i,1)}
   return damage+strikers.reduce((v,x)=>v+battleDamage(x,1-p),0);
  }
@@ -1066,8 +1123,8 @@ export function smartContext(e,p,L,prompt=null){
  // shows it only then, so plans made before it add it).
  function legacyTwice(c){return c?.location===L.MZONE&&relic(c.controller??p,'legacy_of_the_sword')&&equippedCount(c,0x40000)>=2;}
  // Titan's Charge (older relic, missing until Dec 12) does the same for a Level 7 or higher monster.
- function rampager(c,side=c?.controller??p){return (relic(side,'stampede')||relic(side,'pack_of_tyrants'))&&statRace(c)==='Dinosaur'||relic(side,'titans_charge')&&lvl(c)>=7;}
- function feralBonus(c,side=c?.controller??p){return relic(side,'feral_instinct')&&!(e.player===side&&e.phase>=8&&e.phase<=0x80)&&['Beast','Beast-Warrior','Winged Beast'].includes(statRace(c))?300:0;}
+ function rampager(c,side=c?.controller??p){return (relic(side,'stampede')||relic(side,'pack_of_tyrants'))&&isRace(c,'Dinosaur')||relic(side,'titans_charge')&&lvl(c)>=7;}
+ function feralBonus(c,side=c?.controller??p){return relic(side,'feral_instinct')&&!(e.player===side&&e.phase>=8&&e.phase<=0x80)&&['Beast','Beast-Warrior','Winged Beast'].some(r=>isRace(c,r))?300:0;}
  // The strongest monster we could still Normal Summon without Tributes to join this turn's attack.
  function freeSummon(){const a=(prompt?.summons||[]).filter(x=>effectiveLevel(x,true)<=4&&attackAllowed(x,true)&&!attackBlocked(x,p,true)).map(x=>combos.strikersFor(x)||Array(swings(x)).fill(projectedAttack(x)));return a.length?a.sort((x,y)=>y.reduce((s,v)=>s+v,0)-x.reduce((s,v)=>s+v,0))[0]:[];}
  function candidates(n,source=null){
@@ -1103,6 +1160,10 @@ export function smartContext(e,p,L,prompt=null){
   if(a?.controller===1-p&&targets.some(c=>same(c,a))&&!e.battleProtected?.[p]&&!(e.attackTarget&&!t)){
    const damage=battleDamage(t?((t.position&1)?Math.max(0,atk(a)-atk(t)):0):atk(a),1-p);
    if(damage>=e.lp[p])return true;
+   // flag Dec 20b (097e7719): the attack on our last blocker opens lethal for the attackers behind it: answering this one
+   // keeps the blocker and we survive. Raigeki Break passed on Gagagigo (2050) attacking Abyss Soldier (2000) at 1200 LP
+   // and Revival Jam's direct attack followed.
+   if(t&&e.phase===8&&!e.inDamageStep&&!(e.effect&&t.code===e.effect.code)/* its battle is over: the flipped target triggered */&&damageAfterAttack(null)>=e.lp[p]&&damageAfterAttack(a)<e.lp[p])return true;
   }
   // Removal opens lethal when the remaining blockers fall in battle, counting a free Normal Summon.
   // A face-down back row could still stop the attack, so only claim it against a known back row.
@@ -1151,6 +1212,9 @@ export function smartContext(e,p,L,prompt=null){
   // flag Dec 7 (3ad8fd6c4f): a face-up Call of the Haunted (or Limit Reverse) that revived nothing is a dead card: Breaker
   // destroyed it instead of one of the two Set cards, and the Set Magic Cylinder finished the CPU.
   if(face(c)&&['Call of the Haunted','Limit Reverse'].includes(name(c))&&e.queriedTargets?.(c)?.length===0)return 50;
+  // flag Dec 20b (6ca563ef): Call of the Mummy works only while its controller has no monsters: with monsters out it is idle,
+  // below an unknown Set card. Dust Tornado took it over a Set Call of the Haunted.
+  if(face(c)&&name(c)==='Call of the Mummy'&&q(c.controller,L.MZONE).filter(Boolean).length>=2)return 60;
   // flag Dec 7 (3bb0bea125): Butterfly Dagger - Elma goes back to their hand when destroyed: Mystical Space Typhoon on it only
   // cost them 300 ATK for a turn.
   if(face(c)&&!c.is_disabled&&name(c)==='Butterfly Dagger - Elma')return 150;
@@ -1370,7 +1434,11 @@ export function smartContext(e,p,L,prompt=null){
     const opensLethal=ours.length>0&&battleSum([],left,ours,false)>=e.lp[1-p]&&battleSum([],[...enemy].sort((a,b)=>power(b)-power(a)),ours,false)<e.lp[1-p];
     pressure=strongest>=3000||stake>=Math.max(2000,e.lp[p]*.35)||incomingBattleDamage()>=e.lp[p]*.6||opensLethal;
    }
-   if(useful<2&&!(danger&&net>=2600)&&!pressure||net<(pressure?1400:2300+lastAnswer)+cost)return -1;
+   // flag Dec 20b (586f686e): a free 2-for-1 (two or more of theirs, nothing of ours) clears a lower bar, lower again while
+   // their hand is thin: Torrential Tribute was passed on Amphibious Bugroth MK-3 + Torpedo Fish (2500, 1 card in their hand)
+   // and the CPU took 2500.
+   const free2=!ownLoss&&valued.filter(x=>x.value>=800).length>=2&&net>=(q(1-p,L.HAND).length<=2?1800:2200)+lastAnswer/2+cost;
+   if(!free2&&(useful<2&&!(danger&&net>=2600)&&!pressure||net<(pressure?1400:2300+lastAnswer)+cost))return -1;
    return 105+Math.min(15,net/1000);
   }
   // During their attack, the damage this attacker is about to deal counts toward destroying it now (flag Nov 30, 4466b84d:
@@ -1815,9 +1883,29 @@ export function smartContext(e,p,L,prompt=null){
  }
  const attackOnly=new Set(['Diffusion Wave-Motion','Stop Defense','Shooting Star Bow - Ceal','Fairy Meteor Crush','Big Bang Shot','Meteorain','Opti-Camouflage Armor','Riryoku']);
  function doomed(c){return e.limiterDoom?.has(`${c.controller}:${c.sequence}`);}
+ // flag Dec 20b (2012e108): Dimension Fusion as an emergency. dfBody: a monster of ours it can bring back (not one only
+ // its own procedure summons). dfSaves(extra): lethal is coming at our field, and our returned monsters (plus `extra` more
+ // banished first by Soul Release) leave their attackers short of lethal at our LP after the 2000 cost. Each of our
+ // monsters stops one attack; their own banished monsters come back too and attack.
+ const dfBody=x=>(data(x).type&1)&&!/cannot be Normal Summoned|Must (?:first )?be Special Summoned/i.test(e.cards.get(x.code)?.desc||'');
+ function dfSaves(extra){
+  if(e.lp[p]<=2000||![...hand,...back].some(x=>name(x)==='Dimension Fusion'&&!(x.location===L.SZONE&&face(x))))return false;
+  if(incomingDamage(null,true)<e.lp[p])return false;
+  const walls=Math.min(5-own.length,q(p,L.REMOVED).filter(x=>face(x)&&dfBody(x)).length+extra);if(!walls)return false;
+  const theirs=q(1-p,L.REMOVED).filter(x=>face(x)&&dfBody(x)).slice(0,5-enemy.length).map(atk);
+  const strikers=[...activeAttackers(1-p).map(atk),...theirs].sort((a,b)=>b-a);
+  return strikers.slice(0,Math.max(0,strikers.length-walls)).reduce((s,v)=>s+battleDamage(v,1-p),0)<e.lp[p]-2000;
+ }
+ // flag Dec 20b (3d4ffe0a): a monster whose effect triggers when it leaves the field for the GY (Sangan, Witch of the Black Forest).
+ const floatTrigger=x=>effectsEnabled(p)&&/this card is sent from the field to the (?:GY|Graveyard)|this card is destroyed and sent to the (?:GY|Graveyard):/i.test(e.cards.get(x.code)?.desc||'');
+ // While resolving our Call of the Haunted under their Spell/Trap sweep (or a link aimed at our Spell/Trap Zone), the revived
+ // monster dies with the Trap: pick one that pays on leaving the field.
+ function revivePickBonus(x){return e.name(e.effect?.code)==='Call of the Haunted'&&floatTrigger(x)&&(e.activeChain||[]).some(l=>!l.inactive&&l.player!==p&&(/destroy all Spell|destroy all Spells|Spell and Trap Cards on the field|Spell\/Trap Cards your opponent controls/i.test(e.cards.get(l.code)?.desc||'')||(l.targets||[]).some(t=>t.controller===p&&t.location===L.SZONE)))?20000:0;}
  // An opponent's chain link already targets this Set card, or sweeps every Spell/Trap it could be.
  function setCardThreatened(c){
-  const sweepers=new Set(['Heavy Storm',"Harpie's Feather Duster",'Giant Trunade']);
+  // Discord Dec 19 #44 (Staruniva): Dark Magic Attack and the other cards that destroy or return every Spell/Trap (or every Set
+  // card) of ours were missing, so a Set Waboku went down unused.
+  const sweepers=new Set(['Heavy Storm',"Harpie's Feather Duster",'Giant Trunade','Dark Magic Attack','A Wingbeat of Giant Dragon','Byser Shock','Final Destiny','Malevolent Catastrophe','Sacred Phoenix of Nephthys','Gigantes']);
   return (e.activeChain||[]).some(x=>!x.inactive&&x.player!==p&&(sweepers.has(e.name(x.code))||(x.targets||[]).some(t=>t.controller===p&&t.location===L.SZONE&&t.sequence===c.sequence)));
  }
  // An opponent's link will destroy this Set Blast with Chain (a targeted destroyer, Heavy Storm or Harpie's
@@ -1955,6 +2043,7 @@ export function smartContext(e,p,L,prompt=null){
   const m=/Special Summon[^.]{0,40}?Tokens?"?\s*\(([^)]*)\)([^.]*)/i.exec(e.cards.get(c.code)?.desc||''),a=m&&/ATK\s*(\d+)/i.exec(m[1]);
   return !!a&&Number(a[1])<=1400&&!/opponent's (?:field|side)/i.test(m[2]);
  }
+ let cardDestructionCheck=false; // flag Dec 20 (1e89e60b): no re-entry while Card Destruction scores the other hand cards
  function activation(c,chain=false){
   if(lethalCost(c))return -1;
   if(wanghuTokens(c))return -1;
@@ -2282,7 +2371,8 @@ export function smartContext(e,p,L,prompt=null){
    // A Magical Scientist Fusion goes back to our Extra Deck at the End Phase: handing it over costs nothing (2026-11-22).
    // Never Stealth Bird: they flip it for 1000 every turn (Mushroom Man deck review, 2026-11-30, game 10: 7000 burn).
    const giftKey=x=>face(x)&&(x.position&1)&&swapGift(x)?-1:Math.max(atk(x),x.defense??0); // cpu-decks forum review 2026-12-14 (swapGift: an Attack Position Soul Tiger is the cheapest gift)
-   const cheap=own.find(x=>e.returnsAtEnd?.(x))||own.filter(x=>!resilient(x)&&name(x)!=='Stealth Bird').sort((a,b)=>giftKey(a)-giftKey(b))[0];
+   // flag Dec 20 (535df62b): never a Set Flip monster: they flip it for its effect (Penguin Soldier bounced our Orca).
+   const cheap=own.find(x=>e.returnsAtEnd?.(x))||own.filter(x=>!resilient(x)&&name(x)!=='Stealth Bird'&&!(!face(x)&&(data(x).type&0x200000))).sort((a,b)=>giftKey(a)-giftKey(b))[0];
    if(e.cpuReviewRules?.swapForecast!==false){
     const obtained=Math.min(...enemy.map(x=>known(x)?controlledAttack(x):900));
     // A face-up Spirit handed over goes back to our hand at this End Phase: it costs nothing
@@ -2422,9 +2512,17 @@ export function smartContext(e,p,L,prompt=null){
   // than the open slot: Ethan Shark's Ritual Weapon sat in hand for 5 turns beside a bare Dokurorider facing a Defense
   // wall with 4 Set or Continuous cards out (Ethan Shark deck trace, 2026-11-28).
   const lasting=!!(d.type&(0x20000|0x40000))||['Swords of Revealing Light',"Nightmare's Steelcage"].includes(n);
+  // flag Dec 20b (458da2f2): the kept slot is not kept against a win. With 4 Spell/Trap Zones in use, Premature Burial and
+  // Snatch Steal were refused while either opened lethal (their 1200 LP, Chaos Sorcerer and Reflect Bounder, our Royal Decree).
+  const slotWins=()=>{if(e.player!==p||e.phase!==4||!prompt?.to_bp||openingTurn)return false;
+   // The revived monster's overflow into their weakest Attack Position monster finishes them (no hidden monster or live Set
+   // Trap; Reflect Bounder's reflection must not finish us first).
+   const overflow=a=>(trapNegated||!theirBack.some(x=>!face(x)))&&!enemy.some(x=>!face(x))&&enemy.some(t=>(t.position&1)&&a>atk(t)&&battleDamage(a-atk(t))>=e.lp[1-p]&&e.lp[p]-(n==='Premature Burial'?800:0)-(name(t)==='Reflect Bounder'&&enabled(t)?a:0)>0);
+   if(['Premature Burial','Call of the Haunted','Monster Reborn'].includes(n))return grave.some(x=>(data(x).type&1)&&specialOk(x)&&!/Must (?:first )?be (?:Special Summoned|Summoned)|Cannot be Special Summoned/i.test(e.cards.get(x.code)?.desc||'')&&(planLethal([projectedAttack(x)])||overflow(projectedAttack(x))));
+   if(['Snatch Steal','Change of Heart','Brain Control'].includes(n))return enemy.some(x=>face(x)&&removalAffects(c,x,n,{destroy:false,targeting:true})&&planLethal([atk(x)],[x]));return false;};
   // Nor Kaiser Colosseum beside a monster of ours: the lock is worth the slot (Mushroom Man deck review, 2026-11-30,
   // game 16: held for 20 turns behind 4 Continuous cards).
-  if(c.location===L.HAND&&(d.type&6)&&!(d.type&0x80000)&&lasting&&!(n==='Temple of the Kings'&&own.some(x=>name(x)==='Mystical Beast of Serket'))&&!(n==='Kaiser Colosseum'&&own.length)&&!['Ritual Weapon','Fusion Weapon'].includes(n)&&back.filter(x=>x.sequence<5).length>=(e.aiModifiers?.spellTrapZones??5)-1)return -1;
+  if(c.location===L.HAND&&(d.type&6)&&!(d.type&0x80000)&&lasting&&!(n==='Temple of the Kings'&&own.some(x=>name(x)==='Mystical Beast of Serket'))&&!(n==='Kaiser Colosseum'&&own.length)&&!['Ritual Weapon','Fusion Weapon'].includes(n)&&back.filter(x=>x.sequence<5).length>=(e.aiModifiers?.spellTrapZones??5)-1&&!slotWins()/* flag Dec 20b */)return -1;
   if((d.type&6)&&attackOnly.has(n)&&!remainingAttackers().length)return -1;
   if(friendlyEquip(c)&&!own.some(x=>face(x)&&equipUseful(c,x)&&!doomed(x)&&!equipBreaker(x)))return -1;
   if(n==='The Cheerful Coffin'){
@@ -2515,9 +2613,10 @@ export function smartContext(e,p,L,prompt=null){
    // cpu-decks forum review 2026-12-14 (stall group, Strings Endless): with no attack to stop, a Book of Moon still Set at
    // their End Phase turns our own used flip monster face-down (resetValue: Needle Worm, Magician of Faith...) so it can be
    // Flip Summoned again on our turn, as the creator asked.
-   if(e.player!==p)return attacker&&face(attacker)&&(attacker.position&1)&&!moonPending(attacker)&&attackAllowed(attacker,!own.length)&&!reservedForRemoval(attacker)?95:!attacker&&e.phase===0x200&&own.some(x=>!moonPending(x)&&resetValue(x)>=65)?70:-1;
+   // Discord Dec 19 #45: not on an attacker it cannot affect (Normal Barrier on a Normal Monster, Tyrant's Throne...).
+   if(e.player!==p)return attacker&&face(attacker)&&(attacker.position&1)&&!moonPending(attacker)&&attackAllowed(attacker,!own.length)&&!reservedForRemoval(attacker)&&removalAffects(c,attacker,n,{destroy:false,targeting:true})?95:!attacker&&e.phase===0x200&&own.some(x=>!moonPending(x)&&resetValue(x)>=65)?70:-1;
    // flag Dec 11 (dc3cfe46, edcb2423): not on a monster our own chain already destroys (Old Vindictive Magician, Raigeki Break).
-   return canBattle&&enemy.some(x=>!moonPending(x)&&!reservedForRemoval(x)&&face(x)&&(x.position&1)&&moonAttackers().some(a=>atk(a)>(x.defense??0)&&atk(a)<=atk(x)))?85:own.some(x=>!moonPending(x)&&resetValue(x)>=65)?70:-1;
+   return canBattle&&enemy.some(x=>!moonPending(x)&&!reservedForRemoval(x)&&face(x)&&(x.position&1)&&removalAffects(c,x,n,{destroy:false,targeting:true})&&moonAttackers().some(a=>atk(a)>(x.defense??0)&&atk(a)<=atk(x)))?85:own.some(x=>!moonPending(x)&&resetValue(x)>=65)?70:-1;
   }
   // cpu-decks forum review 2026-12-14 (Card Shop Manager deck): Man-Thro' Tro' Tributes a Normal Monster (no Token) of ours
   // for 800 damage, no limit per turn. With no rule it was never used (0 of 50 offers). For lethal; otherwise in Main Phase
@@ -2730,6 +2829,25 @@ export function smartContext(e,p,L,prompt=null){
   // flag Dec 7 (3c9e2cea95, a3e0077485): our Book of Moon (or a removal) already in this chain on the attacker ends the
   // attack; Waboku / Negate Attack chained on top of it were spent for nothing.
   if(['Waboku','Negate Attack','Threatening Roar','Draining Shield'].includes(n)&&e.attackCard&&(e.activeChain||[]).some(x=>!x.inactive&&x.player===p&&(['Book of Moon','Ready for Intercepting','Compulsory Evacuation Device','Interdimensional Matter Transporter','Sakuretsu Armor'].includes(e.name(x.code))||isRemoval(e.name(x.code)))&&x.targets?.some(t=>same(t,e.attackCard))))return -1;
+  // flag Dec 20 (5afa706a, 6ab74cb4): a single-attacker answer goes to the attack that matters. When their attacks left
+  // are lethal whichever way this one goes, but taking out a later attacker instead stops the lethal, hold it: at 500 LP
+  // Sakuretsu Armor took La Jinn (into an equal DEF, no damage) and Blue-Eyes then won the Duel.
+  if(chain&&e.player!==p&&e.attackCard?.controller===1-p&&!e.inDamageStep&&['Sakuretsu Armor','Magic Cylinder','Draining Shield'].includes(n)){
+   const now=enemy.find(x=>same(x,e.attackCard));
+   if(now&&damageAfterAttack(now)>=e.lp[p]&&activeAttackers(1-p).some(x=>!same(x,now)&&!x.attack_disabled&&!(x.attack_count>0)&&damageAfterAttack(x)<e.lp[p]))return -1;
+  }
+  // flag Dec 20 (64886bd0, 6a098617, 740ded19): one answer per attack. Once our own live link answers the attack in
+  // progress (a stopper, Attack Guidance Armor, or a position change / bounce / removal on the attacker), another card whose
+  // only use is that attack waits: Negate Attack went on top of our Attack Guidance Armor, Widespread Ruin and Compulsory
+  // Evacuation Device on top of Enemy Controller (Ruin resolved first and Enemy Controller fizzled). Not when an opponent
+  // link sits above ours (it may negate it).
+  if(chain&&e.player!==p&&e.attackCard&&ATTACK_ONLY_ANSWERS.has(n)){
+   const links=e.activeChain||[],at=links.findIndex(x=>!x.inactive&&x.player===p&&(attackStops.has(e.name(x.code))||e.name(x.code)==='Attack Guidance Armor'||(ATTACKER_ANSWERS.has(e.name(x.code))||isRemoval(e.name(x.code)))&&x.targets?.some(t=>same(t,e.attackCard))));
+   if(at>=0&&!links.slice(at+1).some(x=>!x.inactive&&x.player!==p))return -1;
+   // The attacker already turned to Defense Position (our resolved Enemy Controller) is not attacking any more.
+   const hitter=enemy.find(x=>same(x,e.attackCard));
+   if(hitter&&!(hitter.position&1)&&attackStops.has(n))return -1;
+  }
   // Threatening Roar only stops attack declarations (Lua: EFFECT_CANNOT_ATTACK_ANNOUNCE): chained to a declared attack, that
   // attack still goes through. It is judged on the attacks still to come, at their Battle Phase before the Damage Step
   // (Pacman deck review, 2026-11-30: chained to Snipe Hunter's direct attack, the 1500 damage went through, twice).
@@ -2747,12 +2865,15 @@ export function smartContext(e,p,L,prompt=null){
    // Ignore the source itself: an already-set card must remain activatable.
    const duplicates=back.filter(x=>x.code===c.code&&face(x)&&!(c.location===L.SZONE&&c.controller===p&&x.sequence===c.sequence));
    // A card's own yes/no prompt (Fairy Box's coin toss) is not a second activation of it.
-   if(c!==prompt&&(e.activeChain||[]).some(x=>!x.inactive&&x.player===p&&x.code===c.code))return -1;
+   // flag Dec 20 (2f0bde41): a face-up continuous card's own draw trigger is not a second activation. Two face-up Card of
+   // Safe Return each draw 1 for a revival, and both draws were passed (deck 32).
+   const ownDrawTrigger=c.location===L.SZONE&&face(c)&&(d.type&0x20000)&&/\bdraw\b/i.test(e.cards.get(c.code)?.desc||'')&&optionalDrawSafe(1);
+   if(c!==prompt&&!ownDrawTrigger&&(e.activeChain||[]).some(x=>!x.inactive&&x.player===p&&x.code===c.code))return -1;
    // A second face-up continuous/field copy ordinarily adds no useful action.
    // Solemn Wishes stacks: each copy gains 500 per draw, and every gain is its own Fire Princess burn (user, 2026-11-04).
    // Animal March recheck, 2026-11-30: Poison Fangs stacks too (each copy burns its own 500 per Beast hit); MAGIKYLE: "it
    // can / should play it whenever available", but a second copy was refused 173 times in 30 duels.
-   if(duplicates.length&&(d.type&(0x20000|0x80000))&&!['Wave-Motion Cannon',"Gravekeeper's Servant",'Solemn Wishes','Poison Fangs'].includes(n))return -1;
+   if(duplicates.length&&!ownDrawTrigger&&(d.type&(0x20000|0x80000))&&!['Wave-Motion Cannon',"Gravekeeper's Servant",'Solemn Wishes','Poison Fangs'].includes(n))return -1;
   }
   // Sanctuary is a mandatory field setup for this policy: prioritize it over
   // other activations whenever the Field Zone is free.
@@ -2791,6 +2912,10 @@ export function smartContext(e,p,L,prompt=null){
    if(openingTurn&&!grave.concat(q(1-p,L.GRAVE)).some(x=>(data(x).type&1)&&!exodiaPieces.has(x.code)&&(Math.max(atk(x),def(x))>=1800||summonUtility(x))))return -1;
    const pool=n==='Monster Reborn'?[...grave,...q(1-p,L.GRAVE)]:n==='Re-Fusion'?grave.filter(x=>data(x).type&0x40):grave;
    if(!pool.some(x=>(data(x).type&1)&&specialOk(x)&&reviveKeeps(n,x)))return -1;
+   // flag Dec 20b (3d4ffe0a): a Set Call of the Haunted their chain link is about to destroy (Heavy Storm) still revives a
+   // monster that pays when it leaves the field (Sangan, Witch of the Black Forest): the revived monster is destroyed with
+   // the Trap and its trigger searches. It went down unused with Sangan in our Graveyard. revivePickBonus makes the pick.
+   if(chain&&!face(c)&&c.location===L.SZONE&&(data(c).type&4)&&setCardThreatened(c)&&own.length<5&&pool.some(x=>(data(x).type&1)&&specialOk(x)&&floatTrigger(x)))return 95;
    // Human-replay rule rebornHold (Dec 14): in 38 turns the CPU revived a small monster (Giant Rat, Muse-A, Unknown Warrior of
    // Fiend) with Monster Reborn where the player kept it for a better target. On our own turn, a revival waits while the best
    // monster it can bring back has under 1900 ATK and no summon effect, unless we have no monster against their attacker.
@@ -2860,7 +2985,11 @@ export function smartContext(e,p,L,prompt=null){
    if(chain||e.player!==p||!(e.phase===4||e.phase===256)||!openSummons().length&&e.normalSummonTurn?.[p]===e.turn)return -1;
    const bodies=own.filter(x=>!noTributeSummon(x)).length,rest=hand.filter(x=>!same(x,c));
    const plain=Math.max(0,...rest.filter(x=>(data(x).type&1)&&!(data(x).type&0x40c0)&&tributeNeed(x)<=bodies).map(projectedAttack));
-   const gain=Math.max(0,...rest.filter(x=>tributeNeed(x)>bodies&&tributeNeed(x)<3&&tributeNeed(x,2)<=bodies).map(x=>Math.max(projectedAttack(x),projectedDefense(x)*.6)));
+   // flag Dec 20b (4c7283b3): only a payoff the summon pick will then take counts: one that beats their strongest face-up
+   // monster (or meets no face-up monster), or one summoned for its effect. Cost Down discarded Blue-Eyes for a Kaiser Glider
+   // (2400) that their 2500 Dark Magician kept in hand, and a Level 4 Twin-Headed Behemoth was Set instead.
+   const top=Math.max(0,...enemy.filter(face).map(atk)),taken=x=>!enemy.some(face)||projectedAttack(x)>top||summonUtility(x);
+   const gain=Math.max(0,...rest.filter(x=>tributeNeed(x)>bodies&&tributeNeed(x)<3&&tributeNeed(x,2)<=bodies&&taken(x)).map(x=>Math.max(projectedAttack(x),projectedDefense(x)*.6)));
    return rest.length>=2&&gain>=1500&&gain>=plain+500?80:-1;
   }
   // cpu-decks forum review 2026-12-14 (ryou group, Ryou Bakura T1): Tour of Doom had no rule (0 of 2431 offers). Each of
@@ -3110,6 +3239,9 @@ export function smartContext(e,p,L,prompt=null){
   // of our banished Dinosaurs; otherwise only spend it on a big revival target in their GY (2026-11-06).
   if(n==='Soul Release'){
    if(chain||e.player!==p||![4,256].includes(e.phase))return -1;
+   // flag Dec 20b (2012e108): with Dimension Fusion ready and lethal coming at an empty field, banish our own GY monsters
+   // first so Dimension Fusion returns more walls (it was passed at 4200 LP against Jinzo and Blue-Eyes).
+   if(!own.length&&grave.some(x=>dfBody(x))&&dfSaves(Math.min(5,grave.filter(dfBody).length))&&!dfSaves(0))return 90;
    if(grave.some(x=>name(x)==='Giant Rex')&&own.length<5&&effectsEnabled(p))return 92;
    return q(1-p,L.GRAVE).some(x=>(data(x).type&1)&&atk(x)>=2500)?60:-1;
   }
@@ -3145,6 +3277,12 @@ export function smartContext(e,p,L,prompt=null){
   // for their Spell/Trap removal. Drawn when a link of theirs would destroy or return it, when Sacred Phoenix of Nephthys is
   // about to destroy every Spell/Trap, in their End Phase, or in our own turn; not at their first chance (it was flipped in
   // their Draw Phase 81 of 81 times, so their Mystical Space Typhoon always went on a real card).
+  // flag Dec 20b (1ce1895d): their attack on our hand-size monster (Slifer the Sky Dragon) that one more card in hand wins:
+  // draw now. Jar of Greed stayed Set while Dark Paladin ran over a 3000 ATK Slifer.
+  if(chain&&['Jar of Greed','Legacy of Yata-Garasu'].includes(n)&&e.player!==p&&e.phase===8&&myDeck>=2){
+   const t=e.attackTarget&&own.find(x=>same(x,e.attackTarget)),a=enemy.find(x=>same(x,e.attackCard)),per=t&&handSizeAtk(t);
+   if(per&&a&&(t.position&1)&&combatPower(a,t)>=atk(t)&&combatPower(a,t)<atk(t)+per)return 97;
+  }
   if(['Jar of Greed','Legacy of Yata-Garasu'].includes(n)&&c.location===L.SZONE&&!face(c)&&e.cpuReviewRules?.drawBait?.[p]!==false){
    const swept=(e.activeChain||[]).some(x=>!x.inactive&&e.name(x.code)==='Sacred Phoenix of Nephthys');
    if(chain&&(setCardThreatened(c)||swept))return myDeck>=2?95:-1;
@@ -3250,15 +3388,15 @@ export function smartContext(e,p,L,prompt=null){
   // removal destroys it: a free revive), in a battle our Plant then wins, and in Main Phase 1 when a Plant attacker then
   // beats a monster it could not (or the direct attacks become lethal).
   if(n==='Plant Food Chain'&&c.location===L.SZONE&&!face(c)){
-   const plants=own.filter(x=>face(x)&&statRace(x)==='Plant');if(!plants.length)return -1;
+   const plants=own.filter(x=>face(x)&&isRace(x,'Plant'));if(!plants.length)return -1;
    if(chain&&setCardThreatened(c))return 95;
    if(chain&&e.attackCard){
     const our=own.find(x=>same(x,e.attackCard)||same(x,e.attackTarget)),other=enemy.find(x=>same(x,e.attackCard)||same(x,e.attackTarget));
-    if(!our||!face(our)||!(our.position&1)||statRace(our)!=='Plant'||e.battleProtected?.[e.player===p?1-p:p])return -1;
+    if(!our||!face(our)||!(our.position&1)||!isRace(our,'Plant')||e.battleProtected?.[e.player===p?1-p:p])return -1;
     return other&&known(other)&&atk(our)<=power(other)&&atk(our)+500>power(other)||!other&&e.player===p&&atk(our)<e.lp[1-p]&&atk(our)+500>=e.lp[1-p]?95:-1;
    }
    if(chain||e.player!==p||e.phase!==4)return -1;
-   const ready=remainingAttackers().filter(x=>statRace(x)==='Plant');if(!ready.length)return -1;
+   const ready=remainingAttackers().filter(x=>isRace(x,'Plant'));if(!ready.length)return -1;
    const total=ready.reduce((s,x)=>s+atk(x),0);
    return ready.some(a=>enemy.some(t=>known(t)&&atk(a)<=power(t)&&atk(a)+500>power(t)))||!enemy.length&&total<e.lp[1-p]&&total+500>=e.lp[1-p]?70:-1;
   }
@@ -3271,7 +3409,7 @@ export function smartContext(e,p,L,prompt=null){
    if(!link||link.player===p)return -1;
    const targets=(link.targets||[]).filter(t=>t.location===L.MZONE||t.location===L.SZONE);if(!targets.length)return -1;
    if(targets.some(t=>t.controller===p))return 92;
-   return own.some(x=>face(x)&&statRace(x)==='Plant'&&plantTributeCost(x)>=15000)?80:-1;
+   return own.some(x=>face(x)&&isRace(x,'Plant')&&plantTributeCost(x)>=15000)?80:-1;
   }
   // Botanical Girl, sent from the field: a Plant with 1000 or less DEF from the Deck (an optional trigger answers null
   // with a pass when another trigger comes with it).
@@ -3340,18 +3478,18 @@ export function smartContext(e,p,L,prompt=null){
   // when one of our Beast attackers then beats a monster it could not, or the direct attacks (with Poison Fangs) become
   // lethal. In battle like Reinforcements: our Beast in the battle wins only with it.
   if(n==='The Big March of Animals'){
-   const boost=200*own.filter(x=>face(x)&&statRace(x)==='Beast').length;if(!boost)return -1;
+   const boost=200*own.filter(x=>face(x)&&isRace(x,'Beast')).length;if(!boost)return -1;
    if(chain&&e.attackCard){
     if(e.player!==p&&!(e.inDamageStep||e.phase===32||e.phase===64))return -1;
     const our=own.find(x=>same(x,e.attackCard)||same(x,e.attackTarget)),other=enemy.find(x=>same(x,e.attackCard)||same(x,e.attackTarget));
-    if(!our||!face(our)||!(our.position&1)||statRace(our)!=='Beast'||e.battleProtected?.[e.player===p?1-p:p])return -1;
+    if(!our||!face(our)||!(our.position&1)||!isRace(our,'Beast')||e.battleProtected?.[e.player===p?1-p:p])return -1;
     return other&&known(other)&&atk(our)<=power(other)&&atk(our)+boost>power(other)||!other&&e.player===p&&atk(our)<e.lp[1-p]&&atk(our)+boost>=e.lp[1-p]?95:-1;
    }
    if(chain||e.player!==p||e.phase!==4)return -1;
    // Face-up Defense Position Beasts that may still change position count too (Tokens are Beasts by their live race):
    // boosted, the Sheep switch to Attack Position and attack, the deck's plan.
-   const ready=remainingAttackers().filter(x=>statRace(x)==='Beast');
-   const swing=e.player===p&&!openingTurn&&!battleLocked&&prompt?.to_bp!==false?own.filter(x=>face(x)&&!(x.position&1)&&statRace(x)==='Beast'&&!attackBlocked(x,p)&&(prompt?.pos_changes||[]).some(t=>same(t,x))):[];
+   const ready=remainingAttackers().filter(x=>isRace(x,'Beast'));
+   const swing=e.player===p&&!openingTurn&&!battleLocked&&prompt?.to_bp!==false?own.filter(x=>face(x)&&!(x.position&1)&&isRace(x,'Beast')&&!attackBlocked(x,p)&&(prompt?.pos_changes||[]).some(t=>same(t,x))):[];
    const attackers=[...ready,...swing];if(!attackers.length)return -1;
    const fangs=500*back.filter(x=>face(x)&&name(x)==='Poison Fangs').length,hit=(list,b)=>list.reduce((s,x)=>s+atk(x)+b+fangs,0);
    const flips=attackers.some(a=>enemy.some(t=>known(t)&&atk(a)<=power(t)&&atk(a)+boost>power(t)));
@@ -3373,7 +3511,7 @@ export function smartContext(e,p,L,prompt=null){
   // 2472 chances. With Electric Virus in hand (it takes a Machine or Dragon of theirs until the End Phase, a free Tribute),
   // Machine opens every face-up monster of theirs (dna-surgery-policy.js declares it): flip it in our Main Phase 1 while
   // their best face-up monster is worth taking and is no Machine or Dragon yet.
-  if(n==='DNA Surgery'&&!back.some(x=>face(x)&&name(x)===n)&&e.player===p&&e.phase===4&&effectsEnabled(p)&&own.length<5&&hand.some(x=>name(x)==='Electric Virus')&&enemy.some(x=>face(x)&&!['Machine','Dragon'].includes(statRace(x))&&atk(x)>=1500))return 85;
+  if(n==='DNA Surgery'&&!back.some(x=>face(x)&&name(x)===n)&&e.player===p&&e.phase===4&&effectsEnabled(p)&&own.length<5&&hand.some(x=>name(x)==='Electric Virus')&&enemy.some(x=>face(x)&&!['Machine','Dragon'].some(r=>isRace(x,r))&&atk(x)>=1500))return 85;
   // Beckoning Light (same review: 0 of 1310 chances, no rule) discards the whole hand, then adds a LIGHT monster from our GY
   // for each card discarded. Worth it when the LIGHT monsters it brings back (the best ones, one per card) outweigh the hand.
   if(n==='Beckoning Light'){
@@ -3425,7 +3563,7 @@ export function smartContext(e,p,L,prompt=null){
   if(n==='Flint'){
    const best=Math.max(0,...own.filter(face).map(x=>x.position&1?atk(x):def(x)));
    const flinted=x=>[...back,...theirBack].some(b=>name(b)==='Flint'&&same(b.equipCard||b.equip_card,x));
-   const threats=enemy.filter(x=>face(x)&&atk(x)>0&&!flinted(x)&&!attackBlocked(x,1-p)&&removalAffects(c,x,n,{destroy:false,targeting:true})&&!reservedForRemoval(x)&&(atk(x)>best||atk(x)>=1600||(x.position&1)&&own.some(a=>face(a)&&(a.position&1)&&atk(a)<=atk(x)&&atk(a)>atk(x)-300)));
+   const threats=enemy.filter(x=>face(x)&&atk(x)>0&&!flinted(x)&&!attackBlocked(x,1-p)&&!e.spiritReturns?.(x)/* flag Dec 20b (13f6e103) */&&removalAffects(c,x,n,{destroy:false,targeting:true})&&!reservedForRemoval(x)&&(atk(x)>best||atk(x)>=1600||(x.position&1)&&own.some(a=>face(a)&&(a.position&1)&&atk(a)<=atk(x)&&atk(a)>atk(x)-300)));
    if(!threats.length||e.player!==p)return -1;
    // Our Set or Defense Position monsters that can still switch to Attack count too: Flint went on a 0 DEF Goblin Attack Force
    // that the Set Moai, switched to Attack right after, destroyed anyway (same review).
@@ -3434,7 +3572,7 @@ export function smartContext(e,p,L,prompt=null){
    return 80;
   }
   if(['Nightmare Wheel','Mask of the Accursed'].includes(n)){
-   const targets=enemy.filter(x=>face(x)&&removalAffects(c,x,n,{destroy:false,targeting:true})&&!reservedForRemoval(x));if(!targets.length)return -1;
+   const targets=enemy.filter(x=>face(x)&&removalAffects(c,x,n,{destroy:false,targeting:true})&&!reservedForRemoval(x)&&!e.spiritReturns?.(x)/* flag Dec 20b (13f6e103) */);if(!targets.length)return -1;
    // Do not spend the equip when every usable target can already be safely
    // destroyed in battle this turn; let the CPU take that free removal first.
    if(n==='Mask of the Accursed'&&e.player===p&&e.phase===4&&prompt?.to_bp===true&&targets.every(t=>own.some(a=>face(a)&&(a.position&1)&&!a.attack_count&&!attackBlocked(a,p)&&combatPower(a,t)>power(t)&&attackScore(a,t,{dmg:battleDamage(combatPower(a,t)-power(t))})>-99999)))return -1;
@@ -3553,9 +3691,23 @@ export function smartContext(e,p,L,prompt=null){
    const losses=e.battleLosses||[],lost=losses[0];
    return chain&&losses.length===1&&lost.controller===p&&!exodiaPieces.has(lost.code)&&own.length<5&&q(lost.graveController,L.GRAVE).some(x=>x.code===lost.code)?90:-1;
   }
-  if(n==='Fake Trap')return chain&&back.filter(x=>data(x).type&4).length>1&&e.effect?.player!==p?95:-1;
+  // flag Dec 20 (102ea823): `e.effect?.player!==p` is also true with nothing on the chain (e.effect is null after a
+  // Normal Summon or at an attack), so IMT went off on our own Spear Dragon summon. Answer a live opponent link instead.
+  const theirLink=chain&&(e.activeChain||[]).some(l=>!l.inactive&&l.player!==p);
+  if(n==='Fake Trap'){
+   // flag Dec 20 (4edd37ba): not for Traps that gain from being destroyed face-down (Statue of the Wicked's Token): it saved a
+   // Set Statue from Dust Tornado. Every Trap of ours their link targets must lose by it.
+   const hit=(e.activeChain||[]).filter(l=>!l.inactive&&l.player!==p).flatMap(l=>l.targets||[]).map(t=>back.find(x=>same(x,t))).filter(x=>x&&(data(x).type&4));
+   if(hit.length&&hit.every(x=>/When this face-down card is destroyed/i.test(e.cards.get(x.code)?.desc||'')))return -1;
+   return theirLink&&back.filter(x=>data(x).type&4).length>1?95:-1;
+  }
   if(n==='Magical Hats')return chain&&own.length<4&&e.player!==p&&q(p,L.DECK).filter(x=>data(x).type&6).length>=2?85:-1;
-  if(n==='Interdimensional Matter Transporter')return chain&&e.effect?.player!==p&&own.some(x=>face(x)&&atk(x)>=1800)?80:-1;
+  if(n==='Interdimensional Matter Transporter'){
+   // Or dodge an attack that would destroy our 1800+ face-up monster (attacker beats its battle stat).
+   const guard=chain&&e.player!==p&&e.attackCard&&e.attackTarget&&own.find(x=>same(x,e.attackTarget)),hitter=guard&&enemy.find(x=>same(x,e.attackCard));
+   const dodge=!!(guard&&hitter&&face(guard)&&atk(guard)>=1800&&combatPower(hitter,guard)>(guard.position&1?atk(guard):def(guard)));
+   return (theirLink&&own.some(x=>face(x)&&atk(x)>=1800))||dodge?80:-1;
+  }
   if(n==='The Mask of Remnants')return has(own,'Masked Beast Des Gardius')?-1:hand.length<3?20:-1;
   if(n==='Revival Jam')return e.lp[p]>2500&&own.length<3&&(!back.some(x=>face(x)&&name(x)==='Card of Safe Return')||optionalDrawSafe(1))?65:-1;
   // cpu-decks forum review 2026-12-14 (elements group: Heishin T3, Para and Dox TF Gate 4): Sanga of the Thunder, Kazejin
@@ -3683,7 +3835,21 @@ export function smartContext(e,p,L,prompt=null){
    const rest=hand.filter(x=>!same(x,c));
    // Every monster left is unplayable (a T2 sim used it after the turn's Normal Summon and threw away a Peten for next turn).
    const deadMonster=x=>{if(chaosEnvoyReady(x))return false;if(/cannot be Normal Summoned/i.test(e.cards.get(x.code)?.desc||''))return true;const lv=effectiveLevel(x,true),need=lv>6?2:lv>4?1:0;return need>own.length;};
-   if(rest.length>=2&&!rest.some(x=>data(x).type&4)&&rest.every(x=>!(data(x).type&1)||deadMonster(x))&&!(prompt.summons||[]).length&&!(prompt.monster_sets||[]).length&&!(prompt.special_summons||[]).length&&!(prompt.activates||[]).some(x=>!same(x,c)&&x.location===L.HAND)&&q(1-p,L.HAND).length<=rest.length&&optionalDrawSafe(rest.length))return 70;
+   if(rest.length>=2&&!rest.some(x=>data(x).type&4)&&rest.every(x=>!(data(x).type&1)||deadMonster(x))&&!(prompt.summons||[]).length&&!(prompt.monster_sets||[]).length&&!(prompt.special_summons||[]).length&&(q(1-p,L.HAND).length<=rest.length||!own.length&&e.lp[p]<=2000)&&optionalDrawSafe(rest.length)&&!cardDestructionCheck&&!(()=>{cardDestructionCheck=true;try{return (prompt.activates||[]).some(x=>!same(x,c)&&x.location===L.HAND&&(activation(x)??0)>0)}finally{cardDestructionCheck=false}})())return 70;
+   // flag Dec 20 (1e89e60b): only a hand card we would really activate keeps the hand. De-Spell and Remove Trap with
+   // nothing to hit (score -1) blocked it at 700 LP with an unplayable Ansatsu and an empty field. With an empty field at
+   // 2000 LP or less we redraw even when they hold more cards (they only swap theirs).
+  }
+  // flag Dec 20b (14cdf043): Exchange had no rule (null: never activated). Each player adds 1 card from the other's revealed
+  // hand, so they take our best one: played in our Main Phase when the rest of our hand is dead (no monster to summon or
+  // Set, no Trap to Set, no other hand card we would activate) and they hold 2+ cards to choose from.
+  if(n==='Exchange'){
+   if(chain||e.player!==p||!prompt||!('pos_changes' in prompt)||q(1-p,L.HAND).length<2)return -1;
+   const rest=hand.filter(x=>!same(x,c));
+   const deadMonster=x=>{if(chaosEnvoyReady(x))return false;if(/cannot be Normal Summoned/i.test(e.cards.get(x.code)?.desc||''))return true;const lv=effectiveLevel(x,true);return (lv>6?2:lv>4?1:0)>own.length;};
+   if(!rest.length||rest.some(x=>data(x).type&4)||!rest.every(x=>!(data(x).type&1)||deadMonster(x))||(prompt.summons||[]).length||(prompt.monster_sets||[]).length||(prompt.special_summons||[]).length||cardDestructionCheck)return -1;
+   cardDestructionCheck=true;try{if((prompt.activates||[]).some(x=>!same(x,c)&&x.location===L.HAND&&(activation(x)??0)>0))return -1;}finally{cardDestructionCheck=false}
+   return 66;
   }
   if(n==='Card Destruction'||n==='Morphing Jar')return hand.length<3&&optionalDrawSafe(Math.max(1,hand.length))?60:-1;
   if(n==='Delinquent Duo')return e.lp[p]>2000&&q(1-p,L.HAND).length>=2?92:-1;
@@ -3710,6 +3876,11 @@ export function smartContext(e,p,L,prompt=null){
   if(n==='Dimension Fusion'){
    const returns=side=>q(side,L.REMOVED).filter(x=>face(x)&&(data(x).type&1)&&!/cannot be Normal Summoned/i.test(e.cards.get(x.code)?.desc||'')).map(x=>Math.max(0,atk(x))).sort((a,b)=>b-a).slice(0,5-q(side,L.MZONE).length).reduce((s,v)=>s+v,0);
    const mine=returns(p),theirs=returns(1-p);
+   // flag Dec 20b (0edb5063): a summon that banishes from our GY as its cost (Chaos Emperor Dragon, Black Luster Soldier -
+   // Envoy of the Beginning) goes first: Dimension Fusion then brings its costs back too (5 bodies, not 3).
+   if(!chain&&e.player===p&&(prompt?.special_summons||[]).some(x=>x.location===L.HAND&&/by (?:banishing|removing)[^.]*(?:from|in) your (?:GY|Graveyard)/i.test(e.cards.get(x.code)?.desc||'')))return -1;
+   // flag Dec 20b (2012e108): on an empty field facing lethal, the banished monsters come back as walls (dfSaves).
+   if(!chain&&e.player===p&&!own.length&&dfSaves(0)){e.dfWallTurn=e.turn;return 90;}
    // cpu-decks forum review 2026-12-14 (plants group, Xaddgx's Infernal Flame Emperor note): on an empty field of ours, with the
    // Normal Summon left and a Level 7+ monster in hand, 2 of our banished monsters back are its Tributes (Flame Ruler alone
    // counts as 2 for a FIRE monster).
@@ -3769,6 +3940,14 @@ export function smartContext(e,p,L,prompt=null){
    // Facing lethal on the opponent's turn: any monster that stops it is worth reviving, however weak (2026-10-29).
    if(n!=='The Shallow Grave'&&e.player!==p&&own.length<5&&(!paid||e.lp[p]>800)&&incomingBattleDamage()>=e.lp[p]&&elig.some(x=>incomingBattleDamage(atk(x))<e.lp[p]))return 115;
    // One more attacker can be lethal even when it is weaker than their strongest monster.
+   // flag Dec 20 (71d8516f, 1dd2de22): on their attack, a revived monster that beats the attacker (it lands in Attack
+   // Position) stops the attack with a replay; under our face-up Spirit Barrier any body on an empty field stops the
+   // battle damage. Call of the Haunted waited for the End Phase while X-Head Cannon (1800) hit us directly, with Slate
+   // Warrior (1900) in the GY.
+   if(n!=='The Shallow Grave'&&chain&&e.player!==p&&e.attackCard?.controller===1-p&&!e.inDamageStep&&own.length<5&&(!paid||e.lp[p]>800)){
+    const hitter=enemy.find(x=>same(x,e.attackCard));
+    if(hitter&&(hitter.position&1)&&(elig.some(x=>atk(x)>combatPower(hitter))||!own.length&&elig.length&&back.some(x=>face(x)&&!x.is_disabled&&name(x)==='Spirit Barrier')))return 95;
+   }
    if(hauntWait)return -1;
    // flag Dec 7 (be8cc61103, 0b621d0e68, 43178b01b3): a Dark Hole in our hand destroys what we revive. Monster Reborn,
    // Premature Burial and Call of the Haunted (at their End Phase) brought a monster back and Dark Hole took it at once.
@@ -3781,11 +3960,23 @@ export function smartContext(e,p,L,prompt=null){
    // Our turn, and their board kills us (or takes most of our LP) next turn: any revived body that stops it is worth it (deck trace, 2026-11-06).
    // Premature Burial and Call of the Haunted revive in Attack Position: a beaten blocker still takes the difference, and
    // Premature Burial's 800 LP comes off first. A Mystic Tomato revived at 1300 LP left 500 LP to a 900 overflow (deck trace, 2026-11-06).
-   const attackOnly=n!=='Monster Reborn',lpAfter=e.lp[p]-(paid?800:0),guard=x=>attackOnly?atk(x):Math.max(atk(x),def(x));
+   // Discord Dec 19 #47 (Rhypo): Call of the Haunted waited for our own turn to revive a Mystical Elf wall, which then had to
+   // stay in Attack Position (800 ATK) that turn. At their End Phase the same wall is revived a turn early and can be
+   // switched to Defense Position on our turn, so the wall rules below also hold then, judged on the better of ATK and DEF.
+   const hauntEnd=n==='Call of the Haunted'&&e.player!==p&&e.phase===512,wallTurn=e.player===p||hauntEnd;
+   const attackOnly=n!=='Monster Reborn'&&!hauntEnd,lpAfter=e.lp[p]-(paid?800:0),guard=x=>attackOnly?atk(x):Math.max(atk(x),def(x));
    const afterRevive=x=>{const over=attackOnly&&enemy.filter(a=>face(a)&&(a.position&1)&&!attackBlocked(a,1-p,true)&&atk(a)>atk(x)).map(atk).sort((a,b)=>a-b)[0];return nextTurnDamage(guard(x))+(over?battleDamage(over-atk(x),1-p):0)};
-   if(n!=='The Shallow Grave'&&e.player===p&&own.length<5&&(!paid||e.lp[p]>800)&&nextTurnDamage()>=Math.min(e.lp[p],Math.max(1500,e.lp[p]*.6))&&elig.some(x=>afterRevive(x)<Math.min(lpAfter,Math.max(1500,lpAfter*.6))))return 88;
+   if(n!=='The Shallow Grave'&&wallTurn&&own.length<5&&(!paid||e.lp[p]>800)&&nextTurnDamage()>=Math.min(e.lp[p],Math.max(1500,e.lp[p]*.6))&&elig.some(x=>afterRevive(x)<Math.min(lpAfter,Math.max(1500,lpAfter*.6))))return 88;
    const attackers=enemy.filter(x=>face(x)&&(x.position&1)&&atk(x)>0).map(atk);
-   if(n!=='The Shallow Grave'&&e.player===p&&!own.length&&attackers.length&&(!paid||e.lp[p]>1800)&&elig.some(x=>guard(x)>=Math.min(...attackers)))return 85;
+   if(n!=='The Shallow Grave'&&wallTurn&&!own.length&&attackers.length&&(!paid||e.lp[p]>1800)&&elig.some(x=>guard(x)>=Math.min(...attackers)))return 85;
+   // flag Dec 20b (496dc69b): with the Normal Summon unused, a revived monster that is the one Tribute a stronger monster in
+   // hand still needs is worth it, without having to beat their best itself, when that monster meets their strongest or their
+   // board takes most of our LP next turn. Premature Burial on Koumori Dragon for Cyber-Tech Alligator was passed at 3700
+   // LP against Dark Magician and Kycoo (4300).
+   if(n!=='The Shallow Grave'&&!chain&&e.player===p&&e.phase===4&&!!prompt&&'summons' in prompt&&e.normalSummonTurn?.[p]!==e.turn&&own.length<4&&(!paid||e.lp[p]>1300)){
+    const fodder=Math.max(0,...elig.filter(x=>!noTributeSummon(x)).map(atk)),top=Math.max(0,...enemy.filter(face).map(atk));
+    if(elig.some(x=>!noTributeSummon(x))&&hand.some(m=>!same(m,c)&&(data(m).type&1)&&tributeNeed(m)===own.filter(x=>!noTributeSummon(x)).length+1&&tributeNeed(m)<3&&projectedAttack(m,{equips:false})>=fodder+800&&(projectedAttack(m,{equips:false})>=top||nextTurnDamage()>=e.lp[p]*.6)))return 86;
+   }
    if(!(own.length<5&&elig.some(x=>atk(x)+weaponBoost(x)>threat)&&(!paid||e.lp[p]>1800)))return -1;if(best>=1800)return 90;const need=m=>effectiveLevel(m,true)>6?2:effectiveLevel(m,true)>4?1:0;return hand.some(m=>!same(m,c)&&(data(m).type&1)&&need(m)>own.length)?90:-1;
   }
   if(n==='Polymerization')return fusionReady()||genericFusionReady()?95:-1;
@@ -3874,7 +4065,13 @@ export function smartContext(e,p,L,prompt=null){
    const preventsLethal=hitDamage>=e.lp[p]&&missDamage<e.lp[p];
    return preventsLethal||savesBody?120:expectedDamage+opponentBattleDamage/2>=900?90:-1;
   }
-  if(n==='Mirror Wall')return chain&&e.player!==p&&danger?90:-1;
+  if(n==='Mirror Wall'){
+   // flag Dec 20 (4fb79d6a): also when halving the attacker makes our monster win the battle it would lose (LV4 2100 into
+   // Spirit of the Books 1400: halved to 1050, the attacker dies and ours lives).
+   const hitter=chain&&e.player!==p&&e.attackCard&&enemy.find(x=>same(x,e.attackCard)),guard=hitter&&e.attackTarget&&own.find(x=>same(x,e.attackTarget));
+   const turns=!!(guard&&face(guard)&&combatPower(hitter,guard)>power(guard)&&Math.ceil(combatPower(hitter,guard)/2)<power(guard));
+   return chain&&e.player!==p&&(danger||turns)?90:-1;
+  }
   // Toon Defense (Continuous Trap) must be face-up before the attack is declared: its trigger cannot answer an attack that
   // came first. It was Set 17 times in 50 duels and never flipped (deck trace, 2026-11-17). Flip it in the opponent's turn,
   // outside an attack, while we have a face-up Level 4 or lower Toon and they have an attacker. Its trigger then turns an
@@ -3906,12 +4103,14 @@ export function smartContext(e,p,L,prompt=null){
    const cut=x=>Math.ceil(Math.max(0,data(x).attack??0)/2);
    if(e.player===p){
     const ours=own.find(x=>same(x,e.attackCard)),target=e.attackTarget&&enemy.find(x=>same(x,e.attackTarget));
-    if(!ours||!target||!face(target)||!(target.position&1)||resilient(target,ours))return -1;
+    if(!ours||!target||!face(target)||!(target.position&1)||resilient(target,ours)||!removalAffects(c,target,'Shrink',{targeting:true,destroy:false}))return -1;
     const mine=combatPower(ours,target);
     return atk(target)>=mine&&atk(target)-cut(target)<mine?95:-1;
    }
    const attacker=e.attackCard.controller===1-p?enemy.find(x=>same(x,e.attackCard)):null;
-   if(!attacker||!face(attacker))return -1;
+   // flag Dec 20 (576f3790): King Dragun keeps the attacking Dragon from being targeted, so Shrink's only legal target was
+   // our own Juragedo. Shrink the attacker only when it can be targeted by it.
+   if(!attacker||!face(attacker)||!removalAffects(c,attacker,'Shrink',{targeting:true,destroy:false}))return -1;
    const defender=e.attackTarget?own.find(x=>same(x,e.attackTarget)):null;
    if(e.attackTarget&&(!defender||!face(defender)))return -1;
    // Their destroy effect already on the chain removes the defender whatever the ATK: Ninja Grandmaster Sasuke's Damage
@@ -4062,7 +4261,7 @@ export function smartContext(e,p,L,prompt=null){
    if(trap&&trap.player===1-p&&(data(trap).type&0x20000)&&reservedForRemoval({controller:trap.controller,location:trap.location,sequence:trap.sequence}))return -1;
    return 100;
   }
-  if(n==='Dark Balter the Terrible'||n==='Ryu Senshi')return chain&&e.effect?.player!==p&&e.lp[p]>1000?92:-1;
+  if(n==='Dark Balter the Terrible'||n==='Ryu Senshi')return chain&&(e.activeChain||[]).some(l=>!l.inactive&&l.player!==p)&&e.lp[p]>1000?92:-1; // flag Dec 20 (102ea823): a live opponent link, not a null e.effect
   // Post-errata Ring: an opponent's face-up monster with ATK at most their LP, during their turn; it wins at exactly their LP.
   if(n==='Ring of Destruction')return enemy.some(x=>face(x)&&atk(x)<=e.lp[1-p]&&atk(x)<e.lp[p])?100:-1;
   if(n==='Reckless Greed')return chain&&hand.length<=1&&q(p,L.DECK).length>2?65:-1;
@@ -4075,6 +4274,9 @@ export function smartContext(e,p,L,prompt=null){
   // flag Dec 7 (7196073dad, a658ab2bff): a Set burn Trap their removal is about to destroy fires for whatever it deals now
   // (Just Desserts let Mystical Space Typhoon and Harpie's Feather Duster take it for nothing with a monster on their field).
   if(chain&&!face(c)&&setCardThreatened(c)&&(n==='Just Desserts'&&enemy.length||n==='Secret Barrel'&&q(1-p,L.HAND).length+enemy.length+theirBack.length>0))return 95;
+  // flag Dec 20b (197adcae): on their turn Just Desserts waits for their Battle Phase, after their Main Phase 1 summons (it was
+  // chained to a Rescue Cat summon that then added two more monsters), unless it wins now.
+  if(n==='Just Desserts'&&e.player!==p&&e.phase<8&&burnDamage(enemy.length*500)<e.lp[1-p])return -1;
   if(n==='Just Desserts')return enemy.length>=2||enemy.length*500>=e.lp[1-p]?80:-1;
   if(n==='Secret Barrel'){const t=q(1-p,L.HAND).length+enemy.length+theirBack.filter(Boolean).length;return t*200>=e.lp[1-p]?120:t>=6?75:-1;}
   if(n==='Gift of The Mystical Elf'){
@@ -4244,7 +4446,9 @@ export function smartContext(e,p,L,prompt=null){
    return otherSpells?86+Math.min(12,otherSpells*4):-1;
   }
   if(n==='Gamble'||n==='Monster Recovery')return -1;
-  if(n==='Tornado Wall')return has(back,'Umi')||has(back,'A Legendary Ocean')?70:-1;
+  // flag Dec 20 (47a7f608): Umi in either Field Zone works ("While Umi is on the field"); the player's A Legendary Ocean
+  // was face-up and Tornado Wall was passed through 3400 damage.
+  if(n==='Tornado Wall')return [...back,...theirBack].some(x=>face(x)&&['Umi','A Legendary Ocean'].includes(name(x)))?70:-1;
   // Solemn Wishes and Life Absorbing Machine only gain LP (2026-11-23: not under Simochi or Nurse Reficule).
   if(['Solemn Wishes','Life Absorbing Machine'].includes(n)&&!healingAllowed(p))return -1;
   // Aqua Chorus boosts each face-up monster sharing its name with another face-up one, on both sides: only when more of
@@ -4342,9 +4546,14 @@ export function smartContext(e,p,L,prompt=null){
    const live=own.find(x=>same(x,c));const cost=hand.filter(x=>!exodiaPieces.has(x.code)).sort((a,b)=>expendable(a)-expendable(b))[0];
    if(!live||!cost||!canBattle||!attackAllowed(live,!enemy.length)||!(live.position&1)||!enabled(live))return -1;
    const damage=enemy.length?Math.max(0,...enemy.filter(x=>known(x)&&(x.position&1)&&!resilient(x)).map(x=>battleDamage(atk(live)-atk(x)))):battleDamage(atk(live));
-   return damage>=e.lp[1-p]||damage>=1000&&expendable(cost)<=damage?95:-1;
+   // flag Dec 20b (4b35f7e8): with the Normal Summon unused and Gray Wing the Tribute a stronger hand monster needs, the
+   // second attack must be worth more than that monster; once paid for, tributeWorth keeps Gray Wing (cpuSecondAttack).
+   if(!(damage>=e.lp[1-p])&&e.normalSummonTurn?.[p]!==e.turn&&hand.some(m=>!same(m,c)&&(data(m).type&1)&&tributeNeed(m)===1&&own.filter(x=>!noTributeSummon(x)).length===1&&projectedAttack(m,{equips:false})>=atk(live)*1.5))return -1;
+   const v=damage>=e.lp[1-p]||damage>=1000&&expendable(cost)<=damage?95:-1;if(v>0&&!chain)e.cpuSecondAttack={turn:e.turn,player:p,seq:live.sequence,code:live.code};return v;
   }
-  if(n==='Tribe-Infecting Virus'){if(hand.length<2)return -1;const byType={};for(const m of enemy){if(!face(m))continue;const t=race(m)||'Unknown';(byType[t]=byType[t]||[]).push(m);}let best=0;for(const t in byType){const hit=own.filter(x=>face(x)&&(race(x)===t)).length;const val=byType[t].length*2-hit*2;if(val>best)best=val;}return best>=3?100:(best>=2?85:-1);}
+  // flag Dec 20 (6a7603e4): only monsters the destruction can touch count (the player's tenacity_of_the_weak kept Mammoth
+  // Graveyard safe and Dinosaur was named 3 times, two discards each).
+  if(n==='Tribe-Infecting Virus'){if(hand.length<2)return -1;const byType={};for(const m of enemy){if(!face(m)||!removalAffects(c,m,n,{destroy:true,targeting:false}))continue;const t=race(m)||'Unknown';(byType[t]=byType[t]||[]).push(m);}let best=0;for(const t in byType){const hit=own.filter(x=>face(x)&&(race(x)===t)).length;const val=byType[t].length*2-hit*2;if(val>best)best=val;}return best>=3?100:(best>=2?85:-1);}
   if(n==='Time Wizard'){
    const loss=own.reduce((v,x)=>v+Math.max(atk(x),power(x)),0),gain=enemy.reduce((v,x)=>v+(known(x)?Math.max(atk(x),power(x)):1500),0);
    const backlash=own.reduce((v,x)=>v+Math.max(0,data(x).attack??atk(x)),0)/2;
@@ -4356,7 +4565,10 @@ export function smartContext(e,p,L,prompt=null){
   if(n==='Call of Darkness'){const loss=own.filter(x=>e.wasReborn?.(x)).reduce((v,x)=>v+targetValue(x),0),gain=enemy.filter(x=>e.wasReborn?.(x)).reduce((v,x)=>v+targetValue(x),0);return gain>loss?96:-1;}
   if(n==='Creature Swap'){
    if(swapFlipFirst()||controlLocked(1-p))return -1; // flag Dec 8; Royal Guard (CPU sees the new relics, Dec 12)
-   const gift=x=>(data(x).type&0x200)||e.returnsAtEnd?.(x)?0:expendable(x);
+   // flag Dec 20 (535df62b): a Set Flip monster handed over is flipped by them for its effect (Penguin Soldier bounced our
+   // Orca): it is never the gift, and with no other body the Swap waits.
+   const setFlip=x=>!face(x)&&(data(x).type&0x200000)&&!/destroy this card|this card's controller/i.test(e.cards.get(x.code)?.desc||'');
+   const gift=x=>setFlip(x)?Infinity:(data(x).type&0x200)||e.returnsAtEnd?.(x)?0:expendable(x);
    const give=Math.min(Infinity,...own.map(gift));
    // The opponent chooses what to give us: evaluate their weakest eligible body.
    const take=Math.min(Infinity,...enemy.map(x=>face(x)?atk(x):0));
@@ -4380,6 +4592,13 @@ export function smartContext(e,p,L,prompt=null){
    // Sets its fish or still holds them never met the face-up count (deck-sim, 2026-11-04).
    const mine=[...own,...hand.filter(x=>data(x).type&1)].filter(benefit).length;
    return mine>enemy.filter(x=>face(x)&&benefit(x)).length?60:-1;
+  }
+  // flag Dec 20b (31631f12): Autonomous Action Unit pays 1500 LP for a monster from THEIR Graveyard in Attack Position. It
+  // fell into the generic Equip Spell score and took a 300 ATK Spirit Reaper. Only for a 1500+ ATK body that beats their
+  // strongest face-up monster (or meets an empty field), keeping 1000 LP after the cost.
+  if(n==='Autonomous Action Unit'){
+   const best=q(1-p,L.GRAVE).filter(x=>(data(x).type&1)&&specialOk(x)).sort((a,b)=>atk(b)-atk(a))[0];
+   return best&&e.lp[p]>2500&&atk(best)>=1500&&atk(best)>Math.max(0,...enemy.filter(face).map(atk))&&own.length<5?74:-1;
   }
   if(d.type&0x40000)return own.some(face)&&(!/Megamorph/.test(n)||e.lp[p]<e.lp[1-p])?45:-1;
   // Ryu Kokki destroys a Warrior that battles it: Black Luster Soldier attacked it at 3000 and was lost instead of banishing
@@ -4443,7 +4662,7 @@ export function smartContext(e,p,L,prompt=null){
   if(c.location===L.MZONE)return atk(c);
    const monsterName=name(c);
    if(monsterName==="Gradius' Option"){const g=optionGradius();return g?projectedAttack(g,{equips}):0;}
-   let baseAttack=questionStat(c)??(monsterName==='Fusilier Dragon, the Dual-Mode Beast'&&own.length<2?1400:atk(c));
+   let baseAttack=questionStat(c)??(monsterName==='Fusilier Dragon, the Dual-Mode Beast'&&own.length<2&&!c.special?1400:atk(c)); // flag Dec 20 (46a8131c): halved only when Normal Summoned without Tributing, not on a Special Summon (c.special)
    if(monsterName==='Flash Assailant'&&effectsEnabled(p)){
     const inHand=c.location===L.HAND&&hand.some(x=>same(x,c));
     baseAttack=Math.max(0,baseAttack-400*Math.max(0,hand.length-(inHand?1:0)));
@@ -4465,6 +4684,9 @@ export function smartContext(e,p,L,prompt=null){
    const auras={'Hoshiningen':['LIGHT',500,'DARK',-400],"Witch's Apprentice":['DARK',500,'LIGHT',-400],'Little Chimera':['FIRE',500,'WATER',-400],'Star Boy':['WATER',500,'FIRE',-400],'Bladefly':['WIND',500,'EARTH',-400],'Milus Radiant':['EARTH',500,'WIND',-400]};
    const aura=auras[n];if(aura)result+=(a.has(aura[0])?aura[1]:0)+(a.has(aura[2])?aura[3]:0);
    if(n==='Burden of the Mighty'&&x.controller!==p)result-=100*effectiveLevel(c,true);
+   // flag Dec 20 (64debfa1): their face-up Slifer takes 2000 ATK from a monster we summon in Attack Position (and destroys it
+   // at 0): Cyber Soldier of Darkworld was Normal Summoned into it instead of Set.
+   if(n==='Slifer the Sky Dragon'&&x.controller!==p&&face(x))result-=2000;
    if(n==='Banner of Courage'&&x.controller===p&&e.player===p)result+=200;
   }
   // A summoned aura monster (Star Boy, Hoshiningen, ...) also boosts itself.
@@ -4520,7 +4742,7 @@ export function smartContext(e,p,L,prompt=null){
  // they control 2 face-up Beasts (Territory) or 1 (Apex Predator) loses 500 / 800 ATK/DEF (relics_dec9b.territory). Only the
  // ATK forecast takes it: a Set monster is not summoned face-up, so its DEF stays (CPU sees the new relics, Dec 12).
  function summonedLoss(side){
-  const other=1-side,beasts=q(other,L.MZONE).filter(x=>face(x)&&statRace(x)==='Beast').length;
+  const other=1-side,beasts=q(other,L.MZONE).filter(x=>face(x)&&isRace(x,'Beast')).length;
   return (relic(other,'territory')&&beasts>=2?500:0)+(relic(other,'apex_predator')&&beasts>=1?800:0);
  }
  // Monsters a Tribute Summon from hand sends to the GY before it lands; Gigantes banishes one from the GY as its cost.
@@ -4589,7 +4811,18 @@ export function smartContext(e,p,L,prompt=null){
  // probe. Public facts only: our attacker's own ATK, our LP, and that the monster was never seen face-up. An attack into a
  // Set monster never costs the attacker in battle (it is in Defense Position), only the bounce, which our LP must absorb
  // whatever it hides: a 1500+ ATK attacker probes while we hold 4000+ LP. A Tribute Set (a public action) is left alone.
+ // flag Dec 20b (3cb95b97): a face-up Big Shield Gardna changes to Attack Position (100 ATK) after it is attacked: the
+ // weakest attacker probes it when a stronger one is left to destroy it and the gain beats the bounce-back damage. It sat
+ // at 2600 DEF untouched by Jinzo and The Fiend Megacyber. Returns the net gain (0 = no probe).
+ function gardnaProbe(a,t){
+  if(!a||!t||!face(t)||(t.position&1)||pierce(a)||name(t)!=='Big Shield Gardna'||!enabled(t)||t.is_disabled||e.player!==p||battleLocked||combatPower(a,t)>def(t)||(t.controller??1-p)===p)return 0;
+  const ready=own.filter(b=>!same(b,a)&&face(b)&&(b.position&1)&&!(b.attack_count>0)&&!attackBlocked(b,p)&&attackAllowed(b,false));
+  const finisher=Math.max(0,...ready.map(b=>combatPower(b,t))),reflect=battleDamage(def(t)-combatPower(a,t),p);
+  const gain=battleDamage(finisher-atk(t))+targetValue(t);
+  return finisher>atk(t)&&!ready.some(b=>combatPower(b,t)<combatPower(a,t))&&(trapNegated||!theirBack.some(x=>!face(x)))&&reflect<e.lp[p]*.4&&gain>reflect+500&&attackAllowed(a,false)?gain-reflect:0;
+ }
  function probeAttack(a,t){
+  if(gardnaProbe(a,t)>0)return true;/* flag Dec 20b (3cb95b97) */
   if(!a||!t||t.location!==L.MZONE||(t.controller??1-p)===p||face(t)||e.knownFieldCard?.(p,t)||e.player!==p||battleLocked)return false;
   if(e.tributeSets?.has?.(e.fieldKnowledge?.key?.(t)))return false;
   return atk(a)>=1500&&e.lp[p]>=4000&&attackAllowed(a,false)&&!attackBackfires(a,t);
@@ -4608,7 +4841,7 @@ export function smartContext(e,p,L,prompt=null){
   const field=q(side,L.MZONE).filter(x=>!same(x,c));field.push({...c,controller:side,...(c.location===L.MZONE?{}:{position:1})});
   const is=t=>!!(data(c).type&t),attributes=fieldAttributes(c,side),level=lvl(c);
   return (only?[only]:e.aiModifiers?.statRelics?.[side]||[]).reduce((sum,r)=>{
-   const a=r.amount||0,match=!r.filter||r.filter===statRace(c)||r.filter?.split('/').includes(statRace(c))||statRace(c)==='Beast-Warrior'&&['Warrior','Beast'].includes(r.filter)||attributes.has(String(r.filter).toUpperCase());let v=0;
+   const a=r.amount||0,match=!r.filter||String(r.filter).split('/').some(f=>isRace(c,f))||isRace(c,'Beast-Warrior')&&['Warrior','Beast'].includes(r.filter)||attributes.has(String(r.filter).toUpperCase());let v=0;
    switch(r.effect){
     case 'def':v=a;break;case 'both':v=match?a:0;break;
     case 'approved_brittle_armor':v=900;break;case 'approved_cracked_sword':v=-1000;break;case 'approved_iron_silence':v=600;break;
@@ -4621,18 +4854,21 @@ export function smartContext(e,p,L,prompt=null){
     case 'approved_anime_rule_3':v=q(side,L.SZONE).some(x=>x.sequence===5&&face(x))?0:-1000;break;
     case 'approved_grave_lantern':v=Math.min(800,100*(q(side,L.GRAVE).filter(x=>data(x).type&1).length+tributesToGrave(c)));break;
     case 'approved_jesters_coin':v=side===0?300*(e.jesterCall||0):0;break;
-    case 'variant_chitin_carapace':case 'fused_insect_swarm':v=statRace(c)==='Insect'?800:0;break;
+    case 'variant_chitin_carapace':case 'fused_insect_swarm':v=isRace(c,'Insect')?800:0;break;
     // Rex Raptor's Cold Blood (2026-12-08): Reptiles +300 ATK/DEF while either player has a face-up Field Spell.
-    case 'variant_cold_blood':v=statRace(c)==='Reptile'&&[0,1].some(s=>q(s,L.SZONE).some(x=>x&&x.sequence===5&&face(x)))?300:0;break;
+    case 'variant_cold_blood':v=isRace(c,'Reptile')&&[0,1].some(s=>q(s,L.SZONE).some(x=>x&&x.sequence===5&&face(x)))?300:0;break;
     case 'fused_necrovalley_throne':v=setMatch(c,0x2e)?800:0;break;
     case 'fused_gaia_plate':v=1500;break;case 'fused_commoners_crown':v=is(0x10)?1000:0;break;
     // relics_dec9.py (2026-12-09).
     case 'fused_inferno_crown':v=hasAttribute(c,'FIRE')?400:0;break;case 'fused_maelstrom':v=hasAttribute(c,'WATER')?400:0;break;
     case 'fused_gaias_bulwark':v=hasAttribute(c,'EARTH')?400:0;break;case 'fused_wildfire':v=hasAttribute(c,'FIRE')?200:0;break;
-    case 'fused_my_pride_and_soul':v=statRace(c)==='Dragon'?800:0;break;
+    // Discord Dec 19 #2: the Orb fused relics give DEF too (relic_fusions.py, relics_dec9.py).
+    case 'fused_chaos_orb':v=hasAttribute(c,'LIGHT')||hasAttribute(c,'DARK')?400:0;break;case 'fused_cyclone_crown':v=hasAttribute(c,'WIND')?400:0;break;
+    case 'fused_four_elements':v=200*['EARTH','WATER','FIRE','WIND','LIGHT','DARK','DIVINE'].filter(at=>field.some(x=>face(x)&&hasAttribute(x,at))).length;break;
+    case 'fused_my_pride_and_soul':v=isRace(c,'Dragon')?800:0;break;
     case 'fused_mass_grave':v=Math.min(1500,100*(q(side,L.GRAVE).filter(x=>data(x).type&1).length+tributesToGrave(c)));break;
     // Nov 29 fused relics (relic_fusions.nov29).
-    case 'fused_living_monolith':v=statRace(c)==='Rock'?600:0;break;case 'fused_rallying_banner':v=level===4?500:0;break;
+    case 'fused_living_monolith':v=isRace(c,'Rock')?600:0;break;case 'fused_rallying_banner':v=level===4?500:0;break;
     case 'fused_labyrinth_bastion':v=600;break;
     case 'fused_duelist_kingdom_rules':v=q(side,L.SZONE).some(x=>x.sequence===5&&face(x))?Math.floor(Math.max(0,data(c).defense||0)*3/10):0;break;
     case 'variant_village_banner':v=lvl(c)===4?200:0;break;
@@ -4657,7 +4893,7 @@ export function smartContext(e,p,L,prompt=null){
   const handAfter=q(side,L.HAND).filter(x=>!same(x,c)).length;
   const attributes=fieldAttributes(c,side);
   return (only?[only]:e.aiModifiers?.statRelics?.[side]||[]).reduce((sum,r)=>{
-   const a=r.amount||0,k=r.effect||'atk',match=!r.filter||r.filter===statRace(c)||r.filter?.split('/').includes(statRace(c))||statRace(c)==='Beast-Warrior'&&['Warrior','Beast'].includes(r.filter)||attributes.has(String(r.filter).toUpperCase());let v=0;
+   const a=r.amount||0,k=r.effect||'atk',match=!r.filter||String(r.filter).split('/').some(f=>isRace(c,f))||isRace(c,'Beast-Warrior')&&['Warrior','Beast'].includes(r.filter)||attributes.has(String(r.filter).toUpperCase());let v=0;
    switch(k){
     case 'atk':case 'both':v=match?a:0;if(k==='atk'&&r.parameters?.dark_magician&&name(c).includes('Dark Magician'))v+=Number(r.parameters.dark_magician)||0;break;
     case 'small':v=level<=3?a:0;break;
@@ -4688,13 +4924,13 @@ export function smartContext(e,p,L,prompt=null){
     // Fused relics (relic_fusions.py).
     case 'fused_chaos_orb':v=hasAttribute(c,'LIGHT')||hasAttribute(c,'DARK')?400:0;break;
     // The user's relic picks of 2026-12-09 (relics_dec9.py): permanent bonuses only (Dark Ruler's Court's +300s grow in the duel).
-    case 'fused_dark_rulers_court':v=statRace(c)==='Fiend'?600:0;break;
-    case 'fused_banner_of_the_vanguard':v=['Warrior','Beast-Warrior'].includes(statRace(c))?500:0;break;
+    case 'fused_dark_rulers_court':v=isRace(c,'Fiend')?600:0;break;
+    case 'fused_banner_of_the_vanguard':v=['Warrior','Beast-Warrior'].some(r=>isRace(c,r))?500:0;break;
     case 'fused_inferno_crown':v=hasAttribute(c,'FIRE')?400:0;break;case 'fused_maelstrom':v=hasAttribute(c,'WATER')?400:0;break;
     case 'fused_cyclone_crown':v=hasAttribute(c,'WIND')?400:0;break;case 'fused_gaias_bulwark':v=hasAttribute(c,'EARTH')?400:0;break;
-    case 'fused_wildfire':v=(statRace(c)==='Pyro'?600:0)+(hasAttribute(c,'FIRE')?200:0);break;
+    case 'fused_wildfire':v=(isRace(c,'Pyro')?600:0)+(hasAttribute(c,'FIRE')?200:0);break;
     // relics_dec9b.py (2026-12-09): Apex Predator's +500; the rest change only in the duel (Summons, battles, LP changes).
-    case 'fused_apex_predator':v=['Beast','Beast-Warrior'].includes(statRace(c))?500:0;break;
+    case 'fused_apex_predator':v=['Beast','Beast-Warrior'].some(r=>isRace(c,r))?500:0;break;
     case 'fused_four_elements':v=200*['EARTH','WATER','FIRE','WIND','LIGHT','DARK','DIVINE'].filter(at=>field.some(x=>face(x)&&hasAttribute(x,at))).length;break;
     case 'fused_harpie_nest':v=setMatch(c,0x64)?800:0;break;
     case 'fused_amazoness_village':v=setMatch(c,0x4)?800:0;break;
@@ -4704,18 +4940,18 @@ export function smartContext(e,p,L,prompt=null){
     case 'fused_necrovalley_throne':v=setMatch(c,0x2e)?800:0;break;
     case 'fused_masterwork_blade':v=800;break;case 'fused_giant_killers_cradle':v=level<=3?1000:0;break;
     case 'fused_titans_covenant':v=level>=5?1200:0;break;case 'fused_commoners_crown':v=is(0x10)?1000:0;break;
-    case 'fused_undying_legion':v=statRace(c)==='Zombie'?1200:0;break;case 'fused_grand_ritual_altar':v=200*(e.aiModifiers?.ritualScar||0);break;
+    case 'fused_undying_legion':v=isRace(c,'Zombie')?1200:0;break;case 'fused_grand_ritual_altar':v=200*(e.aiModifiers?.ritualScar||0);break;
     case 'fused_tyrants_throne':v=field.length===1?1200:0;break;
-    case 'fused_immortal_dark_magic':v=statRace(c)==='Spellcaster'?600:0;break;
-    case 'fused_my_pride_and_soul':v=statRace(c)==='Dragon'?800:0;break;
+    case 'fused_immortal_dark_magic':v=isRace(c,'Spellcaster')?600:0;break;
+    case 'fused_my_pride_and_soul':v=isRace(c,'Dragon')?800:0;break;
     // Level Up Chain: LV monsters +500 ATK (Discord, Nameless, 2026-11-22: Horus LV4's forecast left it out).
     case 'fused_level_up_chain':v=setMatch(c,0x41)?500:0;break;
     case 'fused_toon_kingdom':v=is(0x400000)?500:0;break;
     // Missing from the hand forecast until 2026-11-25 (Discord, Kingstersam and CITYDRIVER: Insect Swarm's +800).
-    case 'fused_insect_swarm':v=statRace(c)==='Insect'?800:0;break;case 'fused_eternal_garden':v=statRace(c)==='Plant'?800:0;break;
+    case 'fused_insect_swarm':v=isRace(c,'Insect')?800:0;break;case 'fused_eternal_garden':v=isRace(c,'Plant')?800:0;break;
     // Rex Raptor's relics (2026-12-08): Pack of Tyrants (Dinosaurs +600), Perfect Adaptation (Reptiles +600), Cold Blood.
-    case 'fused_pack_of_tyrants':v=statRace(c)==='Dinosaur'?600:0;break;case 'fused_perfect_adaptation':v=statRace(c)==='Reptile'?600:0;break;
-    case 'variant_cold_blood':v=statRace(c)==='Reptile'&&[0,1].some(s=>q(s,L.SZONE).some(x=>x&&x.sequence===5&&face(x)))?300:0;break;
+    case 'fused_pack_of_tyrants':v=isRace(c,'Dinosaur')?600:0;break;case 'fused_perfect_adaptation':v=isRace(c,'Reptile')?600:0;break;
+    case 'variant_cold_blood':v=isRace(c,'Reptile')&&[0,1].some(s=>q(s,L.SZONE).some(x=>x&&x.sequence===5&&face(x)))?300:0;break;
     case 'fused_spirit_sanctuary':v=is(0x200)?500:0;break;case 'fused_gadget_gadget':v=setMatch(c,0x51)?500:0;break;
     // Each face-up Archfiend you control (this one included once it is summoned) adds 400 to every Archfiend.
     case 'fused_terrorking_magnus':v=setMatch(c,0x45)?400*field.filter(x=>face(x)&&setMatch(x,0x45)).length:0;break;
@@ -4728,14 +4964,14 @@ export function smartContext(e,p,L,prompt=null){
     case 'fused_genetic_override':v=300*(field.length+q(1-side,L.MZONE).length);break;
     case 'fused_mass_grave':v=Math.min(1500,100*(q(side,L.GRAVE).filter(x=>data(x).type&1).length+tributesToGrave(c)));break;
     // Nov 29 fused relics (relic_fusions.nov29). Storm Conduit counts every other face-up Thunder on both fields.
-    case 'fused_machine_kings_coating':v=statRace(c)==='Machine'?600:0;break;case 'fused_living_monolith':v=statRace(c)==='Rock'?600:0;break;
-    case 'fused_storm_conduit':v=statRace(c)==='Thunder'?600+300*[...field,...q(1-side,L.MZONE)].filter(x=>!same(x,c)&&face(x)&&statRace(x)==='Thunder').length:0;break;
+    case 'fused_machine_kings_coating':v=isRace(c,'Machine')?600:0;break;case 'fused_living_monolith':v=isRace(c,'Rock')?600:0;break;
+    case 'fused_storm_conduit':v=isRace(c,'Thunder')?600+300*[...field,...q(1-side,L.MZONE)].filter(x=>!same(x,c)&&face(x)&&isRace(x,'Thunder')).length:0;break;
     case 'fused_rallying_banner':v=(level===4?500:0)+(e.lp[side]<e.lp[1-side]?700:0);break;
     case 'fused_duelist_kingdom_rules':v=q(side,L.SZONE).some(x=>x.sequence===5&&face(x))?Math.floor(Math.max(0,data(c).attack||0)*3/10):0;break;
-    case 'fused_ocean_dominion':v=['Aqua','Fish','Sea Serpent'].includes(statRace(c))?600:0;break;
+    case 'fused_ocean_dominion':v=['Aqua','Fish','Sea Serpent'].some(r=>isRace(c,r))?600:0;break;
     case 'variant_village_banner':v=level===4?200:0;break;
     case 'variant_counterweight':v=100*[...q(side,L.MZONE),...q(side,L.SZONE)].reduce((n,x)=>n+(Number(x.counters?.[1]??x.counters?.['1'])||0),0);break;
-    case 'overcharge':v=statRace(c)==='Thunder'?a*field.filter(x=>!same(x,c)&&face(x)&&statRace(x)==='Thunder').length:0;break;
+    case 'overcharge':v=isRace(c,'Thunder')?a*field.filter(x=>!same(x,c)&&face(x)&&isRace(x,'Thunder')).length:0;break;
     case 'kindred_bond':v=a*field.filter(x=>!same(x,c)&&face(x)&&statRace(x)===statRace(c)).length;break;
     case 'terrorking_atk':v=c.code===Number(r.filter)?a*[...field,...q(1-side,L.MZONE)].filter(x=>!same(x,c)&&face(x)&&setMatch(x,0x45)).length:0;break;
    }return sum+(relic(side,'almighty')?Math.max(0,v):v);
@@ -4776,7 +5012,11 @@ function starBoyLift(){if(!effectsEnabled(p)||openingTurn||e.player!==p||e.phase
  if(!enemy.length)return attackers.length>=2;
  return attackers.some(a=>enemy.some(t=>{if(!known(t))return false;const up=face(t)&&(t.position&1),after=power(t)+(up&&hasAttribute(t,'WATER')?500:0)-(up&&hasAttribute(t,'FIRE')?400:0);return atk(a)<=power(t)&&atk(a)+500>after;}));}
 // cpu-decks forum review 2026-12-14 (Dark Renewal / Magical Dimension): see preferSet.
-function spellcasterOpener(c){if(race(c)!=='Spellcaster'||c.location!==L.HAND||!effectsEnabled(p)||own.some(x=>face(x)&&race(x)==='Spellcaster'))return false;if((data(c).defense||0)-(data(c).attack||0)>=1500)return false;
+// flag Dec 20b (5b353d88): Ninjitsu Art of Transformation Tributes a face-up "Ninja" monster, so a Ninja is not Set beside
+// it (Ninja Grandmaster Sasuke was Set next to a Set Ninjitsu Art). Needs a Beast/Winged Beast/Insect it can then summon.
+function ninjaOpener(c){if(c.location!==L.HAND||!/Ninja/.test(name(c))||!(data(c).type&1)||!effectsEnabled(p)||own.some(x=>face(x)&&/Ninja/.test(name(x))))return false;
+  const cap=lvl(c)+3;return [...hand,...back].some(x=>name(x)==='Ninjitsu Art of Transformation'&&!(x.location===L.SZONE&&face(x)))&&[...q(p,L.DECK),...hand].some(x=>(data(x).type&1)&&['Beast','Winged Beast','Insect'].includes(race(x))&&lvl(x)<=cap);}
+function spellcasterOpener(c){if(ninjaOpener(c))return true;/* flag Dec 20b (5b353d88) */if(race(c)!=='Spellcaster'||c.location!==L.HAND||!effectsEnabled(p)||own.some(x=>face(x)&&race(x)==='Spellcaster'))return false;if((data(c).defense||0)-(data(c).attack||0)>=1500)return false;
   return [...hand,...back].some(x=>name(x)==='Dark Renewal'&&!(x.location===L.SZONE&&face(x)))||[...hand,...back].some(x=>name(x)==='Magical Dimension'&&!(x.location===L.SZONE&&face(x)))&&hand.some(x=>!same(x,c)&&(data(x).type&1)&&race(x)==='Spellcaster'&&!/cannot be Special Summoned by other ways/i.test(e.cards.get(x.code)?.desc||''));}
 function preferSet(c){const n=name(c);if(wanghuDestroys(c))return true;/* Cats deck review, 2026-12-08 (Xaddgx): Hand of Nephthys is played face-up to use its effect at once (duel.js keptInHand keeps it
    in hand otherwise), and Cat's Ear Tribe only works face-up (a Set one has 100 DEF). */if(['Hand of Nephthys',"Cat's Ear Tribe"].includes(n)&&effectsEnabled(p))return false;/* cpu-decks forum review 2026-12-14 (dice group): Gambler of Legend / Sand Gambler face-up when their toss pays (coinGambleReady); preferSet had kept the summonUtility pick Set. */if(c.location===L.HAND&&coinGambleReady(c))return false;/* cpu-decks forum review 2026-12-14 (plants group): Lonefire Blossom face-up for its Deck summon (summonUtility). Ultimate Baseball Kid face-up ("AI should always summon Ultimate Baseball Kid face-up, and never place it in defense mode", Xaddgx; it was Set 39 times, base trace game 49 turn 2) behind our Gravity Bind or Level Limit - Area B (Set too), or when its ATK with the FIRE monsters on the field beats their strongest. */if(n==='Lonefire Blossom'&&c.location===L.HAND&&effectsEnabled(p)&&own.length<5&&lonefirePick())return false;if(n==='Ultimate Baseball Kid'&&c.location===L.HAND&&effectsEnabled(p)&&(back.some(x=>['Gravity Bind','Level Limit - Area B'].includes(name(x))&&!x.is_disabled)||projectedAttack(c)>=Math.max(0,...enemy.filter(known).map(power))))return false;/* cpu-decks forum review 2026-12-14 (Xaddgx's Van'Dalgyon and Sorcerer of Dark Magic decks): Dark Renewal (in hand or Set) and Magical Dimension (with another Spellcaster in hand it can bring out) need a face-up Spellcaster of ours. With none, a Spellcaster is Summoned face-up, not Set (Peten and Witch were Set 41 and 13 times beside a Set Dark Renewal). Not a wall like Neo Aqua Madoor (DEF 1500+ over ATK). */if(spellcasterOpener(c))return false;/* cpu-decks forum review 2026-12-14 (Xaddgx's Jinzo - Psycho Voltage deck): Ectoplasmer only Tributes a face-up monster, and Malice Doll of Demise comes back each Standby Phase after Ectoplasmer sends it away, so beside an Ectoplasmer (face-up or in hand) it is Summoned face-up: Set, it burned nothing (after2 game 38, turn 1). */if(name(c)==='Malice Doll of Demise'&&c.location===L.HAND&&effectsEnabled(p)&&[...hand,...back].some(x=>name(x)==='Ectoplasmer'&&!(x.location===L.SZONE&&!face(x))))return false;if(sleepFlips&&!(data(c).type&0x200000))return false;if(n==='Rescue Cat'&&effectsEnabled(p)&&rescueCatReady())return false;if(n==='Milus Radiant'&&milusLift())return false;if(n==='Star Boy'&&starBoyLift())return false;if(n==='Fire Princess'&&firePrincessSafe())return false;
@@ -4869,7 +5109,7 @@ function preferSet(c){const n=name(c);if(wanghuDestroys(c))return true;/* Cats d
    if(hits.length)return 5000+Math.max(...hits.map(targetValue))+projectedAttack({...c,controller:p,location:L.HAND})/10+(name(c)==='Ryu Senshi'&&e.lp[p]>3000&&theirBack.some(x=>!face(x))?20:0);
    // cpu-decks forum review 2026-12-14 (Xaddgx's Sorcerer of Dark Magic deck): the Fusion goes back at the End Phase anyway,
    // so it is a free Tribute: Sanwitch + a face-up Level 6+ Spellcaster Special Summon Sorcerer of Dark Magic from the hand,
-   // or it pays a Tribute Summon in hand we cannot make without it. On an empty field it attacks directly (from 4000 LP).
+   // or it pays a Tribute Summon in hand we cannot make without it.
    // The Scientist passed 62 of 67 chances, every one with nothing of theirs to run over.
    const plan=scientistTributePlan(c);if(plan>0)return 4000+plan/10;
    // For Creature Swap the weakest Fusion: it is theirs for the rest of our turn.
@@ -4888,7 +5128,8 @@ function preferSet(c){const n=name(c);if(wanghuDestroys(c))return true;/* Cats d
   if(e.normalSummonTurn?.[p]!==e.turn){const bodies=own.filter(x=>!noTributeSummon(x)).length;
    const lift=hand.filter(x=>(data(x).type&1)&&!(data(x).type&0x40c0)&&!/cannot be Normal Summoned/i.test(e.cards.get(x.code)?.desc||'')).map(x=>({x,need:effectiveLevel(x,true)>6?2:effectiveLevel(x,true)>4?1:0})).filter(o=>o.need>bodies&&o.need<=bodies+1&&projectedAttack(o.x)>=2000).sort((a,b)=>projectedAttack(b.x)-projectedAttack(a.x))[0];
    if(lift)return projectedAttack(lift.x);}
-  if(!enemy.length&&!openingTurn&&prompt?.to_bp===true&&!battleLocked&&e.lp[p]>=4000&&!attackBlocked(body,p,true))return projectedAttack(body);
+  // flag Dec 20 (09dc92ca): no direct-attack payoff here. The Scientist's Fusion "cannot attack your opponent directly",
+  // so on an empty field it paid 1000 LP three times for nothing.
   return 0;
  }
  function blockAttackUseful(target){
@@ -4898,6 +5139,18 @@ function preferSet(c){const n=name(c);if(wanghuDestroys(c))return true;/* Cats d
  }
  // The battle damage we take if this attack goes through; defender is null for a direct attack.
  // Muka Muka and friends lose ATK with every card that leaves the hand: with an attack to make, set cards afterwards.
+ // flag Dec 20b (1ce1895d): monsters whose ATK counts the cards in our hand (Slifer the Sky Dragon 1000 each, Muka Muka 300).
+ const handSizeAtk=x=>!face(x)||!enabled(x)?0:name(x)==='Slifer the Sky Dragon'?1000:['Muka Muka','Enraged Muka Muka'].includes(name(x))?300:0;
+ // Playing card c from the hand drops such a monster from above their strongest face-up monster to at or below it, so it
+ // is run over next turn: Slifer at 5000 went to 3000 (Hyena summoned, Jar of Greed Set) against a 2900 Dark Paladin.
+ // Draw Spells (they refill the hand) are not held.
+ function handFloor(c,activate=false){
+  if(!c||c.location!==L.HAND||e.player!==p||activate&&/\bdraw\b/i.test(e.cards.get(c.code)?.desc||''))return false;
+  // A Trap that is not a draw card (Waboku, Negate Attack) protects the monster once Set: it may still be Set in Main Phase 2.
+  if(!activate&&e.phase>=0x100&&(data(c).type&4)&&!/\bdraw\b/i.test(e.cards.get(c.code)?.desc||''))return false;
+  const top=Math.max(0,...enemy.filter(x=>face(x)&&!attackBlocked(x,1-p,true)).map(atk));
+  return own.some(x=>{const per=face(x)&&(x.position&1)?handSizeAtk(x):0;return per&&atk(x)>top&&atk(x)-per<=top;});
+ }
  function holdHandForBattle(){
   return remainingAttackers().some(a=>enabled(a)&&['Muka Muka','Enraged Muka Muka','Slifer the Sky Dragon'].includes(name(a))&&attackAllowed(a,!enemy.length)&&(!enemy.length||enemy.some(t=>atk(a)>power(t))));
  }
@@ -4929,6 +5182,9 @@ function preferSet(c){const n=name(c);if(wanghuDestroys(c))return true;/* Cats d
   if((prompt?.selects||[]).some(x=>!same(x,c)&&['Sakuretsu Armor','Mirror Force'].includes(name(x))&&removalAffects(x,attacker,name(x),{destroy:true,targeting:name(x)==='Sakuretsu Armor'})&&activation(x,true)>=0))return -1;
   const defender=e.attackTarget&&own.find(x=>same(x,e.attackTarget)),damage=attackDamageToUs(attacker,defender);
   if(damage>=e.lp[p])return 160;
+  // flag Dec 20b (2cd64d79): our Shrink in the Damage Step makes our face-up Attack Position defender destroy the attacker,
+  // which beats only stopping it: Enemy Controller (110) went first on Dark Magician attacking Twin-Headed Behemoth (1500).
+  if(defender&&face(defender)&&(defender.position&1)&&!resilient(attacker,defender)&&(prompt?.selects||[]).some(x=>!same(x,c)&&name(x)==='Shrink'&&removalAffects(x,attacker,'Shrink',{targeting:true,destroy:false}))&&combatPower(attacker,defender)-Math.ceil(Math.max(0,data(attacker).attack??0)/2)<atk(defender))return -1;
   // Keep the card for a bigger attack still to come.
   if(enemy.some(x=>!same(x,attacker)&&remainingBattleDamage(x)>0&&atk(x)>=atk(attacker)+500))return -1;
   if(destroyedWhenTargeted(attacker))return 100;
@@ -4991,9 +5247,12 @@ function preferSet(c){const n=name(c);if(wanghuDestroys(c))return true;/* Cats d
   }
   // A Monarch's "when Tribute Summoned" effect is worth the summon when it has something to hit (flag c9299a1c2a, 2026-11-07).
   function monarchHasTarget(n){
-   if(n==='Zaborg the Thunder Monarch')return enemy.length>0;
+   // flag Dec 20 (5045c51b): their monster under our Soul Exchange is the Tribute, not a target left for Zaborg/Caius (Zaborg
+   // then destroyed itself).
+   const taken=soulExchanged(),left=enemy.filter(x=>!(taken&&same(x,taken)));
+   if(n==='Zaborg the Thunder Monarch')return left.length>0;
    if(n==='Mobius the Frost Monarch')return theirBack.some(x=>!effectShielded(x));
-   if(n==='Caius the Shadow Monarch')return [...enemy,...theirBack].length>0;
+   if(n==='Caius the Shadow Monarch')return [...left,...theirBack].length>0;
    if(n==='Granmarg the Rock Monarch')return [...enemy,...theirBack].some(x=>!face(x));
    if(n==='Thestalos the Firestorm Monarch')return q(1-p,L.HAND).length>0;
    return false;
@@ -5038,7 +5297,7 @@ function preferSet(c){const n=name(c);if(wanghuDestroys(c))return true;/* Cats d
    if(!ourLock&&enemy.some(x=>face(x)&&(x.position&1)&&atk(x)>projectedAttack(c)))return false;
    return hand.some(x=>!same(x,c)&&(data(x).type&2))||back.some(x=>face(x)&&!x.is_disabled&&name(x)==='Messenger of Peace');
   }
-  function summonUtility(c){if(replayRule('efficient_sacrifice')&&name(c)==='Dark Dust Spirit')return summonScore(c)>0;if(exodiaPieces.has(c.code))return false;if(spellCounterCollector(c))return true;if(virusFodderSummon(c))return true;/* flag Dec 15c (86936644, cpu-watch): preferSet already keeps a Spellcaster face-up for Dark Renewal (spellcasterOpener), but the summon list also needs a reason, so Peten the Dark Clown was still Set on turn 1 beside Dark Renewal (a Set monster is no Spellcaster to send). Not into a face-up attacker of theirs that runs it over. */if(c.location===L.HAND&&own.length<5&&spellcasterOpener(c)&&!enemy.some(x=>face(x)&&(x.position&1)&&atk(x)>projectedAttack(c)))return true;const n=name(c);/* cpu-decks forum review 2026-12-14 (plants group): Lonefire Blossom face-up for its Deck summon (it was Set 115 times as a 500/1400 wall); Spirit of Flames and Inferno come from the hand for a GY FIRE monster ("AI should always Special Summon this card", Xaddgx; one stayed in hand on an empty field facing an 1800, base trace game 03). */if(n==='Lonefire Blossom'&&c.location===L.HAND&&effectsEnabled(p)&&own.length<5&&lonefirePick()&&!hand.some(x=>!same(x,c)&&(data(x).type&1)&&lvl(x)<=4&&projectedAttack(x)>=1800))return true;if((n==='Spirit of Flames'||n==='Inferno')&&c.location===L.HAND&&own.length<5)return true;/* Xaddgx: "always summon Ultimate Baseball Kid if it has stall cards, or if two or more Fire-type monsters exist on the field, or if DNA Transplant is on the field". */if(n==='Ultimate Baseball Kid'&&c.location===L.HAND&&effectsEnabled(p)&&own.length<5&&(back.some(x=>['Gravity Bind','Level Limit - Area B','DNA Transplant'].includes(name(x))&&!x.is_disabled)||projectedAttack(c)>=2500))return true;/* Same review: a 2-Tribute Summon beside our face-up Precious Cards from Beyond draws 2 (game 17 turn 10: Precious Cards went up, then Infernal Flame Emperor stayed in hand beside a borrowed Harpie Lady and a Spirit of Flames). */if(c.location===L.HAND&&lvl(c)>=7&&own.length>=2&&back.some(x=>face(x)&&enabled(x)&&name(x)==='Precious Cards from Beyond'))return true;/* cpu-decks forum review 2026-12-14 (dice group, Kyky's Shane Jordan note): Gambler of Legend and Sand Gambler are summoned face-up when their toss is worth it on this board (coinGambleReady), not Set where it cannot be used. */if(c.location===L.HAND&&own.length<5&&coinGambleReady(c))return true;/* Dandylion deck review, 2026-12-08: a field Gigaplant's Gemini Summon, Vampiric Orchis with Des Dendle in hand. */if(n==='Gigaplant'&&c.location===L.MZONE)return effectsEnabled(p)&&own.length<5&&gigaplantPick();if(n==='Vampiric Orchis'&&c.location===L.HAND&&effectsEnabled(p)&&has(hand,'Des Dendle')&&own.length<4)return true;/* Lava Golem deck review, 2026-11-30: from the hand Lava Golem goes to their field, its use the trade (deck trace game 11: a Witch was Set instead). */if(n==='Lava Golem'&&c.location===L.HAND)return !!lavaGolemTrade();/* Daedalus deck review, 2026-11-30: Fenrir and Aqua Spirit (daedalusFodder). */if(daedalusFodder(c))return true;if(raiderSummon(c))return true;if(egyptianGods.has(n))return true;/* Gradius' Option is a free body from the hand that copies our face-up Gradius: only 1 of 57 chances was taken (Nazz's Vagabond deck review, 2026-11-29). */if(n==="Gradius' Option")return own.some(x=>face(x)&&name(x)==='Gradius');/* Andro Sphinx and Sphinx Teleia come from the hand for 500 LP while a Pyramid of Light is face-up: a 3000/2500 or 2500/3000 body even on the turn it cannot attack. A Teleia stayed in hand beside an empty enemy field (Anubis deck review, 2026-11-30). */if((n==='Andro Sphinx'||n==='Sphinx Teleia')&&c.location===L.HAND&&own.length<5&&e.lp[p]>1000&&[...back,...theirBack].some(x=>face(x)&&!x.is_disabled&&name(x)==='Pyramid of Light'))return true;/* Heavy Mech Support Platform is summoned to equip itself to a face-up Machine of ours (+500 ATK/DEF, and it is destroyed instead): it was Set as a 500/500 wall 40 times and equipped once (same review). */if(n==='Heavy Mech Support Platform'&&c.location===L.HAND&&effectsEnabled(p)&&own.some(x=>face(x)&&race(x)==='Machine'&&name(x)!==n&&name(x)!=="Gradius' Option"&&atk(x)>=900&&!back.some(b=>name(b)===n&&same(b.equipCard||b.equip_card,x))))return true;/* Ishizu's free Special Summon: always take it (user, 2026-11-04). */if(n==='Soul of Purity and Light')return true;/* Gigantes and The Rock Spirit come from the hand for a Graveyard EARTH monster: a free blocker on an empty field against their attackers; only attackers were Special Summoned, so Gigantes stayed in hand under a 2700 + 1900 attack (deck trace, 2026-11-17). */if((n==='Gigantes'||n==='The Rock Spirit')&&c.location===L.HAND&&!own.length&&enemy.some(x=>face(x)&&(x.position&1)&&atk(x)>0))return true;if(deck.contactFusionUseful(c))return true;if(!effectsEnabled(p))return false;/* Dark Magician of Chaos returns a Spell from our GY at the End Phase only if it was summoned: it was Tribute Set 9 times in 50 duels (Main Phase 2, Swords of Revealing Light up), paying two monsters for a 2600 DEF wall and no Spell (Relinquished deck review, 2026-11-30). */if(n==='Dark Magician of Chaos'&&q(p,L.GRAVE).some(x=>data(x).type&2))return true;if(chaosBanishReady(c))return true;if(ojamaComboSummon(c))return true;if(swordsWomanShield(c))return true;/* Toon Mermaid comes from the hand for free beside Toon World and attacks directly from next turn while they have no Toon. With only 1400 ATK it never passed the attacker check and sat in hand on empty fields, a Toon Summoned Skull and a Blue-Eyes Toon Dragon waiting for a Tribute beside it (deck trace, 2026-11-17). */if(n==='Toon Mermaid'&&c.location===L.HAND&&toonWorld&&own.length<5&&!attackBlocked(c,p,true)&&!enemy.some(x=>face(x)&&(data(x).type&0x400000)))return true;/* cpu-decks forum review 2026-12-14 (misc group, Alister T3): beside our face-up Toon World a Toon that attacks directly while they have no Toon is Normal Summoned face-up when its ATK is its better stat (Toon Gemini Elf 1900/900), not Set: it was Set 9 times beside Toon World as a 900 DEF wall, and a Set Toon flipped next turn still cannot attack that turn. Not into a face-up attacker of theirs that beats it. */if(n!=='Toon Mermaid'&&(data(c).type&0x400000)&&c.location===L.HAND&&own.length<5&&back.some(x=>face(x)&&name(x)==='Toon World')&&atk(c)>=def(c)&&/attack your opponent directly/i.test(e.cards.get(c.code)?.desc||'')&&!enemy.some(x=>face(x)&&((data(x).type&0x400000)||(x.position&1)&&atk(x)>atk(c))))return true;if(ritualSearcherUseful(n))return true;if(exodiaPlan&&handSearch.has(n)&&q(p,L.DECK).some(missingPiece))return true;if(monarchHasTarget(n))return true;return (n==='Star Boy'&&starBoyLift())||(n==='Rescue Cat'&&rescueCatReady())||(n==='Magical Scientist'&&scientistUseful())||(n==='Kaibaman'&&hand.some(x=>name(x)==='Blue-Eyes White Dragon'))||(n==='The Creator Incarnate'&&hand.some(x=>name(x)==='The Creator'))||(n==='The Agent of Force - Mars'&&projectedAttack(c)>=1400)||(n==='Command Knight'&&[...own,...hand].some(x=>!same(x,c)&&race(x)==='Warrior'))||(n==='Mokey Mokey'&&has([...hand,...back],'Mokey Mokey Smackdown'))||(n==='Viser Des'&&enemy.length&&e.lp[p]>Math.max(0,...enemy.filter(x=>face(x)&&(x.position&1)).map(x=>atk(x)-projectedAttack(c))))||(n==='Relinquished'&&enemy.some(face))||(n==='Cyber-Stein'&&e.lp[p]>6000&&q(p,L.EXTRA).some(t=>atk(t)>=3000))||(n==='The Winged Dragon of Ra'&&summonScore(c)>=0)||(n==='Megarock Dragon'&&projectedAttack(c)>=1400&&own.length<5)||n==='Breaker the Magical Warrior'&&theirBack.length>0||n==='Tribe-Infecting Virus'&&virusSweep(c)||n==='Orca Mega-Fortress of Darkness'&&orcaReady(c)||n==='Dark Jeroid'&&enemy.some(x=>face(x)&&atk(x)>0&&((!openingTurn&&prompt?.to_bp!==false&&!battleLocked&&(x.position&1)&&atk(x)-800<Math.max(projectedAttack(c),...own.filter(a=>face(a)&&(a.position&1)&&!attackBlocked(a,p)).map(atk)))||own.some(a=>face(a)&&atk(x)>power(a)&&atk(x)-800<=power(a))))||n==='Exiled Force'&&enemy.some(x=>targetValue(x)>=2400)||/* flag Dec 9 (6ec9fe4d4c): under Reversed Remedy their burn heals the opponent and Cure Mermaid's LP gain hurts us */!remedy&&(['Fire Princess','Bowganian'].includes(n)||(n==='Cure Mermaid'&&firePrincess))||/* flag Dec 9 (c03e8aa02e): Cat's Ear Tribe face-up in Attack Position trades with any attacker (its original ATK becomes 200); Set, its 100 DEF just loses. Not while a monster of theirs has ATK above its original ATK (boosts stay). */(n==="Cat's Ear Tribe"&&c.location===L.HAND&&own.length<5&&!enemy.some(x=>face(x)&&atk(x)>(data(x).attack||0)))||(n==='Inaba White Rabbit'&&e.turn>1&&prompt?.to_bp===true&&!battleLocked&&!attackBlocked(c,p,true));}
+  function summonUtility(c){if(replayRule('efficient_sacrifice')&&name(c)==='Dark Dust Spirit')return summonScore(c)>0;if(exodiaPieces.has(c.code))return false;if(c.location===L.HAND&&own.length<5&&faceUpOnlyEffect(c)&&faceUpSafe(c))return true;/* flag Dec 20b (0f244220, 4c64f462) */if(spellCounterCollector(c))return true;if(virusFodderSummon(c))return true;/* flag Dec 15c (86936644, cpu-watch): preferSet already keeps a Spellcaster face-up for Dark Renewal (spellcasterOpener), but the summon list also needs a reason, so Peten the Dark Clown was still Set on turn 1 beside Dark Renewal (a Set monster is no Spellcaster to send). Not into a face-up attacker of theirs that runs it over. */if(c.location===L.HAND&&own.length<5&&ninjaOpener(c)&&back.some(x=>name(x)==='Ninjitsu Art of Transformation'&&!face(x)))return true;/* flag Dec 20b (5b353d88): a Set Ninjitsu Art Tributes it at once */if(c.location===L.HAND&&own.length<5&&spellcasterOpener(c)&&!enemy.some(x=>face(x)&&(x.position&1)&&atk(x)>projectedAttack(c)))return true;const n=name(c);/* cpu-decks forum review 2026-12-14 (plants group): Lonefire Blossom face-up for its Deck summon (it was Set 115 times as a 500/1400 wall); Spirit of Flames and Inferno come from the hand for a GY FIRE monster ("AI should always Special Summon this card", Xaddgx; one stayed in hand on an empty field facing an 1800, base trace game 03). */if(n==='Lonefire Blossom'&&c.location===L.HAND&&effectsEnabled(p)&&own.length<5&&lonefirePick()&&!hand.some(x=>!same(x,c)&&(data(x).type&1)&&lvl(x)<=4&&projectedAttack(x)>=1800))return true;if((n==='Spirit of Flames'||n==='Inferno')&&c.location===L.HAND&&own.length<5)return true;/* Xaddgx: "always summon Ultimate Baseball Kid if it has stall cards, or if two or more Fire-type monsters exist on the field, or if DNA Transplant is on the field". */if(n==='Ultimate Baseball Kid'&&c.location===L.HAND&&effectsEnabled(p)&&own.length<5&&(back.some(x=>['Gravity Bind','Level Limit - Area B','DNA Transplant'].includes(name(x))&&!x.is_disabled)||projectedAttack(c)>=2500))return true;/* Same review: a 2-Tribute Summon beside our face-up Precious Cards from Beyond draws 2 (game 17 turn 10: Precious Cards went up, then Infernal Flame Emperor stayed in hand beside a borrowed Harpie Lady and a Spirit of Flames). */if(c.location===L.HAND&&lvl(c)>=7&&own.length>=2&&back.some(x=>face(x)&&enabled(x)&&name(x)==='Precious Cards from Beyond'))return true;/* cpu-decks forum review 2026-12-14 (dice group, Kyky's Shane Jordan note): Gambler of Legend and Sand Gambler are summoned face-up when their toss is worth it on this board (coinGambleReady), not Set where it cannot be used. */if(c.location===L.HAND&&own.length<5&&coinGambleReady(c))return true;/* Dandylion deck review, 2026-12-08: a field Gigaplant's Gemini Summon, Vampiric Orchis with Des Dendle in hand. */if(n==='Gigaplant'&&c.location===L.MZONE)return effectsEnabled(p)&&own.length<5&&gigaplantPick();if(n==='Vampiric Orchis'&&c.location===L.HAND&&effectsEnabled(p)&&has(hand,'Des Dendle')&&own.length<4)return true;/* Lava Golem deck review, 2026-11-30: from the hand Lava Golem goes to their field, its use the trade (deck trace game 11: a Witch was Set instead). */if(n==='Lava Golem'&&c.location===L.HAND)return !!lavaGolemTrade();/* Daedalus deck review, 2026-11-30: Fenrir and Aqua Spirit (daedalusFodder). */if(daedalusFodder(c))return true;if(raiderSummon(c))return true;if(egyptianGods.has(n))return true;/* Gradius' Option is a free body from the hand that copies our face-up Gradius: only 1 of 57 chances was taken (Nazz's Vagabond deck review, 2026-11-29). */if(n==="Gradius' Option")return own.some(x=>face(x)&&name(x)==='Gradius');/* Andro Sphinx and Sphinx Teleia come from the hand for 500 LP while a Pyramid of Light is face-up: a 3000/2500 or 2500/3000 body even on the turn it cannot attack. A Teleia stayed in hand beside an empty enemy field (Anubis deck review, 2026-11-30). */if((n==='Andro Sphinx'||n==='Sphinx Teleia')&&c.location===L.HAND&&own.length<5&&e.lp[p]>1000&&[...back,...theirBack].some(x=>face(x)&&!x.is_disabled&&name(x)==='Pyramid of Light'))return true;/* Heavy Mech Support Platform is summoned to equip itself to a face-up Machine of ours (+500 ATK/DEF, and it is destroyed instead): it was Set as a 500/500 wall 40 times and equipped once (same review). */if(n==='Heavy Mech Support Platform'&&c.location===L.HAND&&effectsEnabled(p)&&own.some(x=>face(x)&&race(x)==='Machine'&&name(x)!==n&&name(x)!=="Gradius' Option"&&atk(x)>=900&&!back.some(b=>name(b)===n&&same(b.equipCard||b.equip_card,x))))return true;/* Ishizu's free Special Summon: always take it (user, 2026-11-04). */if(n==='Soul of Purity and Light')return true;/* Gigantes and The Rock Spirit come from the hand for a Graveyard EARTH monster: a free blocker on an empty field against their attackers; only attackers were Special Summoned, so Gigantes stayed in hand under a 2700 + 1900 attack (deck trace, 2026-11-17). */if((n==='Gigantes'||n==='The Rock Spirit')&&c.location===L.HAND&&!own.length&&enemy.some(x=>face(x)&&(x.position&1)&&atk(x)>0))return true;if(deck.contactFusionUseful(c))return true;if(!effectsEnabled(p))return false;/* Dark Magician of Chaos returns a Spell from our GY at the End Phase only if it was summoned: it was Tribute Set 9 times in 50 duels (Main Phase 2, Swords of Revealing Light up), paying two monsters for a 2600 DEF wall and no Spell (Relinquished deck review, 2026-11-30). */if(n==='Dark Magician of Chaos'&&q(p,L.GRAVE).some(x=>data(x).type&2))return true;if(chaosBanishReady(c))return true;if(ojamaComboSummon(c))return true;if(swordsWomanShield(c))return true;/* Toon Mermaid comes from the hand for free beside Toon World and attacks directly from next turn while they have no Toon. With only 1400 ATK it never passed the attacker check and sat in hand on empty fields, a Toon Summoned Skull and a Blue-Eyes Toon Dragon waiting for a Tribute beside it (deck trace, 2026-11-17). */if(n==='Toon Mermaid'&&c.location===L.HAND&&toonWorld&&own.length<5&&!attackBlocked(c,p,true)&&!enemy.some(x=>face(x)&&(data(x).type&0x400000)))return true;/* cpu-decks forum review 2026-12-14 (misc group, Alister T3): beside our face-up Toon World a Toon that attacks directly while they have no Toon is Normal Summoned face-up when its ATK is its better stat (Toon Gemini Elf 1900/900), not Set: it was Set 9 times beside Toon World as a 900 DEF wall, and a Set Toon flipped next turn still cannot attack that turn. Not into a face-up attacker of theirs that beats it. */if(n!=='Toon Mermaid'&&(data(c).type&0x400000)&&c.location===L.HAND&&own.length<5&&back.some(x=>face(x)&&name(x)==='Toon World')&&atk(c)>=def(c)&&/attack your opponent directly/i.test(e.cards.get(c.code)?.desc||'')&&!enemy.some(x=>face(x)&&((data(x).type&0x400000)||(x.position&1)&&atk(x)>atk(c))))return true;if(ritualSearcherUseful(n))return true;if(exodiaPlan&&handSearch.has(n)&&q(p,L.DECK).some(missingPiece))return true;if(monarchHasTarget(n))return true;return (n==='Star Boy'&&starBoyLift())||(n==='Rescue Cat'&&rescueCatReady())||(n==='Magical Scientist'&&scientistUseful())||(n==='Kaibaman'&&hand.some(x=>name(x)==='Blue-Eyes White Dragon'))||(n==='The Creator Incarnate'&&hand.some(x=>name(x)==='The Creator'))||(n==='The Agent of Force - Mars'&&projectedAttack(c)>=1400)||(n==='Command Knight'&&[...own,...hand].some(x=>!same(x,c)&&race(x)==='Warrior'))||(n==='Mokey Mokey'&&has([...hand,...back],'Mokey Mokey Smackdown'))||(n==='Viser Des'&&enemy.length&&e.lp[p]>Math.max(0,...enemy.filter(x=>face(x)&&(x.position&1)).map(x=>atk(x)-projectedAttack(c))))||(n==='Relinquished'&&enemy.some(face))||(n==='Cyber-Stein'&&e.lp[p]>6000&&q(p,L.EXTRA).some(t=>atk(t)>=3000))||(n==='The Winged Dragon of Ra'&&summonScore(c)>=0)||(n==='Megarock Dragon'&&projectedAttack(c)>=1400&&own.length<5)||n==='Breaker the Magical Warrior'&&theirBack.length>0||n==='Tribe-Infecting Virus'&&virusSweep(c)||n==='Orca Mega-Fortress of Darkness'&&orcaReady(c)||n==='Dark Jeroid'&&enemy.some(x=>face(x)&&atk(x)>0&&((!openingTurn&&prompt?.to_bp!==false&&!battleLocked&&(x.position&1)&&atk(x)-800<Math.max(projectedAttack(c),...own.filter(a=>face(a)&&(a.position&1)&&!attackBlocked(a,p)).map(atk)))||own.some(a=>face(a)&&atk(x)>power(a)&&atk(x)-800<=power(a))))||n==='Exiled Force'&&enemy.some(x=>targetValue(x)>=2400)||/* flag Dec 9 (6ec9fe4d4c): under Reversed Remedy their burn heals the opponent and Cure Mermaid's LP gain hurts us */!remedy&&(['Fire Princess','Bowganian'].includes(n)||(n==='Cure Mermaid'&&firePrincess))||/* flag Dec 9 (c03e8aa02e): Cat's Ear Tribe face-up in Attack Position trades with any attacker (its original ATK becomes 200); Set, its 100 DEF just loses. Not while a monster of theirs has ATK above its original ATK (boosts stay). */(n==="Cat's Ear Tribe"&&c.location===L.HAND&&own.length<5&&!enemy.some(x=>face(x)&&atk(x)>(data(x).attack||0)))||(n==='Inaba White Rabbit'&&e.turn>1&&prompt?.to_bp===true&&!battleLocked&&!attackBlocked(c,p,true));}
   // King Tiger Wanghu destroys each monster with 1400 or less ATK that is Normal or Special Summoned, ours too (Discord
   // 2026-11-24: Sinister Serpent was Normal Summoned into their Wanghu and destroyed). Such a monster is Set instead,
   // unless its own summon or leaving the field still pays (Sangan, Witch of the Black Forest).
@@ -5047,7 +5306,11 @@ function preferSet(c){const n=name(c);if(wanghuDestroys(c))return true;/* Cats d
    if(projectedAttack(c,{equips:false})>1400)return false;
    return !/sent from the field to the (?:GY|Graveyard)|(?:When|If) this card is (?:Normal |Special )?Summoned/i.test(e.cards.get(c.code)?.desc||'');
   }
-  function summonScore(c){if(exodiaPieces.has(c.code))return -1;if(wanghuDestroys(c))return -1;
+  // flag Dec 20b (780a1f8c): under a battle lock (their Swords) a monster whose ATK beats its DEF and every face-up monster of
+ // theirs (none Set) is the better wall face-up in Attack Position: Dark Ruler Ha Des (2450/1600) was Tribute Set against a
+ // 1200 ATK Newdoria.
+ function lockedWall(c){if(c.location!==L.HAND||enemy.some(x=>!face(x)))return false;const a=projectedAttack(c,{equips:false});return a>projectedDefense(c)&&a>=Math.max(0,...enemy.map(atk))&&a>=1500;}
+ function summonScore(c){if(exodiaPieces.has(c.code))return -1;if(wanghuDestroys(c))return -1;
   // cpu-decks forum review 2026-12-14 (elements group, Judge Man T1, creator's note): The Agent of Judgment - Saturn (2400/0,
   // its burn needs The Sanctuary in the Sky and more LP than theirs) is never summoned without a face-up Sanctuary or
   // while our LP are not above theirs. Exception (sim game 02, Ishizu T1: Saturn sat in hand while three 1800 attackers
@@ -5079,7 +5342,7 @@ if(!effectsEnabled(p))return 0;
   if(n==='Star Boy'&&starBoyLift())return 120;
   // Zaborg's Tribute Summon effect must destroy a monster on the field: with none of theirs it destroyed itself after
   // taking the only other monster as Tribute (behaviour flag 2026-11-20).
-  if(n==='Zaborg the Thunder Monarch'&&!enemy.length)return -1;
+  if(n==='Zaborg the Thunder Monarch'&&!enemy.some(x=>!same(x,soulExchanged()||{})))return -1; // flag Dec 20 (5045c51b): not counting the Soul Exchange Tribute
   // Caius must target a card on the field: with none of theirs it banished itself or our Set Trap (4 of 48 summons; Xaddgx's
   // note, D.D. Warrior Lady deck review 2026-12-08). At 1000 LP or less they lose to it banishing itself (a DARK monster).
   if(n==='Caius the Shadow Monarch'&&![...enemy,...theirBack].length)return e.lp[1-p]<=1000&&burnDamage(1000)>=e.lp[1-p]?300:-1;
@@ -5102,7 +5365,7 @@ if(!effectsEnabled(p))return 0;
   // Dark Magician of Chaos still returns a Spell when it cannot attack (our Thousand-Eyes Restrict, their Swords of Revealing
   // Light): it was Tribute Set instead (Relinquished deck review, 2026-11-30).
   // flag Dec 15 (9267f98e): a second Command Knight is Summoned even under Level Limit - Area B (see preferSet): its shield and aura need it face-up.
-  if(attackBlocked(c,p,true)&&!['Jinzo','Breaker the Magical Warrior','Exiled Force','Fire Princess','Bowganian'].includes(n)&&!(n==='Command Knight'&&effectsEnabled(p)&&own.some(x=>!same(x,c)&&face(x)&&enabled(x)&&name(x)==='Command Knight'))&&!ritualSearcherUseful(n)&&!(n==='Dark Magician of Chaos'&&effectsEnabled(p)&&q(p,L.GRAVE).some(x=>data(x).type&2))&&!chaosBanishReady(c)&&!monarchHasTarget(n))return -1;
+  if(attackBlocked(c,p,true)&&!['Jinzo','Breaker the Magical Warrior','Exiled Force','Fire Princess','Bowganian'].includes(n)&&!(n==='Command Knight'&&effectsEnabled(p)&&own.some(x=>!same(x,c)&&face(x)&&enabled(x)&&name(x)==='Command Knight'))&&!ritualSearcherUseful(n)&&!(n==='Dark Magician of Chaos'&&effectsEnabled(p)&&q(p,L.GRAVE).some(x=>data(x).type&2))&&!chaosBanishReady(c)&&!monarchHasTarget(n)&&!(faceUpOnlyEffect(c)&&faceUpSafe(c))/* flag Dec 20b (1a6c86c0): summoned for a face-up effect, not to attack */&&!lockedWall(c)/* flag Dec 20b (780a1f8c) */)return -1;
   if(['Darklord Marie','Nuvia the Wicked'].includes(n))return -1;
   if(n==='Mystical Beast of Serket'&&!back.some(x=>face(x)&&name(x)==='Temple of the Kings'))return -1;
   // Archfiend General destroys itself at once with no Pandemonium on the field (flag d8c581cf, 2026-11-25: Normal Summoned
@@ -5232,8 +5495,11 @@ if(!effectsEnabled(p))return 0;
   const need=TOON_TRIBUTES[name(c)];if(!toonWorld)return false;
   const pool=own.filter(x=>!(effectsEnabled(p)&&name(x)==='Relinquished')).sort((a,b)=>expendable(a)-tributeAdj(a)-expendable(b)+tributeAdj(b));
   if(pool.length<need)return false;
-  // A borrowed or locked Tribute (Change of Heart, Spellbinding Circle) costs nothing.
-  const paid=pool.slice(0,need),newAtk=projectedAttack(c),cost=paid.reduce((n,x)=>n+(borrowedMonster(x)||attackBlocked(x,p)?0:expendable(x)),0);
+  // A borrowed or locked Tribute (Change of Heart, Spellbinding Circle) costs nothing. Discord Dec 19 #46 (Rhypo): only while the
+  // new Toon escapes that lock. Under a lock on both (Messenger of Peace, Gravity Bind, Swords of Revealing Light...) Pegasus
+  // Tributed his 3000 ATK Blue-Eyes Toon Dragon for a 2500 ATK Toon Summoned Skull that could not attack either.
+  const newLocked=attackBlocked(c,p,true),locked=x=>attackBlocked(x,p)&&!newLocked;
+  const paid=pool.slice(0,need),newAtk=projectedAttack(c),cost=paid.reduce((n,x)=>n+(borrowedMonster(x)||locked(x)?0:expendable(x)),0);
   const battleAhead=e.player===p&&e.phase===4&&!!prompt?.to_bp,enemyToon=enemy.some(t=>face(t)&&(data(t).type&0x400000));
   // Toons cannot attack the turn they are summoned (STATUS_SUMMON_TURN, FLIP_SUMMON_TURN, SPSUMMON_TURN); Toon Dark Magician Girl
   // only after a Normal Summon, which she never gets.
@@ -5246,7 +5512,7 @@ if(!effectsEnabled(p))return 0;
   }
   // Blue-Eyes Toon Dragon is judged per Tribute, as tributeWorth judges a Tribute Summon: summing both kept it in hand for a
   // Toon Mermaid and a Toon Goblin Attack Force, and the 3000 ATK body won those duels.
-  if(need===1?newAtk<=cost:paid.some(x=>!borrowedMonster(x)&&!attackBlocked(x,p)&&expendable(x)>=newAtk))return false;
+  if(need===1?newAtk<=cost:paid.some(x=>!borrowedMonster(x)&&!locked(x)&&expendable(x)>=newAtk))return false;
   return !battleAhead||!paid.some(canHit);
  }
  // handSize lets the idle planner ask about the hand left after this turn's other plays.
@@ -5279,16 +5545,20 @@ if(!effectsEnabled(p))return 0;
  // 2026-11-06). Worth summoning when the sweep takes 2+ more of theirs than of ours (itself included) and a discard remains.
  function virusSweep(c){
   if(hand.filter(x=>!same(x,c)).length<2)return false;
-  const net={};for(const m of enemy)if(face(m))net[race(m)]=(net[race(m)]||0)+1;
+  const net={};for(const m of enemy)if(face(m)&&removalAffects(c,m,'Tribe-Infecting Virus',{destroy:true,targeting:false}))net[race(m)]=(net[race(m)]||0)+1; // flag Dec 20 (6a7603e4)
+  const gross={...net};
   for(const m of [...own.filter(face),c])if(net[race(m)]!==undefined)net[race(m)]--;
-  return Object.values(net).some(v=>v>=2);
+  // flag Dec 20b (2a1d0b71): one big target of a Type none of ours shares is worth it too: a 2000+ ATK monster, or one
+  // carrying an Equip Spell (both go). It was Set beside a lone 2900 Jirai Gumo with Insect Armor with Laser Cannon.
+  const big=t=>net[t]===gross[t]&&enemy.some(m=>face(m)&&race(m)===t&&removalAffects(c,m,'Tribe-Infecting Virus',{destroy:true,targeting:false})&&(atk(m)>=2000||equippedCount(m,0x40000)>0));
+  return Object.entries(net).some(([t,v])=>v>=2||v>=1&&big(t));
  }
  // Tribe-Infecting Virus: the declared Type also hits your own face-up monsters, this one included.
  // Score each Type bit on its own: a monster with every Type (a relic-changed token) once scored as one multi-bit
  // "Type" that the core refused to accept, so the CPU announced it forever (flags 193a843a, 7c1c03de, 86cdd987, 2026-11-25).
  function virusRace(available){
   const allowed=BigInt(available),score=new Map(),add=(c,value)=>{if(!face(c))return;const types=BigInt(c.race||data(c).race||0)&allowed;for(let type=1n;type<=types;type<<=1n)if(type&types)score.set(type,(score.get(type)||0)+value)};
-  for(const c of enemy)add(c,1);for(const c of own)add(c,-1);
+  for(const c of enemy)if(removalAffects(null,c,'Tribe-Infecting Virus',{destroy:true,targeting:false}))add(c,1);for(const c of own)add(c,-1); // flag Dec 20 (6a7603e4)
   const best=[...score].sort((a,b)=>b[1]-a[1])[0];if(best?.[1]>0)return best[0];
   for(let type=1n;type<=allowed;type<<=1n)if(type&allowed&&!score.has(type))return type;
   return null;
@@ -5330,7 +5600,7 @@ if(!effectsEnabled(p))return 0;
   return 10000-targetValue(x);
  }
  function lonefireCost(){
-  const best=own.filter(x=>face(x)&&statRace(x)==='Plant').sort((a,b)=>plantTributeCost(b)-plantTributeCost(a))[0];
+  const best=own.filter(x=>face(x)&&isRace(x,'Plant')).sort((a,b)=>plantTributeCost(b)-plantTributeCost(a))[0];
   return best?{card:best,cheap:plantTributeCost(best)>=15000}:null;
  }
  // Lonefire Blossom's Deck pick (Eriko and Xaddgx's notes: "always target another Lonefire Blossom in the deck"): another
@@ -5400,6 +5670,11 @@ if(!effectsEnabled(p))return 0;
  // Banisher of the Light (100 ATK) is a wall: switched to Attack Position it gave the opponent free damage (Xaddgx's note,
  // D.D. Warrior Lady deck review, 2026-12-08: 26 switches in 90 duels). A lethal attack is still found before this (duel.js).
  function flipUseful(n,field){if(flipWeakened(field))return false;
+  // flag Dec 20b (0f244220, 4c64f462): a Set monster whose effect works only face-up is flipped when nothing of theirs can attack it.
+  if(field&&!face(field)&&field.location===L.MZONE&&faceUpOnlyEffect(field)&&faceUpSafe(field))return true;
+  // flag Dec 20b (30adbbd5): a Set Jinzo stayed Set facing two face-up Life Absorbing Machines, Solemn Wishes and a Set card.
+  // Flipped while their Traps are on the field (a face-up Trap or any Set card) and no face-up attacker of theirs beats it.
+  if(n==='Jinzo'&&field&&!face(field)&&field.location===L.MZONE&&effectsEnabled(p)&&!field.is_disabled&&theirBack.some(x=>!face(x)||(data(x).type&4))&&!enemy.some(x=>face(x)&&!attackBlocked(x,1-p,true)&&atk(x)>=(data(field).attack||0)))return true;
   // cpu-decks forum review 2026-12-14 (dice group): a Set Gambler of Legend or Sand Gambler is flipped for its toss when it pays.
   if(field&&!face(field)&&field.location===L.MZONE&&(n==='Gambler of Legend'||n==='Sand Gambler'))return coinGambleReady(field);
   if(n==='Banisher of the Light')return false;
@@ -5530,7 +5805,7 @@ if(!effectsEnabled(p))return 0;
   const c=typeof card==='string'?q(side,L.MZONE).find(x=>name(x)===card):card,n=typeof card==='string'?card:name(card);
   if((e.aiModifiers?.statRelics?.[side]||[]).some(r=>r.effect==='pierce'))return true;
   // Feral Instinct (Dec 9 relic): its owner's Beast, Beast-Warrior and Winged Beast monsters pierce (CPU sees the new relics, Dec 12).
-  if(c&&(future||face(c))&&relic(side,'feral_instinct')&&['Beast','Beast-Warrior','Winged Beast'].includes(statRace(c)))return true;
+  if(c&&(future||face(c))&&relic(side,'feral_instinct')&&['Beast','Beast-Warrior','Winged Beast'].some(r=>isRace(c,r)))return true;
   if((!future||e.player===side)&&e.piercingTurn?.[side]===e.turn)return true;
   if((!future||e.player===side)&&c&&e.piercingCards?.get?.(`${side}:${c.sequence}`)===c.code)return true;
   if(c&&face(c)&&!c.is_disabled&&!(c.status&1)&&['Dark Driceratops','Mad Sword Beast','Spear Dragon','Airknight Parshath',"Gravekeeper's Spear Soldier",'Mefist the Infernal General'].includes(n))return true;
@@ -5613,6 +5888,10 @@ if(!effectsEnabled(p))return 0;
   // Toon Goblin Attack Force has 0 DEF, so Set it dies to any attack; face-up its 2300 ATK holds. It was Set 28 times in 60
   // duels vs T2. Kept off the Set path (duel.js Sets only what is not safer face-up); summoned when its summon is worth it.
   if(name(c)==='Toon Goblin Attack Force'&&c.location===L.HAND&&effectsEnabled(p))return true;
+  // Discord Dec 19 #43 (Rhypo, Claike): Fiend's Sanctuary's Metal Fiend Token (0/0) came out and stayed in Defense Position. A
+  // monster that hands its battle damage to the opponent and has no more DEF than ATK is never safer in Defense: Attack
+  // Position survives every attack Defense would, and what gets through hits them.
+  if(effectsEnabled(p)&&reflectsBattleDamage(c)&&projectedAttack(c)>=projectedDefense(c))return true;
   const key=[c.controller,c.location,c.sequence,c.code].join(':');if(safetyCache.has(key))return safetyCache.get(key);
   if(!enemy.some(x=>face(x)&&(pierce(x,1-p,true)||enabled(x)&&name(x)==='Exarion Universe')))return null;
   const attack=incomingDamage(c,true),defense=incomingDamage(c,false);
@@ -5653,6 +5932,16 @@ if(!effectsEnabled(p))return 0;
  // null when it makes no difference. As in the manual switch (duel.js), a visible attacker that beats
  // this monster's ATK means Defense; saferPosition weighs piercing damage.
  function betterPosition(c){
+  // flag Dec 20b (2012e108): Dimension Fusion played as an emergency brings its monsters back as walls (Defense Position):
+  // in Attack Position the two Petens attacked Sheep Tokens and then let Jinzo and Blue-Eyes through for lethal.
+  if(e.dfWallTurn===e.turn&&e.player===p&&e.name(e.effect?.code)==='Dimension Fusion')return false;
+  // flag Dec 20b (04dabb26): a Special Summon in our End Phase or on their turn cannot attack before they do: with nothing of
+  // theirs visible it takes Defense when its DEF is at least its ATK, counting the stats the effect sets (Twin-Headed
+  // Behemoth comes back as 1000/1000; it was revived in Attack Position from its printed 1500/1200).
+  if(c.special&&(e.player===p&&e.phase===0x200||e.player!==p)&&!enemy.some(face)){
+   const reset=name(c)==='Twin-Headed Behemoth'&&e.name(e.effect?.code)==='Twin-Headed Behemoth';
+   if((reset?1000:projectedDefense(c))>=(reset?1000:projectedAttack(c)))return false;
+  }
   // Under Gaia's Bulwark or Barbarian's Rage a monster summoned in our Main Phase 1 would have to attack this turn: when that
   // attack loses, Defense Position (forcedBattle below).
   if(forcedAttacks()&&e.player===p&&e.phase===4&&c.location===L.HAND&&!openingTurn&&forcedCost({...c,controller:p,position:1},projectedAttack(c))>0)return false;
@@ -5816,6 +6105,13 @@ if(!effectsEnabled(p))return 0;
  }
  // Summoning it now wins with its direct attack this turn (Toons cannot attack the turn they are Summoned).
  function directLethalSummon(c){return e.player===p&&e.phase===4&&prompt?.to_bp!==false&&!openingTurn&&!battleLocked&&!e.battleProtected?.[1-p]&&!(data(c).type&0x400000)&&directCapable(c)&&battleDamage(projectedAttack(c))>=e.lp[1-p];}
+ // flag Dec 20b (0f244220, 4c64f462, 1a6c86c0): a monster whose effect works only face-up (Soul-Absorbing Bone Tower, Jinzo,
+ // Blast Magician...) loses nothing by being Summoned face-up when no monster of theirs can attack it: it cannot be targeted
+ // for attacks face-up (Bone Tower beside a face-up Zombie), or every monster they control is face-up and attack-locked
+ // (our Gravity Bind on their Dark Magician). Set, its effect did nothing.
+ function faceUpOnlyEffect(c){const d=data(c);return effectsEnabled(p)&&!c.is_disabled&&!!(d.type&0x20)&&!(d.type&0x200000)&&name(c)!=='Command Knight'/* its own rule (flag Dec 15, 9267f98e) */&&/Each time|While this card is face-up|cannot be activated|Negate all|cannot target this card/i.test(e.cards.get(c.code)?.desc||'');}
+ function faceUpSafe(c){if(e.player!==p)return false;const up={...c,controller:p,location:L.MZONE,position:1,sequence:c.location===L.MZONE?c.sequence:9};
+  if(attackLocked(up,true))return true;return enemy.length>0&&enemy.every(x=>face(x)&&attackBlocked(x,1-p,true));}
  function attackLocked(t,mine=own.some(x=>same(x,t))){
   const side=mine?own:enemy,others=side.filter(x=>!same(x,t)),field=side===own?back:theirBack,n=name(t);
   const guard=(card,covers)=>covers&&others.some(x=>name(x)===card&&enabled(x));
@@ -5863,6 +6159,10 @@ if(!effectsEnabled(p))return 0;
   // Attacking a visible Defense Position monster without piercing cannot deal
   // damage. With higher DEF the attack costs LP; with equal DEF nothing happens
   // except handing the defender any battle trigger.
+  // flag Dec 20b (3cb95b97): a face-up Big Shield Gardna changes to Attack Position (100 ATK) after it is attacked: the
+  // weakest attacker probes it when a stronger one is left to destroy it and the gain beats the bounce-back damage. It sat
+  // at 2600 DEF untouched by Jinzo and The Fiend Megacyber.
+  {const v=gardnaProbe(a,t);if(v>0)return 200+v;}
   if(t&&face(t)&&!(t.position&1)&&!pierce(a)&&combatPower(a,t)<=def(t))return -100000;
   // flag Dec 7 (a81aee84bb): once the attack is declared the Tribute is paid, so the target pick (hint 549) does not ask
   // for another one: every target scored -100000 and Panther Warrior hit the first, a 2700 Giant Rex, not the 1200 Momonga.
@@ -5900,10 +6200,20 @@ if(!effectsEnabled(p))return 0;
   // Reflect Bounder deals the attacking monster's ATK as effect damage. Do
   // not commit to an attack that would defeat the CPU before that damage is
   // resolved, even if the Bounder would also be destroyed in battle.
-  if(known&&face(t)&&name(known)==='Reflect Bounder'&&enabled(t)&&effectsEnabled(t.controller??1-p)&&burnDamage(combatPower(a,t))>=e.lp[p])return -100000;
+  if(known&&face(t)&&name(known)==='Reflect Bounder'&&enabled(t)&&effectsEnabled(t.controller??1-p)&&burnTaken(combatPower(a,t))>=e.lp[p])return -100000;
   // Zoma the Spirit, destroyed by battle, deals the destroyer's ATK to its controller's opponent (flag Nov 30, ec5a948e:
   // a 1500 ATK Hyosube at 900 LP attacked it and lost the Duel).
-  if(known&&face(t)&&name(known)==='Zoma the Spirit'&&enabled(t)&&effectsEnabled(t.controller??1-p)&&combatPower(a,t)>((t.position&1)?power(t):(t.defense??data(known).defense??0))&&burnDamage(combatPower(a,t))>=e.lp[p])return -100000;
+  if(known&&face(t)&&name(known)==='Zoma the Spirit'&&enabled(t)&&effectsEnabled(t.controller??1-p)&&combatPower(a,t)>((t.position&1)?power(t):(t.defense??data(known).defense??0))&&burnTaken(combatPower(a,t))>=e.lp[p])return -100000;
+  // flag Dec 20 (699a123a): Kazejin, Suijin and Sanga of the Thunder make the attacker's ATK 0 in damage calculation, once
+  // while face-up (duel.js zeroAtkUsed records the use). Masked Beast (3500) attacked a face-up Kazejin. While the effect is
+  // unused only the weakest of 2+ attackers left may spend it; the rest wait.
+  if(known&&face(t)&&enabled(t)&&effectsEnabled(t.controller??1-p)&&['Kazejin','Suijin','Sanga of the Thunder'].includes(name(known))&&!e.zeroAtkUsed?.has(`${t.controller??1-p}:${t.sequence}`)&&removalAffects(t,a,name(known),{destroy:false,targeting:true})){
+   const left=remainingAttackers();
+   if(left.length<2||left.some(o=>!same(o,a)&&atk(o)<atk(a)))return -100000;
+   s-=1500;
+  }
+  // flag Dec 20 (44b50eaa): both guards above use burnTaken (the damage WE take, with our reductions). burnDamage is our
+  // burn to them: the player's 400-damage relic made a lethal 1700 look like 1300 and Neo attacked Zoma at 1500 LP.
   // CPU sees the new relics (Dec 12). Funeral Pyre (600) and Inferno Crown (1000): their FIRE monster destroyed and sent to
   // the GY burns us, so never destroy one when that burn finishes us and the battle does not win first.
   if(t&&face(t)&&hasAttribute(t,'FIRE')&&!(dmg>0&&dmg>=e.lp[1-p])&&combatPower(a,t)>((t.position&1)?power(t):def(t))&&!battleProof(t,a,p)){
@@ -6189,6 +6499,8 @@ if(n==='Relinquished'&&effectsEnabled(p))return -1000000;let s=-Math.max(0,(def(
   // and the opponent's revival targets; never our big Dinosaurs or anything else of ours.
   if(fxN==='Soul Release'){
    if(cand.location!==L.GRAVE)return -1000000;
+   // flag Dec 20b (2012e108): Dimension Fusion to follow: our own monsters (the strongest), none of theirs (it returns theirs too).
+   if([...hand,...back].some(x=>name(x)==='Dimension Fusion'&&!(x.location===L.SZONE&&face(x)))&&!own.length&&e.lp[p]>2000)return cand.controller===p&&dfBody(cand)?20000+Math.max(0,atk(cand)):-100000;
    if(cand.controller===p){
     const rexes=grave.filter(x=>name(x)==='Giant Rex');
     if(nm==='Giant Rex')return same(cand,rexes[0])?100000:-100000;
@@ -6240,6 +6552,9 @@ if(n==='Relinquished'&&effectsEnabled(p))return -1000000;let s=-Math.max(0,(def(
   }
   // Flint: their strongest monster that can still attack (Vagabond deck review, 2026-11-29). Its re-equip trigger also uses
   // this; when only our monsters are left it takes the weakest.
+  // flag Dec 20b (6028a9eb): the extra summon Ultimate Offering pays for takes a monster whose Tributes are worth less than it
+  // (tributeWorth): it Tribute Set a 1800 Rude Kaiser with Blue-Eyes White Dragon as the only Tribute.
+  if(fxN==='Ultimate Offering'&&cand.location===L.HAND&&(data(cand).type&1)){const lv=effectiveLevel(cand,true),need=lv>6?2:lv>4?1:0;return need&&tributeWorth(cand)===false&&tributeWorth(cand,true)===false?-50000+projectedAttack(cand):10000+projectedAttack(cand);}
   if(fxN==='Flint'&&cand.location===L.MZONE){
    if(cand.controller===p){const mine=own.find(x=>same(x,cand))||cand;return -20000-atk(mine)+(mine.position&1?0:2000);} // Ours only when forced: one that is not attacking anyway.
    const live=enemy.find(x=>same(x,cand))||cand;
@@ -6560,7 +6875,7 @@ if(n==='Relinquished'&&effectsEnabled(p))return -1000000;let s=-Math.max(0,(def(
   // Thousand-Eyes Restrict never (it would hold our own monsters back).
   // flag Dec 10 (c3754bb2, Tag): a Token holding our equip (a 2600 ATK Lamb Token under United We Stand) is no 0 ATK
   // Token to hand over; our Equip Spells would go with it. Inaba White Rabbit (a Spirit, back to the hand) went instead.
-  if(/Creature Swap/.test(fxN||'')){if(cand.controller===p)return nm==='The Bistro Butcher'||nm==='Mushroom Man #2'&&face(cand)?100000:nm==='Stealth Bird'||nm==='Thousand-Eyes Restrict'?-100000:face(own.find(x=>same(x,cand))||cand)&&((own.find(x=>same(x,cand))||cand).position&1)&&swapGift(own.find(x=>same(x,cand))||cand)?60000:/* cpu-decks forum review 2026-12-14: swapGift */(data(cand).type&0x200)||e.returnsAtEnd?.(cand)?50000:-expendable(cand);return 10000+atk(cand);}
+  if(/Creature Swap/.test(fxN||'')){if(cand.controller===p)return nm==='The Bistro Butcher'||nm==='Mushroom Man #2'&&face(cand)?100000:nm==='Stealth Bird'||nm==='Thousand-Eyes Restrict'?-100000:face(own.find(x=>same(x,cand))||cand)&&((own.find(x=>same(x,cand))||cand).position&1)&&swapGift(own.find(x=>same(x,cand))||cand)?60000:/* cpu-decks forum review 2026-12-14: swapGift */(data(cand).type&0x200)||e.returnsAtEnd?.(cand)?50000:!face(own.find(x=>same(x,cand))||cand)&&(data(cand).type&0x200000)?-50000-expendable(cand)/* flag Dec 20 (535df62b): not a Set Flip monster */:-expendable(cand);return 10000+atk(cand);}
   if(info.maha&&cand.controller===p&&cand.location===L.MZONE)return nm==='Maha Vailo'?30000:10000+atk(cand);
   // A summoning procedure's own Tribute (Toon Summoned Skull, Toon Dark Magician Girl, Blue-Eyes Toon Dragon) comes as a plain
   // card selection with the Release hint and no effect. It fell to the highest-ATK default and Tributed a 1900 ATK Toon Gemini Elf
@@ -6598,5 +6913,8 @@ if(n==='Relinquished'&&effectsEnabled(p))return -1000000;let s=-Math.max(0,(def(
   function position(n,c){/* Cat's Ear Tribe face-up: in Attack Position an attacker made 200 ATK trades with it (it wins with The Seal of
    Orichalcos); in Defense Position its 100 DEF loses (Cats deck review, 2026-12-08). */if(n==="Cat's Ear Tribe"&&effectsEnabled(p))return true;/* Dandylion deck review (Xaddgx, 2026-12-08): Thousand-Eyes Restrict went to Defense Position in 22 of 25 Metamorphosis summons. While its effect works no other monster can attack it, and it takes the stats of the monster it absorbs: Attack Position, to attack this turn. */if(n==='Thousand-Eyes Restrict'&&effectsEnabled(p)&&![...back,...theirBack].some(x=>enabled(x)&&name(x)==='Skill Drain'))return true;/* Lava Golem deck review, 2026-11-30: Lava Golem's own summon (no effect resolving) puts it on their field: in Defense Position they must spend a position change before it attacks us. Attack Position in our Main Phase 1 with Owner's Seal in hand, to take it back and attack with it at once (it cannot change position the turn it is Summoned). */if(n==='Lava Golem'&&!e.effect?.code)return e.player===p&&e.phase===4&&!openingTurn&&!spellNegated&&e.lp[p]>2000&&hand.some(x=>name(x)==="Owner's Seal");if(c&&attackLocked({...c,position:1},true))return true;/* Rescue Cat's two Beasts are destroyed in the End Phase whatever their position, and the Cat is only used on our turn: Attack Position lets them hit (Rescue Cat OTK deck review, 2026-11-30: 11 went to Defense, a Milus Radiant of the OTK among them). */if(c&&e.player===p&&e.phase===4&&e.effect?.player===p&&e.name?.(e.effect.code)==='Rescue Cat'&&projectedAttack(c)>0)return true;if(c&&directLethalSummon(c))return true;/* flag Dec 15c (f08698cd, cpu-watch): Lonefire Blossom brought Dandylion (300/300) out in Attack Position, where it only hands them battle damage; its job is to leave the field (two Fluff Tokens), which it does as well in Defense Position (preferSet Sets it for the same reason). */if(n==='Dandylion')return false;if(n==='Relinquished'&&effectsEnabled(p)&&!openingTurn&&e.phase===4&&back.length<5&&!attackBlocked(c,p,true)){const target=enemy.filter(face).sort((a,b)=>atk(b)-atk(a))[0];if(target&&atk(target)>0&&atk(target)>Math.max(0,...enemy.filter(x=>!same(x,target)).map(power)))return true;}const safe=c&&saferPosition(c);if(safe!==null&&safe!==undefined)return safe;if(c&&(data(c).type&0x200000)&&atk(c)<1000)return false;if(n==='Spirit Reaper')return reaperDirectReady(c);if(n==='Reaper on the Nightmare'&&effectsEnabled(p))return directAttackNow(c);if(c&&attackBlocked(c,p,true)){const attackers=enemy.filter(x=>face(x)&&(x.position&1)).map(atk),attack=projectedAttack(c),defense=projectedDefense(c);return attack>=defense&&attackers.every(value=>value<=attack);}if(n==='Shining Angel')return true;if(n==="Queen's Double")return true;if(n==='Reflect Bounder')return true;return null;}
   const deckOutClock={myDeck,oppDeck,myExpectedDraws,oppExpectedDraws,myDeckOutTurns,oppDeckOutTurns,mode:deckOutMode};
-  return modHints().wrap({dnaTransplantAttribute,forcedBattle,forcedCost,backfireFinishes,battleFodder,probeAttack,auraValue,forcedLoser,fusionReviveMaterial,openingTurn,lavaGolemTrade,lavaTributeScore,targetValue,guardedRaider,directCapable,directLethalSummon,wanghuDestroys,wallPayment,necrossPlan:necross,necrossSetFirst,necrossPieceSet,swings,halfDamage,attacksAll,attackReadyValue,ritualMaterialCost,attackNowSummon,sharePainPrice,lethalClear,lpCost,lethalCost,lethalUpkeep,releaseUpkeep,coinRedo,ownLossPick,statSources,attackLocked,betterPosition,battleProof,holdHandForBattle,comboChoice:useful=>combos.choose(useful),burnPlan:combos.burnPlan,battleLine:ready=>combos.battleLine(ready),readyAttackers:()=>activeAttackers(p).filter(c=>!c.attack_disabled&&!(c.attack_count>0)),virusRace,attackOpportunity,hiddenDefense,planDamage,battleBeforeSummon,cyberJarFlipUseful,handLimitScore,discardBenefit,handLoss,coffinMonsterLoss,resourceOption,pantherTributeAllowed,pantherTributeCost,combatPower,clearedLane,replayRule,incomingDamage,saferPosition,battleDamage,healingAllowed,effectsEnabled,reaperDirectReady,reaperBattleReady,setAllowed:c=>deck.setAllowed(c)&&!(name(c)==='Shrink'&&e.player===p&&e.phase===4&&prompt?.to_bp===true)/* A Set Shrink cannot be used this turn: keep it in hand through Main Phase 1 for the attack line (cpu-combos battleLine) and Set it in Main Phase 2 (Paul McGregor deck review, 2026-11-28). */,setScore:deck.setScore,summonUtility,attackBlocked,tributeWorth,projectedAttack,projectedDefense,projectedAttributes:c=>[...fieldAttributes(c,p)],activation,expendable,ritualReady,fusionReady,threat,LOCK,preferSet,summonScore,specialOk,flipUseful,pierce,attackBackfires,attackAllowed,attackScore,tributeAdj,targetScore,position,suicideScore,deckOutClock,optionalDrawSafe,optionalMillSafe,spiritStays,sleepFlips});
+  return modHints().wrap({handFloor/* flag Dec 20b */,lockedWall,
+  // flag Dec 20b (52c3267c): Jinzo is worth its Tribute before the attack while they have a Set card or a face-up Trap: Slate
+  // Warrior attacked alone into a Set Sakuretsu Armor with Jinzo in hand (empty field, under the +1000 ATK upgrade bar).
+  tributeForEffect:c=>name(c)==='Jinzo'&&effectsEnabled(p)&&theirBack.some(x=>!face(x)||(data(x).type&4)&&!x.is_disabled),revivePickBonus,costSaves:c=>name(c)==='Dimension Fusion'&&e.player===p&&!own.length&&dfSaves(0)/* flag Dec 20b */,dnaTransplantAttribute,forcedBattle,forcedCost,backfireFinishes,battleFodder,probeAttack,auraValue,forcedLoser,fusionReviveMaterial,openingTurn,lavaGolemTrade,lavaTributeScore,targetValue,guardedRaider,directCapable,directLethalSummon,wanghuDestroys,wallPayment,necrossPlan:necross,necrossSetFirst,necrossPieceSet,swings,halfDamage,attacksAll,attackReadyValue,ritualMaterialCost,attackNowSummon,sharePainPrice,lethalClear,lpCost,lethalCost,lethalUpkeep,releaseUpkeep,coinRedo,ownLossPick,statSources,attackLocked,betterPosition,battleProof,holdHandForBattle,comboChoice:useful=>combos.choose(useful),burnPlan:combos.burnPlan,battleLine:ready=>combos.battleLine(ready),readyAttackers:()=>activeAttackers(p).filter(c=>!c.attack_disabled&&!(c.attack_count>0)),virusRace,attackOpportunity,hiddenDefense,planDamage,battleBeforeSummon,cyberJarFlipUseful,handLimitScore,discardBenefit,handLoss,coffinMonsterLoss,resourceOption,pantherTributeAllowed,pantherTributeCost,combatPower,clearedLane,replayRule,incomingDamage,saferPosition,battleDamage,healingAllowed,effectsEnabled,reaperDirectReady,reaperBattleReady,setAllowed:c=>deck.setAllowed(c)&&!(name(c)==='Shrink'&&e.player===p&&e.phase===4&&prompt?.to_bp===true)/* A Set Shrink cannot be used this turn: keep it in hand through Main Phase 1 for the attack line (cpu-combos battleLine) and Set it in Main Phase 2 (Paul McGregor deck review, 2026-11-28). */,setScore:deck.setScore,summonUtility,attackBlocked,unaffectedTarget,tributeWorth,projectedAttack,projectedDefense,projectedAttributes:c=>[...fieldAttributes(c,p)],activation,expendable,ritualReady,fusionReady,threat,LOCK,preferSet,summonScore,specialOk,flipUseful,pierce,attackBackfires,attackAllowed,attackScore,tributeAdj,targetScore,position,suicideScore,deckOutClock,optionalDrawSafe,optionalMillSafe,spiritStays,sleepFlips});
 }

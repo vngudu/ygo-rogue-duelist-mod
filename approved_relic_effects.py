@@ -8,12 +8,37 @@ def event(code,operation,condition='true',phase=False):
 def phase(which,op,condition='true'):
  return event('EVENT_PHASE_START|PHASE_'+which,op,'Duel.GetTurnPlayer()==0 and ('+condition+')',True)
 
+# Relics that used to put a card on the field "at the start of the Duel" (user, 2026-12-19): once per Duel, during either
+# player's Standby Phase, when there is something for them to place or Summon. With nothing yet (the card is not in the
+# Deck, no free zone), every later Standby Phase tries again until it can. A Tag partner's Deck is only reachable on
+# their own turns, so a relic waits for the duelist who has the card (Harpie Lady Sisters' Nest, Discord Dec 18). The
+# effect is never reset before it summons (My Pride and Soul, Dark Lotus: a reset effect cannot summon).
+def standby_once(condition,operation):
+ return f'''do local done=false local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_STANDBY)
+e:SetCondition(function(e,tp) return not done and ({condition}) end)
+e:SetOperation(function(e,tp) done=true {operation} end) Duel.RegisterEffect(e,0) end'''
+
 # "Once per Duel, (at the start of) your first Standby Phase" relics in a Tag Duel (user, 2026-12-08: once per team, not
 # once per member). The team shares its relics, members alternate the team's turns and each has their own hand, Deck and
 # Extra Deck, so the first GetPlayersCount(0) team Standby Phases (`seen`) are each member's first one. The relic resolves
 # in the first of them whose duelist can use it (`done`); a member with nothing for it passes it on. Outside Tag
 # GetPlayersCount is 1: only the first Standby Phase counts, as before. Twin Eyes, Dark Lotus and Mulligan's Offer.
 TEAM_ONCE='local seen,done=0,false'
+
+# Discord Dec 19 #8 (TricMagic: a Set Cold Wave could not be activated at the start of the opponent's Main Phase 1 under
+# Spell Ambush; user: "will fix"). With Spell Sanctuary or Spell Ambush a Set Spell has Quick-Play speed in the opponent's
+# turn, but the core gives the non-turn player no chance to act when Main Phase 1 starts (processor.cpp Turn step 7), so a
+# Spell that can only be activated "at the start of Main Phase 1" (Cold Wave, the only one in the game: CheckPhaseActivity)
+# could never be. At that moment the relic offers it, and Duel.Activate opens a normal chain (Processors::ActivateEffect
+# checks the card can be activated, then the turn player may respond).
+START_OF_MAIN1_SPELLS='60682203'
+START_OF_MAIN1_WINDOW=f'''do local w=Effect.GlobalEffect() w:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) w:SetCode(EVENT_PHASE_START|PHASE_MAIN1)
+w:SetCondition(function(e,tp) return Duel.GetTurnPlayer()==1 end)
+w:SetOperation(function(e,tp) local g=Duel.GetMatchingGroup(function(c) local te=c:GetActivateEffect() return c:IsFacedown() and c:IsOriginalCode({START_OF_MAIN1_SPELLS}) and te~=nil and te:IsActivatable(tp) end,0,LOCATION_SZONE,0,nil)
+ local c=g:GetFirst() if not c then return end
+ --[[relic-ask]] if not Duel.SelectEffectYesNo(0,c) then return end
+ Duel.Activate(c:GetActivateEffect()) end)
+Duel.RegisterEffect(w,0) end'''
 
 def each_card(var,group):
  """The opening and closing Lua around a per-card loop that registers effects on the player's cards. In a Tag Duel the core
@@ -325,7 +350,7 @@ local function mats(tp) return D.GetMatchingGroup(function(c) return c:IsMonster
   return Duel.GetLocationCountFromEx(tp,tp,nil,c)>0 and c:CheckFusionMaterial(mats(tp),nil,tp) end)
  e:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk,c)
   if chk==0 then return c:CheckFusionMaterial(mats(tp),nil,tp) end
-  local sg=Duel.SelectFusionMaterial(tp,c,mats(tp),nil,tp)
+  local sg=Duel.SelectFusionMaterial(tp,c,mats(tp),nil,tp|FUSPROC_CANCELABLE)
   if not sg or #sg==0 then return false end sg:KeepAlive() e:SetLabelObject(sg) return true end)
  e:SetOperation(function(e,tp,eg,ep,ev,re,r,rp,c)
   local sg=e:GetLabelObject() if not sg then return end used=true --[[relic-hint]]
@@ -491,6 +516,7 @@ if not RogueAlmighty then for c in Duel.GetMatchingGroup(Card.IsFaceup,0,LOCATIO
   # field otherwise (effect::is_target). Ignition effects of face-up Spells are not card activations and keep their speed.
   out.append('do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_BECOME_QUICK) e:SetProperty(EFFECT_FLAG_SET_AVAILABLE) e:SetTargetRange(LOCATION_HAND|LOCATION_SZONE,0) e:SetTarget(function(e,c) return c:IsSpell() end) Duel.RegisterEffect(e,0) end')
   out.append(player_rule('EFFECT_CANNOT_ACTIVATE','function(e,re,tp) return re:IsHasType(EFFECT_TYPE_ACTIVATE) and re:IsActiveType(TYPE_SPELL) and re:GetHandler():IsLocation(LOCATION_HAND) end'))
+  out.append(START_OF_MAIN1_WINDOW)  # Discord Dec 19 #8: Cold Wave at the start of the opponent's Main Phase 1
  elif key=='scorching_strikes':
   # 10K survey shadow relic (user, 2026-11-25). The opponent's battle damage is halved and dealt at the end of the Damage
   # Step as effect damage, where Burn Proficiency, Damage Echo and Scorched Hourglass apply. Damage already prevented (0)
@@ -534,10 +560,11 @@ def jin_trio(fused=False):
  you control (different names, face-up). Ultimate Gate Combination (fused=True) gives all three to them and to Gate
  Guardian (and Gate Guardian-F) whatever you control. The effects are the cards' own, so the core asks the player at the
  usual times: 1. at the start of the Damage Step of its attack, the attacked monster's ATK becomes 0 until the End Phase;
- 2. a Quick Effect once per turn for each card, in the opponent's turn: negate a monster effect or Spell they activate,
- then return that card to the hand if it is on the field (it targets that card; CancelToGrave keeps an activated Spell from going to the GY at the end of the chain); 3. once per turn (shared): Special Summon Gate Guardian from
+ 2. a Quick Effect once per turn for each card, in the opponent's turn: negate the activation of a Trap Card or monster effect
+ they activate, and if it is, destroy that card (Paradox Brothers on Discord, Dec 16; user, Dec 19: "Change the relic to negate a
+ trap or monster effect and destroy that card"; it returned Spells to the hand, so the CPU just cast them again); 3. once per turn (shared): Special Summon Gate Guardian from
  the Deck, ignoring its Summoning conditions.
- D.NegateEffect / D.SendtoHand keep passives' automatic relic hint out of the `if` (one hint, from the marker)."""
+ D.NegateActivation / D.Destroy keep passives' automatic relic hint out of the `if` (one hint, from the marker)."""
  holders=GATE_TRIO+((GATE_GUARDIAN,GATE_GUARDIAN_F) if fused else ())
  holder=','.join(f'[{c}]=true' for c in holders)
  tier='3' if fused else 'n'
@@ -551,14 +578,14 @@ local function gate(e,tp) return function(x) return x:IsCode({GATE_GUARDIAN}) an
  a:SetOperation(function(e) local t=Duel.GetAttackTarget() if not t or not t:IsRelateToBattle() then return end --[[relic-hint]]
   local x=Effect.CreateEffect(e:GetHandler()) x:SetType(EFFECT_TYPE_SINGLE) x:SetCode(EFFECT_SET_ATTACK_FINAL) x:SetValue(0) x:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END) t:RegisterEffect(x) end)
  c:RegisterEffect(a)
- local q=Effect.CreateEffect(c) q:SetDescription(1117) q:SetCategory(CATEGORY_DISABLE|CATEGORY_TOHAND) q:SetType(EFFECT_TYPE_QUICK_O) q:SetCode(EVENT_CHAINING)
+ local q=Effect.CreateEffect(c) q:SetDescription(1117) q:SetCategory(CATEGORY_NEGATE|CATEGORY_DESTROY) q:SetType(EFFECT_TYPE_QUICK_O) q:SetCode(EVENT_CHAINING)
  q:SetProperty(EFFECT_FLAG_UNCOPYABLE|EFFECT_FLAG_DAMAGE_STEP|EFFECT_FLAG_DAMAGE_CAL) q:SetRange(LOCATION_MZONE) q:SetCountLimit(1)
  q:SetCondition(function(e,tp,eg,ep,ev,re,r,rp) local h=e:GetHandler()
-  return rp==1-tp and Duel.GetTurnPlayer()==1-tp and h:IsFaceup() and not h:IsStatus(STATUS_BATTLE_DESTROYED) and (re:IsActiveType(TYPE_MONSTER) or re:IsActiveType(TYPE_SPELL)) and Duel.IsChainDisablable(ev) and tier(tp)>=2 end)
- q:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk) if chk==0 then return true end Duel.SetOperationInfo(0,CATEGORY_DISABLE,eg,1,0,0)
-  local rc=re:GetHandler() if rc:IsOnField() and rc:IsRelateToEffect(re) then Duel.SetTargetCard(rc) Duel.SetOperationInfo(0,CATEGORY_TOHAND,rc,1,0,0) end end)
+  return rp==1-tp and Duel.GetTurnPlayer()==1-tp and h:IsFaceup() and not h:IsStatus(STATUS_BATTLE_DESTROYED) and (re:IsActiveType(TYPE_MONSTER) or re:IsActiveType(TYPE_TRAP)) and Duel.IsChainNegatable(ev) and tier(tp)>=2 end)
+ q:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk) if chk==0 then return true end Duel.SetOperationInfo(0,CATEGORY_NEGATE,eg,1,0,0)
+  local rc=re:GetHandler() if rc:IsDestructable() and rc:IsRelateToEffect(re) then Duel.SetOperationInfo(0,CATEGORY_DESTROY,eg,1,0,0) end end)
  q:SetOperation(function(e,tp,eg,ep,ev,re,r,rp) local rc=re:GetHandler() --[[relic-hint]]
-  if D.NegateEffect(ev) and rc:IsRelateToEffect(e) and rc:IsOnField() then rc:CancelToGrave() D.SendtoHand(rc,nil,REASON_EFFECT) end end)
+  if D.NegateActivation(ev) and rc:IsRelateToEffect(re) then D.Destroy(rc,REASON_EFFECT) end end)
  c:RegisterEffect(q)
  local s=Effect.CreateEffect(c) s:SetDescription(1120) s:SetCategory(CATEGORY_SPECIAL_SUMMON) s:SetType(EFFECT_TYPE_IGNITION) s:SetProperty(EFFECT_FLAG_UNCOPYABLE) s:SetRange(LOCATION_MZONE)
  s:SetCondition(function(e,tp) return summoned~=Duel.GetTurnCount() and tier(tp)>=3 end)
@@ -624,9 +651,9 @@ BLUE_EYES_MENTIONS=(17655904,23995346,34627841,73398797)
 def my_pride_and_soul():
  """My Pride and Soul (relic_fusions.py, user's text 2026-11-21): the four Blue-Eyes relics fused; their own effects are gone.
  1. Dragons +800 ATK/DEF. 2. The opponent cannot activate Trap Cards (card activations) from the start to the end of your
- Battle Phase, Damage Step included. 3. EVENT_STARTUP, as the other "at the start of the Duel" relics: a "Blue-Eyes" monster
- from the Deck that can be Special Summoned normally (its own conditions apply), in Attack Position; with none, or no free
- zone, only the search happens. 4. Once per turn, a "Blue-Eyes" monster you control destroyed (battle or effect): you are
+ Battle Phase, Damage Step included. 3. Once per Duel, during either player's Standby Phase (standby_once, user 2026-12-19):
+ a "Blue-Eyes" monster from the Deck that can be Special Summoned normally (its own conditions apply), in Attack Position,
+ then the search; it waits for a Standby Phase with one in the Deck and a free zone. 4. Once per turn, a "Blue-Eyes" monster you control destroyed (battle or effect): you are
  asked, then any LIGHT Dragon from the hand, Deck or Extra Deck, ignoring its Summoning conditions (Dark Magic's method).
  The turn's use is spent only on a yes. The global effect is not reset before it summons (Dark Lotus: a reset effect cannot)."""
  blue,mentions=codes(BLUE_EYES),codes(BLUE_EYES_MENTIONS)
@@ -637,16 +664,12 @@ e:SetValue(function(e,re,tp) return re:IsHasType(EFFECT_TYPE_ACTIVATE) and re:Is
 do local used=-1
 local function eyes(c,e,tp) return c:IsMonster() and (c:IsSetCard({BLUE_EYES_SET}) or c:IsCode({blue})) and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK) end
 local function search(c) return (c:IsCode({mentions}) or c:ListsCode({BEWD})) and c:IsAbleToHand() end
-local s=Effect.GlobalEffect() s:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) s:SetCode(EVENT_STARTUP)
-s:SetOperation(function(e,tp)
- local g=Duel.GetMatchingGroup(eyes,0,LOCATION_DECK,0,nil,e,tp) local can=#g>0 and Duel.GetLocationCount(0,LOCATION_MZONE)>0
- if can or Duel.IsExistingMatchingCard(search,0,LOCATION_DECK,0,1,nil) then --[[relic-ask]] end
- if can then Duel.Hint(HINT_SELECTMSG,0,HINTMSG_SPSUMMON) local tc=g:Select(0,1,1,nil):GetFirst()
-  Duel.SpecialSummon(tc,0,tp,tp,false,false,POS_FACEUP_ATTACK) end
+'''+standby_once('Duel.GetLocationCount(0,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard(eyes,0,LOCATION_DECK,0,1,nil,e,tp)',
+ '''--[[relic-ask]] local g=Duel.GetMatchingGroup(eyes,0,LOCATION_DECK,0,nil,e,tp)
+ Duel.Hint(HINT_SELECTMSG,0,HINTMSG_SPSUMMON) local tc=g:Select(0,1,1,nil):GetFirst() Duel.SpecialSummon(tc,0,tp,tp,false,false,POS_FACEUP_ATTACK)
  local h=Duel.GetMatchingGroup(search,0,LOCATION_DECK,0,nil)
  if #h>0 then Duel.Hint(HINT_SELECTMSG,0,HINTMSG_ATOHAND) local sg=h:Select(0,1,1,nil) Duel.SendtoHand(sg,0,REASON_EFFECT) Duel.ConfirmCards(1,sg) end
- Duel.ShuffleDeck(0) end)
-Duel.RegisterEffect(s,0)
+ Duel.ShuffleDeck(0)''')+f'''
 local function lost(c) return c:IsPreviousControler(0) and c:IsPreviousLocation(LOCATION_MZONE) and (c:IsPreviousSetCard({BLUE_EYES_SET}) or c:IsCode({blue}) or c:IsPreviousCodeOnField({blue})) end
 local function dragon(c,e,tp) return c:IsMonster() and c:IsAttribute(ATTRIBUTE_LIGHT) and c:IsRace(RACE_DRAGON) and c:IsCanBeSpecialSummoned(e,0,tp,true,true)
  and (c:IsLocation(LOCATION_EXTRA) and Duel.GetLocationCountFromEx(tp,tp,nil,c)>0 or not c:IsLocation(LOCATION_EXTRA) and Duel.GetLocationCount(tp,LOCATION_MZONE)>0) end
@@ -839,6 +862,10 @@ s:SetOperation(function() for _,te in ipairs({Duel.GetPlayerEffect(Duel.GetTurnP
  return out+' end'
 
 OJAMA_TOKEN=29843092 # Ojama Trio's "Ojama Token" (Beast/LIGHT/Level 2/ATK 0/DEF 1000)
+# The curse's own copies of it (data/custom-tokens.json; TricMagic on Discord, 2026-12-20): Ojama Trio's token says it deals
+# 300 damage "when it is destroyed", while the curse's deal 500 (1000 amplified) each time one leaves the field. Same
+# stats, picture and "Ojama" archetype; their own text says what they do.
+OJAMAGIC_TOKEN,OJAMAGIC_TOKEN_AMPLIFIED=190000060,190000061
 def ojamagic(scale,copies=1):
  """Ojamagic: at the start of each of your Standby Phases, Ojama Trio's Tokens are Special Summoned to your field in
  Defense Position, 1 per copy, as many as your free Main Monster Zones hold. Like Ojama Trio's they cannot be Tributed
@@ -850,7 +877,7 @@ def ojamagic(scale,copies=1):
  count=(2 if scale>=2 else 1)*max(1,int(copies));damage=1000 if scale>=2 else 500
  when=('e:SetCode(EVENT_STARTUP)' if scale>=2 else
   'e:SetCode(EVENT_PHASE_START|PHASE_STANDBY) e:SetCountLimit(1)\ne:SetCondition(function() return Duel.GetTurnPlayer()==0 end)')
- return f'''do local T={OJAMA_TOKEN}
+ return f'''do local T={OJAMAGIC_TOKEN_AMPLIFIED if scale>=2 else OJAMAGIC_TOKEN}
 local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) {when}
 e:SetOperation(function(e){' e:Reset()' if scale>=2 else ''}
  local n=math.min({count},Duel.GetLocationCount(0,LOCATION_MZONE))

@@ -576,10 +576,15 @@ CATALOGUE['do'].update({
     'double_battle_damage_taken': dict(text='battle damage you take is doubled', params={}),
     'indestructible_spell_trap': dict(text="Spells and Traps you control cannot be destroyed by your opponent's card effects", params={}),
     'double_effect_damage': dict(text='effect damage your opponent takes is doubled', params={}),
+    # Lunabell on Discord, Dec 15 ("i'm trying to make it so the protection only works once per monster"; user, Dec 19
+    # #52: "yes"): once per turn for each monster, as Traptrix Garden ("Once per turn, each Insect and Plant monster you
+    # control cannot be destroyed by battle").
+    'indestructible_once': dict(text='once per turn, each {monster} monster you control cannot be destroyed by {indes}', params={'monster': 'monster', 'indes': 'choice'}),
 })
+PARAM_CHOICES['indes'] = [('both', 'battle or card effects'), ('battle', 'battle'), ('effect', 'card effects')]
 PER_ACTIONS = {'boost_atk_per', 'weaken_atk_per'}
-CONTINUOUS_ONLY |= {'double_battle_damage_taken', 'indestructible_spell_trap', 'double_effect_damage'}
-ALWAYS_ACTIONS |= PER_ACTIONS | {'double_battle_damage_taken', 'indestructible_spell_trap', 'double_effect_damage'}
+CONTINUOUS_ONLY |= {'double_battle_damage_taken', 'indestructible_spell_trap', 'double_effect_damage', 'indestructible_once'}
+ALWAYS_ACTIONS |= PER_ACTIONS | {'double_battle_damage_taken', 'indestructible_spell_trap', 'double_effect_damage', 'indestructible_once'}
 # Always-on blocks that also work after a "when" moment, for the rest of that turn (user, Dec 15: Lunabell's "When your
 # Gadget monster is Normal Summoned: you can Normal Summon 1 Ancient Gear monster in addition", like Double Summon).
 MOMENT_TOO = {'extra_normal_summon'}
@@ -998,6 +1003,23 @@ def _random(where_from, who, flt, then):
             f'if #g>0 then local sel=g:RandomSelect({who},1) {then} end')
 
 
+def _ask_possible(block, me, op):
+    """Discord Dec 19 #13 (Pure Chaos): a Lua test for whether an "if you choose to" action could do anything now, so the
+    relic does not ask (and show its picture) for nothing: "add 1 random Spell from your GY" with no Spell in the GY.
+    None = always ask."""
+    k = block['k']
+    flt = _monster_filter(block.get('monster'))
+    if k == 'recover_spell':
+        return f'Duel.IsExistingMatchingCard(function(c) return c:IsType(TYPE_SPELL) and c:IsAbleToHand() end,{me},LOCATION_GRAVE,0,1,nil)'
+    if k == 'summon_from_deck':
+        return (f'Duel.GetLocationCount({me},LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard(function(c) return c:IsType(TYPE_MONSTER) '
+                f'and c:IsLevelBelow(4) and {flt} and c:IsCanBeSpecialSummoned(e,0,{me},false,false) end,{me},LOCATION_DECK,0,1,nil)')
+    if k == 'revive_choose':
+        return (f'Duel.GetLocationCount({me},LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard(function(c) return c:IsType(TYPE_MONSTER) '
+                f'and {flt} and c:IsCanBeSpecialSummoned(e,0,{me},false,false) and not c:IsHasEffect(EFFECT_NECRO_VALLEY) end,{me},LOCATION_GRAVE,0,1,nil)')
+    return None
+
+
 def _action(block, me, op):
     k, n = block['k'], block.get('n')
     flt = _monster_filter(block.get('monster'))
@@ -1373,6 +1395,11 @@ def _always(b, conds, me, op):
         return (f'do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_INDESTRUCTABLE_EFFECT) '
                 f'e:SetTargetRange(LOCATION_SZONE|LOCATION_FZONE,0) e:SetTarget(function(e,c) return c:IsType(TYPE_SPELL+TYPE_TRAP) end) {cond}'
                 f'e:SetValue(function(e,re,rp) return rp=={op} end) Duel.RegisterEffect(e,{me}) end')
+    if k == 'indestructible_once':
+        # No count limit: the core counts each monster on its own, once per turn (Discord Dec 19 #52).
+        reason = {'battle': 'REASON_BATTLE', 'effect': 'REASON_EFFECT'}.get(b.get('indes'), 'REASON_BATTLE|REASON_EFFECT')
+        return (f'do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_INDESTRUCTABLE_COUNT) e:SetTargetRange(LOCATION_MZONE,0) '
+                f'e:SetTarget(function(e,c) return {flt} end) {cond}e:SetValue(function(e,re,r,rp) return r&({reason})~=0 end) Duel.RegisterEffect(e,{me}) end')
     if k == 'extra_draw':
         return (f'do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_DRAW_COUNT) '
                 f'e:SetProperty(EFFECT_FLAG_PLAYER_TARGET) e:SetTargetRange(1,0) {cond}e:SetValue({1 + b["n"]}) Duel.RegisterEffect(e,{me}) end')
@@ -1423,16 +1450,24 @@ def lua(effects, owner=0):
         # relic_block gives it; a Challenge Level or a curse made of these blocks has none). "If you choose to" asks
         # its owner after the picture; a "no" does not count as a use.
         show = 'if Relic then Relic.Show() Relic.Flash() end '
-        ask = (f'if not Duel.SelectYesNo({me},94) then return end '
-               if any(b['k'] == 'you_choose' for b in e.get('if', [])) else '')
+        # Discord Dec 19 #13 (Pure Chaos): a "no" returned before last_turn was set, and the Standby and End Phase moments
+        # come again and again while the phase lasts (EVENT_PHASE), so the question came back until the player said yes.
+        # A "no" (or nothing the action could do, _ask_possible) now ends that moment for the turn (declined); it is still
+        # not a use, so "once per Duel" asks again next turn, as the official "You can" rules allow.
+        asks = any(b['k'] == 'you_choose' for b in e.get('if', []))
+        possible = [p for p in (_ask_possible(b, me, op) for b in e['do']) if p] if asks else []
+        skip = f'if not ({" and ".join(possible)}) then declined=Duel.GetTurnCount() return end ' if possible else ''
+        ask = (f'if not Duel.SelectYesNo({me},94) then declined=Duel.GetTurnCount() return end ' if asks else '')
+        if asks and e['when']['k'] in ('standby', 'end_phase'):
+            cond = f'declined~=Duel.GetTurnCount() and {cond}'
         # At most USES_PER_TURN times a turn: "When you draw: draw 1" or "When a card is sent to the GY: mill 1" would
         # otherwise feed itself until the duel runs out of memory.
         # "busy": an effect never triggers itself from inside its own action ("When your opponent draws: they draw 1"
         # made the duel engine stop with a recursive event).
-        body = (f'local used,started,last_turn,uses,use_turn,busy=false,false,-1,0,-1,false '
+        body = (f'local used,started,last_turn,uses,use_turn,busy,declined=false,false,-1,0,-1,false,-1 '
                 f'local function cond(e,tp,eg,ep,ev,re,r,rp) if busy or (use_turn==Duel.GetTurnCount() and uses>={USES_PER_TURN}) then return false end return {cond} end '
                 f'local function op(e,tp,eg,ep,ev,re,r,rp) started=true '
-                + (f'{roll}{show}{ask}' if ask else '')
+                + (f'{skip}{roll}{show}{ask}' if ask else '')
                 + f'used=true last_turn=Duel.GetTurnCount() '
                 f'if use_turn~=last_turn then use_turn,uses=last_turn,0 end uses=uses+1 {"" if ask else roll + show}{toss}busy=true {acts} busy=false end ')
         regs = ' '.join(f'local e{i}=Effect.GlobalEffect() e{i}:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS) '

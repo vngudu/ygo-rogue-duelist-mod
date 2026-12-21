@@ -46,8 +46,9 @@ def tokens():
     for t in rows:
         e = engine.get(str(t['id']))
         # Tokens that copy a monster's stats (Clone Token...) have none of their own: not offered. The relics' Machine
-        # Clone Token (190000059, user Dec 12) has 0/0 placeholders for the same reason.
-        if not e or t['id'] in seen or e['level'] <= 0 or e['attack'] < 0 or t['id'] == 190000059:
+        # Clone Token (190000059, user Dec 12) has 0/0 placeholders for the same reason. The Ojamagic curse's Ojama Tokens
+        # (190000060-61, Dec 20) are Ojama Trio's with the curse's text: the official one is already offered.
+        if not e or t['id'] in seen or e['level'] <= 0 or e['attack'] < 0 or t['id'] in (190000059, 190000060, 190000061):
             continue
         seen.add(t['id'])
         out.append(dict(id=t['id'], name=t['name'], race=name_of(int(e['race']), randomizer.RACES), attr=name_of(int(e['attribute']), randomizer.ATTRIBUTES),
@@ -368,15 +369,31 @@ def blocks():
     return out
 
 
+SEARCH_ZONES = ['deck', 'gy', 'deck_gy', 'banished']
+SUMMON_ZONES = ['hand', 'deck', 'gy', 'banished', 'deck_gy', 'deck_hand', 'hand_gy', 'deck_hand_gy']
+TARGET_ZONES = ['mzone', 'st', 'field', 'gy', 'banished', 'field_gy']
+MOVE_ZONES = ['mzone', 'st', 'field', 'hand', 'gy', 'banished', 'deck', 'deck_gy', 'hand_gy', 'hand_field', 'field_gy']
+
 MOD_PARAMS = {('acts', 'stat_mod_all'): {'duration': list(randomizer.STAT_DURATIONS)},
               # What "destroy all cards on the field, except ..." keeps (randomizer.lua real_sel); all empty: all other cards
               # (Puddin' on Discord, Dec 11: Demise). '' and False first, so a new block starts with none of them set.
               ('acts', 'destroy_all_except_sel'): {'kind': ['', 'monster', 'spell', 'trap', 'st'], 'race': [''], 'attr': [''],
                                                    'faceup': [False], 'normal': [False]},
               # Search by name (Dennis on Discord, Dec 11): how many and from where; the cards go in its card box.
-              ('acts', 'search_named'): {'n': [1, 2, 3], 'zone': ['deck', 'gy', 'deck_gy']},
+              ('acts', 'search_named'): {'n': [1, 2, 3], 'zone': SEARCH_ZONES, 'up_to': [False]},
+              # Choose from the Deck too, and "up to" (Polaris Fudo and Farn Magi on Discord, Dec 19 #56/57): each block
+              # offers the zones its Lua takes (randomizer.lua real_search_loc, real_ss_loc, REAL_LOC).
+              ('acts', 'search_sel'): {'zone': SEARCH_ZONES, 'up_to': [False]},
+              **{('acts', k): {'zone': SUMMON_ZONES} for k in ('ss_filtered', 'ss_any_filtered', 'ss_up_to_n_filtered', 'ss_optional')},
+              ('acts', 'move_select'): {'zone': MOVE_ZONES, 'up_to': [False]},
+              ('acts', 'move_all'): {'zone': MOVE_ZONES},
+              # a target is never in the Deck (official rules): targeting blocks keep to the field, the GY and the banished cards
+              ('acts', 'move_target'): {'zone': TARGET_ZONES}, ('acts', 'ss_target'): {'zone': ['gy', 'banished']},
               # Tribute Summoned by Tributing N monsters (user, Dec 12): ticked, a forced trigger ("ATK becomes N").
-              ('conds', 'tribute_summoned_n'): {'mandatory': [False]}}
+              ('conds', 'tribute_summoned_n'): {'mandatory': [False]},
+              # Once per turn, not destroyed (Discord Dec 19 #52): by what, and for "each ... you control" which monsters.
+              ('acts', 'self_indes_once'): {'by': ['battle or card effects', 'battle', 'card effects']},
+              ('acts', 'own_indes_once'): {'by': ['battle or card effects', 'battle', 'card effects'], 'race': [''], 'attr': [''], 'faceup': [False]}}
 
 # Names for the Tribute Summon blocks (user, Dec 12), so they are easy to find in the Maker's block lists.
 MOD_LABEL = {('acts', 'requires_tributes'): 'Needs N Tributes to Normal Summon',

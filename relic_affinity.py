@@ -84,7 +84,7 @@ RULES={
  'infernal_tithe':(_races('Fiend'),BROAD),'infernal_recruiter':(_races('Fiend'),BROAD),'vanguard_call':(_races('Warrior'),BROAD),'inherited_blade':(('equip',),NARROW),
  # The second batch (relics_dec9b.py); the Ninja, Knight and Agent relics weigh by their cards (archetype_relics.CARD_THEMES).
  'substitution_jutsu':(('flip',),NARROW),'feral_instinct':(_races('Beast','Beast-Warrior','Winged Beast'),BROAD),'territory':(_races('Beast'),BROAD),
- 'court_audience':(_races('Warrior'),COMMON),'tainted_goddess_blessing':(('fusion',),NARROW),'silent_rite':(('ritual',),NARROW),'ritual_archive':(('ritual',),NARROW),
+ 'court_audience':(_races('Warrior'),COMMON),'tainted_goddess_blessing':(('fusion',),NARROW),'fusion_rescue':(('fusion',),NARROW),'silent_rite':(('ritual',),NARROW),'ritual_archive':(('ritual',),NARROW),
  'divine_knowledge':(_races('Fairy'),COMMON),'blessing_of_mars':(_races('Fairy'),COMMON),
  'funeral_pyre':(('attr:FIRE',),BROAD),'riptide':(('attr:WATER',),BROAD),'tailwind':(('attr:WIND',),BROAD),'bedrock':(('attr:EARTH',),BROAD),
  'overcharge':(_races('Thunder'),COMMON),'restless_dead':(_races('Zombie'),COMMON),'divine_might':(_races('Divine-Beast'),NARROW),'desert_sunlight':(_races('Divine-Beast'),NARROW),'seal_of_the_sun':(_races('Divine-Beast'),NARROW),
@@ -141,7 +141,8 @@ RULES={
  'herald_of_heaven':(_races('Fairy'),COMMON),'patient_guardian':(('wall',),COMMON),'anime_rule':(('wall',),COMMON),
 }
 # Further weight groups for relics that suit more than one kind of deck (user, 2026-11-14). Each group is weighed on its own
-# and the relic takes the strongest one: a relic in two groups is never boosted by both at once.
+# and the relic takes the strongest one: a relic in two groups is never boosted by both at once (theme rolls: since
+# 2026-12-19 only the theme the Deck fits best may offer it, archetype_relics.theme_owners).
 # DEF relics also follow the Deck's high-DEF monsters (user, 2026-12-01), counted like the other card-count themes.
 HIGH_DEF_RELICS=('cursed_shield_bash','buckler','gaia_plate','labyrinth_bastion','cursed_brittle_armor','cursed_nocturnal_guard',
  'anime_rule','sword_and_shield','patient_guardian','cursed_defense_proficiency')
@@ -536,6 +537,29 @@ def relic_families():
  """{relic key: the archetype relics it shares its card list with, itself included}."""
  theme_card_lists()
  return _families
+# Randomized cards (user, 2026-12-19: "automatically add them to the correct weight categories when they are generated"):
+# the archetype lists above are built from the real cards, so a randomized "Harpie" or "Archfiend" card (its name and set
+# codes, randomizer._archetype_name) never counted for its archetype's relics. random_cards registers each dealt card here:
+# a card any relic of an archetype family accepts joins that family's list. Types, Attributes, Levels, effect tags and the
+# shop categories already read the card itself.
+RANDOM_LIST_EXTRA={}
+def add_random_members(cards):
+ """Put randomized game cards into the archetype relic lists they belong to (in_list)."""
+ import archetype_relics
+ lists=theme_card_lists();fams=relic_families() or {};empty={'artifacts':[],'pool':[]}
+ tests=[(k,archetype_relics.member_test(k,empty)) for k in lists]
+ tests=[(k,t) for k,t in tests if t is not None and t is not True]
+ for c in cards:
+  for k,t in tests:
+   try:hit=t(c)
+   except (KeyError,TypeError,ValueError):hit=False
+   if hit:
+    for m in fams.get(k,(k,)):
+     if m in lists:RANDOM_LIST_EXTRA.setdefault(lists[m],set()).add(c['id'])
+def clear_random_members():RANDOM_LIST_EXTRA.clear()
+def in_list(cid,ids):
+ """Whether a card is in an archetype relic list, randomized members included."""
+ return cid in ids or (bool(RANDOM_LIST_EXTRA) and cid in RANDOM_LIST_EXTRA.get(ids,()))
 def mod_theme_test(key):
  """The card test of a relic whose themes or list a mod changed (None: no list), or False when no mod touched it."""
  if not _mods or not (_mod_weights.has_relic_theme(key) or 'relic:'+key in _mod_weights.card_category_specs()):return False
@@ -558,7 +582,7 @@ def theme_chances(run):
  out={}
  def strength(kind,spec):
   if kind=='set':
-   count=sum(n for c,n in cards if c['id'] in spec);mons=sum(n for c,n in cards if c['id'] in spec and c['data']['type']&1)
+   count=sum(n for c,n in cards if in_list(c['id'],spec));mons=sum(n for c,n in cards if in_list(c['id'],spec) and c['data']['type']&1)
    return max(mons/(monsters*.5) if monsters else 0,count/(minimum/4))
   else:
    wanted=set(spec);mon=all(w.startswith(MONSTER_TAGS) for w in wanted)

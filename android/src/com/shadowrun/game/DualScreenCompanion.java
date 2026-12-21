@@ -25,7 +25,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Optional read-only second screen (Settings › Gameplay › Dual screens); the existing Activity keeps the sole engine
+ * Optional read-only second screen (Settings › Display › Dual screens); the existing Activity keeps the sole engine
  * and save store. Contributed by SoulSuma for the AYN Thor (GitHub issue #12); since Dec 15 2026 it works on any
  * Android device with a second screen. A device with a built-in second panel (a dual-screen handheld) turns it on by
  * itself; on HDMI, cast, overlay or virtual displays the switch appears but starts off. The player's choice is kept.
@@ -143,8 +143,9 @@ public final class DualScreenCompanion implements DisplayManager.DisplayListener
         boolean changed = hasSecond != !found.isEmpty() || hasBuiltIn != builtIn;
         hasSecond = !found.isEmpty();
         hasBuiltIn = builtIn;
-        // Unset: on by itself on a dual-screen device, off for monitors and casts. Set: the player's last choice.
-        enabled = prefs.contains("enabled") ? prefs.getBoolean("enabled", false) : builtIn;
+        // Off until the player turns it on (user, Dec 19): a dual-screen device gets a one-time question on the main menu
+        // (mobile.js askDualScreens), monitors and casts only the Settings switch. Set: the player's last choice.
+        enabled = prefs.getBoolean("enabled", false);
         if (changed) game.evaluateJavascript("window.RogueDualScreen&&window.RogueDualScreen.displaysChanged()", null);
         Display d = enabled ? pick(found) : null;
         if (panel != null && d != null && panel.isShowing() &&

@@ -8,7 +8,7 @@ tools/test_relics_dec9.py checks it.
 # key, name, price, rules text, illustration (card name), Type/Attribute filter, tag
 ROWS=[
  ('infernal_tithe','Infernal Tithe',90,'Each time you pay LP or take effect damage, Fiend monsters you control gain 400 ATK until the end of this turn.','Infernalqueen Archfiend','Fiend','offense'),
- ('infernal_recruiter','Infernal Recruiter',70,'Once per Duel, if a Fiend monster you control is destroyed and sent to your GY: You can add 1 Fiend monster with 1500 or less ATK from your Deck to your hand.',"Fiend's Sanctuary",'Fiend','draw'),
+ ('infernal_recruiter','Infernal Recruiter',70,'Once per Duel, if a Fiend monster you control is destroyed and sent to your GY: You can add 1 Fiend monster with 1,500 or less ATK from your Deck to your hand.',"Fiend's Sanctuary",'Fiend','draw'),
  ('vanguard_call','Vanguard Call',100,'Once per turn, when you Normal Summon a Warrior monster: You can Special Summon 1 Level 4 or lower Warrior monster from your hand in Defense Position.','Marauding Captain','Warrior','offense'),
  ('inherited_blade','Inherited Blade',80,'Once per turn, if a monster you control that is equipped with an Equip Spell is destroyed: You can equip that Equip Spell from your GY to another face-up monster you control.','Fusion Sword Murasame Blade','','offense'),
  ('funeral_pyre','Funeral Pyre',90,'Each time a FIRE monster you control is destroyed and sent to your GY: Inflict 600 damage to your opponent.','Inferno','FIRE','offense'),
@@ -18,16 +18,17 @@ ROWS=[
 ]
 # key, name, rules text, illustration, pieces (relic_fusions.FUSED rows; the price is the sum of the pieces)
 FUSED=[
- ('dark_rulers_court',"Dark Ruler's Court",'Fiend monsters you control gain 600 ATK. Each time you pay LP or take effect damage, Fiend monsters you control gain 300 ATK. Once per turn, if a Fiend monster is sent to your GY: You can Special Summon 1 Fiend monster with 1500 or less ATK from your Deck.','Skull Archfiend of Lightning',('horn','infernal_tithe','infernal_recruiter')),
+ ('dark_rulers_court',"Dark Ruler's Court",'Fiend monsters you control gain 600 ATK. Each time you pay LP or take effect damage, Fiend monsters you control gain 300 ATK. Once per turn, if a Fiend monster is sent to your GY: You can Special Summon 1 Fiend monster with 1,500 or less ATK from your Deck.','Skull Archfiend of Lightning',('horn','infernal_tithe','infernal_recruiter')),
  ('banner_of_the_vanguard','Banner of the Vanguard','Warrior and Beast-Warrior monsters you control gain 500 ATK. Once per turn, when you Normal Summon a Warrior monster: You can Special Summon 1 Warrior monster from your hand.','Command Knight',('blade','vanguard_call')),
  ('legacy_of_the_sword','Legacy of the Sword','At the start of each Duel, add 1 random Equip Spell from your Deck to your hand. Each time a monster you control that is equipped with 1 or more Equip Spells leaves the field: You can equip those Equip Spells from your GY to other face-up monsters you control. Monsters you control that are equipped with 2 or more Equip Spells can make a second attack during each Battle Phase, and cannot be destroyed by card effects.','Release Restraint',('armory_aid','ultimate_armory','inherited_blade')),
- ('heavenly_court','Heavenly Court','At the start of each Duel, place 1 "The Sanctuary in the Sky" from your Deck face-up in your Field Zone. Each time you gain LP: Inflict damage to your opponent equal to the LP you gained, and Fairy monsters you control gain ATK equal to the LP you gained until the end of this turn. Once per turn, while "The Sanctuary in the Sky" is face-up on the field: You can Tribute 1 Fairy monster; Special Summon 1 Level 7 or higher Fairy monster from your hand or Deck, ignoring its Summoning conditions.','Shinato, King of a Higher Plane',('halo','sanctuary_hymn','herald_of_heaven')),
+ ('heavenly_court','Heavenly Court','Once per Duel, during either player\'s Standby Phase, if you have "The Sanctuary in the Sky" in your Deck: Activate it from your Deck. Each time you gain LP: Inflict damage to your opponent equal to the LP you gained, and Fairy monsters you control gain ATK equal to the LP you gained until the end of this turn. Once per turn, while "The Sanctuary in the Sky" is face-up on the field: You can Tribute 1 Fairy monster; Special Summon 1 Level 7 or higher Fairy monster from your hand or Deck, ignoring its Summoning conditions.','Shinato, King of a Higher Plane',('halo','sanctuary_hymn','herald_of_heaven')),
  ('dimensional_sovereign','Dimensional Sovereign','Monsters you control gain 100 ATK for each banished card. Once per turn, during your Standby Phase: You can banish 1 card from your Deck. Each time a monster you control inflicts battle damage to your opponent: You can target 1 card in either GY; banish it. Once per turn, during your End Phase: You can target 1 of your banished monsters; Special Summon it.','Dimension Fusion',('exile_standard','omni_banishment','ghost_destruction')),
- ('inferno_crown','Inferno Crown',"FIRE monsters you control gain 400 ATK/DEF. Each time a FIRE monster you control is destroyed and sent to your GY: Inflict 1000 damage to your opponent. Once per turn, if a FIRE monster you control destroys an opponent's monster by battle: Inflict damage to your opponent equal to half that monster's original ATK.",'Infernal Flame Emperor',('ember','funeral_pyre')),
+ ('inferno_crown','Inferno Crown',"FIRE monsters you control gain 400 ATK/DEF. Each time a FIRE monster you control is destroyed and sent to your GY: Inflict 1,000 damage to your opponent. Once per turn, if a FIRE monster you control destroys an opponent's monster by battle: Inflict damage to your opponent equal to half that monster's original ATK.",'Infernal Flame Emperor',('ember','funeral_pyre')),
  ('maelstrom','Maelstrom','WATER monsters you control gain 400 ATK/DEF. Each time a WATER monster you control is destroyed by battle, return the monster that destroyed it to the hand. WATER monsters you control gain this effect.\n● Once per turn, during your Main Phase, if you control 3 or more face-up WATER monsters: You can target 1 card your opponent controls; return it to the hand.','Tornado Wall',('tide','riptide')),
- ('cyclone_crown','Cyclone Crown',"WIND monsters you control gain 400 ATK. Each time you Normal or Flip Summon a WIND monster: You can target 1 card your opponent controls; return it to the hand. When an opponent's monster declares an attack on a WIND monster you control, while it is the only monster you control: You can make that attack a direct attack.",'Raiza the Storm Monarch',('gale','tailwind')),
- ('gaias_bulwark',"Gaia's Bulwark",'EARTH monsters you control gain 400 ATK/DEF. Any battle damage your opponent takes from battles involving a Defense Position EARTH monster you control is doubled. Attack Position monsters your opponent controls must attack, if able. Once per turn, at the start of your opponent\'s Battle Phase, you can change 1 Defense Position monster your opponent controls to face-up Attack Position.','Granmarg the Rock Monarch',('earth','bedrock','cursed_barbarians_rage')),
- ('wildfire','Wildfire',"Pyro monsters you control gain 600 ATK. FIRE monsters you control gain 200 ATK/DEF. Each time a Pyro monster you control destroys an opponent's monster by battle: Inflict 1000 damage to your opponent.",'Spirit of Flames',('storm_core','ember')),
+ # Discord Dec 19 #2 (Staruniva): ATK/DEF like the other Orb-built crowns (Inferno Crown, Maelstrom, Gaia's Bulwark).
+ ('cyclone_crown','Cyclone Crown',"WIND monsters you control gain 400 ATK/DEF. Each time you Normal or Flip Summon a WIND monster: You can target 1 card your opponent controls; return it to the hand. When an opponent's monster declares an attack on a WIND monster you control, while it is the only monster you control: You can make that attack a direct attack.",'Raiza the Storm Monarch',('gale','tailwind')),
+ ('gaias_bulwark',"Gaia's Bulwark","EARTH monsters you control gain 400 ATK/DEF. Any battle damage your opponent takes from battles involving a Defense Position EARTH monster you control is doubled. Attack Position monsters your opponent controls must attack, if able. Once per turn, at the start of your opponent's Battle Phase: You can change 1 Defense Position monster your opponent controls to face-up Attack Position.",'Granmarg the Rock Monarch',('earth','bedrock','cursed_barbarians_rage')),
+ ('wildfire','Wildfire',"Pyro monsters you control gain 600 ATK. FIRE monsters you control gain 200 ATK/DEF. Each time a Pyro monster you control destroys an opponent's monster by battle: Inflict 1,000 damage to your opponent.",'Spirit of Flames',('storm_core','ember')),
 ]
 KEYS=frozenset(k for k,*_ in ROWS)
 FUSED_KEYS=frozenset(k for k,*_ in FUSED)
@@ -91,14 +92,21 @@ def warrior_call(level4,position):
  if #s==0 then return end used=Duel.GetTurnCount() --[[relic-hint]] Duel.SpecialSummon(s,0,0,0,false,false,{position})''',
   f'used~=Duel.GetTurnCount() and {warrior} and Duel.GetLocationCount(0,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard({can},0,LOCATION_HAND,0,1,nil,e)')+' end'
 
+# Equip Spells whose equip effect only exists through their activation (its choice or cost is made then): 7 Completed
+# (ATK or DEF), Sword of the Soul-Eater (Tributes), Scroll of Bewitchment (Attribute), Psychic Blade (LP paid).
+ACTIVATION_ONLY_EQUIPS='86198326,5371656,10352095,75539614'
+
 def equip_carry(destroyed_only,once_per_turn):
  """Inherited Blade / Legacy of the Sword. Before a face-up monster you control leaves the field (destroyed only, for
  Inherited Blade), its Equip Spells are noted; the core then destroys them for having no target (REASON_LOST_TARGET)
  and they reach the GY. Outside any chain the player can equip each of them from the GY to another face-up monster they
  control that it can equip (its own equip limit, e.g. Warrior-only Equips). Inherited Blade is spent only when it does."""
  why=' and c:IsReason(REASON_DESTROY)' if destroyed_only else ''
+ # Discord Dec 19 #39 (李一依, 7 Completed came back with no ATK/DEF; user: excluded by the official rules): an Equip Spell
+ # whose bonus is chosen or paid for when it is activated has nothing to give when equipped without being activated, so
+ # it is never noted (ACTIVATION_ONLY_EQUIPS).
  return f'''do local used,marked,waiting=-1,{{}},{{}}
-local function equipspell(q) return q:IsType(TYPE_SPELL) and q:IsType(TYPE_EQUIP) end
+local function equipspell(q) return q:IsType(TYPE_SPELL) and q:IsType(TYPE_EQUIP) and not q:IsOriginalCode({ACTIVATION_ONLY_EQUIPS}) end
 local p=Effect.GlobalEffect() p:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) p:SetCode(EVENT_LEAVE_FIELD_P)
 p:SetOperation(function(e,tp,eg) for c in eg:Iter() do if c:IsControler(0) and c:IsLocation(LOCATION_MZONE) and c:IsFaceup(){why} then
  for q in c:GetEquipGroup():Iter() do if equipspell(q) then marked[q]=true end end end end end) Duel.RegisterEffect(p,0)
@@ -182,10 +190,14 @@ e:SetOperation(function(e) e:Reset() local g=Duel.GetMatchingGroup(function(c) r
   return '\n'.join((aid,equip_carry(False,False),stat('EFFECT_EXTRA_ATTACK',1,equips),stat('EFFECT_INDESTRUCTABLE_EFFECT',1,equips)))
  if key=='heavenly_court':
   # The Sanctuary goes to an empty Field Zone, as Ocean Dominion's Umi does. Every LP gain of yours, by any card or relic.
-  place=f'''do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_STARTUP)
-e:SetOperation(function(e) e:Reset() if Duel.GetFieldCard(0,LOCATION_FZONE,0) then return end
- local tc=Duel.GetMatchingGroup(Card.IsCode,0,LOCATION_DECK,0,nil,{SANCTUARY}):GetFirst() if not tc then return end
- --[[relic-hint]] Duel.MoveToField(tc,0,0,LOCATION_FZONE,POS_FACEUP,true) end) Duel.RegisterEffect(e,0) end'''
+  # Once per Duel, during either player's Standby Phase, when both hold (user, 2026-12-19).
+  from approved_relic_effects import standby_once
+  # Discord Dec 19 #40 (user's call, option A): a real activation from the Deck (a chain link, so "when you activate a
+  # Field Spell" effects such as Agents of Heaven see it). The core only moves a Deck card to a Spell & Trap Zone when it
+  # activates it, so it goes face-down to the Field Zone first; a card that cannot be activated stays placed face-up.
+  place=standby_once(f'not Duel.GetFieldCard(0,LOCATION_FZONE,0) and Duel.IsExistingMatchingCard(Card.IsCode,0,LOCATION_DECK,0,1,nil,{SANCTUARY})',
+   f'local tc=Duel.GetFirstMatchingCard(Card.IsCode,0,LOCATION_DECK,0,nil,{SANCTUARY}) --[[relic-hint]] Duel.MoveToField(tc,0,0,LOCATION_FZONE,POS_FACEDOWN,true)'
+   ' local te=tc:GetActivateEffect() if te and te:IsActivatable(0) then Duel.Activate(te) else Duel.ChangePosition(tc,POS_FACEUP) end')
   fairy='Duel.GetMatchingGroup(function(c) return c:IsFaceup() and c:IsRace(RACE_FAIRY) end,0,LOCATION_MZONE,0,nil)'
   # flag Dec 10 (994b8cbc): label 937203 skips LP gained from a Heavenly Court's own damage. Under Effect Reverser with
   # Relic Mirror both players' Courts turned each other's damage into gains forever (core recursion error, Lua error).
@@ -234,7 +246,7 @@ e:SetOperation(function(e) e:Reset() if Duel.GetFieldCard(0,LOCATION_FZONE,0) th
 e:SetCondition(function() local a,t=Duel.GetAttacker(),Duel.GetAttackTarget()
  return a and a:IsControler(1) and t and t:IsControler(0) and t:IsFaceup() and t:IsAttribute(ATTRIBUTE_WIND) and Duel.GetFieldGroupCount(0,LOCATION_MZONE,0)==1 end)
 e:SetOperation(function() --[[relic-ask]] if not Duel.SelectYesNo(0,94) then return end --[[relic-hint]] Duel.ChangeAttackTarget(nil) end) Duel.RegisterEffect(e,0) end'''
-  return '\n'.join((stat('EFFECT_UPDATE_ATTACK',400,'c:IsAttribute(ATTRIBUTE_WIND)'),wind_bounce(True,False),direct))
+  return '\n'.join((both(400,'c:IsAttribute(ATTRIBUTE_WIND)'),wind_bounce(True,False),direct))  # Discord Dec 19 #2: ATK/DEF
  if key=='gaias_bulwark':
   # Discord, Dec 10 (Raka): "forcing the opponent to attack on a two augment fusion of really common peices is borked".
   # The user added the shadow relic Barbarian's Rage to the recipe and took the effect closer to it: only the opponent's

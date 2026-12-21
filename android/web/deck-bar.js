@@ -85,10 +85,16 @@ export function deckQuickTypes(key){
  return `<div class="deck-quick-types" role="group" aria-label="Card type">${[['','All'],['monster','Monster'],['spell','Spell'],['trap','Trap']].map(([value,label])=>`<button type="button" class="${frame===value?'active':''}" data-deck-bar="quick-frame" data-deck-bar-key="${esc(key)}" data-frame="${value}" aria-pressed="${frame===value}">${label}</button>`).join('')}</div>`;
 }
 // X clears the search box; CA resets every filter through the editors' own [data-effect-search-clear] handlers.
+export const deckBarClearSearch=key=>`<button type="button" class="deck-bar-mini${stateOf(key).q?' on':''}" data-deck-bar="clear-q" data-deck-bar-key="${esc(key)}" title="Clear search" aria-label="Clear search"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="4.200"/></svg></button>`;
+// labelled (Discord UI notes, Dec 20: "CA" read as one more small reset among the boxes): a reset arrow and "Reset filters".
+const RESET_ICON='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12a7.5 7.5 0 1 0 2.200-5.300M4.500 4v4h4" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+export const deckBarClearAll=(key,filtered=deckBarFiltered(key),labelled=false)=>`<button type="button" class="deck-bar-mini deck-bar-clear-all${labelled?' labelled':''}${filtered?' on':''}" data-effect-search-clear="${esc(key)}" title="Clear all filters" aria-label="Clear all filters">${labelled?`${RESET_ICON}<span>Reset filters</span>`:'<b data-no-i18n>CA</b>'}</button>`;
 export function deckBarClear(key,filtered=deckBarFiltered(key)){
- const q=!!stateOf(key).q;
- return `<div class="deck-bar-clear"><button type="button" class="deck-bar-mini${q?' on':''}" data-deck-bar="clear-q" data-deck-bar-key="${esc(key)}" title="Clear search" aria-label="Clear search"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="4.200"/></svg></button><button type="button" class="deck-bar-mini${filtered?' on':''}" data-effect-search-clear="${esc(key)}" title="Clear all filters" aria-label="Clear all filters"><b data-no-i18n>CA</b></button></div>`;
+ return `<div class="deck-bar-clear">${deckBarClearSearch(key)}${deckBarClearAll(key,filtered)}</div>`;
 }
+// Solo deck editor on desktop (Discord UI notes, Dec 20): the seven boxes and Clear all sit in the Collection's own row
+// beside All/Monster/Spell/Trap, where a new player already looks for filters; the top bar keeps the search box.
+export const deckBarInRow=(key,filtered)=>`<div class="deck-bar-group">${deckBarBoxes(key)}${deckBarClearAll(key,filtered,true)}</div>`;
 export const deckBarSearch=key=>`<input type="search" class="deck-bar-search" data-deck-bar-search="${esc(key)}" placeholder="Search" aria-label="Search names and effect text" value="${esc(stateOf(key).q)}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">`;
 // Boxes, clear buttons and search box in one row, for editors that keep their own header (Tag, Draft Duels, Collector).
 export const deckBarRow=(key,filtered)=>`<div class="deck-bar-row">${deckBarBoxes(key)}${deckBarClear(key,filtered)}${deckBarSearch(key)}</div>`;
@@ -150,22 +156,15 @@ function applySearch(key,value){
  if(next&&next!==document.activeElement){next.focus({preventScroll:true});try{next.setSelectionRange(at[0],at[1])}catch{}}
 }
 // ---- the Next duel arrow ----
-// Never pinned (user, Dec 15: "never pin the arrow ever in general, it should always scroll with the screen"): the arrow
-// keeps its place beside the filter rows, but moves up with the cards and is cut off at its own top edge, so it leaves
-// like the first row does and comes back at the top of the list. In the split view it follows the Collection, the pane
-// under it. One transform on one element per scroll event; nothing here is measured again once it is out of sight.
+// Pinned (user, Dec 19: "pin the arrow for next duel to the top of the screen so it stays constantly and doesn't
+// disappear when you scroll down"; this replaces the Dec 15 "never pin" call). The arrow sits in the editor's header,
+// which stays put while only the cards scroll, so it needs nothing on scroll. This clears what the old scroll-away code
+// left on an arrow; nothing listens to scrolling any more.
 export function scrollDeckArrow(list){
- if(!list?.matches?.('.draft-card-scroll:not(.deck-split),.collection-pane>.deck-split-scroll'))return;
- const arrow=list.closest('.page')?.querySelector('.deck-count-arrow');if(!arrow)return;
- const height=arrow.offsetHeight||60,by=Math.max(0,Math.min(Math.round(list.scrollTop),height));
- if((+arrow.dataset.scrolled||0)===by)return;
- arrow.dataset.scrolled=by;
- arrow.style.transform=by?`translateY(${-by}px)`:'';
- arrow.style.clipPath=by?`inset(${by}px -6px -6px -6px)`:'';
- arrow.style.visibility=by>=height?'hidden':'';
+ const arrow=list?.closest?.('.page')?.querySelector('.deck-count-arrow');if(!arrow||!arrow.dataset.scrolled)return;
+ delete arrow.dataset.scrolled;arrow.style.transform=arrow.style.clipPath=arrow.style.visibility='';
 }
 if(typeof document!=='undefined'&&document.addEventListener){
- document.addEventListener('scroll',e=>scrollDeckArrow(e.target),{capture:true,passive:true});
  document.addEventListener('click',e=>{
   const b=e.target?.closest?.('[data-deck-bar]');if(!b)return;
   const kind=b.dataset.deckBar,key=b.dataset.deckBarKey;
@@ -183,6 +182,14 @@ if(typeof document!=='undefined'&&document.addEventListener){
   const el=e.target;if(!el?.matches?.('[data-deck-bar-search]')||e.isComposing)return;
   const key=el.dataset.deckBarSearch;clearTimeout(timer);timer=setTimeout(()=>applySearch(key,el.value),DECK_BAR_SEARCH_MS);
  };
+ // Right-click (or a long press) on a filter box resets that filter only (Discord Dec 17; user, Dec 19: "yes").
+ document.addEventListener('contextmenu',e=>{
+  const b=e.target?.closest?.('[data-deck-bar]');if(!b)return;
+  const kind=b.dataset.deckBar,key=b.dataset.deckBarKey;
+  if(BOXES.includes(kind)){e.preventDefault();if(isOn(kind,key))pick(kind,key,'');return}
+  if(kind==='quick-frame'){e.preventDefault();pick('frame',key,'');return}
+  if(kind==='clear-q'){e.preventDefault();b.click()}
+ });
  document.addEventListener('input',typed);
  // Japanese, Chinese and Korean keyboards: filter once the word is chosen, never mid-composition.
  document.addEventListener('compositionend',typed);

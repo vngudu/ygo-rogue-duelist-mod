@@ -124,14 +124,29 @@ KINDS = {
 }
 
 
-def subjects(deck):
-    """Every subject at least one monster of the Deck belongs to."""
+# flag Dec 20 (2487f03e): the Transplant relics (ids attribute_<attr>) make every monster of yours in the hand, Deck, GY and on
+# the field those Attributes, so an effect about a printed Attribute ("EARTH monsters" beside Dark Transplant) found nothing.
+TRANSPLANTS = {f'attribute_{a.lower()}': a for a in ('LIGHT', 'DARK', 'FIRE', 'WATER', 'WIND', 'EARTH')}
+
+
+def transplants(run):
+    """The Attributes the run's Transplant relics give every monster of its Deck ([] without one)."""
+    import approved_relics as ar
+    return [a for key, a in TRANSPLANTS.items() if ar.has(run, key)]
+
+
+def subjects(deck, attributes=None):
+    """Every subject at least one monster of the Deck belongs to. `attributes`: the Transplant Attributes every monster
+    has in the Duel instead of its printed one."""
     import mod_relic_blocks as mrb
     monsters = [_card(cid) for cid in dict.fromkeys(deck) if _monster(_card(cid))]
     out = []
     for race in sorted({c['race'] for c in monsters if c.get('race') in mrb.RACE_CONST}):
         out.append(Subject(race, f'{race} monsters', _a(f'{race} monster'), lambda c, r=race: c.get('race') == r, deck))
-    for attr in sorted({c['attribute'] for c in monsters if c.get('attribute') in mrb.ATTRIBUTES}):
+    if attributes:
+        for attr in sorted(set(attributes)):
+            out.append(Subject(attr, f'{attr} monsters', _a(f'{attr} monster'), lambda c: True, deck))
+    for attr in [] if attributes else sorted({c['attribute'] for c in monsters if c.get('attribute') in mrb.ATTRIBUTES}):
         out.append(Subject(attr, f'{attr} monsters', _a(f'{attr} monster'), lambda c, a=attr: c.get('attribute') == a, deck))
     names = archetype_names()
     codes = {}
@@ -184,9 +199,17 @@ def _subjects(where=lambda c: True, most=1.0, exclude=()):
     return needs
 
 
+def _nameable(c):
+    """A card an effect may name: a real card whose name the relic blocks know. A randomized card (random_cards.py) is never
+    one: its name is a bootleg one no card has, or a real card's borrowed name, so a "card" block either refused it ("no card
+    is named ...", which stopped finish_duel and froze the won duel; flag a50caf76, 0.2.63) or meant the real card."""
+    import mod_relic_blocks as mrb
+    return c.get('randomized') is None and bool(mrb.card_codes().get(c.get('name') or ''))
+
+
 def _named(where):
     def needs(deck, subs):
-        return [cid for cid in dict.fromkeys(deck) if where(_card(cid))]
+        return [cid for cid in dict.fromkeys(deck) if _nameable(_card(cid)) and where(_card(cid))]
     return needs
 
 
@@ -437,13 +460,14 @@ def _worthwhile(picks):
     return strong or picks
 
 
-def generate(deck, rng=random, avoid=None):
+def generate(deck, rng=random, avoid=None, attributes=None):
     """A new effect for this Deck (card ids, one per copy): {template, blocks, text, touches}. None for a Deck with nothing
-    to build on (an empty Deck). `avoid`: the template of the last effect, rolled again only when nothing else fits."""
+    to build on (an empty Deck). `avoid`: the template of the last effect, rolled again only when nothing else fits.
+    `attributes`: the run's Transplant Attributes (transplants)."""
     import mod_relic_blocks as mrb
     if not deck:
         return None
-    options, subs = [], subjects(deck)
+    options, subs = [], subjects(deck, attributes)
     for key, (weight, needs, build) in TEMPLATES.items():
         picks = _worthwhile(needs(deck, subs))
         if picks:
@@ -487,7 +511,7 @@ def current(run):
 def roll(run, rng=random):
     """Rolls and keeps a new effect for the run's current Deck."""
     last = current(run)
-    effect = generate(deck_ids(run), rng, avoid=(last or {}).get('template'))
+    effect = generate(deck_ids(run), rng, avoid=(last or {}).get('template'), attributes=transplants(run))
     if effect is None:
         run.pop(KEY, None)
     else:
@@ -495,10 +519,44 @@ def roll(run, rng=random):
     return effect
 
 
+def _names(blocks):
+    """The card names an effect's blocks name ("card" parameters)."""
+    out = []
+    for effect in blocks or ():
+        for part in ('if', 'do'):
+            out += [b['card'] for b in effect.get(part) or () if isinstance(b, dict) and 'card' in b]
+        when = effect.get('when')
+        if isinstance(when, dict) and 'card' in when:
+            out.append(when['card'])
+    return out
+
+
+def _broken(effect):
+    """A kept effect that names a card it must not: a randomized card's name (rolled before _nameable, flag a50caf76)."""
+    import campaign as g
+    names = _names(effect.get('blocks'))
+    return bool(names) and not all(c in g.BY_ID and _nameable(g.BY_ID[c]) for c in effect.get('touches') or ())
+
+
+def _lost_attribute(effect, attributes):
+    """A kept effect about an Attribute no monster of the run has any more: a Transplant relic bought after it was rolled."""
+    import mod_relic_blocks as mrb
+    if not attributes:
+        return False
+    def walk(x):
+        if isinstance(x, dict):
+            return any(walk(v) for v in x.values())
+        if isinstance(x, list):
+            return any(walk(v) for v in x)
+        return isinstance(x, str) and x in mrb.ATTRIBUTES and x not in attributes
+    return walk(effect.get('blocks'))
+
+
 def _stale(run):
-    """No effect yet, or the kept one no longer touches any card of the run's Deck (a Deck edit in the shop)."""
+    """No effect yet, the kept one no longer touches any card of the run's Deck (a Deck edit in the shop), it names a card
+    no effect may name (_broken), or its Attribute is one a Transplant relic took away (_lost_attribute)."""
     kept = current(run)
-    return kept is None or not touches(kept, deck_ids(run))
+    return kept is None or not touches(kept, deck_ids(run)) or _broken(kept) or _lost_attribute(kept, transplants(run))
 
 
 def ensure(run):

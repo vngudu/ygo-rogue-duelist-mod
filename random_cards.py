@@ -59,11 +59,19 @@ def _register(cards):
  global _client
  randomizer.add_missing_upkeep(cards)   # older dealt cards: the upkeep their script charges (Discord, Dennis, 2026-11-29)
  randomizer.say_no_attack(cards)   # older cards: "but it cannot declare an attack" their script applies (Discord, Dec 16)
+ randomizer.say_spell_trap(cards)   # older cards: "When a Spell/Trap Card is activated", what their timing answers (Discord, Dec 17)
+ randomizer.fill_missing_amounts(cards)   # older cards: "gains 500 ATK", the amount their script used, not "gains 1 ATK" (Discord, Dec 20)
  for card in cards:
   card.setdefault('strings',randomizer._strings(card))
   _cards[card['id']]=card
   g.BY_ID[card['id']]=randomizer.as_game_card(card)['card']
  _client=None
+ _weigh([g.BY_ID[card['id']] for card in cards])
+
+def _weigh(game_cards):
+ """Randomized cards join the archetype relic lists they fit (relic_affinity.add_random_members, user 2026-12-19)."""
+ import relic_affinity
+ relic_affinity.add_random_members(game_cards)
 
 def uninstall():
  global _key,_client
@@ -75,6 +83,7 @@ def uninstall():
   if g.BY_ID.get(cid,{}).get('randomized') is not None:g.BY_ID.pop(cid,None)
   if affinity:
    affinity._tags.pop(cid,None);affinity._wtags.pop((cid,False),None);affinity._wtags.pop((cid,True),None)
+ if affinity:affinity.clear_random_members()
  _cards.clear();_key=None;_client=None
 
 def install(run):
@@ -140,11 +149,26 @@ def _from_pool(run,count_cards,rng):
  # Whole bundles from the run's pool, no bundle twice in one pack; the same card can turn up again in later packs,
  # like a real booster.
  bundles=list(run['random_cards']['bundles']);rng.shuffle(bundles)
- out=[]
+ out=[];chosen=[]
  for bundle in bundles:
-  if len(out)+len(bundle)<=count_cards:out+=bundle
+  if len(out)+len(bundle)<=count_cards:out+=bundle;chosen.append(bundle)
   if len(out)==count_cards:break
+ # A pack with a Fusion Monster gets a card that can Fusion Summon 1 time in 3 (Sigma, Discord Dec 16: Fusion Monsters
+ # "sadly neglected" with no way to summon them; user, Dec 19: yes). It takes the place of a one-card bundle that is
+ # not a Fusion Monster; nothing changes when the pack already has one, or the pool has none.
+ if count_cards==PACK_SIZE and any(_is_fusion(c) for c in out) and not any(_fusion_enabler(c) for c in out) and rng.random()<1/3:
+  enablers=[b for b in run['random_cards']['bundles'] if len(b)==1 and _fusion_enabler(b[0])]
+  spots=[i for i,b in enumerate(chosen) if len(b)==1 and not _is_fusion(b[0])]
+  if enablers and spots:chosen[rng.choice(spots)]=rng.choice(enablers);out=sum(chosen,[])
  return out
+
+import re
+_FUSION_SUMMONS=re.compile(r'(?:^|[.:;] |You can |, then )Fusion Summon 1 ')
+def _is_fusion(cid):
+ c=_cards.get(cid);return bool(c) and bool(int(c.get('data_type') or 0)&0x40)
+def _fusion_enabler(cid):
+ """A randomized card whose effect Fusion Summons (Polymerization-like), not a Fusion Monster's own condition."""
+ c=_cards.get(cid);return bool(c) and not _is_fusion(cid) and bool(_FUSION_SUMMONS.search(c.get('desc') or ''))
 
 def open_pack(run,rng=random):
  """The 9 card ids of a Random Pack."""
@@ -222,6 +246,7 @@ def draft_cards(value):
 # from the seeds whenever a Tag campaign is restored (install_tag).
 def _register_shared(cards):
  for card in cards:g.BY_ID[card['id']]=randomizer.as_game_card(card)['card']
+ _weigh([g.BY_ID[card['id']] for card in cards])
 
 def tag_pack(run,rng=random):
  seeds=run.setdefault('random_boosters',[]);seat=int(run.get('tag_seat',0));k=len(seeds)

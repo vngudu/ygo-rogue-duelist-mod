@@ -131,6 +131,12 @@
 .bounty-banner>span{font-weight:700;color:#ffffff}
 .bounty-banner>p{margin:0;font-size:12px;color:#e1e9e4}
 .bounty-banner>small{grid-column:3;grid-row:1 / span 2;color:#ffdb81;font-weight:700;white-space:nowrap}
+/* Bounty List in a Duel (user, Dec 19): a compact banner at the top of the card details panel only. */
+.inspection>.duel-bounty{grid-column:1 / -1;grid-template-columns:auto 1fr;gap:1px 7px;margin:0;padding:5px 7px}
+.inspection>.duel-bounty>strong{font-size:10px}
+.inspection>.duel-bounty>span{font-size:12px}
+.inspection>.duel-bounty>p{grid-column:2;font-size:11px;line-height:1.25}
+.inspection>.duel-bounty>small{grid-column:2;grid-row:auto;font-size:11px}
 
 .cardbtn{position:relative}
 .misprint{position:absolute;top:4px;right:4px;background:#a11f2e;color:#fff;font-size:10px;padding:2px 6px;border-radius:3px;z-index:2}
@@ -401,7 +407,9 @@ button.gallery-portrait:focus-visible,button.gallery-backdrop:focus-visible{outl
 .cpu-watch .enemy-hand{height:15%;max-width:52%;width:auto;left:24%;right:24%;top:0;pointer-events:auto;opacity:1;overflow-x:auto;overflow-y:hidden;justify-content:safe center}
 .cpu-watch .enemy-hand button{padding:0;border:0;flex:0 0 auto;height:100%;aspect-ratio:.685;background:none;border-radius:0}.cpu-watch .enemy-hand img{height:100%;width:100%;object-fit:contain;margin:0}
 .cpu-watch .mat{height:78%;align-self:center;margin-top:9%}.cpu-watch .cpu-status{position:absolute;bottom:0;left:17%;right:15%;font-size:clamp(9px,1vw,13px);text-align:center;color:#ffffff;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;pointer-events:none}
-.cpu-set-badge{position:absolute;top:0;left:0;background:#091a24df;color:#ffffff;font-size:8px;padding:1px 3px;z-index:2}.cpu-log{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+.cpu-set-badge{position:absolute;top:0;left:0;background:#091a24df;color:#ffffff;font-size:8px;padding:1px 3px;z-index:2}
+/* Blindfold curse: a face-up opponent monster drawn as a card back (masked-monsters.js). */
+.masked-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:1.6em;height:1.6em;border-radius:50%;background:#091a24df;border:1px solid #bcdff6;color:#bcdff6;font-weight:700;font-size:12px;line-height:1.5em;text-align:center;z-index:2;pointer-events:none}.cpu-log{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
 .cpu-picker-title{height:48px;flex-shrink:0;padding:6px 12px}.cpu-picker-title h2{margin:0;color:var(--ui-accent);font-size:18px}.cpu-picker-title p{margin:2px 0;color:#abc5c8;font-size:11px}
 .cpu-setup .char-layout{height:calc(100% - 48px);min-height:0;grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr)}
 .cpu-setup .roster{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(var(--roster-rows),minmax(0,1fr));gap:7px}
@@ -442,8 +450,8 @@ button.gallery-portrait:focus-visible,button.gallery-backdrop:focus-visible{outl
    background, whose transparent !important background wins over it, so it is off there. The shop's ultra glow and
    sparkle behind an open pack are not seen through the blurred backdrop and pause until it closes. */
 .pack-theatre.opening.game-vector-host{animation:none}
-:root:has(dialog.pack-theatre[open]) :is(.shop-product.shop-ultra,.shop-ultra .product-art){animation-play-state:paused}
-:root:has(dialog.pack-theatre[open]) :is(.shop-ultra .product-art::after,.shop-product.shop-ultra::before){animation-play-state:paused}
+:root.pack-theatre-open :is(.shop-product.shop-ultra,.shop-ultra .product-art){animation-play-state:paused}
+:root.pack-theatre-open :is(.shop-ultra .product-art::after,.shop-product.shop-ultra::before){animation-play-state:paused}
 /* Full-screen pack celebration; overlays never intercept controls. */
 .pack-theatre{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;margin:0}
 .pack-money{position:fixed;inset:0;width:100vw;height:100dvh;object-fit:fill;opacity:.65;background-size:100% 100%;background-repeat:no-repeat;background-position:center top}
@@ -467,6 +475,13 @@ button.gallery-portrait:focus-visible,button.gallery-backdrop:focus-visible{outl
 
 /* Primary deck access beside Buy and Next Duel, above the relic shelf. */
 .shop-edit-deck{position:absolute;z-index:3;bottom:12px;left:50%;transform:translateX(-50%);width:clamp(90px,11vw,150px);min-height:42px;padding:8px 5px;background:var(--ui-accent);color:#142735;border:2px solid transparent;border-radius:10px;font-size:clamp(13px,1.5vw,18px);font-weight:800;box-shadow:0 3px 10px #0008}.shop-edit-deck:hover,.shop-edit-deck:focus-visible{background:var(--ui-accent);outline:2px solid var(--ui-accent);outline-offset:2px}
+/* Edit deck (Discord UI notes, Dec 20: read as smaller than the Main menu X and missed; user: no icon, bold): EDIT DECK
+   in bold capitals on one line, landscape only (portrait unchanged). On the span, so no Look's --btn-case turns it
+   off. A longer language widens the button instead of wrapping (German "DECK BEARBEITEN"). */
+@media(orientation:landscape){
+ .shop-edit-deck>span{font-weight:900;text-transform:uppercase;white-space:nowrap}
+ #app .shop-edit-deck{width:auto!important;min-width:clamp(80px,9vw,118px);max-width:none;padding-inline:8px;white-space:nowrap}
+}
 @media(orientation:portrait){.shop-counter .shop-buy,.shop-counter .shop-next{bottom:62px}.shop-counter .shop-edit-deck{left:0;right:0;bottom:8px;transform:none;width:100%}}
 
 /* Shared mobile/web save-slot tiles. */
@@ -558,7 +573,9 @@ dialog:has(.relic-ledger){width:min(920px,94vw);max-width:94vw;max-height:90dvh}
 .tag-choose-opponent>span>strong{font-size:19px;line-height:1.1}
 @media(max-height:500px){.tag-choose-opponent{width:82px}.tag-choose-opponent>span{padding-right:20px}.tag-choose-opponent>span>small{font-size:11px}.tag-choose-opponent>span>strong{font-size:16px}}
 /* Long presses inspect cards; they must not select text or open image callouts. */
-dialog:has(.inspect),dialog:has(.inspect) *,.inspection,.inspection *,.cpu-inspect-card,.cpu-inspect-card *{
+/* No "dialog:has(.inspect) *" (perf, Dec 19): user-select is inherited, and a :has() followed by * made every node the
+   duel adds anywhere restyle the whole page. */
+dialog:has(.inspect),.inspection,.inspection *,.cpu-inspect-card,.cpu-inspect-card *{
  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
 }
 dialog .inspect img,.inspection img,.cpu-inspect-card img{-webkit-user-drag:none}
@@ -1016,6 +1033,16 @@ dialog:has(.coin-bonuses)::backdrop{background:#020910d9;backdrop-filter:blur(3p
  .tag-trade .trade-send,.tag-trade .trade-cancel{min-width:100px!important;font-size:15px!important}
  .tag-trade .tag-lock-in{flex:none;flex-wrap:wrap;gap:6px}
 }
+/* Landscape phones (VibesBasedGaming, Discord Dec 17: "we cant trade"): the heading, tabs, filters and footer took the whole
+   height, so the card grid between them was 0px tall. One heading line and slimmer rows leave the cards room to scroll. */
+@media(orientation:landscape) and (max-height:500px){
+ .tag-trade .trade-heading{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 10px;padding:2px 10px}
+ .tag-trade .trade-heading h1{margin:0;font-size:18px}.tag-trade .trade-heading :is(p,b){margin:0;font-size:12px}
+ .tag-trade .trade-sides{padding:0 10px 2px}.tag-trade .trade-sides button,.tag-trade .draft-tabs>button{min-height:30px;padding:0 10px}
+ .tag-trade .draft-tabs{margin:2px 10px;gap:4px}
+ .page.tag-trade>.draft-scroll{padding:4px 10px}
+ .tag-trade .tag-lock-in>button{min-height:34px}
+}
 @media(orientation:landscape){
  .duel>.inspection{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
  .duel>.inspection>*{flex:none}
@@ -1059,7 +1086,10 @@ html{width:100%;height:100%;overflow:hidden}body{width:100%;height:100vh;height:
 .duel-main,.field-wrap,.inspection,.lpbar{min-width:0}
 @media(orientation:portrait){.duel{padding-bottom:36px}}
 .tag-room-code{position:fixed;top:max(2px,calc(var(--safe-top) + 2px));right:calc(var(--screen-right) + 5px);z-index:190;padding:2px 5px;border-radius:4px;background:#071b24db;color:#ffffff;font-size:10px;line-height:12px;letter-spacing:1px;pointer-events:none}
-body:has(.tag-room-code){--screen-top:max(18px,calc(var(--safe-top) + 18px))}
+/* Perf (Dec 19): no body/:root :has() anywhere. Each one made the page re-check thousands of elements for every
+   effect a duel appends to <body>; the JS sets these classes instead (room-code-shown, settings-dialog-open,
+   reward-text-stage-on, reward-tally-open, pack-theatre-open, duel-on-screen). */
+body.room-code-shown{--screen-top:max(18px,calc(var(--safe-top) + 18px))}
 
 .choices button.selected{border-color:var(--ui-accent);box-shadow:0 0 0 2px rgba(var(--ui-accent-rgb),0.4);background:#345369}.selection-actions .inline-choice-confirm{padding:7px 14px;min-width:90px;flex:none}
 
@@ -1289,7 +1319,11 @@ body:has(.tag-room-code){--screen-top:max(18px,calc(var(--safe-top) + 18px))}
 
 .collector-surrender-actions,.relic-skip-actions{display:flex;align-items:center;justify-content:center;gap:24px;margin-top:12px}
 .relic-skip-actions>.duel-confirm,.relic-skip-actions>.duel-cancel{flex:none;margin:0}
-.collector-content>.collector-introduction:has(~.collector-roster)>.collector-guide-panel{flex-shrink:0}.collector-surrender-actions>.duel-confirm,.collector-surrender-actions>.duel-cancel{flex:none;margin:0}
+.collector-content>.collector-introduction:has(~.collector-roster)>.collector-guide-panel{flex-shrink:0}
+/* Discord Dec 19 #21: beside the roster the introduction has a fixed height, and its grid rows shrank the open panel
+   (overflow:hidden) instead of scrolling, so the rest of its text was cut off. Rows keep their full height now. */
+.collector-introduction{grid-auto-rows:max-content}
+.collector-surrender-actions>.duel-confirm,.collector-surrender-actions>.duel-cancel{flex:none;margin:0}
 .collector-prize-confirm{width:78px!important;height:78px!important;min-width:78px!important;min-height:78px!important}.collector-prize-confirm .duel-decision-icon{font-size:48px!important}.collector-prize-confirm:not(:disabled){box-shadow:none!important}.collector-prize-confirm:disabled{opacity:.45!important;filter:grayscale(1);box-shadow:none!important}
 .collector-prize-confirm{border-radius:50%!important}.collector-prize-confirm .duel-decision-icon{width:74px!important;height:74px!important}.collector-prize-confirm:not(:disabled) .duel-decision-icon{box-shadow:none}.collector-prize-confirm:disabled .duel-decision-icon{box-shadow:none}
 
@@ -1544,7 +1578,7 @@ input.switch:focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px
 .duel-log .log-action span{min-width:0;overflow-wrap:anywhere}
 .duel-log .log-action small{flex:0 0 auto;color:#ffffff;font-size:11px}
 .duel-log .log-event{padding:6px 12px;margin:0;color:#a9b8c0}
-.duel-log .log-help{font-size:12px;color:#a9b8c0}
+.duel-log .log-help{font-size:12px;color:#a9b8c0}.log-song{margin:0 0 6px;padding:5px 9px;border:1px solid #46626c;border-radius:6px;background:#0b2230;color:#e8f3f1;font-size:13px;font-weight:700}.log-song>span{color:var(--ui-accent);margin-right:3px}.log-song>small{font-weight:400;opacity:.7;margin-left:4px}
 @media(max-width:480px) and (orientation:portrait){#modal.card-inspect-modal .inspect{grid-template-columns:minmax(66px,25%) minmax(0,1fr);gap:10px}#modal.card-inspect-modal .inspect-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.duel-log .log-action{gap:6px;padding:9px}.duel-log .log-action small{font-size:10px}}
 
 /* Victory rewards occupy one viewport; every reward owns its own reroll. */
@@ -2152,6 +2186,23 @@ button.navigation-icon-button>.navigation-icon{display:block;width:25px;height:2
  .duel:has(>.portrait-relics){grid-template-rows:minmax(130px,1fr) auto minmax(0,1.75fr)!important}
  .portrait-relics .active-relic-strip{flex:1;min-width:0}.active-curse-strip{order:2;max-width:32%;max-height:15dvh;flex-wrap:wrap;align-content:start}
 }
+/* Discord Dec 19 #26 (GreatBabySas, Retroid Pocket 4 Pro): an Android System WebView older than Chrome 105 has no :has(),
+   so the duel never got its relic column (landscape) or relic row (portrait) from the rules above: the relic rail took
+   the whole right side and the field dropped under the card preview in a 22% strip; in portrait the field and the rail
+   shared one row. Without :has(), landscape places each part in its own column (the auto track is 0 wide in a duel
+   without the rail), and portrait gets the four rows of the "duel sits lower" :has() rule further down, whose
+   grid-row placements already apply (100dvh read as the app's height). Newer browsers skip this. */
+@supports not selector(:has(*)){
+ @media(orientation:landscape){
+  .duel{grid-template-columns:22% auto minmax(0,1fr)}
+  .duel>.inspection{grid-column:1}.duel>.portrait-relics{grid-column:2;width:40px;box-sizing:border-box}.duel>.duel-main{grid-column:3}
+ }
+ @media(orientation:portrait){
+  .duel{grid-template-rows:minmax(84px,1fr) 34px auto minmax(min(calc(60vw + 239px),calc(var(--app-viewport-height,100vh) - 165px)),1.75fr)!important}
+ }
+}
+/* The same WebViews have no dvh (Chrome 108), which dropped the duel's height:100dvh; #app follows the window instead. */
+@supports not (height:1dvh){.duel{height:100%}}
 @media(hover:hover) and (pointer:fine) and (min-width:1024px){.inspection .card-text{font-size:17px}.inspection .badges{font-size:13px}.inspect-effect{font-size:17px;line-height:1.5}}
 /* Level 6: a rainbow that rolls across the roster. The portrait layer slides on the compositor (no repaints);
    each column is out of phase so neighbours differ. One period spans two portrait widths. */
@@ -2160,7 +2211,9 @@ button.navigation-icon-button>.navigation-icon{display:block;width:25px;height:2
 .character-select-page .portrait[data-completed-level="6"]::after{background:linear-gradient(110deg,transparent 42%,#ffffff2e 47%,#ffffffaa 50%,#ffffff2e 53%,transparent 58%)}
 .character-select-page .portrait[data-completed-level="6"]:nth-child(6n+2)::before{animation-delay:-1s}.character-select-page .portrait[data-completed-level="6"]:nth-child(6n+3)::before{animation-delay:-2s}.character-select-page .portrait[data-completed-level="6"]:nth-child(6n+4)::before{animation-delay:-3s}.character-select-page .portrait[data-completed-level="6"]:nth-child(6n+5)::before{animation-delay:-4s}.character-select-page .portrait[data-completed-level="6"]:nth-child(6n)::before{animation-delay:-5s}
 @keyframes roster-rainbow{to{transform:translateX(-50%)}}
-.level-badge[data-challenge-level="6"]{background:linear-gradient(100deg,#ff4f8b,#ff9f43,#ffe45c,#5cf08f,#45c8ff,#8f6bff,#ff5fd2,#ff4f8b) 0 50%/200% 100%;border-color:#fff;color:#fff;text-shadow:0 1px 2px #000d,0 0 5px #000a;box-shadow:0 0 10px #ff8fd6,0 0 4px #9fe8ff;animation:badge-rainbow 6s linear infinite}
+.level-badge[data-challenge-level="6"]{background:linear-gradient(100deg,#ff4f8b,#ff9f43,#ffe45c,#5cf08f,#45c8ff,#8f6bff,#ff5fd2,#ff4f8b) 0 50%/200% 100%;border-color:#fff;color:#fff;text-shadow:0 1px 2px #000d,0 0 5px #000a;box-shadow:0 0 10px #ff8fd6,0 0 4px #9fe8ff;animation:badge-rainbow 6s steps(120) infinite}
+/* Perf (Dec 20): stepped at 20 pictures a second like the rainbow sleeve; a linear background-position loop repainted
+   every badge on every frame. */
 @keyframes badge-rainbow{to{background-position:-200% 50%}}
 @media(prefers-reduced-motion:reduce){.character-select-page .portrait[data-completed-level="6"]::before,.level-badge[data-challenge-level="6"]{animation:none}}
 .performance-mode .character-select-page .portrait[data-completed-level="6"]::before,.performance-mode .level-badge[data-challenge-level="6"]{animation:none!important}
@@ -2182,6 +2235,9 @@ button.navigation-icon-button>.navigation-icon{display:block;width:25px;height:2
 /* Phone landscape: DNA Rewrite's 21 Types in 3 rows of 7. */
 @media(max-height:480px){#modal .type-choice-grid.race-choice{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#modal .type-choice-grid.race-choice button{min-height:0;padding:5px 2px;gap:3px;font-size:11px}#modal .type-choice-grid.race-choice .genre-icon{width:30px;height:30px}}
 .draft-scroll .cardbtn .new-card-marker{inset:-7px auto auto 3px;width:auto;max-width:none;background:none;border:0;border-radius:0;box-shadow:none;color:#ffffff;padding:0;font-size:11px;font-weight:800;line-height:1.2;text-shadow:0 1px 3px #000,1px 0 2px #000;z-index:4;pointer-events:none}
+/* Discord Dec 19 #16: "NOUVEAU" ran across the next card. Every language has a word of 4 letters at most now, and the
+   badge never grows past its own card. */
+.new-card-marker,.draft-scroll .cardbtn .new-card-marker{white-space:nowrap;overflow:hidden;max-width:calc(100% - 6px)}
 .draft-scroll .cardgrid{padding-top:9px;row-gap:14px}
 /* Phones fit more of the deck on screen, in solo, Tag and Collector decks alike. */
 @media(orientation:landscape) and (max-height:500px){:is(.draft-scroll,.collector-deck-editor) .cardgrid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));column-gap:6px}}
@@ -2497,7 +2553,7 @@ body.toss-animating :is(.selection-dialog,.field-selection,.return-prompt,.react
 .pick-chips button{min-height:34px;padding:5px 12px;border:1px solid #2e4f5b;border-radius:999px;background:#10262f;color:#cfe2e7}
 .pick-chips button.active{border-color:var(--ui-accent);background:var(--ui-accent);color:#1b1407;font-weight:bold}
 .card-pick-results .cardgrid{max-height:min(52vh,480px);overflow-y:auto}
-.card-pick-results .cardbtn.selected,.name-pick-list button.selected{outline:3px solid var(--ui-accent);outline-offset:1px}
+.card-pick-results .cardbtn.selected,.relic-card-choices .cardbtn.selected,.name-pick-list button.selected{outline:3px solid var(--ui-accent);outline-offset:1px}
 /* 50K survey, Dec 10: the chosen card's text under the list, and the filter button beside the chips. */
 .card-pick-text:not(:empty){max-height:min(22vh,190px);overflow-y:auto;margin-top:8px;padding:8px 10px;border:1px solid #2e4f5b;border-radius:8px;background:#0a1a22;color:#e8f3f1;font-size:14px;line-height:1.4}
 .card-pick-text h4{margin:0 0 4px;font-size:15px}.card-pick-text .card-text{margin:6px 0 0;white-space:pre-line}
@@ -2507,6 +2563,10 @@ body.toss-animating :is(.selection-dialog,.field-selection,.return-prompt,.react
 .name-pick-list button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;border:1px solid #2e4f5b;border-radius:8px;background:#10262f;color:#e8f3f1;text-align:left}
 .name-pick-list small{color:#8fb0bb}
 .pick-confirm{display:flex;justify-content:center;margin-top:10px}
+/* Discord Dec 19 #31 (Lunabell, phone): the Card Picker's list filled the window and its Confirm button sat below it, out
+   of sight; swiping scrolled the list, not the window. Confirm stays pinned to the bottom of the window. */
+.name-pick{background:inherit}
+.name-pick>.pick-confirm{position:sticky;bottom:-20px;z-index:3;margin-bottom:-20px;padding:8px 0 28px;background:inherit}
 
 /* Scaled effects (juice.js). Only opacity and transforms animate; loops are few and stop under reduced
    motion and Performance Mode, which keep the information (colours, badges, still flames). */
@@ -2539,7 +2599,7 @@ body.toss-animating :is(.selection-dialog,.field-selection,.return-prompt,.react
 .zone[data-fx-power].reaction-picked{border-color:var(--ui-accent);box-shadow:0 0 0 2px var(--ui-accent),0 0 20px var(--ui-accent),inset 0 0 14px rgba(var(--ui-accent-rgb),0.6);z-index:2}
 .zone[data-fx-power].target-picked{box-shadow:0 0 24px var(--ui-accent);z-index:2}
 /* The floating Chain button would sit over the in-duel settings' toggles. */
-body:has(#modal[open] .settings-dialog) .floating-chain-control{display:none!important}
+body.settings-dialog-open .floating-chain-control{display:none!important}
 /* Settings → Effects: hidden at once, even mid-duel; the effect code itself stops on the next redraw. */
 .no-fx-flames .fx-flame-layer,.no-fx-lp .fx-danger,.no-fx-particles .duel-particles{display:none}
 .no-fx-flames .zone[data-fx-power]:not(.selectable,.reaction-available,.reaction-picked){background:#062b36b3;border-color:#a3afaa}
@@ -2635,7 +2695,9 @@ body:has(#modal[open] .settings-dialog) .floating-chain-control{display:none!imp
 @media(orientation:landscape) and (max-height:440px){.duel-main{grid-template-rows:27px 1fr 23%}}
 /* Coin tally: a window whose effects all stay inside it (it clips its overflow). The shop stays hidden behind
    it, and the gradient backdrop (below) covers the rest, as for the card reward. */
-body:has(#modal[open] .reward-tally) .page.shop>*{visibility:hidden}
+/* body.reward-tally-open is set by dialog() while the tally shows (perf, Dec 19): "body:has(#modal[open] .reward-tally)"
+   restyled the whole page for every effect a duel added to <body>, about a quarter of the duel's main-thread time. */
+body.reward-tally-open .page.shop>*{visibility:hidden}
 .reward-tally{position:relative}
 .reward-tally-total{position:relative;display:block;transform-origin:center}
 .reward-tally-total.fx-gold{color:#ffd54d}
@@ -2712,7 +2774,11 @@ html.performance-mode .zone.pile>.fx-pile-glow{animation:none;opacity:.6}
 .duel-log .log-thumbs{display:flex;flex:0 0 auto;gap:3px}.duel-log .log-thumbs img{width:30px;height:44px;object-fit:cover;border-radius:3px}
 .duel-log .log-turn{position:sticky;top:0;z-index:1;margin:12px 0 5px;padding:5px 12px;border-radius:5px;background:#16323d;color:#ffffff;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .duel-log .log-you{border-left:3px solid #6fb7e0}.duel-log .log-opponent{border-left:3px solid #d9727a}
-body{-webkit-user-select:none;user-select:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
+body{-webkit-user-select:none;user-select:none}
+/* Discord Dec 19 #9: a modal dialog sits in the top layer and the browser made its text selectable again, so holding a
+   card, relic or pack (the window opens under the finger) painted blue text selection. Fields and codes stay selectable. */
+dialog,[popover]{-webkit-user-select:none;user-select:none}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 #modal.card-inspect-modal .collection-card-sources:not([hidden]){flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 .zone.pile.summon-ready{border:2px solid var(--ui-accent);box-shadow:0 0 12px var(--ui-accent),inset 0 0 10px rgba(var(--ui-accent-rgb),0.53);cursor:pointer}
 .start-swords{display:none}
@@ -2981,7 +3047,7 @@ body{-webkit-user-select:none;user-select:none}input,textarea,[contenteditable]{
 :root[data-duel-theme="shadow-realm"] .duel .zone .power{background:#0d0618e6!important;color:#e6d4ff!important}
 :root[data-duel-theme="shadow-realm"] .duel .inspection{background:#0d0618f2!important;border-right:1px solid #7a3fd1!important}
 :root[data-duel-theme="shadow-realm"] .duel .inspection h3{color:#d9bfff!important}
-:root[data-duel-theme="shadow-realm"]:has(.duel) .bg-stage::after{content:"";position:absolute;inset:0;background:#14082c73;pointer-events:none}
+:root.duel-on-screen[data-duel-theme="shadow-realm"] .bg-stage::after{content:"";position:absolute;inset:0;background:#14082c73;pointer-events:none}
 :root[data-duel-theme="clean-tournament"] .duel{background:#0e1419!important}
 :root[data-duel-theme="clean-tournament"] .duel .lpbar{background:transparent!important;gap:10px!important;padding:4px 8px!important;height:auto!important}
 :root[data-duel-theme="clean-tournament"] .duel .life,:root[data-duel-theme="clean-tournament"] .duel .life.enemy{background:#18212a!important;border-radius:8px!important;box-shadow:none!important;border:0!important}
@@ -2997,7 +3063,7 @@ body{-webkit-user-select:none;user-select:none}input,textarea,[contenteditable]{
 :root[data-duel-theme="clean-tournament"] .duel .inspection h3{color:#fff!important}
 :root[data-duel-theme="clean-tournament"] .duel .field-wrap{perspective:none!important}
 :root[data-duel-theme="clean-tournament"] .duel .mat{transform:none!important}
-:root[data-duel-theme="clean-tournament"]:has(.duel) .bg-stage::after{content:"";position:absolute;inset:0;background:#0e14198c;pointer-events:none}
+:root.duel-on-screen[data-duel-theme="clean-tournament"] .bg-stage::after{content:"";position:absolute;inset:0;background:#0e14198c;pointer-events:none}
 :root[data-duel-theme="millennium-stone"] .duel{background:#1a140c!important}
 :root[data-duel-theme="millennium-stone"] .duel .lpbar{background:linear-gradient(#5c4f3c,#3a3024)!important;border-bottom:3px solid #d9b45c!important;box-shadow:inset 0 1px 0 #8a7a60,0 2px 6px #000}
 :root[data-duel-theme="millennium-stone"] .duel .life,:root[data-duel-theme="millennium-stone"] .duel .life.enemy{background:linear-gradient(#4a3f30,#2c241a)!important;border-radius:0!important}
@@ -3011,7 +3077,7 @@ body{-webkit-user-select:none;user-select:none}input,textarea,[contenteditable]{
 :root[data-duel-theme="millennium-stone"] .duel .zone .power{background:#231b11e6!important;color:#ffe9b0!important;font-family:Georgia,serif}
 :root[data-duel-theme="millennium-stone"] .duel .inspection{background:linear-gradient(#2c241af2,#1a140cf2)!important;border-right:3px solid #a68a56!important}
 :root[data-duel-theme="millennium-stone"] .duel .inspection h3{color:#ffe9b0!important;font-family:Georgia,serif}
-:root[data-duel-theme="millennium-stone"]:has(.duel) .bg-stage::after{content:"";position:absolute;inset:0;background:#2a1c0c6b;pointer-events:none}
+:root.duel-on-screen[data-duel-theme="millennium-stone"] .bg-stage::after{content:"";position:absolute;inset:0;background:#2a1c0c6b;pointer-events:none}
 :root[data-duel-theme="kaiba-hologram"] .duel{background:#030c16!important}
 :root[data-duel-theme="kaiba-hologram"] .duel .lpbar{background:#04121ecc!important;border-bottom:1px solid #4fe1ff!important;box-shadow:0 1px 8px #4fe1ff55}
 :root[data-duel-theme="kaiba-hologram"] .duel .life,:root[data-duel-theme="kaiba-hologram"] .duel .life.enemy{background:#061a2bcc!important;border-radius:0!important}
@@ -3025,9 +3091,9 @@ body{-webkit-user-select:none;user-select:none}input,textarea,[contenteditable]{
 :root[data-duel-theme="kaiba-hologram"] .duel .zone .power{background:#04121ee6!important;color:#d9f6ff!important;font-family:Consolas,monospace}
 :root[data-duel-theme="kaiba-hologram"] .duel .inspection{background:#04121ef2!important;border-right:1px solid #4fe1ff!important}
 :root[data-duel-theme="kaiba-hologram"] .duel .inspection h3{color:#d9f6ff!important}
-:root[data-duel-theme="kaiba-hologram"]:has(.duel) .bg-stage::after{content:"";position:absolute;inset:0;background:#02122273;pointer-events:none}
+:root.duel-on-screen[data-duel-theme="kaiba-hologram"] .bg-stage::after{content:"";position:absolute;inset:0;background:#02122273;pointer-events:none}
 /* The floating Chain button is in the top layer, so the clear backdrop would no longer cover it. */
-body:has(#modal.reward-text-stage) .floating-chain-control{display:none!important}
+body.reward-text-stage-on .floating-chain-control{display:none!important}
 
 .reward-best{margin:-6px 0 0;text-align:center;font:400 22px "YGO Display",Impact,"Arial Black",sans-serif;letter-spacing:.05em;color:#ffe066}
 
@@ -3098,8 +3164,8 @@ html.performance-mode img[src$="sleeves/cards/rainbow.jpg"],html.compatibility-m
 /* Duel Looks must not hide what can be chosen: the board's state styles win over the look.
    The !important glow also wins over the rim animation, so under a look the rim has always been steady; the
    animation ran with nothing to show for it and is off (battery, 2026-11-07). */
-:root[data-duel-theme] .duel .zone.selectable{border:3px solid var(--ui-accent)!important;box-shadow:0 0 14px var(--ui-accent),inset 0 0 12px rgba(var(--ui-accent-rgb),0.4)!important;animation:none}
-:root[data-duel-theme] .duel .zone.reaction-available{border:2px solid #e8fbff!important;box-shadow:0 0 14px 2px var(--ui-accent),inset 0 0 12px rgba(var(--ui-accent-rgb),0.67)!important}
+:root[data-duel-theme] .duel .zone.selectable{border:3px solid var(--ui-accent)!important;box-shadow:0 0 14px var(--ui-accent),inset 0 0 12px rgba(var(--ui-accent-rgb),0.4);animation:none}
+:root[data-duel-theme] .duel .zone.reaction-available{border:2px solid #e8fbff!important;box-shadow:0 0 14px 2px var(--ui-accent),inset 0 0 12px rgba(var(--ui-accent-rgb),0.67)}
 :root[data-duel-theme] .duel .zone.reaction-picked{border-color:var(--ui-accent)!important;box-shadow:0 0 0 2px var(--ui-accent),0 0 20px var(--ui-accent),inset 0 0 14px rgba(var(--ui-accent-rgb),0.6)!important}
 :root[data-duel-theme] .duel .zone.target-picked{outline:4px solid var(--ui-accent);box-shadow:0 0 24px var(--ui-accent)!important}
 :root[data-duel-theme] .duel .zone.pile.summon-ready{border:2px solid var(--ui-accent)!important;box-shadow:0 0 12px var(--ui-accent),inset 0 0 10px rgba(var(--ui-accent-rgb),0.53)!important}
@@ -3507,7 +3573,9 @@ html:not([lang^="en"]) .reward-start-label{white-space:normal;font-size:12cqw;li
 .shop-compact .relic-banish-request{padding:3px 4px;gap:2px}.shop-compact .relic-banish-request>b{font-size:10px}.shop-compact .relic-banish-request button{padding:2px 5px;font-size:10px}.shop-compact .relic-banish-request .relic-banish-yes b{font-size:10px}
 .shop-product.favourite-pack,.collection-pack.favourite-pack>.cardbtn{border-color:transparent;box-shadow:none}
 .collection-pack{position:relative;display:grid;min-width:0}.collection-pack>.cardbtn{width:100%;height:100%}
-.fav-instock{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:1px 8px;border:1px solid transparent;border-radius:999px;background:#ffe2a31a;color:#ffffff;font-size:.8em;font-weight:700;white-space:nowrap;vertical-align:middle;letter-spacing:0;text-transform:none}
+.fav-instock{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:1px 8px;border:1px solid transparent;border-radius:999px;background:#ffe2a31a;color:#ffffff;font-size:.8em;font-weight:700;white-space:nowrap;vertical-align:middle;letter-spacing:0;text-transform:none}.fav-clear{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:1px 8px;min-height:0;border:1px solid #bcdff655;border-radius:999px;background:#0b2230;color:#e8f3f1;font-size:.75em;font-weight:700;white-space:nowrap;vertical-align:middle;letter-spacing:0;text-transform:none;cursor:pointer}.fav-clear:hover{border-color:var(--ui-accent)}
+/* View deck inside a choice window (mobile.js deckPeek). */
+.deck-peek{margin-top:10px;text-align:left}.deck-peek>summary{cursor:pointer;color:#bcdff6;font-weight:700;padding:6px 0}.deck-peek-cards{max-height:40vh;overflow:auto}.deck-peek-cards .cardgrid{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:4px}.deck-peek-cards h4{margin:8px 0 4px}
 .pack-fav-row{display:flex;margin:0 0 8px}
 .pack-fav-toggle{display:inline-flex;align-items:center;gap:6px;min-height:0;padding:6px 12px;border:1px solid #628994;border-radius:8px;background:#173a46;color:#e8f3f1;font-weight:700}
 .pack-fav-toggle[aria-pressed=true]{border-color:var(--ui-accent);background:linear-gradient(#2b76ab,#26638f);color:#ffffff}
@@ -3749,7 +3817,7 @@ dialog:has(.lesson-done){overflow:hidden}
 :root[data-duel-theme="pixel-art"] .duel .zone .power{background:var(--pix-ink)!important;color:var(--pix-text)!important;text-shadow:1px 1px 0 #000}
 :root[data-duel-theme="pixel-art"] .duel .inspection{background:#141830f2!important;border-right:4px solid var(--pix-ink)!important;box-shadow:4px 0 0 0 #0007}
 :root[data-duel-theme="pixel-art"] .duel .inspection h3{color:var(--ui-accent)!important}
-:root[data-duel-theme="pixel-art"]:has(.duel) .bg-stage::after{content:"";position:absolute;inset:0;background:#0a0c1c5c;pointer-events:none}
+:root.duel-on-screen[data-duel-theme="pixel-art"] .bg-stage::after{content:"";position:absolute;inset:0;background:#0a0c1c5c;pointer-events:none}
 /* Pixel Art readability (user, 2026-11-19). Deck editor cards (solo, Tag, Draft: .draft-card-scroll) are not pixelated:
    the shared img[src] swap rules from pixel-art.js are undone here, and pixel-art.js never measures these pictures. */
 :root[data-duel-theme="pixel-art"] .draft-card-scroll img:not([src*="/pixel/"]){content:normal!important;image-rendering:auto!important}
@@ -3925,6 +3993,8 @@ dialog:has(.lesson-done){overflow:hidden}
 .cardbtn.stacked .stack-pips{display:flex;flex-direction:row;align-items:center;gap:3px;left:50%;transform:translateX(-50%);bottom:26px;padding:3px 5px;border-radius:999px;background:#0b1a22e6}
 /* Discord Dec 1: Collection-pane pips are all "off", and v0.2.51 made the off ring transparent, so the copy count vanished. */
 .stack-pips i{width:7px;height:7px;border-radius:50%;border:1px solid #e8fbff;display:block;flex:none}.stack-pips i.on{background:var(--ui-accent);border-color:var(--ui-accent)}.stack-pips b{font-size:9px;color:#ffffff}
+/* Discord Dec 19 #12 (user's pick): from 6 copies a stack shows one dot with the count in it ("4/9"; deck-stacks.js STACK_PIP_MAX). */
+.cardbtn.stacked .stack-pips.counted{padding:2px}.stack-pips i.stack-count{width:auto;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:999px;font-style:normal;font-size:11px;line-height:16px;text-align:center;color:#ffffff;font-variant-numeric:tabular-nums;white-space:nowrap}.stack-pips i.stack-count.on{color:#06121a}
 /* Open all (2026-11-14): the button under OPEN PACK when more packs wait, and the one-grid summary of every remaining
    pack. Static: no flips, foil or loops, so a big batch costs only its (lazy) images. */
 .pack-stage:has(>.pack-open-all){align-content:center;row-gap:14px}
@@ -4152,7 +4222,7 @@ button.start-run.start-run-unlock:disabled{opacity:1!important;filter:none!impor
 .shop-product.shop-deck::before{content:"";position:absolute;pointer-events:none;inset:0 auto 0 0;width:400%;z-index:-1;opacity:.9;background:linear-gradient(90deg,#ff4f8b,#ff9f43,#ffe45c,#5cf08f,#45c8ff,#8f6bff,#ff5fd2,#ff4f8b) 0 0/50% 100% repeat-x;will-change:transform;animation:roster-rainbow 6s steps(100) infinite}
 .shop-product.shop-deck .product-art>img{padding:4px;filter:drop-shadow(0 0 3px #000c)}
 .shop-product.shop-deck.sold{box-shadow:none}.shop-product.shop-deck.sold::before{animation:none;will-change:auto;opacity:.3}
-:root:has(dialog.pack-theatre[open]) .shop-product.shop-deck::before{animation-play-state:paused}
+:root.pack-theatre-open .shop-product.shop-deck::before{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.shop-product.shop-deck::before{animation:none;will-change:auto}}
 html.performance-mode .shop-product.shop-deck::before,html.compatibility-mode .shop-product.shop-deck::before{animation:none;will-change:auto}
 
@@ -4166,6 +4236,11 @@ html.performance-mode .shop-product.shop-deck::before,html.compatibility-mode .s
 .pack-summary .card-link{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer;border-radius:3px}
 .pack-summary .card-link:hover,.pack-summary .card-link:focus-visible{text-decoration-style:solid}
 .pack-summary .card-link.active{color:var(--ui-accent);font-weight:700;text-decoration-style:solid}
+/* Type and Attribute icons in the pack window's summary (Discord Dec 20): still the filter links, by picture. */
+.pack-summary .pack-term-icon{display:inline-block;margin:1px 1px;padding:1px;line-height:0;vertical-align:middle;text-decoration:none;border:1px solid transparent}
+.pack-summary .pack-term-icon img{display:block;width:30px;height:30px;object-fit:contain}
+.pack-summary .pack-term-icon:hover,.pack-summary .pack-term-icon:focus-visible{border-color:rgba(var(--ui-accent-rgb),.5)}
+.pack-summary .pack-term-icon.active{border-color:var(--ui-accent);background:rgba(var(--ui-accent-rgb),.2)}
 @media (pointer:coarse){.pack-summary{line-height:2}}
 .pack-term-filter{display:flex;align-items:center;flex-wrap:wrap;gap:8px;width:fit-content;max-width:100%;margin:0 0 12px;padding:4px 4px 4px 12px;border:1px solid transparent;border-radius:999px;background:#2b2410d9}
 .pack-term-filter[hidden]{display:none}
@@ -5016,6 +5091,8 @@ button.fusion-hint:hover b,button.fusion-hint:focus-visible b{text-decoration:un
 .effect-chooser .effect-choice b{font-size:13px}
 .effect-chooser .effect-choice small{font-size:11px;color:#ffffff}
 .effect-chooser .effect-choice span{font-size:12px;line-height:1.3;font-weight:400;opacity:.92}
+/* Many effects at once (Deds, Dec 18: ~30 relic effects): two columns where there is room, each text cut to 3 lines. */
+.action-pop.effect-chooser.many-effects{width:min(760px,calc(100vw - 24px));overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.action-pop.effect-chooser.many-effects>.effect-chooser-title,.action-pop.effect-chooser.many-effects>.effect-chooser-cancel{grid-column:1/-1}.effect-chooser.many-effects .effect-choice span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .effect-chooser .effect-chooser-cancel{text-align:center}
 /* The core's summoning-procedure question (2026-11-29): one row per condition, with its source and text. */
 .choices.procedure-choices,.choices.option-choices{flex-direction:column;flex-wrap:nowrap;gap:6px}
@@ -5769,6 +5846,21 @@ button.deck-bar-box.on{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px 
 #app .deck-rework>header>.tools>button:has(svg,img){width:34px;padding:0}
 #app .deck-rework>header>.tools>button :is(.navigation-icon,.ui-icon){width:20px;height:20px}
 #app .deck-rework>header .route-lp.deck-lp{display:inline-flex;flex:none;flex-direction:row;flex-wrap:nowrap;align-items:baseline;justify-content:flex-start;gap:4px;width:auto;min-width:max-content;max-width:none;font-size:17px;margin-right:2px;white-space:nowrap}
+/* Back to shop (Discord UI notes, Dec 20): the shop icon and "Shop" on the accent colour, like the shop's Edit deck */
+.deck-shop-button>span{display:none}
+@media(orientation:landscape){
+ #app .deck-rework>header>.tools>button.deck-shop-button{width:auto;display:inline-flex;align-items:center;gap:5px;padding:0 11px 0 8px;background:var(--ui-accent);border-color:transparent;color:#142735;font-size:14px;font-weight:800;white-space:nowrap}
+ #app .deck-rework>header>.tools>button.deck-shop-button:is(:hover,:focus-visible){filter:brightness(1.08)}
+ .deck-shop-button>span{display:inline}
+}
+/* Main menu (Discord UI notes, Dec 20; user: no X, capitals): on wide landscape screens the header's X becomes the words
+   MAIN MENU; everywhere else it stays the X */
+.main-menu-label{display:none}
+@media(min-width:1000px) and (orientation:landscape){
+ #app .page>header>.tools>button.main-menu-button{width:auto;display:inline-flex;align-items:center;padding:0 12px}
+ #app .main-menu-button>svg{display:none}
+ .main-menu-button>.main-menu-label{display:inline;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+}
 /* The type tabs, kept for the shoulder buttons: in the page but never shown, never focused, never tapped. */
 .deck-tab-steps{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 .deck-rework .deck-extra-count{font-size:0}.deck-rework .deck-extra-count .deck-kind{font-size:13px}
@@ -5805,6 +5897,20 @@ button.deck-bar-box.on{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px 
 .deck-rework .deck-quick-types{padding-inline-end:92px}
 .deck-rework .deck-sort-row>.deck-quick-types{flex-wrap:nowrap;margin:0;padding:0}
 .deck-sort-row>.deck-quick-types>button{height:var(--deck-row);min-height:var(--deck-row)}
+/* Discord UI notes (Dec 20), solo editor on desktop: the seven boxes and Clear all sit in the Collection's row after
+   All/Monster/Spell/Trap, at the row's height; the top bar keeps clear search and the search box. The split row may wrap
+   to two lines; checkDraftSplit writes its height to --sort-row-h so the Collection pane starts under it. */
+#app .page.deck-rework.deck-bar-in-row>header{grid-template-columns:auto minmax(90px,1fr) auto;grid-template-areas:"clear search tools" "clear count arrow"}
+#app .deck-rework.deck-bar-in-row>header .draft-count{grid-area:2/2/3/4}
+.deck-bar-group{display:flex;flex:none;align-items:center;gap:4px;margin-left:6px;--deck-box:38px;--deck-box-gap:4px}
+#app .deck-bar-group :is(.deck-bar-box,.deck-bar-mini){flex:none;padding:0}
+.deck-bar-group>.deck-bar-mini{width:var(--deck-box);height:var(--deck-box)}
+/* Reset filters: the row's labelled Clear all (Discord UI notes, Dec 20), dim until a filter is on */
+#app .deck-bar-group>.deck-bar-clear-all.labelled{width:auto;display:flex;gap:5px;margin-left:6px;padding:0 10px;font-size:13px;white-space:nowrap}
+#app .deck-bar-group>.deck-bar-clear-all.labelled svg{height:18px;flex:none}
+#app .deck-bar-group>.deck-bar-clear-all.labelled.on{border-color:var(--ui-accent)}
+#app .deck-rework.deck-bar-in-row .deck-sort-row.split{flex-wrap:wrap;height:auto;row-gap:6px;margin-bottom:calc(-1*var(--sort-row-h,var(--deck-row)))}
+#app .deck-rework.deck-bar-in-row .deck-split>.collection-pane{margin-top:calc(var(--sort-row-h,var(--deck-row)) + 6px)}
 .deck-bar-row{display:flex;flex:none;align-items:center;gap:8px;margin:4px 0 6px;min-width:0}
 .deck-bar-row>.deck-bar-search{flex:1 1 120px;width:auto;height:30px}
 :where(.deck-bar-row)+.deck-filter-row>.deck-filter-break{display:none}
@@ -5885,7 +5991,7 @@ button.deck-bar-box.on{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px 
    it does on the desktop deck editor just without being split (unless the settings are set to split view)"): the page's
    own buttons float at the top right, the filter bar takes the row beside them, the count sits under the search box
    and the arrow hangs under the buttons, as in solo. --deck-tools is the buttons' width (deck-editor-view.js measures it).
-   Only the card area scrolls, and the arrow moves up with it (scrollDeckArrow in deck-bar.js). */
+   Only the card area scrolls; the arrow stays pinned in the header (user, Dec 19). */
 @media(min-width:701px),(orientation:landscape){
  .draft-deck-page{position:relative}
  #app .draft-deck-page>header{position:absolute;top:max(6px,var(--safe-top,0px));right:max(12px,var(--safe-right,0px));left:auto;z-index:8;width:auto;min-height:0;padding:0;margin:0;gap:5px;flex-wrap:nowrap;background:none;border:0;box-shadow:none}
@@ -5966,7 +6072,7 @@ button.deck-bar-box.on{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px 
  --paper:#dfdfdf url(assets/ui/paper/paper.webp);--board:#565656 url(assets/ui/paper/board.webp);--ink:#231f20;
  --btn-bg:var(--paper);--btn-line:#231f20;--btn-text:#111111;--btn-radius:0;--btn-active-bg:#231f20;--btn-active-line:#231f20;--btn-active-text:#ffffff;--btn-primary-bg:var(--paper);--btn-primary-text:#111111;--btn-press:brightness(.82);
  --btn-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1h10L6 7z' fill='%23111111'/%3E%3C/svg%3E");
- --completion-a:#ffffff;--completion-b:#9c9c9c;--completion-text:#ffffff;--phase-ready:#ffffff;--deck-level-halo:#ffffff;
+ --completion-a:#ffffff;--completion-b:#9c9c9c;--completion-text:#ffffff;--phase-ready:#111111;--deck-level-halo:#ffffff;
  --cs-tint:#4a4a4ae0;--cs-texture:none;
  --cs-panel-bg:#3a3a3a;--cs-panel-line:#ffffff;--cs-panel-top:2px solid #ffffff;--cs-panel-radius:0;--cs-panel-shadow:none;
  --cs-tile-line:#ffffff66;--cs-tile-radius:0;--cs-tile-shadow:none;--cs-tile-clip:none;
@@ -6045,7 +6151,7 @@ button.deck-bar-box.on{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px 
 :root[data-duel-theme="paper"] .duel .inspection{background:#2f2f2f!important;border-right:2px solid #ffffff!important}
 :root[data-duel-theme="paper"] .duel .inspection h3{color:#ffffff!important}
 /* A light coat of blackboard over the field's animated background, which shows through (user, Dec 15). */
-:root[data-duel-theme="paper"]:has(.duel) .bg-stage::after{content:"";position:absolute;inset:0;background:var(--board);opacity:.3;pointer-events:none}
+:root.duel-on-screen[data-duel-theme="paper"] .bg-stage::after{content:"";position:absolute;inset:0;background:var(--board);opacity:.3;pointer-events:none}
 :root[data-duel-theme="paper"] .duel.has-field>.game-vector-background>.bg-stage::after{display:none}
 
 /* My decks editor: blackboard page, paper deck button, white chalk for the small print. */
@@ -6068,6 +6174,9 @@ button.deck-bar-box.on{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px 
 :root[data-duel-theme="paper"] :is(#modal,dialog.window,.modal-box){background:var(--paper)!important;border:var(--paper-line)!important;border-radius:0!important;box-shadow:6px 6px 0 #000a!important;color:var(--paper-text)}
 :root[data-duel-theme="paper"] #modal :is(.modal-head,.modal-foot){background:transparent!important;border-color:var(--ink)!important;box-shadow:none!important}
 :root[data-duel-theme="paper"] #modal :is(h1,h2,h3,h4,h5,p,li,dt,dd,th,td,legend,label,summary,figcaption,.muted,small:not(.cardbtn *)){color:var(--paper-text)!important;text-shadow:none!important}
+/* The pack window's card tiles keep their dark face, so the odds under each card stay white instead of taking the paper
+   window's black ink (Discord Dec 19, UsagiNezumi: the shop odds could not be read). */
+:root[data-duel-theme="paper"] [data-pack-inspection] .cardbtn{color:#ffffff}
 :root[data-duel-theme="paper"] #modal :is(small,.muted,.hint){color:var(--paper-soft)!important}
 :root[data-duel-theme="paper"] #modal hr{border-color:var(--ink)}
 /* Inside windows: every box is paper (no dark fill), the bigger ones get the black line, all text is ink.
@@ -6128,3 +6237,115 @@ html[data-total-atk] .duel .lpbar .turn{box-shadow:inset 0 0 0 2px #89e7ff,inset
 .total-atk-label.left,.total-atk-left{color:#aeeaff}
 .total-atk-sum{justify-self:end;font-size:1.9em;font-variant-numeric:tabular-nums}
 .total-atk-left{justify-self:end;font-size:1.45em;font-variant-numeric:tabular-nums}
+/* Draft Host window and tournament rules (user, 2026-12-19): white text, pastel blue choices, no gold. */
+.draft-host-window{display:flex;flex-direction:column;gap:8px;min-width:min(520px,86vw);max-width:94vw}
+.draft-host-window h3{margin:6px 0 0;color:#fff;font-size:clamp(14px,1.8vw,18px)}
+.draft-host-group{display:flex;flex-direction:column;gap:6px}
+.draft-host-row{display:grid;grid-template-columns:minmax(110px,32%) 1fr;align-items:center;gap:8px;color:#fff}
+.draft-host-row.off>span{opacity:.5}
+.draft-host-choices{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.draft-host-choices>button{min-width:64px;padding:6px 10px;font-size:clamp(12px,1.5vw,15px)}
+#modal .draft-host-choices>button[aria-pressed="true"]{border-color:#bcdff6;background:#bcdff6;color:#0d1d27;box-shadow:0 0 6px rgba(188,223,246,.5)}
+.draft-host-choices .room-listing{flex-wrap:nowrap;justify-content:flex-start;font-size:clamp(12px,1.5vw,15px)}
+.draft-host-choices .room-listing label{white-space:nowrap}
+.draft-host-note{margin:2px 0;color:#bcdff6;font-size:clamp(11px,1.4vw,14px)}
+.draft-host-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:4px}
+#draft-deck-clock{position:fixed;top:max(8px,var(--safe-top,0px));left:50%;transform:translateX(-50%);z-index:9001;pointer-events:none;background:#0d1d27ee;border:1px solid #bcdff6;border-radius:9px;color:#fff;padding:6px 14px;font-size:clamp(12px,1.8vw,16px);font-variant-numeric:tabular-nums;white-space:nowrap}
+#draft-deck-clock.low{border-color:#f3a6a6;color:#ffd9d9}
+.turn .turn-limit{font-size:.7em;opacity:.8;margin-left:1px}
+@media (max-width:560px){.draft-host-row{grid-template-columns:1fr}}
+/* Shiny cards (user, 2026-12-19; shiny-cards.js): look A from the foil demo. A red glow off the top-left and a blue glow
+   off the bottom-right of the picture box (outward only, the picture stays clean), plus a blue-to-lilac sweep every 4.5 s.
+   The <i> is laid over the card image by shiny-cards.js; the <b> is the card picture inside it (object-fit: contain),
+   sized with container units; sizes scale with the card (--u = 1% of the card's width). Only the sweep moves
+   (transform); Performance Mode and reduced motion keep the glow and drop the sweep. */
+.shiny-foil{position:absolute;left:0;top:0;width:0;height:0;margin:0!important;padding:0;z-index:1;pointer-events:none;container-type:size;grid-column:auto!important;grid-row:auto!important}
+.shiny-foil>b{position:absolute;inset:0;margin:auto;display:block;width:100%;height:100%;width:min(100cqw,68.5cqh);height:min(100cqh,146cqw);overflow:hidden;border-radius:3.5%/2.4%;--u:1.5px;--u:calc(min(100cqw,68.5cqh)/100);background:none!important;padding:0!important;border:0!important;box-shadow:none!important;transform:none!important;animation:none!important;opacity:1!important}
+.shiny-foil>b::before,.shiny-foil>b::after{content:"";position:absolute;pointer-events:none}
+.shiny-foil>b::before{top:18.3%;left:11.8%;width:76.4%;height:52.6%;box-shadow:calc(-1*max(1px,1.3*var(--u))) calc(-1*max(1px,1.3*var(--u))) max(2px,4*var(--u)) max(1px,1.3*var(--u)) #ff4d6ef2,calc(-1*max(2px,3.3*var(--u))) calc(-1*max(2px,3.3*var(--u))) max(5px,9*var(--u)) max(1px,1.3*var(--u)) #ff3d5ca6,max(1px,1.3*var(--u)) max(1px,1.3*var(--u)) max(2px,4*var(--u)) max(1px,1.3*var(--u)) #4daefff2,max(2px,3.3*var(--u)) max(2px,3.3*var(--u)) max(5px,9*var(--u)) max(1px,1.3*var(--u)) #3d8cffa6}
+.shiny-foil>b::after{top:-25%;bottom:-25%;left:0;width:55%;background:linear-gradient(105deg,transparent 28%,#7cc4ff4d 39%,#b9e2ffb8 46%,#f4faffc0 50%,#d4bfffb8 54%,#b896ff4d 61%,transparent 72%);transform:translateX(-120%);animation:shiny-sweep 4.5s ease-in-out infinite}
+@keyframes shiny-sweep{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(220%)}}
+.zone.defense .shiny-foil{transform:rotate(90deg) scale(.85)}
+.performance-mode .shiny-foil>b::after{display:none}
+@media(prefers-reduced-motion:reduce){.shiny-foil>b::after{display:none}}
+.reward-card img[style*="visibility: hidden"]+.shiny-foil{visibility:hidden}
+
+/* Card lookup (user, Dec 19; card-lookup.js): a side panel in landscape, a sheet from the bottom in portrait.
+   Pastel blue accents, never gold (basic UI rule). Rows are plain flex boxes; pack thumbnails are small lazy images. */
+dialog.card-lookup{position:fixed;inset:0 0 0 auto;margin:0;width:min(470px,46vw);max-width:none;height:100dvh;max-height:none;padding:0;box-sizing:border-box;display:flex;flex-direction:column;background:#122b35;color:#e5f0f4;border:0;border-left:1px solid #8dc4cf;box-shadow:-8px 0 24px #0009;overflow:hidden}
+dialog.card-lookup:not([open]){display:none}
+dialog.card-lookup::backdrop{background:#0006}
+.card-lookup .lookup-head{display:flex;align-items:center;gap:8px;padding:10px 12px 4px;flex:none}
+.card-lookup .lookup-head h2{margin:0;font-size:18px;color:#bcdff6;flex:1;min-width:0}
+.card-lookup .lookup-count{opacity:.8;white-space:nowrap}
+.card-lookup .lookup-close{min-height:32px;padding:4px 12px}
+.card-lookup .lookup-filters{flex:none;padding:0 10px}
+.card-lookup .deck-bar-row{flex-wrap:wrap;gap:6px;margin:4px 0}
+.card-lookup .deck-bar-search{flex:1 1 140px;min-width:0}
+.card-lookup .lookup-filter-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 6px}
+.card-lookup .lookup-filter-row .deck-quick-types{margin:0}
+.card-lookup .lookup-filter-row select{min-height:32px;max-width:9.5em}
+.card-lookup .lookup-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 10px 10px}
+.card-lookup .lookup-list{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.card-lookup .lookup-row{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;text-align:start;background:#183f507d;border:1px solid #537e8b;border-radius:10px;color:inherit;min-height:0}
+.card-lookup .lookup-row:hover,.card-lookup .lookup-row:focus-visible,.card-lookup .lookup-row[data-pad-focus]{border-color:#bcdff6;background:#1e4d61}
+.card-lookup .lookup-row.not-owned .lookup-art{filter:saturate(.55) brightness(.85)}
+.card-lookup .lookup-art{width:52px;aspect-ratio:59/86;object-fit:cover;border-radius:3px;flex:none}
+.card-lookup .lookup-text{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.card-lookup .lookup-name{font-weight:700;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-lookup .lookup-owned{font-size:12px;opacity:.85}
+.card-lookup .lookup-packs{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.card-lookup .lookup-pack{width:24px;height:36px;object-fit:cover;border-radius:2px;border:1px solid #0008}
+.card-lookup .lookup-pack.in-shop{border:2px solid #bcdff6;box-shadow:0 0 6px #bcdff6aa}
+.card-lookup .lookup-more,.card-lookup .lookup-none{font-size:12px;opacity:.75}
+.card-lookup .lookup-shop{font-size:12px;color:#bcdff6;margin-inline-start:4px}
+.card-lookup .lookup-empty{padding:16px;text-align:center}
+.card-lookup-button{display:inline-flex;align-items:center;justify-content:center;padding:4px}
+.card-lookup-button svg{width:24px;height:24px}
+/* Portrait: a sheet over the lower part of the screen, the shop's top still in view. */
+@media(orientation:portrait){
+ dialog.card-lookup{inset:auto 0 0 0;width:100vw;height:min(82dvh,760px);border-left:0;border-top:1px solid #8dc4cf;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px #0009}
+ .card-lookup .lookup-head::before{content:'';position:absolute;left:50%;top:5px;width:44px;height:4px;margin-left:-22px;border-radius:2px;background:#8dc4cf88}
+ .card-lookup .lookup-head{position:relative;padding-top:14px}
+ /* The shop's lookup button sits beside BUY; the header one is hidden there to keep the top row on one line. */
+ .shop-compact .header-lookup{display:none!important}
+}
+/* The shop counter button: hidden in landscape (the header has one), next to BUY in portrait. */
+.shop-counter .shop-lookup{display:none}
+@media(orientation:portrait){
+ /* Portrait shops put BUY at left 8px, 58px wide, bottom 6px (the .shop-compact portrait block): centred beside it. */
+ .shop-counter .shop-lookup{display:flex;position:absolute;bottom:13px;left:74px;width:44px;height:44px;border-radius:12px;background:#16323f;border:1px solid #537e8b;box-shadow:0 3px 8px #0008}
+ .shop-counter .shop-lookup svg{width:28px;height:28px}
+}
+:root[data-duel-theme="paper"] dialog.card-lookup{background:var(--paper);color:var(--paper-text,#111);border-color:var(--ink,#111)}
+:root[data-duel-theme="paper"] .card-lookup .lookup-head h2,:root[data-duel-theme="paper"] .card-lookup .lookup-shop{color:var(--ink,#111)}
+:root[data-duel-theme="paper"] .card-lookup .lookup-row{background:#fff6;border-color:#0005}
+/* Paper: the header sits on the paper too, and the small print ("2144 cards", "Not owned", "+7") is black, not pale blue (Discord Dec 20: white on white in Paper & Ink). */
+:root[data-duel-theme="paper"] .card-lookup .lookup-head{background:none}
+:root[data-duel-theme="paper"] .card-lookup :is(small,small *){color:var(--paper-text,#111);opacity:1}
+:root[data-duel-theme="paper"] .card-lookup .lookup-close{background:var(--paper);color:var(--paper-text,#111);border:2px solid var(--ink,#111);border-radius:0;font-weight:800}
+/* Paper (user, Dec 21: "the load saves screen (or overwrites) has white on white text"): the save-slot windows (new run,
+   resume, overwrite), the duel log's highlighted actions (black on dark blue) and the phases you can go to now
+   (--phase-ready above, white on the paper buttons) are black on paper. */
+:root[data-duel-theme="paper"] .save-slot :is(.slot-number,.slot-detail,.slot-detail *,.slot-action,.save-slot-detail,small){color:var(--paper-text,#111)!important;text-shadow:none!important}
+:root[data-duel-theme="paper"] .duel-log .log-action{background:#fff6}
+:root[data-duel-theme="paper"] .duel-log .log-action small{color:var(--paper-text,#111)}
+/* Activation glow, option A (user, Dec 20: "go with option A", in "more white-ish yellow" light; Discord item 35, KidCas):
+   a near-white rim with a wider two-layer white-yellow glow on everything that can be used or activated now.
+   Same cost as before: box-shadow only, the same 2-step blink, no extra elements. The box-shadow is not !important (an
+   !important value beats the keyframes, so the blink never showed); the id-weighted selector already wins. Compatibility Mode and iOS web keep it still. */
+:root{--act-glow:#fff0b8;--act-glow-rgb:255,240,184;--act-rim:#fffbea}
+:root:not(#_) .duel .zone.selectable,:root:not(#_) .duel .zone.reaction-available,:root:not(#_) .duel .reaction-orb.reaction-available{border:3px solid var(--act-rim)!important;box-shadow:0 0 0 1px var(--act-glow),0 0 18px 4px var(--act-glow),0 0 38px 10px rgba(var(--act-glow-rgb),.55),inset 0 0 16px rgba(var(--act-glow-rgb),.7);animation:act-rim 1s steps(2) infinite alternate!important}
+:root:not(#_) .duel .hand button.selectable,:root:not(#_) .hand button.reaction-available{outline:3px solid var(--act-rim)!important;outline-offset:-3px;box-shadow:0 0 0 1px var(--act-glow),0 0 18px 4px var(--act-glow),0 0 38px 10px rgba(var(--act-glow-rgb),.55),inset 0 0 16px rgba(var(--act-glow-rgb),.7);animation:act-rim 1s steps(2) infinite alternate}
+@keyframes act-rim{to{box-shadow:0 0 0 1px var(--act-glow),0 0 12px 2px var(--act-glow),0 0 26px 6px rgba(var(--act-glow-rgb),.4),inset 0 0 10px rgba(var(--act-glow-rgb),.55)}}
+:root:not(#_) .active-relic-strip button.usable::after{box-shadow:inset 0 0 0 2px var(--act-rim),inset 0 0 8px 3px rgba(var(--act-glow-rgb),.8),0 0 14px 3px rgba(var(--act-glow-rgb),.6)}
+:root:not(#_).compatibility-mode .duel :is(.zone.selectable,.zone.reaction-available,.reaction-orb.reaction-available,.hand button.selectable,.hand button.reaction-available),:root:not(#_).ios-web .duel :is(.zone.selectable,.zone.reaction-available,.hand button.selectable,.hand button.reaction-available){animation:none!important;box-shadow:0 0 0 1px var(--act-glow),0 0 12px 3px var(--act-glow),inset 0 0 10px rgba(var(--act-glow-rgb),.55)!important}
+:root:not(#_).compatibility-mode .active-relic-strip button.usable::after{box-shadow:inset 0 0 0 2px var(--act-rim)}
+/* More than 4 signature cards: two rows instead of one row of tiny cards (user, Dec 20). */
+.signature-cards.two-rows{display:grid;grid-template-columns:repeat(var(--sig-cols,3),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:4px;align-items:center}
+.signature-cards.two-rows button{min-width:0;min-height:0;height:100%}
+.signature-cards.two-rows img,.character-select-page:not(.draft-character-select):not(.tag-offline-select) .signature-cards.two-rows img{height:100%;max-height:100%;width:100%}
+/* Draft pick screen "View cards" (Nori, 2026-12-20): the whole pool; deck cards get a pastel-blue rim. */
+.draft-pool-view .draft-tabs input[type=search]{flex:1 1 120px;min-width:0;padding:6px;font-size:12px;background:#183f50;color:inherit;border:1px solid #537e8b;border-radius:5px}
+.draft-pool-view .cardbtn.in-deck{outline:2px solid #bcdff6;outline-offset:-2px}
+.draft-pool-view .cardbtn[hidden]{display:none}

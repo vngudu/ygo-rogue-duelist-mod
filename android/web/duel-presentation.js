@@ -130,6 +130,31 @@ export function chainWindowAllowed(m,mode,activeChain=[],context={}){
  // timing; no text rule below matched it, so Chain sometimes passed it (flag c707fc59, Dec 16: Pyramid Turtle went to
  // Defense Position next to 3 Set monsters and Tragedy never asked).
  if(mode==='sometimes'&&((Number(m?.hint_timing||0)|Number(m?.hint_timing_other||0))&Timing.POS_CHANGE)&&selects.some(choice=>CHANGED_POSITION.test(context.card?.(choice.code)?.desc||'')))return true;
+ // A face-up Continuous Trap whose effect starts in a phase ("During your Standby Phase: You can ...") is listed in that
+ // phase's window as an optional trigger: not taken there, it is gone for the turn. The Continuous Trap rule below passed
+ // it, so it only ever asked on Always chain (Discord #bugs, smloader, Dec 17: a randomized "Frozen Soul").
+ if(mode==='sometimes'&&selects.length){
+  const timing=Number(m?.hint_timing||0)|Number(m?.hint_timing_other||0),phase=Number(context.phase||0);
+  const now={draw:!!(timing&Timing.DRAW_PHASE)||phase===1,standby:!!(timing&Timing.STANDBY_PHASE)||phase===2,end:!!(timing&Timing.END_PHASE)||phase===0x200};
+  // A Set one ("During your opponent's Standby Phase, toss a coin": Tour of Doom) asks in that phase of the turn its text
+  // names, so it is face-up before the effect applies; the Continuous Trap rule below only asked at their End Phase, a
+  // turn late (flag Dec 20, 1c4dd77f).
+  const mine=context.turnPlayer===undefined?null:context.turnPlayer===m.player;
+  if(selects.some(choice=>{
+   const c=context.card?.(choice.code),type=Number(c?.data?.type||0);
+   if(!(type&4)||!(type&0x20000))return false;
+   const at=/\bduring (the |your |your opponent[’']s |either player[’']s |each )?(draw|standby|end) phase\b/i.exec(c?.desc||'');
+   if(!at||!now[at[2].toLowerCase()])return false;
+   if(Number(choice.position)&5)return true;
+   const whose=(at[1]||'').toLowerCase();
+   return mine===null||(whose.startsWith('your opponent')?!mine:whose==='your '?mine:true);
+  }))return true;
+  // Any card whose script has an optional trigger for this phase (EVENT_PHASE|PHASE_STANDBY with TRIGGER_O) is listed
+  // here as that trigger, whatever its text says (flag Dec 20, 6bd84fa5: Silent Swordsman LV5's "During your next
+  // Standby Phase after ..." matched no text rule, so beside Set cards Chain sometimes passed it and LV7 never came).
+  const phases=['DRAW','STANDBY','END'].filter(p=>now[p.toLowerCase()]);
+  if(phases.length&&selects.some(choice=>{const s=context.script?.(choice.code)||'';return s.includes('TRIGGER_O')&&phases.some(p=>new RegExp(`EVENT_PHASE\\s*[|+]\\s*PHASE_${p}\\b`).test(s))}))return true;
+ }
  // The core supplies only legal activations, including the final response window
  // before a phase closes. Continuous Traps retain the existing Sometimes policy:
  // their text often describes a later effect, not a restriction on setting up the Trap.
@@ -173,7 +198,12 @@ const optionalActivation=c=>c?.location===SZONE&&!(Number(c.position)&5)&&String
 // and nothing to tell apart, so there is no order for the player to pick; the first one goes.
 const OFF_BOARD=0x10|0x20;
 const interchangeable=m=>{const s=m.selects||[];return s.length>1&&s.every(c=>c&&Number(c.code)&&c.code===s[0].code&&String(c.description??'')===String(s[0].description??'')&&Number(c.controller)===Number(s[0].controller)&&(Number(c.location)&OFF_BOARD)&&!(Number(c.location)&~OFF_BOARD))};
-function soleMandatory(m){if(m.forced&&interchangeable(m))return 0;const left=(m.selects||[]).map((c,i)=>({c,i})).filter(x=>!optionalActivation(x.c));return left.length===1&&m.selects.length>1?left[0].i:null}
+// Discord Dec 19 #20 (real birb, Dec 16): Infernalqueen Archfiend asked "Gain ATK" or "Effect 2" (its 500 LP Standby payment,
+// a continuous effect with no text of its own) every Standby Phase. One card in one zone with one described mandatory trigger
+// and the rest text-less continuous effects of the same phase: the trigger goes first. That is never worse for its
+// controller (paying first could destroy the card before its trigger), and the payment follows on its own.
+const ownPhaseOrder=m=>{const s=m.selects||[],first=s[0];if(s.length<2||Number(m.spe_count)||!s.every(c=>c&&Number(c.code)&&c.code===first.code&&Number(c.controller)===Number(first.controller)&&Number(c.location)===Number(first.location)&&Number(c.sequence)===Number(first.sequence)&&(Number(c.location)&0x0c)))return null;const described=s.map((c,i)=>String(c.description??'0')!=='0'?i:-1).filter(i=>i>=0);return described.length===1?described[0]:null};
+function soleMandatory(m){if(m.forced&&interchangeable(m))return 0;if(m.forced){const own=ownPhaseOrder(m);if(own!==null)return own}const left=(m.selects||[]).map((c,i)=>({c,i})).filter(x=>!optionalActivation(x.c));return left.length===1&&m.selects.length>1?left[0].i:null}
 
 // Relic triggers (user, 2026-11-17) are run effects registered with the duel, with no card behind them (code 0,
 // location 0). They have no place on the board to tap, so they always activate first; the player's own cards
@@ -210,12 +240,17 @@ export function automaticChainResponse(m,skipOptional,M,R){
  return null;
 }
 
+// The core's Type bits in order (RACE_WARRIOR = 1 ... RACE_ILLUSION), as feedback-ui.js monsterTypes.
+const LIVE_TYPES=['Warrior','Spellcaster','Fairy','Fiend','Zombie','Machine','Aqua','Pyro','Rock','Winged Beast','Plant','Insect','Thunder','Dragon','Beast','Beast-Warrior','Dinosaur','Fish','Sea Serpent','Reptile','Psychic','Divine-Beast','Creator God','Wyrm','Cyberse','Illusion'];
 export function liveCardFacts(base,live,cards){
  const attributes={1:'EARTH',2:'WATER',4:'FIRE',8:'WIND',16:'LIGHT',32:'DARK',64:'DIVINE'};
  const attribute=typeof live.attribute==='number'?Object.entries(attributes).filter(([bit])=>live.attribute&Number(bit)).map(([,name])=>name).join(' / ')||base.attribute:live.attribute||base.attribute;
  // Xyz Monsters have a Rank, not a Level: the engine reports Level 0 for them, so their own Rank is kept.
  // Only monsters have a live Type. Spells and Traps keep their own subtype (race 0 would match the first such card).
- const race=base.data?.type&1?cards.find(c=>c.data?.type&1&&c.race&&String(c.data?.race)===String(live.race))?.race||base.race:base.race;
+ let race=base.data?.type&1?cards.find(c=>c.data?.type&1&&c.race&&String(c.data?.race)===String(live.race))?.race||base.race:base.race;
+ // Discord Dec 19 #49 (Deds): a monster with several Types (Genetic Override gives every one) showed only its printed Type.
+ // They are listed like several Attributes ("Warrior / Spellcaster / ...").
+ if(base.data?.type&1){let bits=0n;try{bits=BigInt(live.race??0)}catch{}if(bits&(bits-1n))race=LIVE_TYPES.filter((_,i)=>bits&(1n<<BigInt(i))).join(' / ')||race}
  return {...base,attribute,race,atk:live.attack??base.atk,defense:live.defense??base.defense,level:base.data?.type&(0x800000|0x4000000)?base.level:live.level??base.level,data:{...base.data,race:live.race??base.data.race,attribute:live.attribute??base.data.attribute}};
 }
 

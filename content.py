@@ -171,7 +171,7 @@ artifact('razor','Razor Ledger',85,'Win a Duel with a Main Deck at this run’s 
 artifact('phoenix_debt','Phoenix IOU',90,'After a victory below 2,000 LP, gain 40 coins before healing.','Spirit of the Breeze','clutch_bonus',40)
 artifact('stamp',"Collector's Stamp",80,'Every single you buy includes a free random unlocked card.','Gift of The Mystical Elf','single_stamp',1,'draw')
 
-artifact('archfiend_contract','Archfiend Contract',85,'Adds one extra random Archfiend card to every shop and reroll.','Pandemonium','like_archfiend',1,'draw')
+artifact('archfiend_contract','Archfiend Contract',85,'Adds 1 extra random "Archfiend" card to every shop and reroll.','Pandemonium','like_archfiend',1,'draw')
 
 CURSES={
  'relic_seal':('Relic Seal','Negate the effects of half of your relics (rounded up) during this Duel, including their benefits and drawbacks. Shop and post-duel effects are unaffected.'),
@@ -206,6 +206,8 @@ CURSES={
  # Discord 2026-12-09, the user's changes (memory curse-ideas-dec9): Ashen Droll (UberTrainer3000), Ojamagic (Xaddgx).
  'ashen_droll':('Ashen Droll',"You cannot add cards from your Deck to your hand, except by drawing them."),
  'ojamagic':('Ojamagic',"During each of your Standby Phases: Special Summon 1 \"Ojama Token\" (Beast/LIGHT/Level 2/ATK 0/DEF 1000) to your field in Defense Position. It cannot be Tributed for a Tribute Summon. Each time one of these Tokens leaves the field, its controller takes 500 damage."),
+ # The user's idea (Discord 2026-12-19), built 2026-12-21: shown only, the duel is untouched (android/web/masked-monsters.js).
+ 'blindfold':('Blindfold',"Each monster your opponent controls has a 50% chance to be shown to you as a face-down card, until it declares an attack or activates its effect."),
 }
 # Factual card themes from early WCT 2004 deck lists; shortened/rebalanced
 # for the 20-card format. Later acts add stronger staples and tribute threats.

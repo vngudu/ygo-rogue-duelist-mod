@@ -5,6 +5,7 @@
 // i18n.js translates whole text nodes and links split them, so the text is translated here and marked data-no-i18n.
 // Terms are matched in the shown language; the search always gets the English value it filters by.
 import {t,currentLanguage} from './i18n.js';
+import {TYPES} from './card-genres.js';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const ATTRIBUTES=['EARTH','WATER','FIRE','WIND','LIGHT','DARK','DIVINE'];
@@ -36,20 +37,32 @@ export function cardTextHtml(text,content,linked){
  const shown=t(text);
  if(!linked||!content?.cards)return esc(shown);
  const {terms,names,re,quotes}=build(content);
- let out='',last=0;
+ const found=[];
  for(const m of shown.matchAll(re)){
   let kind,value,label=m[0];
   if(m[1]!==undefined){const name=m.slice(2,2+quotes).find(x=>x!==undefined);kind='name';value=names.get(name)??name}
   else if(m[2+quotes]!==undefined){kind='level';value=m[2+quotes]}
   else{[kind,value]=terms.get(m[3+quotes])||[];if(!kind)continue}
-  out+=esc(shown.slice(last,m.index))+`<a href="#" class="card-link" data-card-link="${kind}" data-value="${esc(value)}">${esc(label)}</a>`;
-  last=m.index+label.length;
+  let at=m.index,end=at+label.length,prev=found.at(-1);
+  // "Level 4 or lower" / "or higher" filters the whole range (English card text).
+  if(kind==='level'){const more=/^ or (lower|less|higher|more)\b/.exec(shown.slice(end));if(more){value=/lower|less/.test(more[1])?`1-${value}`:`${value}-12`;end+=more[0].length}}
+  // A condition made of several parts ("EARTH Warrior", "Level 4 DARK Spellcaster") is one link that filters for
+  // every part (Tex on Discord, Dec 18; user, Dec 19). Parts touch or sit one space apart, each kind once.
+  if(prev&&COMBINE.has(kind)&&prev.parts.every(([k])=>COMBINE.has(k)&&k!==kind)&&/^\s?$/.test(shown.slice(prev.end,at))){prev.parts.push([kind,value]);prev.end=end;continue}
+  found.push({at,end,parts:[[kind,value]]});
+ }
+ let out='',last=0;
+ for(const {at,end,parts} of found){
+  const [kind,value]=parts.length>1?['combo',parts.map(([k,v])=>`${k}=${v}`).join(';')]:parts[0];
+  out+=esc(shown.slice(last,at))+`<a href="#" class="card-link" data-card-link="${kind}" data-value="${esc(value)}">${esc(shown.slice(at,end))}</a>`;
+  last=end;
  }
  return out+esc(shown.slice(last));
 }
+const COMBINE=new Set(['attribute','race','level']);
 
-// The search a link sets: only that filter, replacing any other.
-export const linkSearch=({cardLink,value})=>({effects:[],...(cardLink==='name'?{q:value}:{[cardLink]:value})});
+// The search a link sets: only that filter (or, for a combined condition, each of its parts), replacing any other.
+export const linkSearch=({cardLink,value})=>({effects:[],...(cardLink==='name'?{q:value}:cardLink==='combo'?Object.fromEntries(String(value).split(';').map(p=>p.split('=')).filter(([k,v])=>COMBINE.has(k)&&v)):{[cardLink]:value})});
 
 // Pack details window (CITYDRIVER on Discord, 2026-11-19): the summary (experience-ui.js packSummary, from
 // pack-summary.js parts) with each Type, Attribute, archetype and Support theme a link. A link carries the English
@@ -60,17 +73,21 @@ export function packSummaryHtml(parts,base=''){
  if(!parts)return '';
  const cjk=['ja','zh','zh-tw'].includes(currentLanguage()),sep=cjk?'、':', ',end=cjk?'。':'. ';
  const label=en=>{const v=t(en);return esc(v.endsWith('：')?v:v+' ')},tip=esc(t('Show only these cards from this pack'));
- const link=(kind,value)=>`<a href="#" role="button" class="card-link pack-term" data-pack-term="${kind}" data-value="${esc(value)}" title="${tip}" aria-pressed="false">${esc(t(value))}</a>`;
- const list=(kind,values)=>values.map(v=>link(kind,v)).join(sep);
+ // Discord Dec 20 (BarriaKarl, Sonnybc, Nori; user: "just show them in the pack description instead of using the words
+ // for them"): Types and Attributes are their icons, still filter links; the word is the icon's name and tooltip.
+ const icon=(kind,value)=>{if(kind==='attribute')return `assets/icons/attribute-orbs/${String(value).toLowerCase()}.png`;const file=kind==='race'&&TYPES[String(value).replace(/[^a-z]/gi,'')];return file?`assets/icons/yugipedia/${file}`:''};
+ const link=(kind,value)=>{const src=icon(kind,value),word=esc(t(value));return src?`<a href="#" role="button" class="card-link pack-term pack-term-icon" data-pack-term="${kind}" data-value="${esc(value)}" title="${word}" aria-label="${word}" aria-pressed="false"><img src="${src}" alt="" loading="lazy" decoding="async"></a>`:`<a href="#" role="button" class="card-link pack-term" data-pack-term="${kind}" data-value="${esc(value)}" title="${tip}" aria-pressed="false">${word}</a>`};
+ const list=(kind,values)=>values.map(v=>link(kind,v)).join(kind==='race'||kind==='attribute'?' ':sep);
  if(base)return `<span>${esc(t(base))}</span>${parts.series.length?` ${label('Archetypes:')}${list('series',parts.series)}`:''}`;
  let out='';
  if(parts.attributes.length){
   // One whole sentence ("Attributes: LIGHT, DARK."), its Attribute words then turned into links.
   let s=esc(t(`Attributes: ${parts.attributes.join(', ')}.`));
   let from=0;for(const a of parts.attributes){const word=esc(t(a)),at=s.indexOf(word,from);if(at<0)continue;const html=link('attribute',a);s=s.slice(0,at)+html+s.slice(at+word.length);from=at+html.length}
-  out+=s+(cjk?'':' ');
+  s=s.replace(/(<\/a>)(?:, ?|、)(?=<a )/g,'$1 ').replace(/(<\/a>)\s*[.。]\s*$/,'$1'); // icons, not a list of words
+  out+=s+'<br>';
  }
- if(parts.types.length)out+=label('Main monster types:')+list('race',parts.types)+end;
+ if(parts.types.length)out+=label('Main monster types:')+list('race',parts.types)+'<br>';
  if(parts.series.length)out+=label('Archetypes:')+list('series',parts.series)+end;
  out+=label('Support:')+(parts.themes.length?list('theme',parts.themes):esc(t('mixed monsters, Spells and Traps')));
  out+=translateWith('. {0} different cards. Click to inspect.',parts.count);

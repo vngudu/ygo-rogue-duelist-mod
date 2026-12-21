@@ -80,9 +80,10 @@ def init_state(run_set_aside):
  set_aside(storage.run_path());storage.clear_run();run=None
  return json.dumps(dict(**state(),result={'runSetAside':True}),ensure_ascii=False)
 
-def restartable(r):
- """A run can be restarted with R until its first duel ends: first loop, no duel won or lost yet."""
- return bool(r) and not r.get('loop') and int(r.get('round',0))==0 and r.get('stage') not in ('gameover','complete') and not r.get('secret_challenge') and r.get('history_mode')!='tag'
+def restartable(r,later=False):
+ """A run can be restarted with R until its first duel ends: first loop, no duel won or lost yet. later=True (confirmed
+ by the player): at any point of a run that is not over."""
+ return bool(r) and (later or (not r.get('loop') and int(r.get('round',0))==0)) and r.get('stage') not in ('gameover','complete') and not r.get('secret_challenge') and r.get('history_mode')!='tag'
 
 def dispatch(raw):
  global run,tag_session
@@ -267,18 +268,20 @@ def dispatch(raw):
   # A mod mode (modes.json, mod_modes.py): value['mode'] is its id ("easy" is Easy).
   candidate=g.new_run(int(value['character']),level=int(value.get('level',0)),variant=int(value.get('variant',0)),easy=easy,mode=value.get('mode') or None);candidate['_save_slot']=slot
   # The character's saved card marks (Character settings) start every new run.
-  if storage.saved_marks(candidate['character']):candidate['card_marks']=storage.saved_marks(candidate['character'])
+  if storage.saved_marks(candidate['character'],candidate.get('variant',0)):candidate['card_marks']=storage.saved_marks(candidate['character'],candidate.get('variant',0))
   g.save(candidate);storage.record_run_start(candidate);storage.select_slot(slot);run=candidate
   # An easy run keeps the duelist's remembered Challenge Level.
   if not candidate.get('easy') and not candidate.get('mode'):profile=storage.profile();profile.setdefault('character_last_levels',{})[str(candidate['character'])]=candidate.get('challenge_level',0);storage.write(storage.ROOT/'profile.json',profile)
  elif action=='restart-run':
   # Hidden PC restart (user, 2026-11-15: hold R for 3 seconds): same duelist, variant and level in the same slot,
   # only until the first duel of the run has ended.
-  if not restartable(run):raise ValueError('The run can only be restarted before the end of its first duel.')
+  # Later in the run too, once the player confirms (user, 2026-12-19: "if it's done after the first duel, pop up a
+  # confirmation window first"); like replacing a saved run, the old run is not recorded.
+  if not restartable(run,later=isinstance(value,dict) and bool(value.get('confirmed'))):raise ValueError('Confirm before restarting this run.')
   slot=storage.active_slot()
   candidate=g.new_run(int(run['character']),level=int(run.get('challenge_level',0)),variant=int(run.get('variant',0)),easy=bool(run.get('easy')),mode=run.get('mode'));candidate['_save_slot']=slot
   # The character's saved card marks (Character settings) start every new run.
-  if storage.saved_marks(candidate['character']):candidate['card_marks']=storage.saved_marks(candidate['character'])
+  if storage.saved_marks(candidate['character'],candidate.get('variant',0)):candidate['card_marks']=storage.saved_marks(candidate['character'],candidate.get('variant',0))
   g.save(candidate);storage.record_run_start(candidate);storage.select_slot(slot);run=candidate
  elif action=='secret-champion':
   import secret_challenge
@@ -350,6 +353,9 @@ def dispatch(raw):
   # A mod's duel rules may pick Master Rule 2 (mod_hooks.master_rule); the client passes it to the engine.
   import mod_hooks
   if mod_hooks.master_rule(run):run['mobile_duel']['rules']=mod_hooks.master_rule(run)
+  # Shiny cards (user, 2026-12-19): 1 in 100 per duel, one card of the player's deck turns shiny for good.
+  p=storage.profile();shiny=storage.roll_shiny(p,run['mobile_duel']['deck']+run['mobile_duel']['extra'])
+  if shiny:storage.write(storage.ROOT/'profile.json',p);run['mobile_duel']['new_shiny']=shiny
  elif action=='response':
   wrapped=isinstance(value,dict) and 'response' in value
   response=value['response'] if wrapped else value
