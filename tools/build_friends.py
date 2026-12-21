@@ -42,23 +42,26 @@ setlocal
 set "RD_DIR=%~dp0"
 set "RD_CMD=%~f0"
 rem The "Rogue Duelist" shortcut beside this file, with the game's icon (made again on every start, so it follows the folder).
-powershell -NoProfile -Command "try{$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:RD_DIR+'Rogue Duelist.lnk');$s.TargetPath=$env:RD_CMD;$s.WorkingDirectory=$env:RD_DIR;$s.IconLocation=$env:RD_DIR+'game files\rogue-duelist.ico,0';$s.WindowStyle=7;$s.Description='Rogue Duelist TCG';$s.Save()}catch{}" >nul 2>nul
-rem Started from inside the ZIP (Windows copies only this file to a temporary folder) or without the "game files" folder.
-if not exist "%~dp0game files\server.ps1" (
- echo The "game files" folder is missing next to this file.
- echo Unzip the whole Rogue-Duelist-TCG.zip first: right-click it, "Extract All...", then start the game from the unzipped folder.
- pause
- exit /b 1
-)
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command "try{$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:RD_DIR+'Rogue Duelist.lnk');$s.TargetPath=$env:RD_CMD;$s.WorkingDirectory=$env:RD_DIR;$s.IconLocation=$env:RD_DIR+'game files\rogue-duelist.ico,0';$s.WindowStyle=7;$s.Description='Rogue Duelist TCG';$s.Save()}catch{}" >nul 2>nul
+rem Started from inside the ZIP (Windows copies only this file to a temporary folder), without the "game files" folder,
+rem or an antivirus removed server.ps1. Windows would only say "The system cannot find the path specified".
+if exist "%~dp0game files\server.ps1" goto found
+rem No parentheses block here: a folder name like "Rogue-Duelist-TCG (1)" would end it early.
+echo "game files\server.ps1" is missing next to this file.
+echo Unzip the whole Rogue-Duelist-TCG.zip first: right-click it, "Extract All...", then start the game from the unzipped folder.
+echo If it is unzipped, your antivirus may have removed server.ps1: allow it there, or unzip again.
+pause
+exit /b 1
+:found
 cd /d "%~dp0game files"
 set URL=http://localhost:PORT/
-powershell -NoProfile -Command "try{(Invoke-WebRequest -UseBasicParsing -Uri '%URL%index.html' -TimeoutSec 2)|Out-Null;exit 0}catch{exit 1}" >nul 2>nul
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command "try{(Invoke-WebRequest -UseBasicParsing -Uri '%URL%index.html' -TimeoutSec 2)|Out-Null;exit 0}catch{exit 1}" >nul 2>nul
 if not errorlevel 1 goto open
-start "Rogue Duelist - close this window to stop the game" /min powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0game files\server.ps1"
+start "Rogue Duelist - close this window to stop the game" /min "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%~dp0game files\server.ps1"
 set /a TRIES=0
 :wait
-timeout /t 1 /nobreak >nul
-powershell -NoProfile -Command "try{(Invoke-WebRequest -UseBasicParsing -Uri '%URL%index.html' -TimeoutSec 2)|Out-Null;exit 0}catch{exit 1}" >nul 2>nul
+"%SystemRoot%\System32\timeout.exe" /t 1 /nobreak >nul
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command "try{(Invoke-WebRequest -UseBasicParsing -Uri '%URL%index.html' -TimeoutSec 2)|Out-Null;exit 0}catch{exit 1}" >nul 2>nul
 if not errorlevel 1 goto open
 set /a TRIES+=1
 if %TRIES% lss 20 goto wait
@@ -236,7 +239,7 @@ def main():
             raise SystemExit('The personal files are missing from the friends version.')
         (game / 'server.ps1').write_text(SERVER, encoding='utf-8-sig')
         shutil.copy2(ROOT / 'tools/friends/rogue-duelist.ico', game / 'rogue-duelist.ico')
-        (out / 'Start Rogue Duelist.cmd').write_text(STARTER.replace('\n', '\r\n'), encoding='ascii')
+        (out / 'Start Rogue Duelist.cmd').write_text(STARTER.replace('\n', '\r\n'), encoding='ascii', newline='')
         (game / 'server.py').write_text(LINUX_SERVER, encoding='utf8', newline='\n')
         (out / 'Start Rogue Duelist.sh').write_text(LINUX_STARTER, encoding='utf8', newline='\n')
         (out / 'Dockerfile').write_text(DOCKERFILE, encoding='utf8', newline='\n')
